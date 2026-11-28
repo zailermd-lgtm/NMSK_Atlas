@@ -20,7 +20,7 @@ Read this file before dispatching work. It is compared against the real usage lo
 ## 1. The models, and what they cost
 
 Prices per million tokens, from the `claude-api` skill's table (cached 2026‑11‑03; re-read
-2026‑11‑25, unchanged). Always re-read that table in a review rather than trusting the copy below.
+2026‑11‑28, unchanged). Always re-read that table in a review rather than trusting the copy below.
 
 | Model | id | in | out | cache read | context |
 |---|---|---|---|---|---|
@@ -132,8 +132,8 @@ worth reading **by path**, and the scope boundary. The prompt is the only contex
   in total**, and at most **one Fable-high** among them: two Fable-high plus one Sonnet exhausted the
   5-hour limit twice in a day and stopped every agent *and* the main session each time. Anything
   beyond that waits for a slot.
-- **If the routed model is at its weekly limit** (Opus 5.5 hit it 2026-11-18, due to reset
-  2026-11-22 13:00 UTC; the log has not yet shown an Opus row running again): rows that
+- **If the routed model is at its weekly limit** (Opus 5.5 hit it 2026-11-18, reset
+  2026-11-22 13:00 UTC; Opus rows have run again since, 8 logged entries Q388…Q398): rows that
   risk a wrong answer (geometry, anatomical fact, cross-module, unknown-cause debug) either wait or go
   to `claude-fable-5-2` `high` (one at a time) — never to a cheaper model; Sonnet 5.5 `high` is allowed
   only for rows the table already gives Sonnet; Haiku rows are unaffected. Record the substitution in
@@ -142,7 +142,9 @@ worth reading **by path**, and the scope boundary. The prompt is the only contex
   stop costs a resume, not a restart.
 - **Log every agent stretch with its model, its effort, and the completion notice's
   `subagent_tokens` and tool-use count in `--notes`.** `get_session` sees only the main thread, so
-  without this a subagent entry is blind (review 2026-11-13: 3 of 8 entries were). An agent resumed
+  without this a subagent entry is blind (review 2026-11-13: 3 of 8 entries were). **Pass `--model`
+  explicitly for a subagent entry**: 9 of 78 subagent entries (Q379, Q399 among the last eight) carry
+  no model, and then "was the row followed?" cannot be answered from the log. An agent resumed
   after a limit stop: add up every notice's counts and say so in the notes (review 2026-11-22: 4 of 4
   resumed agents were logged "tokens unknown").
 
@@ -196,3 +198,7 @@ at seams, Haiku never run, whether a two-agent cap is enough.
 weekly-limit stand-in (3 of 3, no rework); Fable's cache-read price noted equal to Opus 5.5; resumed
 agents must sum their token counts; watch items: first Opus row after the 11-22 reset, the two-agent
 cap (Q381-383 predate it), Sonnet rows at seams, Haiku never run.
+`reviews/2026-11-28.md` — no routing row changed (4 of 4 window entries unpriced; skill table
+unchanged); Opus rows confirmed running again after the weekly reset; `--model` made explicit in the
+logging rule; watch items: Q400 (first `stuck`-row use, Fable high) after three Opus partials, whether
+escalating at the second failure would have paid, Sonnet rows at seams, Haiku never run.
