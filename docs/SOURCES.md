@@ -363,3 +363,22 @@ PubMed queries returned nothing usable; Ridolfi et al. 2020, PMID 32302945, give
 its digital branches by 70 MHz ultrasound but no depth in the abstract). The Dropbox books are 7-74 MB PDFs (over the 5 MiB text
 limit of the Dropbox tool): the text extracted in an earlier session (Mannan) was used; Gray's Atlas, Sobotta and Lumley were
 not re-read in this round.
+
+## Q401 (2026-11-29) -- the skin's pose weights round the shoulder: sources
+
+Facts only. Book pages are PDF page numbers of the owner's copy (Dropbox `/claude`, text extracted in an earlier session);
+PubMed abstracts were read -- a number is quoted only when the abstract prints it.
+
+| Source | What it says | What it decided in Q401 |
+|---|---|---|
+| Mannan's Regional Dissection and Surface Anatomy (Md Ali Noor), PDF p. 131 | the axillary fascia forms the floor of the axilla; continuous medially with the deep fascia over serratus anterior, laterally with the deep fascia of the arm, in front with the pectoral fascia; the hollow of the axilla is tented by the clavipectoral fascia, best marked in abduction | the axillary skin is a two-bone span (chest wall / arm), carried by the fascia under it: the rule binds the skin to the layer under it (`scripts/anatomy/q401/skin_rig_q401.py`) |
+| same, PDF p. 140 | anterior axillary fold = lower border of pectoralis major; posterior fold = latissimus dorsi + teres major | the fold skin follows those muscles under the rule; measured: this clears latissimus / teres major in abduction (F 32 / 29 mm -> <= 5 / 0) |
+| Blache Y, Dumas R, Lundberg A, Begon M. Main component of soft tissue artifact of the upper-limbs ... J Biomech 2017;62:39-46. PMID 27793408, doi:10.1016/j.jbiomech.2016.10.019 | bone pins in clavicle, scapula and humerus vs skin markers: 85 % of the soft-tissue-artefact energy is a rigid translation / rotation of the skin marker cluster | the skin moves with the tissue mass under it as a whole: a per-region rigid-like binding (the nearest layer's weights) rather than a per-vertex mix |
+| Duprey S et al. Kinematic models of the upper limb joints for multibody kinematics optimisation: an overview. J Biomech 2017;62:87-94. PMID 27986326, doi:10.1016/j.jbiomech.2016.12.005 | soft tissue artefact = motion of skin, fat and muscle gliding on the bone; marker error up to 8.7 cm over the scapula | the skin over the scapula need not follow the scapula rigidly; magnitude of the effect |
+| Brochard S, Lempereur M, Remy-Neris O. Double calibration ... J Biomech 2011;44(4):751-4. PMID 21122861, doi:10.1016/j.jbiomech.2010.11.017 | acromion skin markers fail to follow the scapula above 90 deg of arm elevation (skin and muscle over the acromion slide) | the deltoid / acromial skin is a blend of humerus and scapula that changes with elevation -- which one weight set cannot represent (Q401 open item 1) |
+| Matsumura A, Ueda A, Nakamura Y. J Electromyogr Kinesiol 2019;44:46-55. PMID 30502596, doi:10.1016/j.jelekin.2018.11.007 | the acromion marker cluster method cannot represent complex shoulder movements because of soft tissue artefacts; error depends on elevation angle and plane | same: pose-dependent skin motion (flexion vs abduction) |
+| Alharethy S et al. Does skin thickness affect satisfaction post rhinoplasty? Saudi Med J 2018;39(12):1238-41. PMID 30520507, doi:10.15537/smj.2018.12.23269 | CT, n = 154: nasal skin thickness upper / middle / lower third M 6.13 / 2.76 / 3.70 mm, F 5.34 / 2.13 / 3.21 mm | the model's cover over the major alar cartilage (median 0.5-1.6 mm) is thinner than the lower-third value; a sourced thickening is a face-shape change, left open |
+| Mohebbi A et al. Med J Islam Repub Iran 2021;35:170. PMID 35685194, doi:10.47176/mjiri.35.170 | ultrasound, n = 72: nasal tip skin 3.69-3.98 mm, supratip 3.54-3.73 mm before surgery | same |
+
+Not found: a measured skin-strain or skin-displacement map of the axilla in shoulder flexion vs abduction (PubMed "axilla skin
+strain shoulder abduction": no hit); an ala-specific soft-tissue thickness.
