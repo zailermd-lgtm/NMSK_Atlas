@@ -148,7 +148,12 @@ Q372 skin wall pass, Q377 Base·F head skin de-spike, Q378 + Q380 undo steps.
     "skin follows the bone / muscle under it" (`scripts/anatomy/q401/skin_rig_q401.py`) clears abduction (F latissimus / teres 30–32
     → ≤ 5 mm) but every variant makes flexion 120° worse (M 45 entries, up to +11 mm) → not adopted. Needs a rig element (axillary
     helper / correctives in `viewer/pose`). Guard `skin_stretch_q401.py`; detail `docs/Q401_skin_shoulder.md`.
-  - **Q402 RUNNING (2026-11-29, agent, worktree wt402):** owner "decide and proceed" -> axillary half-rotation helper in `viewer/pose` + rig (Base rigs only, backward compatible), then skin/structure re-weighting; brief `$S/q402/brief.md`. On hand-back: commit by filename, regen, full guard queue, publish.
+  - **Q402 (2026-11-29): axillary HELPER segments built, applied in the worktree, NOT yet published** (owner commits + regen:
+    template, rig blob). `rig.helpers` (pose.js fk/planeShare/dqMix = q241/fk.py; old rigs bit for bit unchanged): helper =
+    dqMix(base, humerus, share by PLANE of the arm's swing). Base·M skin: Q401 rule in abduction, Q400 weights in flexion; both
+    pages: per-plane structure skin-follow (M 43, F 52). Residuals M 499→484, F 620→596; abd M 2067→1599 v / F 32.2→30.8 mm;
+    **flexion 120° barely moves** (M 7241→6985, F max 39.3→32.4) — needs pose-space correctives, not weights. F skin unchanged
+    (every composition fails the fold guard). Guards: stretch M OK, attach 0/0, q384 same 11. Detail `docs/Q402_axillary_helper.md`.
 - **Q395 published (Base·M v112, Base·F v109):** CT/MRI simulator panes looked blank in X-ray/CT/MRI 3-D render styles — shared CSS rule `:root.q301-film canvas` painted the panes' transparent overlay canvas dark (bug since Q301, not a regression). Fixed to `#stage>canvas`; verifier `scripts/anatomy/q395/verify_ct_mri_panes_q395.py` (`Q395_CTMRI_OK`, pixel-level). Ultrasound panes untested (same rule). Known flake: q393 needle-point check.
 - **Q379 DONE (live Base·F v108):** axilla join + chest walls applied; remaining chest items (sternal crease, lower-edge band, inner axilla sheet, deltoid corner pair, right axillary fold) need a re-fit: `docs/Q379_chest_borders.md`.
 - **Usage:** the account's 5-hour limit stopped agents AND the main session four times (2026-11-19 ×2, -20, -21).

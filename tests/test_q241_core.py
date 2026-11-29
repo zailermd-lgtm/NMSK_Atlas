@@ -72,7 +72,8 @@ def rig_of(key):
 
 
 def poses_for(rig, n=5, seed=0):
-    r = dict(segments=[dict(id=s[0], par=s[1], side=s[2]) for s in rig["segs"]], joints=rig["joints"], regions=rig["regions"])
+    r = dict(segments=[dict(id=s[0], par=s[1], side=s[2]) for s in rig["segs"]], joints=rig["joints"], regions=rig["regions"],
+             helpers=rig.get("helpers") or [])      # Q402: the rig's helper segments are part of the rig the two sides compare
     P = FK.default_pose(r)
     rng = np.random.default_rng(seed)
     poses = [P, FK.anatomical_pose(r)]

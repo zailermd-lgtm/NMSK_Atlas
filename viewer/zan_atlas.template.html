@@ -14545,7 +14545,51 @@ var NMSKPoseCore = (function(){
     var P = {rig:rig, byseg:{}, lev:{}, jid:{}, nseg:rig.segs.length};
     rig.joints.forEach(function(j, i){ P.byseg[j.seg] = i; P.jid[j.id] = j; });
     rig.regions.forEach(function(r, ri){ r.levels.forEach(function(L, k){ P.lev[L.seg] = [ri, k]; }); });
+    P.hel = {}; (rig.helpers || []).forEach(function(h){ P.hel[h.seg] = h; });      // Q402: helper segments (none in an older rig)
     return P;
+  }
+  /* Q402: an axillary HELPER segment (rig.helpers; none in an older rig): the dual-quaternion blend of its BASE and the humerus,
+     dqMix(base, humerus, fs) -- base = dqMix(trunk reference, parent = scapula, rho) -- with the share fs set by the PLANE of the
+     arm's motion: fs = f_flex cos^2 + f_abd sin^2 of the direction of the humerus' swing relative to the trunk (swing / twist about
+     the arm's rest axis src.down) between the flexion axis (dof 0) and the abduction axis (dof 1). With one weight set per vertex
+     the axilla cannot follow abduction and flexion alike (Q401, docs/Q402_axillary_helper.md); a helper whose share depends on the
+     plane can. Its trunk end may be its own vertebra (tref; default the shoulder's ref). Rest pose: every input is the identity,
+     so is the helper. Same maths as scripts/anatomy/q241/fk.py helper_M /
+     plane_share (tests/test_q402_helper.py). */
+  function m2q(R){
+    var tr = R[0] + R[4] + R[8], s;
+    if (tr > 0){ s = Math.sqrt(tr + 1) * 2; return [0.25 * s, (R[7] - R[5]) / s, (R[2] - R[6]) / s, (R[3] - R[1]) / s]; }
+    if (R[0] > R[4] && R[0] > R[8]){ s = Math.sqrt(1 + R[0] - R[4] - R[8]) * 2; return [(R[7] - R[5]) / s, 0.25 * s, (R[1] + R[3]) / s, (R[2] + R[6]) / s]; }
+    if (R[4] > R[8]){ s = Math.sqrt(1 + R[4] - R[0] - R[8]) * 2; return [(R[2] - R[6]) / s, (R[1] + R[3]) / s, 0.25 * s, (R[5] + R[7]) / s]; }
+    s = Math.sqrt(1 + R[8] - R[0] - R[4]) * 2; return [(R[3] - R[1]) / s, (R[2] + R[6]) / s, (R[5] + R[7]) / s, 0.25 * s];
+  }
+  function swingTwist(R, d){      /* R = swing * twist about the unit axis d -> [swing axis or null, swing angle, twist angle] (radians) */
+    var q = m2q(R); if (q[0] < 0) q = [-q[0], -q[1], -q[2], -q[3]];
+    var tv = q[1]*d[0] + q[2]*d[1] + q[3]*d[2], tn = Math.hypot(q[0], tv), tw = tn > 1e-12 ? q[0] / tn : 1, tt = tn > 1e-12 ? tv / tn : 0;
+    var sw = q[0] * tw + tt * tv, cx = q[2]*d[2] - q[3]*d[1], cy = q[3]*d[0] - q[1]*d[2], cz = q[1]*d[1] - q[2]*d[0];
+    var sv = [tw*q[1] - tt*q[0]*d[0] - tt*cx, tw*q[2] - tt*q[0]*d[1] - tt*cy, tw*q[3] - tt*q[0]*d[2] - tt*cz], sn = Math.hypot(sv[0], sv[1], sv[2]);
+    return [sn > 1e-12 ? [sv[0] / sn, sv[1] / sn, sv[2] / sn] : null, 2 * Math.atan2(sn, sw), 2 * Math.atan2(tt, tw)];
+  }
+  var SHARE_RAMP = 20;
+  function planeShare(src, dR, f){
+    var dl = Math.hypot(src.down[0], src.down[1], src.down[2]), d = dl > 1e-12 ? [src.down[0] / dl, src.down[1] / dl, src.down[2] / dl] : [0, 0, 0];
+    var st = swingTwist(dR, d), ax = st[0];
+    if (!ax) return f[0];
+    var pl = function(a){ var p = a[0]*d[0] + a[1]*d[1] + a[2]*d[2], v = [a[0] - p*d[0], a[1] - p*d[1], a[2] - p*d[2]], l = Math.hypot(v[0], v[1], v[2]); return l > 1e-12 ? [v[0] / l, v[1] / l, v[2] / l] : [0, 0, 0]; };
+    var af = pl(src.dof[0].a), ab = pl(src.dof[1].a), uf = ax[0]*af[0] + ax[1]*af[1] + ax[2]*af[2], ub = ax[0]*ab[0] + ax[1]*ab[1] + ax[2]*ab[2], cf = uf * uf, cb = ub * ub;
+    var fd = (f[0] * cf + f[1] * cb) / Math.max(cf + cb, 1e-12), u = Math.min(1, Math.abs(st[1]) / (SHARE_RAMP * D2R)); u = u * u * (3 - 2 * u);
+    return f[0] + (fd - f[0]) * u;      /* rises from f_flex over the first SHARE_RAMP degrees of swing: continuous through the rest pose */
+  }
+  function dqMix(A, B, t){      /* the dual-quaternion blend (1 - t) A + t B of two rigid 3x4 motions, normalised (what skinDQ does) */
+    if (t <= 0) return Float64Array.from(A);
+    if (t >= 1) return Float64Array.from(B);
+    var a = new Float64Array(8), b = new Float64Array(8); dqPalette(A, 1, a); dqPalette(B, 1, b);
+    var sg = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3] < 0 ? -1 : 1, m = [], k;
+    for (k = 0; k < 8; k++) m.push((1 - t) * a[k] + sg * t * b[k]);
+    var n = Math.hypot(m[0], m[1], m[2], m[3]), w = m[0] / n, x = m[1] / n, y = m[2] / n, z = m[3] / n, dw = m[4] / n, dx = m[5] / n, dy = m[6] / n, dz = m[7] / n;
+    return Float64Array.from([1 - 2*(y*y + z*z), 2*(x*y - w*z), 2*(x*z + w*y), 2 * (-dw*x + dx*w - dy*z + dz*y),
+                              2*(x*y + w*z), 1 - 2*(x*x + z*z), 2*(y*z - w*x), 2 * (-dw*y + dx*z + dy*w - dz*x),
+                              2*(x*z - w*y), 2*(y*z + w*x), 1 - 2*(x*x + y*y), 2 * (-dw*z - dx*y + dy*x + dz*w)]);
   }
   function jointR(j, q){
     var R = I3, k;
@@ -14601,6 +14645,12 @@ var NMSKPoseCore = (function(){
       var m = M[i], par = rig.segs[i][1];
       if (par < 0){ m.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]); continue; }
       var pm = M[par], Rp = [pm[0], pm[1], pm[2], pm[4], pm[5], pm[6], pm[8], pm[9], pm[10]], tp = [pm[3], pm[7], pm[11]];
+      var hl = P.hel ? P.hel[i] : null;
+      if (hl){      /* Q402: helper -- part of the way from its base (trunk reference .. parent = scapula, rho) to the humerus, the share by plane */
+        var hs = P.jid[hl.src], hd = mul3(jointR(hs, pose.j[hs.id]), tr3(jointR(hs, hs.dof.map(function(x){ return x.q0; }))));
+        m.set(dqMix(dqMix(M[hl.tref != null ? hl.tref : hs.ref], pm, hl.rho || 0), M[hs.seg], planeShare(hs, hd, hl.f)));
+        continue;
+      }
       var lv = P.lev[i], c, dR, R, t;
       if (lv){
         var reg = rig.regions[lv[0]], L = reg.levels[lv[1]], th = pose.r[reg.id];
@@ -14776,7 +14826,7 @@ var NMSKPoseCore = (function(){
     o.idx = I; o.w = Wb; o.k = 3; o.ready = true; o.blob = null;
   }
 
-  return {decodeSkin:decodeSkin, dqPalette:dqPalette, skinDQ:skinDQ, rotM:rotM, mul3:mul3, tr3:tr3, mv3:mv3, prepare:prepare, jointR:jointR, elevation:elevation, defaultPose:defaultPose, anatomicalPose:anatomicalPose, fk:fk, sameM:sameM, rigid:rigid, skin:skin, clamp:clamp, levelRange:levelRange, levelTotal:levelTotal};
+  return {planeShare:planeShare, dqMix:dqMix, decodeSkin:decodeSkin, dqPalette:dqPalette, skinDQ:skinDQ, rotM:rotM, mul3:mul3, tr3:tr3, mv3:mv3, prepare:prepare, jointR:jointR, elevation:elevation, defaultPose:defaultPose, anatomicalPose:anatomicalPose, fk:fk, sameM:sameM, rigid:rigid, skin:skin, clamp:clamp, levelRange:levelRange, levelTotal:levelTotal};
 })();
 
 /* Q316, owner: "RENDER and other panels should be movable on screen too". Left alone on a narrow screen, where the

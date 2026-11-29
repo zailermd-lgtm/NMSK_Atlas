@@ -630,10 +630,14 @@ def fk(rig, st):
 
     def qof(j):
         return [pose.get(j["id"], {}).get(d["k"], d["q0"]) for d in j["dof"]]
+    hel = {h["seg"]: h for h in rig.get("helpers") or []}
     M = [np.eye(4) for _ in segs]
     for i in range(len(segs)):
         par = segs[i][1]
         if par < 0:
+            continue
+        if i in hel:      # Q402 helper segment (pose.js fk)
+            M[i] = PR.helper_M(rig, hel[i], jid, qof, M, par)
             continue
         if i in lev:
             r, k = lev[i]; c = np.array(r["levels"][k]["c"]); dR = np.eye(3)

@@ -96,7 +96,7 @@ def main(argv=None):
     r0, b0 = PR.load_rig(a.before); r1, b1 = PR.load_rig(a.after)
     S = [dict(idx=i, id=k, v=pg.V[k]) for i, k in enumerate(pg.ids)]
     W0 = PR.decode_all(r0, b0, S); W1 = PR.decode_all(r1, b1, S)
-    nseg = len(r0["segs"])
+    nseg = max(len(r0["segs"]), len(r1["segs"]))      # Q402: a rig with helper segments has more
     import rig_q398 as RQ
     ids = [k for k in pg.skin_ids if np.abs(RQ.dense_of(W0[pg.idx[k]], len(pg.V[k]), nseg) - RQ.dense_of(W1[pg.idx[k]], len(pg.V[k]), nseg)).max() > 1e-6]
     print(f"Q401 skin stretch: {pg.d.name}, {len(ids)} skin pieces re-weighted", flush=True)

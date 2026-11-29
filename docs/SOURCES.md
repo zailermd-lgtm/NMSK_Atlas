@@ -382,3 +382,14 @@ PubMed abstracts were read -- a number is quoted only when the abstract prints i
 
 Not found: a measured skin-strain or skin-displacement map of the axilla in shoulder flexion vs abduction (PubMed "axilla skin
 strain shoulder abduction": no hit); an ala-specific soft-tissue thickness.
+
+## Q402 (2026-11-29) -- the axillary helper segments of the pose rig: sources
+
+| Source | What it says | What it decided in Q402 |
+|---|---|---|
+| Ludewig PM, Phadke V, Braman JP, Hassett DR, Cieminski CJ, LaPrade RF. Motion of the shoulder complex during multiplanar humeral elevation. J Bone Joint Surg Am 2009;91(2):378-89. PMID 19181982, doi:10.2106/JBJS.G.01483 | bone pins in clavicle, scapula and humerus, 12 subjects, flexion / scapular-plane / coronal-plane elevation: the motion of the shoulder complex differs between the planes (largest difference: the glenohumeral plane of elevation, 46 deg between flexion and abduction) | the tissue round the axilla is allowed to move differently in flexion and in abduction: the helper's share depends on the plane of the arm's motion (a fitted display rule; the shares themselves are not taken from this paper) |
+| McClure PW, Michener LA, Sennett BJ, Karduna AR. Direct 3-dimensional measurement of scapular kinematics during dynamic movements in vivo. J Shoulder Elbow Surg 2001;10(3):269-77. PMID 11408911, doi:10.1067/mse.2001.112954 | bone pins in the scapular spine, 8 subjects: the scapula rotates about 3 axes during elevation; glenohumeral : scapulothoracic 1.7 : 1 | the rig's existing scapulohumeral rhythm (sternoclavicular 1/12, acromioclavicular 1/4 of elevation) is kept unchanged; the helper's base may sit part of the way between trunk and scapula because the scapula moves in every elevation plane |
+| Mannan's Regional Dissection and Surface Anatomy (owner's book; knowledge only), PDF p. 131 (axillary fascia), p. 140 (axillary folds) | as used in Q401 | the skin of the axilla / lateral thorax is the part whose binding must differ by plane |
+
+The helper technique itself (a segment driven by a fraction of a joint's rotation) is a display convention of skinned
+characters, not anatomy; no source is claimed for it.

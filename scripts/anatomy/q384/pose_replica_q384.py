@@ -35,10 +35,13 @@ def fk(rig, pose):
     segs = rig['segs']; byseg = {j['seg']: j for j in rig['joints']}; jid = {j['id']: j for j in rig['joints']}
     lev = {L['seg']: (r, k) for r in rig['regions'] for k, L in enumerate(r['levels'])}
     def qof(j): return [pose.get(j['id'], {}).get(d['k'], d['q0']) for d in j['dof']]
+    hel = {h['seg']: h for h in rig.get('helpers') or []}
     M = [np.eye(4) for _ in segs]
     for i in range(len(segs)):
         par = segs[i][1]
         if par < 0: continue
+        if i in hel:
+            M[i] = helper_M(rig, hel[i], jid, qof, M, par); continue
         if i in lev:
             r, k = lev[i]; c = np.array(r['levels'][k]['c']); dR = np.eye(3)
         elif i in byseg:
@@ -57,6 +60,13 @@ def fk(rig, pose):
         A = np.eye(4); A[:3, :3] = dR; A[:3, 3] = c - dR @ c
         M[i] = M[par] @ A
     return M
+
+def helper_M(rig, h, jid, qof, M, par):
+    """Q402: a helper segment's matrix (q241/fk.py helper_M / plane_share)"""
+    import fk as FK241
+    src = jid[h['src']]
+    dR = jointR(src, qof(src)) @ jointR(src, [x['q0'] for x in src['dof']]).T
+    return FK241.helper_M(M[h.get('tref', src['ref'])], M[par], M[src['seg']], h.get('rho', 0.0), FK241.plane_share(src, dR, h['f']))
 
 def load_rig(f):
     src = json.loads(Path(f).read_text(encoding='utf-8'))
