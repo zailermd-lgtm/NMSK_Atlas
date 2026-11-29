@@ -107,6 +107,7 @@ Base · Male — (state, structure) residuals 833 → **499**; ≥ 0.5 mm 596 �
 | trunk | 100 / 1913 / 18.9 | 60 / 899 / 17.1 | 67 → 39 | 1 |
 
 Base · Female — residuals 1150 → **620**; ≥ 0.5 mm 857 → **418**:
+(Table = state before the last fat pass. Final published Base·F, verified on the regenerated page: **634** residuals, ≥ 0.5 mm **422**, undocumented 0; 43 entries are worse than the Q399 page by ≤ 1.2 mm, each listed with its reason in the open list; `Q400_census_viewer_base_female.json` holds the final numbers.)
 
 | state | Q399 page | after Q400 | ≥ 0.5 mm | worse than before |
 |---|---|---|---|---|
