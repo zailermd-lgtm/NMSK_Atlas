@@ -22,10 +22,10 @@
 {
 "state": "rest",
 "id": "soft_unlabelled_thigh_l",
-"n": 1,
+"n": 3,
 "nv": 9443,
 "max_mm": 3.223,
-"p95_mm": 3.223,
+"p95_mm": 3.193,
 "region": "skin vulva cvh",
 "before_q400_same_test": {
 "n": 28,
@@ -63,6 +63,21 @@
 },
 "worse_than_before": false,
 "reason": "Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
+},
+{
+"state": "rest",
+"id": "soft_unlabelled_thigh_r",
+"n": 2,
+"nv": 8535,
+"max_mm": 1.968,
+"p95_mm": 1.875,
+"region": "skin vulva cvh",
+"before_q400_same_test": {
+"n": 31,
+"max_mm": 7.131
+},
+"worse_than_before": false,
+"reason": "Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "rest",
@@ -397,10 +412,10 @@
 {
 "state": "rest",
 "id": "fat_subcut_head",
-"n": 4,
+"n": 5,
 "nv": 1069,
 "max_mm": 0.432,
-"p95_mm": 0.411,
+"p95_mm": 0.432,
 "region": "buccal region r",
 "before_q400_same_test": {
 "n": 7,
@@ -471,18 +486,18 @@
 },
 {
 "state": "rest",
-"id": "supraclavicular_n_l",
-"n": 7,
-"nv": 372,
-"max_mm": 0.371,
-"p95_mm": 0.343,
-"region": "lateral region of neck l",
+"id": "fat_subcut_thigh_l",
+"n": 1,
+"nv": 11067,
+"max_mm": 0.36,
+"p95_mm": 0.36,
+"region": "skin vulva cvh",
 "before_q400_same_test": {
-"n": 7,
-"max_mm": 0.371
+"n": 57,
+"max_mm": 11.442
 },
 "worse_than_before": false,
-"reason": "residual < 0.5 mm; candidates passed their guards (gclamp_0.15o) but none was better over the eight states without making a state worse; 4 candidates failed their guards (e.g. gclamp_0.08o: volume change 2.50 %)"
+"reason": "residual < 0.5 mm; Q400 kept candidate 'compress_1t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "rest",
@@ -546,6 +561,21 @@
 },
 {
 "state": "rest",
+"id": "supraclavicular_n_l",
+"n": 6,
+"nv": 372,
+"max_mm": 0.277,
+"p95_mm": 0.266,
+"region": "lateral region of neck l",
+"before_q400_same_test": {
+"n": 7,
+"max_mm": 0.371
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; candidates passed their guards (gclamp_0.15o) but none was better over the eight states without making a state worse; 4 candidates failed their guards (e.g. gclamp_0.08o: volume change 2.50 %)"
+},
+{
+"state": "rest",
 "id": "fat_subcut_hand_r",
 "n": 2,
 "nv": 910,
@@ -588,6 +618,21 @@
 },
 "worse_than_before": false,
 "reason": "residual < 0.5 mm; Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
+},
+{
+"state": "rest",
+"id": "fat_subcut_thigh_r",
+"n": 1,
+"nv": 11308,
+"max_mm": 0.131,
+"p95_mm": 0.131,
+"region": "gluteal region r",
+"before_q400_same_test": {
+"n": 81,
+"max_mm": 12.257
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "rest",
@@ -667,10 +712,10 @@
 {
 "state": "sh_abd",
 "id": "latissimus_dorsi_r",
-"n": 31,
+"n": 28,
 "nv": 1806,
 "max_mm": 32.16,
-"p95_mm": 17.911,
+"p95_mm": 15.335,
 "region": "lateral region of thorax r",
 "before_q400_same_test": {
 "n": 31,
@@ -682,10 +727,10 @@
 {
 "state": "sh_abd",
 "id": "latissimus_dorsi_l",
-"n": 29,
+"n": 28,
 "nv": 1806,
 "max_mm": 30.78,
-"p95_mm": 28.456,
+"p95_mm": 28.546,
 "region": "lateral region of thorax l",
 "before_q400_same_test": {
 "n": 31,
@@ -697,16 +742,16 @@
 {
 "state": "sh_abd",
 "id": "fat_subcut_thorax",
-"n": 330,
+"n": 331,
 "nv": 8277,
 "max_mm": 30.524,
-"p95_mm": 5.039,
+"p95_mm": 5.031,
 "region": "anterior region of arm r",
 "before_q400_same_test": {
 "n": 330,
 "max_mm": 30.524
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "outside at rest too (see the rest entry); candidates passed their guards (compress_2t) but none was better over the eight states without making a state worse"
 },
 {
@@ -727,16 +772,16 @@
 {
 "state": "sh_abd",
 "id": "teres_major_l",
-"n": 82,
+"n": 83,
 "nv": 577,
 "max_mm": 28.965,
-"p95_mm": 11.862,
+"p95_mm": 11.849,
 "region": "lateral region of thorax l",
 "before_q400_same_test": {
 "n": 82,
 "max_mm": 28.965
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; skin-follow weights refused: 3-10: 0 states worse; 6-20: 0 states worse, shoulder_l: kink +48 deg (was +41); 10-30: 1 states worse, shoulder_l: kink +103 deg (was +41)"
 },
 {
@@ -877,10 +922,10 @@
 {
 "state": "sh_abd",
 "id": "thoracodorsal_n_r",
-"n": 56,
+"n": 55,
 "nv": 618,
 "max_mm": 5.729,
-"p95_mm": 5.469,
+"p95_mm": 5.478,
 "region": "lateral region of thorax r",
 "before_q400_same_test": {
 "n": 56,
@@ -997,10 +1042,10 @@
 {
 "state": "sh_abd",
 "id": "soft_unlabelled_thigh_l",
-"n": 1,
+"n": 3,
 "nv": 9443,
 "max_mm": 3.223,
-"p95_mm": 3.223,
+"p95_mm": 3.193,
 "region": "skin vulva cvh",
 "before_q400_same_test": {
 "n": 28,
@@ -1012,17 +1057,17 @@
 {
 "state": "sh_abd",
 "id": "soft_unlabelled_thigh_r",
-"n": 1,
+"n": 3,
 "nv": 8535,
 "max_mm": 3.179,
-"p95_mm": 3.179,
+"p95_mm": 3.058,
 "region": "skin perineum rule q358",
 "before_q400_same_test": {
 "n": 32,
 "max_mm": 7.131
 },
 "worse_than_before": false,
-"reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
+"reason": "outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "sh_abd",
@@ -1132,16 +1177,16 @@
 {
 "state": "sh_abd",
 "id": "lateral_pectoral_n_l",
-"n": 16,
+"n": 17,
 "nv": 621,
 "max_mm": 2.135,
-"p95_mm": 2.069,
+"p95_mm": 2.064,
 "region": "deltopectoral triangle l",
 "before_q400_same_test": {
 "n": 16,
 "max_mm": 2.135
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
 },
 {
@@ -1252,10 +1297,10 @@
 {
 "state": "sh_abd",
 "id": "fat_subcut_pelvis",
-"n": 59,
+"n": 60,
 "nv": 15671,
 "max_mm": 1.703,
-"p95_mm": 1.16,
+"p95_mm": 1.149,
 "region": "gluteal region r",
 "before_q400_same_test": {
 "n": 66,
@@ -1447,10 +1492,10 @@
 {
 "state": "sh_abd",
 "id": "soft_unlabelled_neck",
-"n": 3,
+"n": 2,
 "nv": 8212,
 "max_mm": 0.888,
-"p95_mm": 0.868,
+"p95_mm": 0.878,
 "region": "posterior region of neck l",
 "before_q400_same_test": {
 "n": 48,
@@ -1672,10 +1717,10 @@
 {
 "state": "sh_abd",
 "id": "fat_subcut_head",
-"n": 4,
+"n": 5,
 "nv": 1069,
 "max_mm": 0.432,
-"p95_mm": 0.411,
+"p95_mm": 0.432,
 "region": "buccal region r",
 "before_q400_same_test": {
 "n": 7,
@@ -1743,6 +1788,21 @@
 },
 "worse_than_before": false,
 "reason": "residual < 0.5 mm; pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
+},
+{
+"state": "sh_abd",
+"id": "fat_subcut_thigh_l",
+"n": 1,
+"nv": 11067,
+"max_mm": 0.36,
+"p95_mm": 0.36,
+"region": "skin vulva cvh",
+"before_q400_same_test": {
+"n": 57,
+"max_mm": 11.442
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_1t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "sh_abd",
@@ -1863,6 +1923,21 @@
 },
 "worse_than_before": false,
 "reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
+},
+{
+"state": "sh_abd",
+"id": "fat_subcut_thigh_r",
+"n": 1,
+"nv": 11308,
+"max_mm": 0.131,
+"p95_mm": 0.131,
+"region": "gluteal region r",
+"before_q400_same_test": {
+"n": 81,
+"max_mm": 12.257
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "sh_abd",
@@ -2002,10 +2077,10 @@
 {
 "state": "sh_flex",
 "id": "teres_major_r",
-"n": 206,
+"n": 207,
 "nv": 577,
 "max_mm": 28.802,
-"p95_mm": 23.728,
+"p95_mm": 23.721,
 "region": "lateral region of thorax r",
 "before_q400_same_test": {
 "n": 216,
@@ -2032,10 +2107,10 @@
 {
 "state": "sh_flex",
 "id": "zan_brachial_artery_l",
-"n": 64,
+"n": 63,
 "nv": 386,
 "max_mm": 23.684,
-"p95_mm": 21.032,
+"p95_mm": 21.035,
 "region": "anterior region of arm l",
 "before_q400_same_test": {
 "n": 64,
@@ -2062,31 +2137,31 @@
 {
 "state": "sh_flex",
 "id": "zan_basilic_vein_r",
-"n": 39,
+"n": 40,
 "nv": 383,
 "max_mm": 22.361,
-"p95_mm": 21.981,
+"p95_mm": 21.969,
 "region": "anterior region of arm r",
 "before_q400_same_test": {
 "n": 39,
 "max_mm": 22.361
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; measured by the browser pose verifier (q384 part B list): its weights are not changed"
 },
 {
 "state": "sh_flex",
 "id": "fat_subcut_thorax",
-"n": 536,
+"n": 548,
 "nv": 8277,
 "max_mm": 22.094,
-"p95_mm": 10.325,
+"p95_mm": 10.231,
 "region": "posterior region of arm r",
 "before_q400_same_test": {
 "n": 536,
 "max_mm": 22.094
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "outside at rest too (see the rest entry); candidates passed their guards (compress_2t) but none was better over the eight states without making a state worse"
 },
 {
@@ -2137,7 +2212,7 @@
 {
 "state": "sh_flex",
 "id": "fat_subcut_upper_arm_l",
-"n": 365,
+"n": 364,
 "nv": 2522,
 "max_mm": 20.361,
 "p95_mm": 13.801,
@@ -2302,10 +2377,10 @@
 {
 "state": "sh_flex",
 "id": "latissimus_dorsi_l",
-"n": 106,
+"n": 110,
 "nv": 1806,
 "max_mm": 13.929,
-"p95_mm": 10.966,
+"p95_mm": 10.886,
 "region": "deltoid region l",
 "before_q400_same_test": {
 "n": 110,
@@ -2317,10 +2392,10 @@
 {
 "state": "sh_flex",
 "id": "zan_sternocostal_head_of_pectoralis_major_muscle_l",
-"n": 88,
+"n": 89,
 "nv": 1611,
 "max_mm": 13.891,
-"p95_mm": 13.573,
+"p95_mm": 13.566,
 "region": "deltoid region l",
 "before_q400_same_test": {
 "n": 90,
@@ -2347,16 +2422,16 @@
 {
 "state": "sh_flex",
 "id": "zan_sternocostal_head_of_pectoralis_major_muscle_r",
-"n": 93,
+"n": 94,
 "nv": 1611,
 "max_mm": 13.164,
-"p95_mm": 10.2,
+"p95_mm": 10.174,
 "region": "deltoid region r",
 "before_q400_same_test": {
 "n": 93,
 "max_mm": 13.164
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; skin-follow weights refused: 3-10: 3 states worse, arm_r: kink +41 deg (was +19); 6-20: 3 states worse, arm_r: kink +66 deg (was +19); 10-30: 3 states worse, arm_r: kink +78 deg (was +19)"
 },
 {
@@ -2377,25 +2452,25 @@
 {
 "state": "sh_flex",
 "id": "fat_deep_thorax",
-"n": 184,
+"n": 185,
 "nv": 13167,
 "max_mm": 12.244,
-"p95_mm": 8.618,
+"p95_mm": 8.59,
 "region": "deltoid region l",
 "before_q400_same_test": {
 "n": 184,
 "max_mm": 12.244
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "outside at rest too (see the rest entry); candidates passed their guards (compress_2t) but none was better over the eight states without making a state worse"
 },
 {
 "state": "sh_flex",
 "id": "soft_unlabelled_upper_arm_r",
-"n": 59,
+"n": 62,
 "nv": 2692,
 "max_mm": 12.015,
-"p95_mm": 10.86,
+"p95_mm": 11.168,
 "region": "deltoid region r",
 "before_q400_same_test": {
 "n": 93,
@@ -2407,10 +2482,10 @@
 {
 "state": "sh_flex",
 "id": "zan_brachial_fascia_l",
-"n": 69,
+"n": 70,
 "nv": 1575,
 "max_mm": 11.899,
-"p95_mm": 10.027,
+"p95_mm": 10.023,
 "region": "deltoid region l",
 "before_q400_same_test": {
 "n": 68,
@@ -2452,16 +2527,16 @@
 {
 "state": "sh_flex",
 "id": "fat_subcut_neck",
-"n": 184,
+"n": 207,
 "nv": 6406,
-"max_mm": 10.456,
-"p95_mm": 8.6,
+"max_mm": 11.224,
+"p95_mm": 8.978,
 "region": "scapular region l",
 "before_q400_same_test": {
 "n": 186,
 "max_mm": 10.456
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
 },
 {
@@ -2602,17 +2677,32 @@
 {
 "state": "sh_flex",
 "id": "zan_deltoid_fascia_l",
-"n": 93,
+"n": 113,
 "nv": 1848,
 "max_mm": 8.952,
-"p95_mm": 8.143,
+"p95_mm": 8.327,
 "region": "deltoid region l",
 "before_q400_same_test": {
 "n": 93,
 "max_mm": 8.952
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; skin-follow weights refused: 3-10: 0 states worse; 6-20: 1 states worse; 10-30: 1 states worse"
+},
+{
+"state": "sh_flex",
+"id": "deltoid_fascia_r",
+"n": 50,
+"nv": 784,
+"max_mm": 8.887,
+"p95_mm": 7.741,
+"region": "deltoid region r",
+"before_q400_same_test": {
+"n": 43,
+"max_mm": 7.657
+},
+"worse_than_before": true,
+"reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
 },
 {
 "state": "sh_flex",
@@ -2677,16 +2767,16 @@
 {
 "state": "sh_flex",
 "id": "zan_abdominal_part_of_pectoralis_major_muscle_r",
-"n": 42,
+"n": 44,
 "nv": 756,
 "max_mm": 7.172,
-"p95_mm": 6.739,
+"p95_mm": 6.697,
 "region": "deltoid region r",
 "before_q400_same_test": {
 "n": 42,
 "max_mm": 7.172
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; skin-follow weights refused: 3-10: 0 states worse; 6-20: 2 states worse, arm_r: kink +160 deg (was +28); 10-30: 3 states worse, arm_r: kink +165 deg (was +28)"
 },
 {
@@ -2706,32 +2796,17 @@
 },
 {
 "state": "sh_flex",
-"id": "deltoid_fascia_r",
-"n": 43,
-"nv": 784,
-"max_mm": 6.962,
-"p95_mm": 6.834,
-"region": "deltoid region r",
-"before_q400_same_test": {
-"n": 43,
-"max_mm": 7.657
-},
-"worse_than_before": false,
-"reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
-},
-{
-"state": "sh_flex",
 "id": "zan_abdominal_part_of_pectoralis_major_muscle_l",
-"n": 30,
+"n": 32,
 "nv": 756,
 "max_mm": 6.673,
-"p95_mm": 6.427,
+"p95_mm": 6.42,
 "region": "deltoid region l",
 "before_q400_same_test": {
 "n": 30,
 "max_mm": 6.673
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; skin-follow weights refused: 3-10: 0 states worse; 6-20: 1 states worse, shoulder_l: kink +117 deg (was +28); 10-30: 1 states worse, shoulder_l: kink +154 deg (was +28)"
 },
 {
@@ -2857,25 +2932,25 @@
 {
 "state": "sh_flex",
 "id": "zan_medial_head_of_triceps_brachii_l",
-"n": 23,
+"n": 24,
 "nv": 1345,
 "max_mm": 5.173,
-"p95_mm": 4.925,
+"p95_mm": 4.915,
 "region": "deltoid region l",
 "before_q400_same_test": {
 "n": 23,
 "max_mm": 5.173
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; skin-follow weights refused: 3-10: 2 states worse, shoulder_l: kink +138 deg (was +7); 6-20: 2 states worse, shoulder_l: kink +149 deg (was +7); 10-30: 1 states worse, shoulder_l: kink +150 deg (was +7)"
 },
 {
 "state": "sh_flex",
 "id": "soft_unlabelled_neck",
-"n": 54,
+"n": 53,
 "nv": 8212,
 "max_mm": 5.134,
-"p95_mm": 4.779,
+"p95_mm": 4.786,
 "region": "deltoid region r",
 "before_q400_same_test": {
 "n": 78,
@@ -2962,10 +3037,10 @@
 {
 "state": "sh_flex",
 "id": "soft_unlabelled_thigh_l",
-"n": 1,
+"n": 3,
 "nv": 9443,
 "max_mm": 3.223,
-"p95_mm": 3.223,
+"p95_mm": 3.193,
 "region": "skin vulva cvh",
 "before_q400_same_test": {
 "n": 28,
@@ -2977,17 +3052,17 @@
 {
 "state": "sh_flex",
 "id": "soft_unlabelled_thigh_r",
-"n": 1,
+"n": 3,
 "nv": 8535,
 "max_mm": 3.179,
-"p95_mm": 3.179,
+"p95_mm": 3.058,
 "region": "skin perineum rule q358",
 "before_q400_same_test": {
 "n": 32,
 "max_mm": 7.131
 },
 "worse_than_before": false,
-"reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
+"reason": "outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "sh_flex",
@@ -3142,10 +3217,10 @@
 {
 "state": "sh_flex",
 "id": "fat_subcut_pelvis",
-"n": 59,
+"n": 60,
 "nv": 15671,
 "max_mm": 1.703,
-"p95_mm": 1.16,
+"p95_mm": 1.149,
 "region": "gluteal region r",
 "before_q400_same_test": {
 "n": 66,
@@ -3427,10 +3502,10 @@
 {
 "state": "sh_flex",
 "id": "fat_subcut_head",
-"n": 4,
+"n": 5,
 "nv": 1069,
 "max_mm": 0.432,
-"p95_mm": 0.411,
+"p95_mm": 0.432,
 "region": "buccal region r",
 "before_q400_same_test": {
 "n": 7,
@@ -3513,6 +3588,21 @@
 },
 "worse_than_before": false,
 "reason": "residual < 0.5 mm; pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
+},
+{
+"state": "sh_flex",
+"id": "fat_subcut_thigh_l",
+"n": 1,
+"nv": 11067,
+"max_mm": 0.36,
+"p95_mm": 0.36,
+"region": "skin vulva cvh",
+"before_q400_same_test": {
+"n": 57,
+"max_mm": 11.442
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_1t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "sh_flex",
@@ -3651,6 +3741,21 @@
 },
 {
 "state": "sh_flex",
+"id": "fat_subcut_thigh_r",
+"n": 1,
+"nv": 11308,
+"max_mm": 0.131,
+"p95_mm": 0.131,
+"region": "gluteal region r",
+"before_q400_same_test": {
+"n": 81,
+"max_mm": 12.257
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
+},
+{
+"state": "sh_flex",
 "id": "fat_subcut_foot_l",
 "n": 1,
 "nv": 1870,
@@ -3757,16 +3862,16 @@
 {
 "state": "arm_elbow",
 "id": "latissimus_dorsi_r",
-"n": 16,
+"n": 18,
 "nv": 1806,
 "max_mm": 27.058,
-"p95_mm": 24.733,
+"p95_mm": 24.423,
 "region": "lateral region of thorax r",
 "before_q400_same_test": {
 "n": 16,
 "max_mm": 27.058
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; skin-follow weights refused: 3-10: 1 states worse; 6-20: 1 states worse, arm_r: kink +35 deg (was +29); 10-30: 0 states worse, arm_r: kink +37 deg (was +29)"
 },
 {
@@ -3787,16 +3892,16 @@
 {
 "state": "arm_elbow",
 "id": "teres_major_r",
-"n": 16,
+"n": 17,
 "nv": 577,
 "max_mm": 14.873,
-"p95_mm": 14.582,
+"p95_mm": 14.563,
 "region": "posterior region of arm r",
 "before_q400_same_test": {
 "n": 16,
 "max_mm": 14.873
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
 },
 {
@@ -3832,16 +3937,16 @@
 {
 "state": "arm_elbow",
 "id": "biceps_brachii_r",
-"n": 237,
+"n": 238,
 "nv": 1799,
 "max_mm": 10.864,
-"p95_mm": 9.033,
+"p95_mm": 9.026,
 "region": "anterior region of arm r",
 "before_q400_same_test": {
 "n": 237,
 "max_mm": 10.864
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; measured by the browser pose verifier (q384 part B list): its weights are not changed"
 },
 {
@@ -3937,10 +4042,10 @@
 {
 "state": "arm_elbow",
 "id": "soft_unlabelled_thigh_l",
-"n": 1,
+"n": 3,
 "nv": 9443,
 "max_mm": 3.223,
-"p95_mm": 3.223,
+"p95_mm": 3.193,
 "region": "skin vulva cvh",
 "before_q400_same_test": {
 "n": 28,
@@ -4113,6 +4218,21 @@
 },
 "worse_than_before": false,
 "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
+},
+{
+"state": "arm_elbow",
+"id": "soft_unlabelled_thigh_r",
+"n": 2,
+"nv": 8535,
+"max_mm": 1.968,
+"p95_mm": 1.875,
+"region": "skin vulva cvh",
+"before_q400_same_test": {
+"n": 31,
+"max_mm": 7.131
+},
+"worse_than_before": false,
+"reason": "outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "arm_elbow",
@@ -4717,10 +4837,10 @@
 {
 "state": "arm_elbow",
 "id": "fat_subcut_head",
-"n": 4,
+"n": 5,
 "nv": 1069,
 "max_mm": 0.432,
-"p95_mm": 0.411,
+"p95_mm": 0.432,
 "region": "buccal region r",
 "before_q400_same_test": {
 "n": 7,
@@ -4791,6 +4911,21 @@
 },
 {
 "state": "arm_elbow",
+"id": "fat_subcut_thigh_l",
+"n": 1,
+"nv": 11067,
+"max_mm": 0.36,
+"p95_mm": 0.36,
+"region": "skin vulva cvh",
+"before_q400_same_test": {
+"n": 57,
+"max_mm": 11.442
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_1t' (best over the eight states); what is left could not be cleared by any candidate"
+},
+{
+"state": "arm_elbow",
 "id": "fat_deep_pelvis",
 "n": 2,
 "nv": 37474,
@@ -4818,21 +4953,6 @@
 },
 "worse_than_before": false,
 "reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
-},
-{
-"state": "arm_elbow",
-"id": "zan_facial_vein_r",
-"n": 1,
-"nv": 385,
-"max_mm": 0.325,
-"p95_mm": 0.325,
-"region": "submandibular triangle r",
-"before_q400_same_test": {
-"n": 1,
-"max_mm": 0.141
-},
-"worse_than_before": true,
-"reason": "residual < 0.5 mm; pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
 },
 {
 "state": "arm_elbow",
@@ -5016,6 +5136,21 @@
 },
 {
 "state": "arm_elbow",
+"id": "fat_subcut_thigh_r",
+"n": 1,
+"nv": 11308,
+"max_mm": 0.131,
+"p95_mm": 0.131,
+"region": "gluteal region r",
+"before_q400_same_test": {
+"n": 81,
+"max_mm": 12.257
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
+},
+{
+"state": "arm_elbow",
 "id": "zan_palmaris_longus_muscle_r",
 "n": 1,
 "nv": 1790,
@@ -5058,21 +5193,6 @@
 },
 "worse_than_before": false,
 "reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
-},
-{
-"state": "arm_elbow",
-"id": "soft_unlabelled_neck",
-"n": 1,
-"nv": 8212,
-"max_mm": 0.058,
-"p95_mm": 0.058,
-"region": "infraclavicular fossa r",
-"before_q400_same_test": {
-"n": 16,
-"max_mm": 0.975
-},
-"worse_than_before": false,
-"reason": "residual < 0.5 mm; pose only; re-weighted in Q400 (skin-follow), residual left"
 },
 {
 "state": "arm_elbow",
@@ -5182,40 +5302,40 @@
 {
 "state": "hipknee",
 "id": "biceps_femoris_l",
-"n": 66,
+"n": 69,
 "nv": 1803,
 "max_mm": 8.899,
-"p95_mm": 8.437,
+"p95_mm": 8.435,
 "region": "posterior region of thigh l",
 "before_q400_same_test": {
 "n": 66,
 "max_mm": 8.899
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; skin-follow weights refused: 3-10: 0 states worse, hipknee_l: kink +40 deg (was +32); 6-20: 0 states worse, hipknee_l: kink +46 deg (was +32); 10-30: 0 states worse, hipknee_l: kink +47 deg (was +32)"
 },
 {
 "state": "hipknee",
 "id": "biceps_femoris_r",
-"n": 66,
+"n": 69,
 "nv": 1803,
 "max_mm": 8.694,
-"p95_mm": 8.078,
+"p95_mm": 8.041,
 "region": "posterior region of thigh r",
 "before_q400_same_test": {
 "n": 66,
 "max_mm": 8.694
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; skin-follow weights refused: 3-10: 0 states worse, hipknee_r: kink +37 deg (was +32); 6-20: 0 states worse, hipknee_r: kink +44 deg (was +32); 10-30: 0 states worse, hipknee_r: kink +45 deg (was +32)"
 },
 {
 "state": "hipknee",
 "id": "soft_unlabelled_thigh_l",
-"n": 24,
+"n": 26,
 "nv": 9443,
 "max_mm": 6.754,
-"p95_mm": 6.593,
+"p95_mm": 6.583,
 "region": "skin vulva cvh",
 "before_q400_same_test": {
 "n": 42,
@@ -5242,17 +5362,17 @@
 {
 "state": "hipknee",
 "id": "fat_subcut_thigh_r",
-"n": 67,
+"n": 47,
 "nv": 11308,
 "max_mm": 6.616,
-"p95_mm": 4.278,
+"p95_mm": 4.387,
 "region": "skin perineum rule q358",
 "before_q400_same_test": {
 "n": 224,
 "max_mm": 5.446
 },
 "worse_than_before": true,
-"reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
+"reason": "outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "hipknee",
@@ -5287,17 +5407,17 @@
 {
 "state": "hipknee",
 "id": "fat_subcut_thigh_l",
-"n": 51,
+"n": 41,
 "nv": 11067,
 "max_mm": 5.604,
-"p95_mm": 3.385,
+"p95_mm": 3.662,
 "region": "gluteal region l",
 "before_q400_same_test": {
 "n": 187,
 "max_mm": 6.209
 },
 "worse_than_before": false,
-"reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
+"reason": "outside at rest too (see the rest entry); Q400 kept candidate 'compress_1t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "hipknee",
@@ -5362,10 +5482,10 @@
 {
 "state": "hipknee",
 "id": "gracilis_r",
-"n": 17,
+"n": 18,
 "nv": 1800,
 "max_mm": 4.293,
-"p95_mm": 4.16,
+"p95_mm": 4.152,
 "region": "anterior region of thigh r",
 "before_q400_same_test": {
 "n": 288,
@@ -5377,10 +5497,10 @@
 {
 "state": "hipknee",
 "id": "fat_subcut_pelvis",
-"n": 359,
+"n": 358,
 "nv": 15671,
 "max_mm": 3.927,
-"p95_mm": 2.151,
+"p95_mm": 2.198,
 "region": "skin perineum rule q358",
 "before_q400_same_test": {
 "n": 563,
@@ -5392,32 +5512,17 @@
 {
 "state": "hipknee",
 "id": "soft_unlabelled_thigh_r",
-"n": 5,
+"n": 6,
 "nv": 8535,
 "max_mm": 3.906,
-"p95_mm": 3.289,
+"p95_mm": 3.135,
 "region": "skin vulva cvh",
 "before_q400_same_test": {
 "n": 27,
 "max_mm": 5.164
 },
 "worse_than_before": false,
-"reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
-},
-{
-"state": "hipknee",
-"id": "soft_unlabelled_pelvis",
-"n": 37,
-"nv": 20767,
-"max_mm": 3.883,
-"p95_mm": 2.378,
-"region": "gluteal region l",
-"before_q400_same_test": {
-"n": 35,
-"max_mm": 3.883
-},
-"worse_than_before": true,
-"reason": "outside at rest too (see the rest entry); Q400 kept candidate 'digit_0.4' (best over the eight states); what is left could not be cleared by any candidate"
+"reason": "outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "hipknee",
@@ -5583,6 +5688,21 @@
 },
 "worse_than_before": false,
 "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
+},
+{
+"state": "hipknee",
+"id": "soft_unlabelled_pelvis",
+"n": 27,
+"nv": 20767,
+"max_mm": 2.262,
+"p95_mm": 1.857,
+"region": "anterior region of thigh r",
+"before_q400_same_test": {
+"n": 35,
+"max_mm": 3.883
+},
+"worse_than_before": false,
+"reason": "outside at rest too (see the rest entry); Q400 kept candidate 'digit_0.4' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "hipknee",
@@ -5793,21 +5913,6 @@
 },
 "worse_than_before": false,
 "reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
-},
-{
-"state": "hipknee",
-"id": "fat_deep_pelvis",
-"n": 3,
-"nv": 37474,
-"max_mm": 1.033,
-"p95_mm": 0.964,
-"region": "anal region r",
-"before_q400_same_test": {
-"n": 2,
-"max_mm": 1.21
-},
-"worse_than_before": true,
-"reason": "outside at rest too (see the rest entry); Q400 kept candidate 'compress_0.5o' (best over the eight states); what is left could not be cleared by any candidate; 2 candidates failed their guards (e.g. compress_1t: flipped 2.02 % of moved faces (2))"
 },
 {
 "state": "hipknee",
@@ -6156,18 +6261,18 @@
 },
 {
 "state": "hipknee",
-"id": "supraclavicular_n_l",
-"n": 7,
-"nv": 372,
-"max_mm": 0.371,
-"p95_mm": 0.343,
-"region": "lateral region of neck l",
+"id": "fat_deep_pelvis",
+"n": 2,
+"nv": 37474,
+"max_mm": 0.349,
+"p95_mm": 0.349,
+"region": "plantar surfaces of digits of foot r",
 "before_q400_same_test": {
-"n": 7,
-"max_mm": 0.371
+"n": 2,
+"max_mm": 1.21
 },
 "worse_than_before": false,
-"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); candidates passed their guards (gclamp_0.15o) but none was better over the eight states without making a state worse; 4 candidates failed their guards (e.g. gclamp_0.08o: volume change 2.50 %)"
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_0.5o' (best over the eight states); what is left could not be cleared by any candidate; 2 candidates failed their guards (e.g. compress_1t: flipped 2.02 % of moved faces (2)); digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
 },
 {
 "state": "hipknee",
@@ -6198,6 +6303,21 @@
 },
 "worse_than_before": false,
 "reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
+},
+{
+"state": "hipknee",
+"id": "supraclavicular_n_l",
+"n": 6,
+"nv": 372,
+"max_mm": 0.277,
+"p95_mm": 0.266,
+"region": "lateral region of neck l",
+"before_q400_same_test": {
+"n": 7,
+"max_mm": 0.371
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); candidates passed their guards (gclamp_0.15o) but none was better over the eight states without making a state worse; 4 candidates failed their guards (e.g. gclamp_0.08o: volume change 2.50 %)"
 },
 {
 "state": "hipknee",
@@ -6412,10 +6532,10 @@
 {
 "state": "neck_flex_rot",
 "id": "soft_unlabelled_thigh_l",
-"n": 1,
+"n": 3,
 "nv": 9443,
 "max_mm": 3.223,
-"p95_mm": 3.223,
+"p95_mm": 3.193,
 "region": "skin vulva cvh",
 "before_q400_same_test": {
 "n": 28,
@@ -6427,16 +6547,16 @@
 {
 "state": "neck_flex_rot",
 "id": "platysma_l",
-"n": 53,
+"n": 55,
 "nv": 1802,
 "max_mm": 3.046,
-"p95_mm": 2.843,
+"p95_mm": 2.832,
 "region": "submental triangle r",
 "before_q400_same_test": {
 "n": 53,
 "max_mm": 3.046
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
 },
 {
@@ -6516,6 +6636,21 @@
 },
 {
 "state": "neck_flex_rot",
+"id": "soft_unlabelled_thigh_r",
+"n": 2,
+"nv": 8535,
+"max_mm": 1.968,
+"p95_mm": 1.875,
+"region": "skin vulva cvh",
+"before_q400_same_test": {
+"n": 31,
+"max_mm": 7.131
+},
+"worse_than_before": false,
+"reason": "outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
+},
+{
+"state": "neck_flex_rot",
 "id": "platysma_r",
 "n": 17,
 "nv": 1802,
@@ -6562,16 +6697,16 @@
 {
 "state": "neck_flex_rot",
 "id": "digastric_l",
-"n": 9,
+"n": 11,
 "nv": 836,
 "max_mm": 1.71,
-"p95_mm": 1.598,
+"p95_mm": 1.569,
 "region": "muscular triangle r",
 "before_q400_same_test": {
 "n": 9,
 "max_mm": 1.71
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
 },
 {
@@ -6802,16 +6937,16 @@
 {
 "state": "neck_flex_rot",
 "id": "zan_superficial_investing_cervical_fascia_l",
-"n": 11,
+"n": 12,
 "nv": 1770,
-"max_mm": 0.883,
-"p95_mm": 0.802,
+"max_mm": 0.96,
+"p95_mm": 0.917,
 "region": "submental triangle r",
 "before_q400_same_test": {
 "n": 11,
 "max_mm": 0.883
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
 },
 {
@@ -6847,16 +6982,16 @@
 {
 "state": "neck_flex_rot",
 "id": "zan_submental_artery_l",
-"n": 28,
+"n": 30,
 "nv": 395,
 "max_mm": 0.79,
-"p95_mm": 0.754,
+"p95_mm": 0.747,
 "region": "submental triangle r",
 "before_q400_same_test": {
 "n": 28,
 "max_mm": 0.79
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
 },
 {
@@ -6978,6 +7113,21 @@
 },
 "worse_than_before": false,
 "reason": "outside at rest too (see the rest entry); Q400 kept candidate 'compress_1o' (best over the eight states); what is left could not be cleared by any candidate; 1 candidates failed their guards (e.g. gclamp_0.15t: flipped 0.95 % of moved faces (4)); digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
+},
+{
+"state": "neck_flex_rot",
+"id": "zan_submental_vein_l",
+"n": 17,
+"nv": 384,
+"max_mm": 0.507,
+"p95_mm": 0.454,
+"region": "muscular triangle r",
+"before_q400_same_test": {
+"n": 11,
+"max_mm": 0.376
+},
+"worse_than_before": true,
+"reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
 },
 {
 "state": "neck_flex_rot",
@@ -7131,18 +7281,18 @@
 },
 {
 "state": "neck_flex_rot",
-"id": "zan_submental_vein_l",
-"n": 11,
-"nv": 384,
-"max_mm": 0.376,
-"p95_mm": 0.369,
-"region": "submental triangle r",
+"id": "fat_subcut_thigh_l",
+"n": 2,
+"nv": 11067,
+"max_mm": 0.36,
+"p95_mm": 0.354,
+"region": "skin vulva cvh",
 "before_q400_same_test": {
-"n": 11,
-"max_mm": 0.376
+"n": 58,
+"max_mm": 11.442
 },
 "worse_than_before": false,
-"reason": "residual < 0.5 mm; pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_1t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "neck_flex_rot",
@@ -7251,21 +7401,6 @@
 },
 {
 "state": "neck_flex_rot",
-"id": "fat_subcut_thigh_l",
-"n": 1,
-"nv": 11067,
-"max_mm": 0.245,
-"p95_mm": 0.245,
-"region": "anterior region of thigh l",
-"before_q400_same_test": {
-"n": 58,
-"max_mm": 11.442
-},
-"worse_than_before": false,
-"reason": "residual < 0.5 mm; pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
-},
-{
-"state": "neck_flex_rot",
 "id": "fat_deep_foot_l",
 "n": 1,
 "nv": 874,
@@ -7293,6 +7428,21 @@
 },
 "worse_than_before": false,
 "reason": "residual < 0.5 mm; pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
+},
+{
+"state": "neck_flex_rot",
+"id": "fat_subcut_thigh_r",
+"n": 1,
+"nv": 11308,
+"max_mm": 0.131,
+"p95_mm": 0.131,
+"region": "gluteal region r",
+"before_q400_same_test": {
+"n": 79,
+"max_mm": 12.257
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "neck_flex_rot",
@@ -7477,10 +7627,10 @@
 {
 "state": "neck_ext_lat",
 "id": "soft_unlabelled_thigh_l",
-"n": 1,
+"n": 3,
 "nv": 9443,
 "max_mm": 3.223,
-"p95_mm": 3.223,
+"p95_mm": 3.193,
 "region": "skin vulva cvh",
 "before_q400_same_test": {
 "n": 28,
@@ -7533,6 +7683,21 @@
 },
 "worse_than_before": true,
 "reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
+},
+{
+"state": "neck_ext_lat",
+"id": "soft_unlabelled_thigh_r",
+"n": 2,
+"nv": 8535,
+"max_mm": 1.968,
+"p95_mm": 1.875,
+"region": "skin vulva cvh",
+"before_q400_same_test": {
+"n": 30,
+"max_mm": 7.131
+},
+"worse_than_before": false,
+"reason": "outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "neck_ext_lat",
@@ -8016,6 +8181,21 @@
 },
 {
 "state": "neck_ext_lat",
+"id": "fat_subcut_thigh_l",
+"n": 1,
+"nv": 11067,
+"max_mm": 0.36,
+"p95_mm": 0.36,
+"region": "skin vulva cvh",
+"before_q400_same_test": {
+"n": 57,
+"max_mm": 11.442
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_1t' (best over the eight states); what is left could not be cleared by any candidate"
+},
+{
+"state": "neck_ext_lat",
 "id": "fat_deep_pelvis",
 "n": 2,
 "nv": 37474,
@@ -8166,6 +8346,21 @@
 },
 {
 "state": "neck_ext_lat",
+"id": "fat_subcut_thigh_r",
+"n": 1,
+"nv": 11308,
+"max_mm": 0.131,
+"p95_mm": 0.131,
+"region": "gluteal region r",
+"before_q400_same_test": {
+"n": 80,
+"max_mm": 12.257
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
+},
+{
+"state": "neck_ext_lat",
 "id": "fat_subcut_foot_l",
 "n": 1,
 "nv": 1870,
@@ -8193,21 +8388,6 @@
 },
 "worse_than_before": false,
 "reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
-},
-{
-"state": "neck_ext_lat",
-"id": "transverse_cervical_n_r",
-"n": 1,
-"nv": 152,
-"max_mm": 0.055,
-"p95_mm": 0.055,
-"region": "sternocleidomastoid region r",
-"before_q400_same_test": {
-"n": 1,
-"max_mm": 0.055
-},
-"worse_than_before": false,
-"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); 5 candidates failed their guards (e.g. gclamp_0.08o: volume change 2.65 %)"
 },
 {
 "state": "neck_ext_lat",
@@ -8302,16 +8482,16 @@
 {
 "state": "trunk",
 "id": "fat_subcut_abdomen",
-"n": 218,
+"n": 220,
 "nv": 11394,
 "max_mm": 5.259,
-"p95_mm": 3.24,
+"p95_mm": 3.406,
 "region": "epigastric region r",
 "before_q400_same_test": {
 "n": 218,
 "max_mm": 5.259
 },
-"worse_than_before": false,
+"worse_than_before": true,
 "reason": "outside at rest too (see the rest entry); candidates passed their guards (compress_2t) but none was better over the eight states without making a state worse"
 },
 {
@@ -8362,10 +8542,10 @@
 {
 "state": "trunk",
 "id": "soft_unlabelled_thigh_l",
-"n": 1,
+"n": 3,
 "nv": 9443,
 "max_mm": 3.223,
-"p95_mm": 3.223,
+"p95_mm": 3.193,
 "region": "skin vulva cvh",
 "before_q400_same_test": {
 "n": 28,
@@ -8392,17 +8572,17 @@
 {
 "state": "trunk",
 "id": "soft_unlabelled_thigh_r",
-"n": 1,
+"n": 3,
 "nv": 8535,
 "max_mm": 3.179,
-"p95_mm": 3.179,
+"p95_mm": 3.058,
 "region": "skin perineum rule q358",
 "before_q400_same_test": {
 "n": 32,
 "max_mm": 7.131
 },
 "worse_than_before": false,
-"reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
+"reason": "outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "trunk",
@@ -8962,10 +9142,10 @@
 {
 "state": "trunk",
 "id": "fat_subcut_head",
-"n": 4,
+"n": 5,
 "nv": 1069,
 "max_mm": 0.432,
-"p95_mm": 0.411,
+"p95_mm": 0.432,
 "region": "buccal region r",
 "before_q400_same_test": {
 "n": 7,
@@ -9063,6 +9243,21 @@
 },
 "worse_than_before": false,
 "reason": "residual < 0.5 mm; pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
+},
+{
+"state": "trunk",
+"id": "fat_subcut_thigh_l",
+"n": 1,
+"nv": 11067,
+"max_mm": 0.36,
+"p95_mm": 0.36,
+"region": "skin vulva cvh",
+"before_q400_same_test": {
+"n": 57,
+"max_mm": 11.442
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_1t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "trunk",
@@ -9213,6 +9408,21 @@
 },
 "worse_than_before": false,
 "reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
+},
+{
+"state": "trunk",
+"id": "fat_subcut_thigh_r",
+"n": 1,
+"nv": 11308,
+"max_mm": 0.131,
+"p95_mm": 0.131,
+"region": "gluteal region r",
+"before_q400_same_test": {
+"n": 80,
+"max_mm": 12.257
+},
+"worse_than_before": false,
+"reason": "residual < 0.5 mm; outside at rest too (see the rest entry); Q400 kept candidate 'compress_2t' (best over the eight states); what is left could not be cleared by any candidate"
 },
 {
 "state": "trunk",
