@@ -1,0 +1,7769 @@
+{
+ "schema": "nmsk.q400.rig.v1",
+ "page": "viewer_zan_atlas",
+ "kept": [
+  "adductor_longus_l",
+  "adductor_longus_r",
+  "adductor_magnus_l",
+  "adductor_magnus_r",
+  "brachial_fascia_r",
+  "brachioradialis_l",
+  "brachioradialis_r",
+  "clavipectoral_fascia_r",
+  "coracobrachialis_l",
+  "coracobrachialis_r",
+  "deltoid_fascia_r",
+  "external_oblique_l",
+  "external_oblique_r",
+  "fascia_lata_r",
+  "fat_deep_upper_arm_l",
+  "fat_subcut_abdomen",
+  "fat_subcut_thigh_l",
+  "fat_subcut_thorax",
+  "fat_subcut_upper_arm_l",
+  "flexor_carpi_radialis_l",
+  "flexor_carpi_radialis_r",
+  "gracilis_l",
+  "gracilis_r",
+  "internal_oblique_r",
+  "lateral_pectoral_n_l",
+  "latissimus_dorsi_r",
+  "musculocutaneous_n_l",
+  "musculocutaneous_n_r",
+  "pronator_teres_l",
+  "pronator_teres_r",
+  "rectus_abdominis_l",
+  "rectus_abdominis_r",
+  "sartorius_l",
+  "sartorius_r",
+  "semimembranosus_l",
+  "semimembranosus_r",
+  "semitendinosus_l",
+  "semitendinosus_r",
+  "soft_unlabelled_thigh_l",
+  "soft_unlabelled_thigh_r",
+  "soft_unlabelled_upper_arm_l",
+  "teres_major_l",
+  "trapezius_l",
+  "trapezius_r",
+  "zan_abdominal_part_of_pectoralis_major_muscle_l",
+  "zan_abdominal_part_of_pectoralis_major_muscle_r",
+  "zan_acromial_part_of_deltoid_muscle_l",
+  "zan_acromial_part_of_deltoid_muscle_r",
+  "zan_brachial_fascia_l",
+  "zan_brachial_veins_l",
+  "zan_brachial_veins_r",
+  "zan_clavicular_head_of_pectoralis_major_muscle_l",
+  "zan_clavicular_head_of_pectoralis_major_muscle_r",
+  "zan_clavicular_part_of_deltoid_muscle_l",
+  "zan_clavicular_part_of_deltoid_muscle_r",
+  "zan_clavipectoral_fascia_l",
+  "zan_deltoid_fascia_l",
+  "zan_ductus_deferens_l",
+  "zan_ductus_deferens_r",
+  "zan_external_jugular_vein_l",
+  "zan_external_pudendal_veins_l",
+  "zan_external_pudendal_veins_r",
+  "zan_medial_head_of_triceps_brachii_l",
+  "zan_medial_head_of_triceps_brachii_r",
+  "zan_palmaris_longus_muscle_l",
+  "zan_palmaris_longus_muscle_r",
+  "zan_scapular_spinal_part_of_deltoid_muscle_l",
+  "zan_scapular_spinal_part_of_deltoid_muscle_r",
+  "zan_sternocostal_head_of_pectoralis_major_muscle_l",
+  "zan_sternocostal_head_of_pectoralis_major_muscle_r",
+  "zan_testis_l",
+  "zan_testis_r"
+ ],
+ "not_reweighted": [
+  "biceps_brachii_l",
+  "biceps_brachii_r",
+  "gastrocnemius_l",
+  "gastrocnemius_r",
+  "rectus_femoris_l",
+  "rectus_femoris_r",
+  "scapula_r",
+  "ulnar_n_l",
+  "ulnar_n_r",
+  "zan_basilic_vein_l",
+  "zan_basilic_vein_r",
+  "zan_brachial_artery_l",
+  "zan_brachial_artery_r",
+  "zan_cephalic_vein_l",
+  "zan_cephalic_vein_r",
+  "zan_great_saphenous_vein_l",
+  "zan_great_saphenous_vein_r"
+ ],
+ "structures": {
+  "lateral_pectoral_n_l": {
+   "rule": "mirror",
+   "source": "lateral_pectoral_n_r",
+   "mirror_distance_mm": [
+    0.002,
+    1.922
+   ],
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     328,
+     70.604
+    ],
+    "sh_flex": [
+     347,
+     27.986
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     49,
+     5.979
+    ],
+    "sh_flex": [
+     24,
+     3.677
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "tube": "",
+   "kept": true
+  },
+  "zan_brachial_veins_l": {
+   "rule": "skin-follow",
+   "sys": "vessel",
+   "excess_mm": 29.59,
+   "before_total": 30.526,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 30.526,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 26.4,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 23.912,
+     "tube": "shoulder_l: length +14.2 % (was +2.4)"
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 26.4,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     47,
+     29.586
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     43,
+     25.54
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "clavipectoral_fascia_r": {
+   "rule": "skin-follow",
+   "sys": "fascia",
+   "excess_mm": 26.45,
+   "before_total": 28.075,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 28.075,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 26.785,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 22.363,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 22.363,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     81,
+     26.455
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     73,
+     20.903
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "fat_deep_upper_arm_r": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 24.8,
+   "before_total": 47.501,
+   "tried": {
+    "3-10": {
+     "states_worse": 2,
+     "total": 54.009,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 42.246,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 37.244,
+     "tube": ""
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "coracobrachialis_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 22.8,
+   "before_total": 25.323,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 25.323,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 25.183,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 22.248,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 22.248,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     126,
+     22.803
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     119,
+     19.868
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "fat_subcut_upper_arm_r": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 22.08,
+   "before_total": 35.34,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 37.037,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 35.467,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 33.315,
+     "tube": ""
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "soft_unlabelled_upper_arm_r": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 21.53,
+   "before_total": 42.4,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 42.74,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 40.685,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 40.265,
+     "tube": ""
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "fat_subcut_thorax": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 19.59,
+   "before_total": 80.794,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 50.564,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 51.52,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 54.45,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    3.0,
+    10.0
+   ],
+   "after_total": 50.564,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     367,
+     14.346
+    ],
+    "sh_flex": [
+     1251,
+     20.112
+    ],
+    "arm_elbow": [
+     79,
+     11.119
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     13,
+     1.017
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     328,
+     10.42
+    ],
+    "sh_flex": [
+     848,
+     11.729
+    ],
+    "arm_elbow": [
+     57,
+     3.311
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     1,
+     0.424
+    ]
+   }
+  },
+  "zan_medial_antebrachial_cutaneous_nerve_r": {
+   "rule": "skin-follow",
+   "sys": "nerve",
+   "excess_mm": 19.33,
+   "before_total": 22.449,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 22.449,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 22.189,
+     "tube": "arm_r: length +14.7 % (was +13.9)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 19.46,
+     "tube": "arm_r: kink +38 deg (was +21)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "rectus_abdominis_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 18.91,
+   "before_total": 19.351,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 19.351,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 19.351,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 17.383,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 17.383,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     22,
+     18.911
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     12,
+     17.143
+    ]
+   }
+  },
+  "zan_testis_l": {
+   "rule": "skin-follow",
+   "sys": "viscera",
+   "excess_mm": 18.03,
+   "before_total": 19.206,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 4.244,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     59,
+     18.026
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_long_head_of_triceps_brachii_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 17.76,
+   "before_total": 25.084,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 33.709,
+     "tube": "shoulder_l: kink +163 deg (was +0)"
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 21.142,
+     "tube": "shoulder_l: kink +154 deg (was +0)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 20.922,
+     "tube": "shoulder_l: kink +135 deg (was +0)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "zan_sternocostal_head_of_pectoralis_major_muscle_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 17.7,
+   "before_total": 19.785,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 19.705,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 19.585,
+     "tube": "shoulder_l: kink +37 deg (was +33)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 12.699,
+     "tube": "shoulder_l: kink +37 deg (was +33)"
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    3.0,
+    10.0
+   ],
+   "after_total": 19.705,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     104,
+     17.705
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     100,
+     17.705
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_long_head_of_triceps_brachii_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 16.69,
+   "before_total": 26.705,
+   "tried": {
+    "3-10": {
+     "states_worse": 2,
+     "total": 37.988,
+     "tube": "arm_r: kink +116 deg (was +18)"
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 33.335,
+     "tube": "arm_r: kink +65 deg (was +18)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 20.589,
+     "tube": "arm_r: kink +73 deg (was +18)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "soft_unlabelled_thorax": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 16.33,
+   "before_total": 63.437,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 53.343,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 49.733,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 48.713,
+     "tube": ""
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "teres_major_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 14.64,
+   "before_total": 16.985,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 17.005,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 17.065,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 16.82,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 16.82,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     117,
+     14.645
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     116,
+     14.5
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_brachial_fascia_l": {
+   "rule": "skin-follow",
+   "sys": "fascia",
+   "excess_mm": 14.14,
+   "before_total": 16.254,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 16.254,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 13.719,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 10.814,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 10.814,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     1,
+     0.772
+    ],
+    "sh_flex": [
+     66,
+     14.142
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     1,
+     0.772
+    ],
+    "sh_flex": [
+     64,
+     8.742
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "gracilis_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 13.88,
+   "before_total": 17.696,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 10.574,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 6.507,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 6.527,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 6.507,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     191,
+     13.876
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     88,
+     4.747
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "brachioradialis_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 13.4,
+   "before_total": 18.724,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 4.1,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.559,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.559,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.559,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     266,
+     13.404
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     3,
+     0.499
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_clavicular_part_of_deltoid_muscle_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 13.19,
+   "before_total": 20.308,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 15.974,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 10.525,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 6.809,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 6.809,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     14,
+     3.314
+    ],
+    "sh_flex": [
+     176,
+     13.194
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     86,
+     5.089
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_external_jugular_vein_l": {
+   "rule": "skin-follow",
+   "sys": "vessel",
+   "excess_mm": 12.78,
+   "before_total": 21.873,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    3.0,
+    10.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     68,
+     6.231
+    ],
+    "neck_ext_lat": [
+     75,
+     12.782
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "semitendinosus_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 12.35,
+   "before_total": 14.149,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 1.854,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 1.634,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 1.634,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 1.634,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     90,
+     12.349
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     4,
+     1.554
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_clavicular_head_of_pectoralis_major_muscle_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 12.24,
+   "before_total": 13.942,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 13.421,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 12.875,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 5.635,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 5.635,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     68,
+     12.241
+    ],
+    "arm_elbow": [
+     1,
+     0.321
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     27,
+     5.095
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "musculocutaneous_n_l": {
+   "rule": "skin-follow",
+   "sys": "nerve",
+   "excess_mm": 11.88,
+   "before_total": 12.677,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 12.677,
+     "tube": "elbow_l: kink +40 deg (was +38)"
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 12.677,
+     "tube": "elbow_l: kink +41 deg (was +38)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 11.618,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 11.618,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     40,
+     11.877
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     28,
+     11.058
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_scapular_spinal_part_of_deltoid_muscle_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 11.42,
+   "before_total": 16.688,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 12.764,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 6.664,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 6.624,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    3.0,
+    10.0
+   ],
+   "after_total": 12.764,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     127,
+     11.418
+    ],
+    "sh_flex": [
+     9,
+     2.55
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     102,
+     7.954
+    ],
+    "sh_flex": [
+     11,
+     2.55
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "musculocutaneous_n_r": {
+   "rule": "skin-follow",
+   "sys": "nerve",
+   "excess_mm": 11.33,
+   "before_total": 12.09,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 12.09,
+     "tube": "arm_r: kink +43 deg (was +40)"
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 12.09,
+     "tube": "arm_r: kink +43 deg (was +40)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 11.068,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 11.068,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     38,
+     11.33
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     36,
+     10.348
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "semitendinosus_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 11.04,
+   "before_total": 12.657,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 1.734,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 1.594,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 1.594,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 1.594,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     81,
+     11.037
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     2,
+     1.554
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "adductor_longus_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 10.9,
+   "before_total": 12.799,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 7.477,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 7.177,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 6.537,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 6.537,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     95,
+     10.899
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     43,
+     5.677
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "teres_major_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 10.72,
+   "before_total": 12.762,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 16.66,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 16.72,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 16.66,
+     "tube": ""
+    }
+   },
+   "kept": false,
+   "protected_ends": 1
+  },
+  "trapezius_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 10.49,
+   "before_total": 21.883,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 8.745,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 2.939,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 2.939,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 2.939,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     2,
+     2.461
+    ],
+    "sh_flex": [
+     1,
+     1.993
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     14,
+     3.247
+    ],
+    "neck_ext_lat": [
+     9,
+     1.247
+    ],
+    "trunk": [
+     96,
+     10.495
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     1,
+     1.218
+    ],
+    "sh_flex": [
+     1,
+     1.201
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     2,
+     0.44
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_palmaris_longus_muscle_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 10.37,
+   "before_total": 13.487,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    3.0,
+    10.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     156,
+     10.367
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "fat_deep_thorax": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 10.22,
+   "before_total": 36.538,
+   "tried": {
+    "3-10": {
+     "states_worse": 2,
+     "total": 34.806,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 32.541,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 36.739,
+     "tube": ""
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "biceps_femoris_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 9.45,
+   "before_total": 10.754,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 1.842,
+     "tube": "hipknee_l: kink +39 deg (was +26)"
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 1.782,
+     "tube": "hipknee_l: kink +46 deg (was +26)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 1.782,
+     "tube": "hipknee_l: kink +48 deg (was +26)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 1
+  },
+  "rectus_abdominis_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 8.28,
+   "before_total": 8.503,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 8.503,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 8.503,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 6.488,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 6.488,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     11,
+     8.283
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     6,
+     6.368
+    ]
+   }
+  },
+  "zan_external_pudendal_veins_r": {
+   "rule": "skin-follow",
+   "sys": "vessel",
+   "excess_mm": 8.18,
+   "before_total": 8.802,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": "hipknee_r: length +12.6 % (was +1.5)"
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    3.0,
+    10.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     31,
+     8.182
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_deltoid_fascia_l": {
+   "rule": "skin-follow",
+   "sys": "fascia",
+   "excess_mm": 7.92,
+   "before_total": 10.339,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 10.339,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 10.077,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 9.857,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 9.857,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     1,
+     0.142
+    ],
+    "sh_flex": [
+     113,
+     7.917
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     97,
+     7.917
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "soft_unlabelled_abdomen": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 7.81,
+   "before_total": 25.682,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 25.682,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 25.782,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 25.762,
+     "tube": ""
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "flexor_carpi_radialis_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 7.78,
+   "before_total": 9.318,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 0.371,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     77,
+     7.778
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "semimembranosus_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 7.71,
+   "before_total": 9.47,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 1.506,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": "hipknee_l: kink +38 deg (was +24)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": "hipknee_l: kink +43 deg (was +24)"
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    3.0,
+    10.0
+   ],
+   "after_total": 1.506,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     88,
+     7.71
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     5,
+     1.406
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "deltoid_fascia_r": {
+   "rule": "skin-follow",
+   "sys": "fascia",
+   "excess_mm": 7.54,
+   "before_total": 8.537,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 8.557,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 8.397,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 8.277,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 8.277,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     50,
+     7.537
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     37,
+     7.537
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "fat_subcut_abdomen": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 7.3,
+   "before_total": 32.936,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 32.545,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 2,
+     "total": 33.085,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 2,
+     "total": 34.178,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    3.0,
+    10.0
+   ],
+   "after_total": 32.545,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     126,
+     7.9
+    ],
+    "sh_flex": [
+     120,
+     8.276
+    ],
+    "arm_elbow": [
+     32,
+     5.922
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     50,
+     4.278
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     126,
+     7.9
+    ],
+    "sh_flex": [
+     120,
+     7.949
+    ],
+    "arm_elbow": [
+     33,
+     5.818
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     51,
+     4.278
+    ]
+   }
+  },
+  "pronator_teres_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 6.54,
+   "before_total": 8.844,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 3.703,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     115,
+     6.544
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "internal_oblique_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 6.52,
+   "before_total": 7.756,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 4.292,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     62,
+     6.516
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "adductor_magnus_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 6.45,
+   "before_total": 6.847,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 4.669,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     20,
+     6.447
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "external_oblique_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 6.42,
+   "before_total": 8.463,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 5.183,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 3.662,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 3.662,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 3.662,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     2,
+     1.521
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     24,
+     6.422
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     8,
+     3.502
+    ]
+   }
+  },
+  "fat_subcut_pelvis": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 5.72,
+   "before_total": 26.256,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 18.749,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 17.951,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 17.851,
+     "tube": ""
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "zan_medial_head_of_triceps_brachii_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 5.65,
+   "before_total": 6.013,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 6.013,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 6.013,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 5.973,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 5.973,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     18,
+     5.653
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     16,
+     5.653
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "fat_deep_thigh_l": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 5.47,
+   "before_total": 6.031,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 6.031,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 6.031,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 6.031,
+     "tube": ""
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "zan_ductus_deferens_l": {
+   "rule": "skin-follow",
+   "sys": "viscera",
+   "excess_mm": 5.25,
+   "before_total": 5.486,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 6.72,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     12,
+     5.246
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_brachial_veins_r": {
+   "rule": "skin-follow",
+   "sys": "vessel",
+   "excess_mm": 27.57,
+   "before_total": 28.606,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 28.606,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 27.949,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 22.726,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 22.726,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     52,
+     27.566
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     33,
+     22.066
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_clavipectoral_fascia_l": {
+   "rule": "skin-follow",
+   "sys": "fascia",
+   "excess_mm": 25.55,
+   "before_total": 27.055,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 27.055,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 26.142,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 24.801,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 24.801,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     75,
+     25.555
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     69,
+     23.421
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "fat_subcut_upper_arm_l": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 23.0,
+   "before_total": 43.404,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 37.617,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 19.811,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 19.851,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 19.811,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     124,
+     8.834
+    ],
+    "sh_flex": [
+     315,
+     24.384
+    ],
+    "arm_elbow": [
+     13,
+     1.146
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     19,
+     2.42
+    ],
+    "sh_flex": [
+     212,
+     12.771
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "soft_unlabelled_upper_arm_l": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 22.09,
+   "before_total": 38.682,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 38.662,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 38.722,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 37.978,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 37.978,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     105,
+     3.508
+    ],
+    "sh_flex": [
+     419,
+     22.456
+    ],
+    "arm_elbow": [
+     15,
+     0.468
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     2,
+     1.43
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     105,
+     3.508
+    ],
+    "sh_flex": [
+     407,
+     21.992
+    ],
+    "arm_elbow": [
+     15,
+     0.468
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     2,
+     1.43
+    ]
+   }
+  },
+  "coracobrachialis_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 21.72,
+   "before_total": 24.163,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 24.163,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 24.043,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 24.568,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 24.043,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     122,
+     21.723
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     116,
+     21.723
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "latissimus_dorsi_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 20.14,
+   "before_total": 52.345,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 33.472,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 29.426,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 28.766,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 28.766,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     21,
+     20.137
+    ],
+    "sh_flex": [
+     123,
+     15.885
+    ],
+    "arm_elbow": [
+     12,
+     12.943
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     2,
+     0.22
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     8,
+     6.888
+    ],
+    "sh_flex": [
+     125,
+     15.125
+    ],
+    "arm_elbow": [
+     3,
+     4.033
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "fat_deep_upper_arm_l": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 19.45,
+   "before_total": 19.833,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 19.833,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 19.813,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 17.597,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 17.597,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     19,
+     19.453
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     17,
+     17.257
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_medial_antebrachial_cutaneous_nerve_l": {
+   "rule": "skin-follow",
+   "sys": "nerve",
+   "excess_mm": 19.06,
+   "before_total": 23.646,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 23.32,
+     "tube": "shoulder_l: kink +64 deg (was +53)"
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 23.48,
+     "tube": "shoulder_l: kink +54 deg (was +53)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 21.037,
+     "tube": "shoulder_l: kink +57 deg (was +53)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "zan_clavicular_head_of_pectoralis_major_muscle_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 18.83,
+   "before_total": 20.615,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 15.563,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 10.151,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 6.698,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 6.698,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     2,
+     0.367
+    ],
+    "sh_flex": [
+     69,
+     18.828
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     27,
+     6.158
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_medial_brachial_cutaneous_nerve_l": {
+   "rule": "skin-follow",
+   "sys": "nerve",
+   "excess_mm": 17.98,
+   "before_total": 20.344,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 20.344,
+     "tube": "shoulder_l: kink +36 deg (was +23)"
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 19.964,
+     "tube": "shoulder_l: kink +39 deg (was +23)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 19.745,
+     "tube": "shoulder_l: kink +67 deg (was +23)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "zan_acromial_part_of_deltoid_muscle_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 17.76,
+   "before_total": 26.802,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 9.86,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.441,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     248,
+     17.757
+    ],
+    "sh_flex": [
+     30,
+     3.485
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_medial_brachial_cutaneous_nerve_r": {
+   "rule": "skin-follow",
+   "sys": "nerve",
+   "excess_mm": 17.35,
+   "before_total": 20.027,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 20.027,
+     "tube": "arm_r: length +26.3 % (was +24.3)"
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 19.707,
+     "tube": "arm_r: length +25.6 % (was +24.3)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 18.53,
+     "tube": "arm_r: kink +51 deg (was +22)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "zan_acromial_part_of_deltoid_muscle_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 16.57,
+   "before_total": 39.135,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 10.301,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.61,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     246,
+     16.57
+    ],
+    "sh_flex": [
+     32,
+     4.238
+    ],
+    "arm_elbow": [
+     178,
+     9.207
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "latissimus_dorsi_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 14.83,
+   "before_total": 32.929,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 32.179,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 24.476,
+     "tube": "shoulder_l: kink +35 deg (was +26)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 24.27,
+     "tube": "shoulder_l: kink +38 deg (was +26)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 1
+  },
+  "zan_sternocostal_head_of_pectoralis_major_muscle_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 14.41,
+   "before_total": 19.222,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 16.191,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 15.916,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 8.9,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 8.9,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     94,
+     14.411
+    ],
+    "arm_elbow": [
+     3,
+     2.871
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     73,
+     7.44
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "brachioradialis_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 13.89,
+   "before_total": 19.413,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 4.434,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.921,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.921,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.921,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     276,
+     13.893
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     5,
+     0.821
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_testis_r": {
+   "rule": "skin-follow",
+   "sys": "viscera",
+   "excess_mm": 13.7,
+   "before_total": 14.624,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 0.786,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     46,
+     13.704
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_abdominal_part_of_pectoralis_major_muscle_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 13.38,
+   "before_total": 14.518,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 14.518,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 13.952,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 15.491,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 13.952,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     57,
+     13.378
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     59,
+     12.772
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "median_n_lateral_root_r": {
+   "rule": "skin-follow",
+   "sys": "nerve",
+   "excess_mm": 13.05,
+   "before_total": 13.507,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 13.507,
+     "tube": "arm_r: kink +36 deg (was +34)"
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 13.507,
+     "tube": "arm_r: kink +41 deg (was +34)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 13.043,
+     "tube": "arm_r: kink +41 deg (was +34)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "gracilis_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 12.74,
+   "before_total": 16.481,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 10.682,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 7.226,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 7.246,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 7.226,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     187,
+     12.741
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     83,
+     5.566
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_abdominal_part_of_pectoralis_major_muscle_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 12.32,
+   "before_total": 13.86,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 13.86,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 13.82,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 10.204,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 10.204,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     77,
+     12.32
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     55,
+     9.104
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_right_testicular_vein": {
+   "rule": "skin-follow",
+   "sys": "vessel",
+   "excess_mm": 11.99,
+   "before_total": 38.904,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 27.692,
+     "tube": "hipknee_r: kink +96 deg (was +83)"
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 27.692,
+     "tube": "hipknee_r: kink +97 deg (was +83)"
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 27.692,
+     "tube": "hipknee_r: kink +98 deg (was +83)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "zan_clavicular_part_of_deltoid_muscle_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 11.69,
+   "before_total": 21.231,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 14.291,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 9.045,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 3.347,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 3.347,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     19,
+     3.754
+    ],
+    "sh_flex": [
+     172,
+     11.691
+    ],
+    "arm_elbow": [
+     9,
+     1.786
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     36,
+     2.627
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "brachial_fascia_r": {
+   "rule": "skin-follow",
+   "sys": "fascia",
+   "excess_mm": 11.33,
+   "before_total": 13.919,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 13.919,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 11.959,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 10.949,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 10.949,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     4,
+     0.753
+    ],
+    "sh_flex": [
+     51,
+     11.33
+    ],
+    "arm_elbow": [
+     2,
+     0.379
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     1,
+     0.297
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     4,
+     0.753
+    ],
+    "sh_flex": [
+     49,
+     8.4
+    ],
+    "arm_elbow": [
+     2,
+     0.379
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     1,
+     0.297
+    ]
+   }
+  },
+  "fascia_lata_r": {
+   "rule": "skin-follow",
+   "sys": "fascia",
+   "excess_mm": 11.27,
+   "before_total": 11.706,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 11.706,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 11.706,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 5.647,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 5.647,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     22,
+     11.266
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     16,
+     5.327
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_scapular_spinal_part_of_deltoid_muscle_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 10.92,
+   "before_total": 18.029,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 13.13,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 6.757,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 6.717,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    3.0,
+    10.0
+   ],
+   "after_total": 13.13,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     133,
+     10.918
+    ],
+    "sh_flex": [
+     12,
+     2.967
+    ],
+    "arm_elbow": [
+     10,
+     1.044
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     105,
+     7.783
+    ],
+    "sh_flex": [
+     14,
+     2.967
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_left_testicular_vein": {
+   "rule": "skin-follow",
+   "sys": "vessel",
+   "excess_mm": 10.75,
+   "before_total": 38.187,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 28.276,
+     "tube": "hipknee_l: kink +137 deg (was +70)"
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 28.276,
+     "tube": "hipknee_l: kink +136 deg (was +70)"
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 28.276,
+     "tube": "hipknee_l: kink +140 deg (was +70)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "adductor_longus_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 10.55,
+   "before_total": 12.332,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 7.221,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 5.933,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 5.273,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 5.273,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     89,
+     10.552
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     41,
+     4.453
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "trapezius_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 10.47,
+   "before_total": 12.715,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 4.79,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     1,
+     0.594
+    ],
+    "sh_flex": [
+     1,
+     0.134
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     74,
+     10.467
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_palmaris_longus_muscle_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 10.37,
+   "before_total": 13.447,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    3.0,
+    10.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     154,
+     10.367
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "median_n_lateral_root_l": {
+   "rule": "skin-follow",
+   "sys": "nerve",
+   "excess_mm": 10.21,
+   "before_total": 10.614,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 10.614,
+     "tube": "elbow_l: kink +38 deg (was +33)"
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 10.614,
+     "tube": "elbow_l: kink +43 deg (was +33)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 10.66,
+     "tube": "elbow_l: kink +43 deg (was +33)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "biceps_femoris_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 9.4,
+   "before_total": 10.685,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 1.918,
+     "tube": "hipknee_r: kink +35 deg (was +28)"
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.589,
+     "tube": "hipknee_r: kink +44 deg (was +28)"
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.589,
+     "tube": "hipknee_r: kink +47 deg (was +28)"
+    }
+   },
+   "kept": false,
+   "protected_ends": 1
+  },
+  "sartorius_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 8.27,
+   "before_total": 9.228,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 9.228,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 9.048,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 2.29,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 2.29,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     48,
+     8.268
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     5,
+     2.19
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_ductus_deferens_r": {
+   "rule": "skin-follow",
+   "sys": "viscera",
+   "excess_mm": 8.1,
+   "before_total": 8.324,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    3.0,
+    10.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     11,
+     8.104
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "external_oblique_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 7.84,
+   "before_total": 12.804,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 4.34,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.766,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.766,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.766,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     1,
+     1.522
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     171,
+     7.842
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     3,
+     0.706
+    ]
+   }
+  },
+  "sartorius_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 7.8,
+   "before_total": 8.736,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 8.736,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 8.556,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 2.033,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 2.033,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     47,
+     7.796
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     3,
+     1.973
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "flexor_carpi_radialis_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 7.78,
+   "before_total": 9.357,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 0.375,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     79,
+     7.777
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "fat_subcut_thigh_l": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 7.6,
+   "before_total": 10.602,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 10.522,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 10.422,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 6.037,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 6.037,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     148,
+     7.642
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     120,
+     3.637
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "semimembranosus_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 7.43,
+   "before_total": 9.146,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 0.433,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": "hipknee_r: kink +38 deg (was +34)"
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     86,
+     7.426
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "soft_unlabelled_thigh_r": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 7.1,
+   "before_total": 12.947,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 12.967,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 12.387,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 3.871,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 3.871,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     116,
+     10.627
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     40,
+     3.071
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "lateral_pectoral_n_r": {
+   "rule": "skin-follow",
+   "sys": "nerve",
+   "excess_mm": 6.53,
+   "before_total": 12.599,
+   "tried": {
+    "3-10": {
+     "states_worse": 1,
+     "total": 3.89,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 1,
+     "total": 3.97,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 1,
+     "total": 4.01,
+     "tube": ""
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "zan_external_pudendal_veins_l": {
+   "rule": "skin-follow",
+   "sys": "vessel",
+   "excess_mm": 6.46,
+   "before_total": 7.123,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": "hipknee_l: length +12.6 % (was +5.4)"
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    3.0,
+    10.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     33,
+     6.463
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "adductor_magnus_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 6.44,
+   "before_total": 6.859,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 4.681,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     21,
+     6.439
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "pronator_teres_l": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 6.27,
+   "before_total": 8.512,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 4.355,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 0.0,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 1,
+   "variant": [
+    6.0,
+    20.0
+   ],
+   "after_total": 0.0,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     112,
+     6.272
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_fascia_lata_l": {
+   "rule": "skin-follow",
+   "sys": "fascia",
+   "excess_mm": 5.71,
+   "before_total": 6.474,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 6.494,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 6.494,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 6.494,
+     "tube": ""
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "zan_investing_abdominal_fascia_l": {
+   "rule": "skin-follow",
+   "sys": "fascia",
+   "excess_mm": 5.6,
+   "before_total": 9.819,
+   "tried": {
+    "3-10": {
+     "states_worse": 2,
+     "total": 20.799,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 2,
+     "total": 19.912,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 2,
+     "total": 19.129,
+     "tube": ""
+    }
+   },
+   "kept": false,
+   "protected_ends": 0
+  },
+  "soft_unlabelled_thigh_l": {
+   "rule": "skin-follow",
+   "sys": "fat",
+   "excess_mm": 5.33,
+   "before_total": 10.891,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 10.931,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 10.611,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 4.067,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 4.067,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     93,
+     9.031
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     0,
+     0.0
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     42,
+     3.227
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "zan_medial_head_of_triceps_brachii_r": {
+   "rule": "skin-follow",
+   "sys": "muscle",
+   "excess_mm": 5.0,
+   "before_total": 5.281,
+   "tried": {
+    "3-10": {
+     "states_worse": 0,
+     "total": 5.281,
+     "tube": ""
+    },
+    "6-20": {
+     "states_worse": 0,
+     "total": 5.281,
+     "tube": ""
+    },
+    "10-30": {
+     "states_worse": 0,
+     "total": 5.201,
+     "tube": ""
+    }
+   },
+   "kept": true,
+   "protected_ends": 0,
+   "variant": [
+    10.0,
+    30.0
+   ],
+   "after_total": 5.201,
+   "before": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     14,
+     5.001
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   },
+   "after": {
+    "rest": [
+     0,
+     0.0
+    ],
+    "sh_abd": [
+     0,
+     0.0
+    ],
+    "sh_flex": [
+     10,
+     5.001
+    ],
+    "arm_elbow": [
+     0,
+     0.0
+    ],
+    "hipknee": [
+     0,
+     0.0
+    ],
+    "neck_flex_rot": [
+     0,
+     0.0
+    ],
+    "neck_ext_lat": [
+     0,
+     0.0
+    ],
+    "trunk": [
+     0,
+     0.0
+    ]
+   }
+  },
+  "__attach__": {
+   "lost_before": [],
+   "lost_after": [],
+   "worst": [
+    0.48365649564107555,
+    0.48365649564107555
+   ]
+  }
+ },
+ "roundtrip_mismatch": 0
+}

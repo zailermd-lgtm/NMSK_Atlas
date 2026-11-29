@@ -1,0 +1,2179 @@
+{
+"schema": "nmsk.q400.census.v1",
+"page": "viewer_zan_atlas",
+"generated": "2026-11-29",
+"test": "Q400 test (scripts/anatomy/q394/under_skin_q394.py, Q400_TEST=1): Q353 outer-sheet rule, sheet labels checked by visibility, ray parity + winding confirmation, per-digit winding test",
+"columns": "structures, vertices outside, deepest mm",
+"before_q399_page": {
+"rest": [
+75,
+840,
+18.671
+],
+"sh_abd": [
+101,
+3796,
+70.604
+],
+"sh_flex": [
+147,
+9239,
+29.586
+],
+"arm_elbow": [
+124,
+3723,
+18.671
+],
+"hipknee": [
+122,
+3800,
+18.671
+],
+"neck_flex_rot": [
+85,
+1271,
+18.697
+],
+"neck_ext_lat": [
+79,
+1088,
+18.704
+],
+"trunk": [
+100,
+1913,
+18.911
+]
+},
+"after_q400": {
+"rest": [
+34,
+474,
+3.936
+],
+"sh_abd": [
+60,
+2067,
+16.327
+],
+"sh_flex": [
+109,
+7241,
+27.644
+],
+"arm_elbow": [
+77,
+1673,
+9.024
+],
+"hipknee": [
+77,
+1930,
+14.188
+],
+"neck_flex_rot": [
+44,
+786,
+4.874
+],
+"neck_ext_lat": [
+38,
+603,
+4.898
+],
+"trunk": [
+60,
+899,
+17.143
+]
+},
+"worse_than_before": {
+"rest": [],
+"sh_abd": [],
+"sh_flex": [
+"latissimus_dorsi_r",
+"zan_abdominal_part_of_pectoralis_major_muscle_l",
+"zan_scapular_spinal_part_of_deltoid_muscle_l",
+"zan_scapular_spinal_part_of_deltoid_muscle_r"
+],
+"arm_elbow": [
+"fat_subcut_abdomen"
+],
+"hipknee": [],
+"neck_flex_rot": [],
+"neck_ext_lat": [],
+"trunk": [
+"palmar_aponeurosis_r"
+]
+},
+"final": {
+"rest": {
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_l": {
+"n": 1,
+"max_mm": 0.056
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_r": {
+"n": 2,
+"max_mm": 0.138
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_r": {
+"n": 1,
+"max_mm": 0.004
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_l": {
+"n": 2,
+"max_mm": 0.536
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_r": {
+"n": 1,
+"max_mm": 0.368
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_l": {
+"n": 5,
+"max_mm": 0.493
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_r": {
+"n": 3,
+"max_mm": 0.433
+},
+"zan_distal_phalanx_of_fifth_finger_of_hand_l": {
+"n": 3,
+"max_mm": 0.486
+},
+"zan_distal_phalanx_of_third_finger_of_hand_r": {
+"n": 1,
+"max_mm": 0.165
+},
+"zan_dorsal_digital_arteries_of_foot_l": {
+"n": 10,
+"max_mm": 0.943
+},
+"zan_dorsal_digital_arteries_of_foot_r": {
+"n": 1,
+"max_mm": 0.041
+},
+"zan_dorsal_digital_branches_of_deep_fibular_nerve_l": {
+"n": 9,
+"max_mm": 0.482
+},
+"zan_dorsal_digital_branches_of_superficial_fibular_nerve_r": {
+"n": 15,
+"max_mm": 2.363
+},
+"zan_dorsal_digital_veins_of_foot_l": {
+"n": 17,
+"max_mm": 3.936
+},
+"zan_dorsal_digital_veins_of_foot_r": {
+"n": 5,
+"max_mm": 3.294
+},
+"zan_left_testicular_vein": {
+"n": 131,
+"max_mm": 1.097
+},
+"zan_major_alar_cartilage_r": {
+"n": 1,
+"max_mm": 0.88
+},
+"zan_plantar_digital_veins_l": {
+"n": 9,
+"max_mm": 0.509
+},
+"zan_plantar_digital_veins_r": {
+"n": 11,
+"max_mm": 0.552
+},
+"zan_proper_plantar_digital_arteries_l": {
+"n": 7,
+"max_mm": 0.438
+},
+"zan_proper_plantar_digital_arteries_r": {
+"n": 12,
+"max_mm": 1.268
+},
+"zan_proper_plantar_digital_branches_of_medial_plantar_nerve_l": {
+"n": 2,
+"max_mm": 0.053
+},
+"zan_right_testicular_vein": {
+"n": 127,
+"max_mm": 1.099
+},
+"zan_crural_fascia_l": {
+"n": 1,
+"max_mm": 0.021
+},
+"zan_dorsal_fascia_of_hand_l": {
+"n": 1,
+"max_mm": 0.543
+},
+"transverse_cervical_n_l": {
+"n": 7,
+"max_mm": 0.62
+},
+"transverse_cervical_n_r": {
+"n": 8,
+"max_mm": 0.65
+},
+"fat_subcut_head": {
+"n": 1,
+"max_mm": 0.266
+},
+"soft_unlabelled_neck": {
+"n": 3,
+"max_mm": 1.056
+},
+"fat_deep_abdomen": {
+"n": 4,
+"max_mm": 1.267
+},
+"fat_subcut_pelvis": {
+"n": 21,
+"max_mm": 0.866
+},
+"fat_deep_pelvis": {
+"n": 10,
+"max_mm": 1.323
+},
+"fat_deep_foot_r": {
+"n": 21,
+"max_mm": 1.223
+},
+"fat_deep_foot_l": {
+"n": 21,
+"max_mm": 3.217
+}
+},
+"sh_abd": {
+"brachial_fascia_r": {
+"n": 4,
+"max_mm": 0.753
+},
+"lateral_pectoral_n_l": {
+"n": 49,
+"max_mm": 5.979
+},
+"lateral_pectoral_n_r": {
+"n": 46,
+"max_mm": 6.529
+},
+"latissimus_dorsi_l": {
+"n": 21,
+"max_mm": 14.63
+},
+"latissimus_dorsi_r": {
+"n": 8,
+"max_mm": 6.888
+},
+"palmar_aponeurosis_r": {
+"n": 1,
+"max_mm": 0.494
+},
+"pectoral_fascia_r": {
+"n": 3,
+"max_mm": 1.926
+},
+"trapezius_r": {
+"n": 1,
+"max_mm": 1.218
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_l": {
+"n": 1,
+"max_mm": 0.056
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_r": {
+"n": 2,
+"max_mm": 0.138
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_r": {
+"n": 1,
+"max_mm": 0.004
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_l": {
+"n": 2,
+"max_mm": 0.536
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_r": {
+"n": 1,
+"max_mm": 0.368
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_l": {
+"n": 5,
+"max_mm": 0.493
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_r": {
+"n": 3,
+"max_mm": 0.433
+},
+"zan_distal_phalanx_of_fifth_finger_of_hand_l": {
+"n": 2,
+"max_mm": 0.486
+},
+"zan_distal_phalanx_of_third_finger_of_hand_r": {
+"n": 1,
+"max_mm": 0.165
+},
+"zan_dorsal_digital_arteries_of_foot_l": {
+"n": 10,
+"max_mm": 0.943
+},
+"zan_dorsal_digital_arteries_of_foot_r": {
+"n": 1,
+"max_mm": 0.041
+},
+"zan_dorsal_digital_branches_of_deep_fibular_nerve_l": {
+"n": 9,
+"max_mm": 0.482
+},
+"zan_dorsal_digital_branches_of_superficial_fibular_nerve_r": {
+"n": 15,
+"max_mm": 2.363
+},
+"zan_dorsal_digital_veins_of_foot_l": {
+"n": 17,
+"max_mm": 3.936
+},
+"zan_dorsal_digital_veins_of_foot_r": {
+"n": 5,
+"max_mm": 3.294
+},
+"zan_investing_abdominal_fascia_l": {
+"n": 1,
+"max_mm": 0.868
+},
+"zan_investing_abdominal_fascia_r": {
+"n": 20,
+"max_mm": 4.735
+},
+"zan_left_testicular_vein": {
+"n": 131,
+"max_mm": 1.097
+},
+"zan_long_head_of_triceps_brachii_l": {
+"n": 9,
+"max_mm": 3.346
+},
+"zan_long_head_of_triceps_brachii_r": {
+"n": 8,
+"max_mm": 2.556
+},
+"zan_major_alar_cartilage_r": {
+"n": 1,
+"max_mm": 0.88
+},
+"zan_plantar_digital_veins_l": {
+"n": 9,
+"max_mm": 0.509
+},
+"zan_plantar_digital_veins_r": {
+"n": 11,
+"max_mm": 0.552
+},
+"zan_proper_plantar_digital_arteries_l": {
+"n": 7,
+"max_mm": 0.438
+},
+"zan_proper_plantar_digital_arteries_r": {
+"n": 12,
+"max_mm": 1.268
+},
+"zan_proper_plantar_digital_branches_of_medial_plantar_nerve_l": {
+"n": 2,
+"max_mm": 0.053
+},
+"zan_right_testicular_vein": {
+"n": 127,
+"max_mm": 1.099
+},
+"zan_scapular_spinal_part_of_deltoid_muscle_l": {
+"n": 102,
+"max_mm": 7.954
+},
+"zan_scapular_spinal_part_of_deltoid_muscle_r": {
+"n": 105,
+"max_mm": 7.783
+},
+"zan_brachial_fascia_l": {
+"n": 1,
+"max_mm": 0.772
+},
+"zan_crural_fascia_l": {
+"n": 1,
+"max_mm": 0.021
+},
+"zan_dorsal_fascia_of_hand_l": {
+"n": 1,
+"max_mm": 0.543
+},
+"zan_palmar_aponeurosis_l": {
+"n": 2,
+"max_mm": 0.554
+},
+"transverse_cervical_n_l": {
+"n": 7,
+"max_mm": 0.62
+},
+"transverse_cervical_n_r": {
+"n": 8,
+"max_mm": 0.65
+},
+"fat_subcut_head": {
+"n": 1,
+"max_mm": 0.266
+},
+"soft_unlabelled_neck": {
+"n": 6,
+"max_mm": 1.193
+},
+"fat_subcut_thorax": {
+"n": 328,
+"max_mm": 10.42
+},
+"fat_deep_thorax": {
+"n": 73,
+"max_mm": 10.217
+},
+"soft_unlabelled_thorax": {
+"n": 394,
+"max_mm": 16.327
+},
+"fat_subcut_abdomen": {
+"n": 126,
+"max_mm": 7.9
+},
+"fat_deep_abdomen": {
+"n": 8,
+"max_mm": 4.816
+},
+"soft_unlabelled_abdomen": {
+"n": 76,
+"max_mm": 7.583
+},
+"fat_subcut_pelvis": {
+"n": 21,
+"max_mm": 0.866
+},
+"fat_deep_pelvis": {
+"n": 10,
+"max_mm": 1.323
+},
+"fat_subcut_upper_arm_r": {
+"n": 19,
+"max_mm": 8.758
+},
+"fat_deep_upper_arm_r": {
+"n": 59,
+"max_mm": 5.967
+},
+"soft_unlabelled_upper_arm_r": {
+"n": 7,
+"max_mm": 11.785
+},
+"fat_subcut_upper_arm_l": {
+"n": 19,
+"max_mm": 2.42
+},
+"soft_unlabelled_upper_arm_l": {
+"n": 105,
+"max_mm": 3.508
+},
+"fat_deep_foot_r": {
+"n": 21,
+"max_mm": 1.223
+},
+"fat_deep_foot_l": {
+"n": 21,
+"max_mm": 3.217
+}
+},
+"sh_flex": {
+"biceps_brachii_l": {
+"n": 138,
+"max_mm": 18.48
+},
+"biceps_brachii_r": {
+"n": 130,
+"max_mm": 18.604
+},
+"brachial_fascia_r": {
+"n": 49,
+"max_mm": 8.4
+},
+"clavipectoral_fascia_r": {
+"n": 73,
+"max_mm": 20.903
+},
+"coracobrachialis_l": {
+"n": 116,
+"max_mm": 21.723
+},
+"coracobrachialis_r": {
+"n": 119,
+"max_mm": 19.868
+},
+"deltoid_fascia_r": {
+"n": 37,
+"max_mm": 7.537
+},
+"humerus_l": {
+"n": 12,
+"max_mm": 4.712
+},
+"humerus_r": {
+"n": 10,
+"max_mm": 3.385
+},
+"lateral_pectoral_n_l": {
+"n": 24,
+"max_mm": 3.677
+},
+"lateral_pectoral_n_r": {
+"n": 13,
+"max_mm": 2.677
+},
+"latissimus_dorsi_l": {
+"n": 120,
+"max_mm": 14.829
+},
+"latissimus_dorsi_r": {
+"n": 125,
+"max_mm": 15.125
+},
+"median_n_lateral_root_l": {
+"n": 20,
+"max_mm": 10.214
+},
+"median_n_lateral_root_r": {
+"n": 23,
+"max_mm": 13.047
+},
+"musculocutaneous_n_l": {
+"n": 28,
+"max_mm": 11.058
+},
+"musculocutaneous_n_r": {
+"n": 36,
+"max_mm": 10.348
+},
+"radial_n_l": {
+"n": 7,
+"max_mm": 4.324
+},
+"radial_n_r": {
+"n": 3,
+"max_mm": 2.634
+},
+"rhomboid_major_l": {
+"n": 6,
+"max_mm": 1.807
+},
+"scapula_l": {
+"n": 31,
+"max_mm": 3.166
+},
+"scapula_r": {
+"n": 22,
+"max_mm": 5.534
+},
+"teres_major_l": {
+"n": 116,
+"max_mm": 14.5
+},
+"teres_major_r": {
+"n": 102,
+"max_mm": 10.722
+},
+"thoracodorsal_n_l": {
+"n": 13,
+"max_mm": 3.747
+},
+"thoracodorsal_n_r": {
+"n": 4,
+"max_mm": 4.184
+},
+"trapezius_r": {
+"n": 1,
+"max_mm": 1.201
+},
+"ulnar_n_l": {
+"n": 31,
+"max_mm": 12.906
+},
+"ulnar_n_r": {
+"n": 44,
+"max_mm": 13.291
+},
+"zan_abdominal_part_of_pectoralis_major_muscle_l": {
+"n": 59,
+"max_mm": 12.772
+},
+"zan_abdominal_part_of_pectoralis_major_muscle_r": {
+"n": 55,
+"max_mm": 9.104
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_l": {
+"n": 1,
+"max_mm": 0.056
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_r": {
+"n": 2,
+"max_mm": 0.138
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_r": {
+"n": 1,
+"max_mm": 0.004
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_l": {
+"n": 2,
+"max_mm": 0.536
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_r": {
+"n": 1,
+"max_mm": 0.368
+},
+"zan_basilic_vein_l": {
+"n": 36,
+"max_mm": 26.492
+},
+"zan_basilic_vein_r": {
+"n": 37,
+"max_mm": 27.644
+},
+"zan_brachial_artery_l": {
+"n": 54,
+"max_mm": 22.158
+},
+"zan_brachial_artery_r": {
+"n": 46,
+"max_mm": 24.377
+},
+"zan_brachial_nodes_l": {
+"n": 5,
+"max_mm": 0.599
+},
+"zan_brachial_veins_l": {
+"n": 43,
+"max_mm": 25.54
+},
+"zan_brachial_veins_r": {
+"n": 33,
+"max_mm": 22.066
+},
+"zan_cephalic_vein_l": {
+"n": 59,
+"max_mm": 8.705
+},
+"zan_cephalic_vein_r": {
+"n": 47,
+"max_mm": 7.145
+},
+"zan_clavicular_head_of_pectoralis_major_muscle_l": {
+"n": 27,
+"max_mm": 6.158
+},
+"zan_clavicular_head_of_pectoralis_major_muscle_r": {
+"n": 27,
+"max_mm": 5.095
+},
+"zan_clavicular_part_of_deltoid_muscle_l": {
+"n": 86,
+"max_mm": 5.089
+},
+"zan_clavicular_part_of_deltoid_muscle_r": {
+"n": 36,
+"max_mm": 2.627
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_l": {
+"n": 5,
+"max_mm": 0.493
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_r": {
+"n": 3,
+"max_mm": 0.433
+},
+"zan_distal_phalanx_of_fifth_finger_of_hand_l": {
+"n": 2,
+"max_mm": 0.486
+},
+"zan_distal_phalanx_of_third_finger_of_hand_r": {
+"n": 1,
+"max_mm": 0.165
+},
+"zan_dorsal_digital_arteries_of_foot_l": {
+"n": 10,
+"max_mm": 0.943
+},
+"zan_dorsal_digital_arteries_of_foot_r": {
+"n": 1,
+"max_mm": 0.041
+},
+"zan_dorsal_digital_branches_of_deep_fibular_nerve_l": {
+"n": 9,
+"max_mm": 0.482
+},
+"zan_dorsal_digital_branches_of_superficial_fibular_nerve_r": {
+"n": 15,
+"max_mm": 2.363
+},
+"zan_dorsal_digital_veins_of_foot_l": {
+"n": 17,
+"max_mm": 3.936
+},
+"zan_dorsal_digital_veins_of_foot_r": {
+"n": 5,
+"max_mm": 3.294
+},
+"zan_investing_abdominal_fascia_l": {
+"n": 1,
+"max_mm": 0.839
+},
+"zan_investing_abdominal_fascia_r": {
+"n": 20,
+"max_mm": 4.714
+},
+"zan_lateral_head_of_triceps_brachii_l": {
+"n": 2,
+"max_mm": 0.483
+},
+"zan_left_testicular_vein": {
+"n": 131,
+"max_mm": 1.097
+},
+"zan_long_head_of_triceps_brachii_l": {
+"n": 190,
+"max_mm": 17.758
+},
+"zan_long_head_of_triceps_brachii_r": {
+"n": 185,
+"max_mm": 16.689
+},
+"zan_major_alar_cartilage_r": {
+"n": 1,
+"max_mm": 0.88
+},
+"zan_medial_antebrachial_cutaneous_nerve_l": {
+"n": 228,
+"max_mm": 19.06
+},
+"zan_medial_antebrachial_cutaneous_nerve_r": {
+"n": 156,
+"max_mm": 19.329
+},
+"zan_medial_brachial_cutaneous_nerve_l": {
+"n": 118,
+"max_mm": 17.984
+},
+"zan_medial_brachial_cutaneous_nerve_r": {
+"n": 134,
+"max_mm": 17.347
+},
+"zan_medial_head_of_triceps_brachii_l": {
+"n": 16,
+"max_mm": 5.653
+},
+"zan_medial_head_of_triceps_brachii_r": {
+"n": 10,
+"max_mm": 5.001
+},
+"zan_plantar_digital_veins_l": {
+"n": 9,
+"max_mm": 0.509
+},
+"zan_plantar_digital_veins_r": {
+"n": 11,
+"max_mm": 0.552
+},
+"zan_proper_plantar_digital_arteries_l": {
+"n": 7,
+"max_mm": 0.438
+},
+"zan_proper_plantar_digital_arteries_r": {
+"n": 12,
+"max_mm": 1.268
+},
+"zan_proper_plantar_digital_branches_of_medial_plantar_nerve_l": {
+"n": 2,
+"max_mm": 0.053
+},
+"zan_right_testicular_vein": {
+"n": 127,
+"max_mm": 1.099
+},
+"zan_scapular_spinal_part_of_deltoid_muscle_l": {
+"n": 11,
+"max_mm": 2.55
+},
+"zan_scapular_spinal_part_of_deltoid_muscle_r": {
+"n": 14,
+"max_mm": 2.967
+},
+"zan_sternocostal_head_of_pectoralis_major_muscle_l": {
+"n": 100,
+"max_mm": 17.705
+},
+"zan_sternocostal_head_of_pectoralis_major_muscle_r": {
+"n": 73,
+"max_mm": 7.44
+},
+"zan_brachial_fascia_l": {
+"n": 64,
+"max_mm": 8.742
+},
+"zan_clavipectoral_fascia_l": {
+"n": 69,
+"max_mm": 23.421
+},
+"zan_crural_fascia_l": {
+"n": 1,
+"max_mm": 0.021
+},
+"zan_deltoid_fascia_l": {
+"n": 97,
+"max_mm": 7.917
+},
+"zan_dorsal_fascia_of_hand_l": {
+"n": 1,
+"max_mm": 0.543
+},
+"zan_medial_intermuscular_septum_of_arm_l": {
+"n": 1,
+"max_mm": 0.438
+},
+"zan_medial_intermuscular_septum_of_arm_r": {
+"n": 1,
+"max_mm": 0.359
+},
+"transverse_cervical_n_l": {
+"n": 7,
+"max_mm": 0.62
+},
+"transverse_cervical_n_r": {
+"n": 8,
+"max_mm": 0.65
+},
+"fat_subcut_head": {
+"n": 1,
+"max_mm": 0.266
+},
+"soft_unlabelled_neck": {
+"n": 3,
+"max_mm": 1.056
+},
+"fat_subcut_thorax": {
+"n": 848,
+"max_mm": 11.729
+},
+"fat_deep_thorax": {
+"n": 79,
+"max_mm": 10.17
+},
+"soft_unlabelled_thorax": {
+"n": 624,
+"max_mm": 15.319
+},
+"fat_subcut_abdomen": {
+"n": 120,
+"max_mm": 7.949
+},
+"fat_deep_abdomen": {
+"n": 14,
+"max_mm": 4.092
+},
+"soft_unlabelled_abdomen": {
+"n": 75,
+"max_mm": 7.809
+},
+"fat_subcut_pelvis": {
+"n": 21,
+"max_mm": 0.866
+},
+"fat_deep_pelvis": {
+"n": 10,
+"max_mm": 1.323
+},
+"fat_subcut_upper_arm_r": {
+"n": 185,
+"max_mm": 22.502
+},
+"fat_deep_upper_arm_r": {
+"n": 260,
+"max_mm": 24.795
+},
+"soft_unlabelled_upper_arm_r": {
+"n": 338,
+"max_mm": 21.689
+},
+"fat_subcut_upper_arm_l": {
+"n": 212,
+"max_mm": 12.771
+},
+"fat_deep_upper_arm_l": {
+"n": 17,
+"max_mm": 17.257
+},
+"soft_unlabelled_upper_arm_l": {
+"n": 407,
+"max_mm": 21.992
+},
+"fat_deep_foot_r": {
+"n": 21,
+"max_mm": 1.223
+},
+"fat_deep_foot_l": {
+"n": 21,
+"max_mm": 3.217
+}
+},
+"arm_elbow": {
+"antebrachial_fascia_r": {
+"n": 4,
+"max_mm": 0.499
+},
+"biceps_brachii_l": {
+"n": 133,
+"max_mm": 9.024
+},
+"biceps_brachii_r": {
+"n": 132,
+"max_mm": 8.462
+},
+"brachial_fascia_r": {
+"n": 2,
+"max_mm": 0.379
+},
+"brachialis_l": {
+"n": 42,
+"max_mm": 3.486
+},
+"brachialis_r": {
+"n": 44,
+"max_mm": 3.773
+},
+"brachioradialis_l": {
+"n": 3,
+"max_mm": 0.499
+},
+"brachioradialis_r": {
+"n": 5,
+"max_mm": 0.821
+},
+"extensor_carpi_radialis_brevis_l": {
+"n": 2,
+"max_mm": 0.565
+},
+"extensor_carpi_radialis_brevis_r": {
+"n": 5,
+"max_mm": 0.818
+},
+"flexor_carpi_ulnaris_l": {
+"n": 24,
+"max_mm": 1.958
+},
+"flexor_carpi_ulnaris_r": {
+"n": 29,
+"max_mm": 1.96
+},
+"lateral_pectoral_n_r": {
+"n": 9,
+"max_mm": 2.033
+},
+"latissimus_dorsi_r": {
+"n": 3,
+"max_mm": 4.033
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_l": {
+"n": 1,
+"max_mm": 0.056
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_r": {
+"n": 2,
+"max_mm": 0.138
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_r": {
+"n": 1,
+"max_mm": 0.004
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_l": {
+"n": 2,
+"max_mm": 0.536
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_r": {
+"n": 1,
+"max_mm": 0.368
+},
+"zan_cephalic_vein_l": {
+"n": 1,
+"max_mm": 0.205
+},
+"zan_cephalic_vein_r": {
+"n": 1,
+"max_mm": 0.205
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_l": {
+"n": 5,
+"max_mm": 0.493
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_r": {
+"n": 3,
+"max_mm": 0.433
+},
+"zan_distal_phalanx_of_fifth_finger_of_hand_l": {
+"n": 2,
+"max_mm": 0.486
+},
+"zan_distal_phalanx_of_third_finger_of_hand_r": {
+"n": 1,
+"max_mm": 0.165
+},
+"zan_dorsal_digital_arteries_of_foot_l": {
+"n": 10,
+"max_mm": 0.943
+},
+"zan_dorsal_digital_arteries_of_foot_r": {
+"n": 1,
+"max_mm": 0.041
+},
+"zan_dorsal_digital_branches_of_deep_fibular_nerve_l": {
+"n": 9,
+"max_mm": 0.482
+},
+"zan_dorsal_digital_branches_of_superficial_fibular_nerve_r": {
+"n": 15,
+"max_mm": 2.363
+},
+"zan_dorsal_digital_veins_of_foot_l": {
+"n": 17,
+"max_mm": 3.936
+},
+"zan_dorsal_digital_veins_of_foot_r": {
+"n": 5,
+"max_mm": 3.294
+},
+"zan_dorsal_digital_veins_of_hand_r": {
+"n": 1,
+"max_mm": 0.079
+},
+"zan_humero_ulnar_head_of_flexor_digitorum_superficialis_l": {
+"n": 16,
+"max_mm": 1.841
+},
+"zan_humero_ulnar_head_of_flexor_digitorum_superficialis_r": {
+"n": 17,
+"max_mm": 2.072
+},
+"zan_investing_abdominal_fascia_r": {
+"n": 15,
+"max_mm": 3.133
+},
+"zan_lateral_antebrachial_cutaneous_nerve_l": {
+"n": 88,
+"max_mm": 2.169
+},
+"zan_lateral_antebrachial_cutaneous_nerve_r": {
+"n": 80,
+"max_mm": 1.185
+},
+"zan_left_testicular_vein": {
+"n": 131,
+"max_mm": 1.097
+},
+"zan_long_head_of_triceps_brachii_r": {
+"n": 8,
+"max_mm": 3.44
+},
+"zan_major_alar_cartilage_r": {
+"n": 1,
+"max_mm": 0.88
+},
+"zan_median_antebrachial_vein_l": {
+"n": 14,
+"max_mm": 1.618
+},
+"zan_median_antebrachial_vein_r": {
+"n": 9,
+"max_mm": 1.108
+},
+"zan_plantar_digital_veins_l": {
+"n": 9,
+"max_mm": 0.509
+},
+"zan_plantar_digital_veins_r": {
+"n": 11,
+"max_mm": 0.552
+},
+"zan_proper_plantar_digital_arteries_l": {
+"n": 7,
+"max_mm": 0.438
+},
+"zan_proper_plantar_digital_arteries_r": {
+"n": 12,
+"max_mm": 1.268
+},
+"zan_proper_plantar_digital_branches_of_medial_plantar_nerve_l": {
+"n": 2,
+"max_mm": 0.053
+},
+"zan_right_testicular_vein": {
+"n": 127,
+"max_mm": 1.099
+},
+"zan_antebrachial_fascia_l": {
+"n": 19,
+"max_mm": 1.22
+},
+"zan_crural_fascia_l": {
+"n": 1,
+"max_mm": 0.021
+},
+"zan_dorsal_fascia_of_hand_l": {
+"n": 1,
+"max_mm": 0.543
+},
+"zan_palmar_aponeurosis_l": {
+"n": 1,
+"max_mm": 0.406
+},
+"transverse_cervical_n_l": {
+"n": 7,
+"max_mm": 0.62
+},
+"transverse_cervical_n_r": {
+"n": 8,
+"max_mm": 0.65
+},
+"fat_subcut_head": {
+"n": 1,
+"max_mm": 0.266
+},
+"soft_unlabelled_neck": {
+"n": 3,
+"max_mm": 1.056
+},
+"fat_subcut_thorax": {
+"n": 57,
+"max_mm": 3.311
+},
+"fat_deep_thorax": {
+"n": 56,
+"max_mm": 6.921
+},
+"soft_unlabelled_thorax": {
+"n": 151,
+"max_mm": 6.807
+},
+"fat_subcut_abdomen": {
+"n": 33,
+"max_mm": 5.818
+},
+"fat_deep_abdomen": {
+"n": 8,
+"max_mm": 4.225
+},
+"soft_unlabelled_abdomen": {
+"n": 13,
+"max_mm": 5.693
+},
+"fat_subcut_pelvis": {
+"n": 21,
+"max_mm": 0.866
+},
+"fat_deep_pelvis": {
+"n": 10,
+"max_mm": 1.323
+},
+"fat_deep_upper_arm_r": {
+"n": 64,
+"max_mm": 6.556
+},
+"soft_unlabelled_upper_arm_r": {
+"n": 20,
+"max_mm": 1.626
+},
+"soft_unlabelled_upper_arm_l": {
+"n": 15,
+"max_mm": 0.468
+},
+"fat_subcut_forearm_r": {
+"n": 1,
+"max_mm": 1.284
+},
+"soft_unlabelled_forearm_r": {
+"n": 18,
+"max_mm": 1.167
+},
+"fat_subcut_forearm_l": {
+"n": 7,
+"max_mm": 0.242
+},
+"soft_unlabelled_forearm_l": {
+"n": 4,
+"max_mm": 0.592
+},
+"fat_deep_foot_r": {
+"n": 21,
+"max_mm": 1.223
+},
+"fat_deep_foot_l": {
+"n": 21,
+"max_mm": 3.217
+},
+"lacn_anterior_branch_l": {
+"n": 3,
+"max_mm": 0.3
+},
+"lacn_anterior_branch_r": {
+"n": 6,
+"max_mm": 0.959
+},
+"lacn_posterior_branch_l": {
+"n": 20,
+"max_mm": 3.053
+},
+"lacn_posterior_branch_r": {
+"n": 21,
+"max_mm": 3.324
+}
+},
+"hipknee": {
+"adductor_brevis_l": {
+"n": 11,
+"max_mm": 2.195
+},
+"adductor_brevis_r": {
+"n": 15,
+"max_mm": 2.172
+},
+"adductor_longus_l": {
+"n": 41,
+"max_mm": 4.453
+},
+"adductor_longus_r": {
+"n": 43,
+"max_mm": 5.677
+},
+"biceps_femoris_l": {
+"n": 65,
+"max_mm": 9.454
+},
+"biceps_femoris_r": {
+"n": 64,
+"max_mm": 9.405
+},
+"crural_fascia_r": {
+"n": 2,
+"max_mm": 0.166
+},
+"fascia_lata_r": {
+"n": 16,
+"max_mm": 5.327
+},
+"gastrocnemius_l": {
+"n": 169,
+"max_mm": 13.815
+},
+"gastrocnemius_r": {
+"n": 175,
+"max_mm": 14.188
+},
+"gonadal_a_l": {
+"n": 2,
+"max_mm": 1.83
+},
+"gonadal_a_r": {
+"n": 3,
+"max_mm": 3.442
+},
+"gracilis_l": {
+"n": 88,
+"max_mm": 4.747
+},
+"gracilis_r": {
+"n": 83,
+"max_mm": 5.566
+},
+"lateral_femoral_cutaneous_n_l": {
+"n": 4,
+"max_mm": 0.163
+},
+"popliteal_fascia_r": {
+"n": 7,
+"max_mm": 1.198
+},
+"rectus_femoris_l": {
+"n": 36,
+"max_mm": 8.404
+},
+"rectus_femoris_r": {
+"n": 36,
+"max_mm": 8.964
+},
+"sartorius_l": {
+"n": 3,
+"max_mm": 1.973
+},
+"sartorius_r": {
+"n": 5,
+"max_mm": 2.19
+},
+"semimembranosus_l": {
+"n": 5,
+"max_mm": 1.406
+},
+"semitendinosus_l": {
+"n": 4,
+"max_mm": 1.554
+},
+"semitendinosus_r": {
+"n": 2,
+"max_mm": 1.554
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_l": {
+"n": 1,
+"max_mm": 0.056
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_r": {
+"n": 2,
+"max_mm": 0.138
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_r": {
+"n": 1,
+"max_mm": 0.004
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_l": {
+"n": 1,
+"max_mm": 0.536
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_l": {
+"n": 5,
+"max_mm": 0.491
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_r": {
+"n": 3,
+"max_mm": 0.433
+},
+"zan_distal_phalanx_of_fifth_finger_of_hand_l": {
+"n": 3,
+"max_mm": 0.486
+},
+"zan_distal_phalanx_of_third_finger_of_hand_r": {
+"n": 1,
+"max_mm": 0.165
+},
+"zan_dorsal_digital_arteries_of_foot_l": {
+"n": 12,
+"max_mm": 0.943
+},
+"zan_dorsal_digital_arteries_of_foot_r": {
+"n": 1,
+"max_mm": 0.041
+},
+"zan_dorsal_digital_branches_of_deep_fibular_nerve_l": {
+"n": 7,
+"max_mm": 0.408
+},
+"zan_dorsal_digital_branches_of_superficial_fibular_nerve_r": {
+"n": 15,
+"max_mm": 2.363
+},
+"zan_dorsal_digital_veins_of_foot_l": {
+"n": 20,
+"max_mm": 3.936
+},
+"zan_dorsal_digital_veins_of_foot_r": {
+"n": 5,
+"max_mm": 3.294
+},
+"zan_great_saphenous_vein_l": {
+"n": 9,
+"max_mm": 5.396
+},
+"zan_great_saphenous_vein_r": {
+"n": 9,
+"max_mm": 5.396
+},
+"zan_investing_abdominal_fascia_l": {
+"n": 1,
+"max_mm": 1.63
+},
+"zan_investing_abdominal_fascia_r": {
+"n": 2,
+"max_mm": 1.753
+},
+"zan_left_testicular_vein": {
+"n": 16,
+"max_mm": 11.848
+},
+"zan_major_alar_cartilage_r": {
+"n": 1,
+"max_mm": 0.88
+},
+"zan_plantar_digital_veins_l": {
+"n": 10,
+"max_mm": 0.639
+},
+"zan_plantar_digital_veins_r": {
+"n": 12,
+"max_mm": 0.636
+},
+"zan_proper_plantar_digital_arteries_l": {
+"n": 5,
+"max_mm": 0.411
+},
+"zan_proper_plantar_digital_arteries_r": {
+"n": 10,
+"max_mm": 1.268
+},
+"zan_proper_plantar_digital_branches_of_medial_plantar_nerve_l": {
+"n": 2,
+"max_mm": 0.053
+},
+"zan_right_testicular_vein": {
+"n": 17,
+"max_mm": 13.091
+},
+"zan_superficial_epigastric_artery_l": {
+"n": 21,
+"max_mm": 2.272
+},
+"zan_superficial_epigastric_artery_r": {
+"n": 21,
+"max_mm": 2.395
+},
+"zan_superficial_epigastric_vein_l": {
+"n": 8,
+"max_mm": 2.107
+},
+"zan_superficial_epigastric_vein_r": {
+"n": 8,
+"max_mm": 2.512
+},
+"zan_superficial_external_pudendal_artery_l": {
+"n": 18,
+"max_mm": 3.641
+},
+"zan_crural_fascia_l": {
+"n": 9,
+"max_mm": 1.164
+},
+"zan_dorsal_fascia_of_hand_l": {
+"n": 1,
+"max_mm": 0.543
+},
+"zan_fascia_lata_l": {
+"n": 38,
+"max_mm": 5.714
+},
+"zan_popliteal_fascia_l": {
+"n": 10,
+"max_mm": 1.104
+},
+"transverse_cervical_n_l": {
+"n": 7,
+"max_mm": 0.62
+},
+"transverse_cervical_n_r": {
+"n": 8,
+"max_mm": 0.65
+},
+"fat_subcut_head": {
+"n": 1,
+"max_mm": 0.266
+},
+"soft_unlabelled_neck": {
+"n": 3,
+"max_mm": 1.056
+},
+"fat_deep_abdomen": {
+"n": 4,
+"max_mm": 1.267
+},
+"fat_subcut_pelvis": {
+"n": 221,
+"max_mm": 4.138
+},
+"soft_unlabelled_pelvis": {
+"n": 18,
+"max_mm": 2.015
+},
+"fat_subcut_thigh_r": {
+"n": 146,
+"max_mm": 5.776
+},
+"fat_deep_thigh_r": {
+"n": 14,
+"max_mm": 4.165
+},
+"soft_unlabelled_thigh_r": {
+"n": 40,
+"max_mm": 3.071
+},
+"fat_subcut_thigh_l": {
+"n": 120,
+"max_mm": 3.637
+},
+"fat_deep_thigh_l": {
+"n": 28,
+"max_mm": 5.471
+},
+"soft_unlabelled_thigh_l": {
+"n": 42,
+"max_mm": 3.227
+},
+"fat_subcut_leg_r": {
+"n": 17,
+"max_mm": 1.467
+},
+"soft_unlabelled_leg_r": {
+"n": 2,
+"max_mm": 0.823
+},
+"fat_subcut_leg_l": {
+"n": 36,
+"max_mm": 1.775
+},
+"soft_unlabelled_leg_l": {
+"n": 2,
+"max_mm": 0.423
+},
+"fat_deep_foot_r": {
+"n": 18,
+"max_mm": 1.223
+},
+"fat_deep_foot_l": {
+"n": 19,
+"max_mm": 1.635
+}
+},
+"neck_flex_rot": {
+"digastric_r": {
+"n": 15,
+"max_mm": 1.929
+},
+"mylohyoid_l": {
+"n": 1,
+"max_mm": 0.17
+},
+"nuchal_ligament": {
+"n": 2,
+"max_mm": 0.03
+},
+"platysma_l": {
+"n": 99,
+"max_mm": 3.46
+},
+"platysma_r": {
+"n": 66,
+"max_mm": 3.829
+},
+"sternocleidomastoid_r": {
+"n": 8,
+"max_mm": 1.531
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_l": {
+"n": 1,
+"max_mm": 0.056
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_r": {
+"n": 2,
+"max_mm": 0.138
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_r": {
+"n": 1,
+"max_mm": 0.004
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_l": {
+"n": 2,
+"max_mm": 0.536
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_r": {
+"n": 1,
+"max_mm": 0.368
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_l": {
+"n": 5,
+"max_mm": 0.493
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_r": {
+"n": 3,
+"max_mm": 0.433
+},
+"zan_distal_phalanx_of_fifth_finger_of_hand_l": {
+"n": 3,
+"max_mm": 0.486
+},
+"zan_distal_phalanx_of_third_finger_of_hand_r": {
+"n": 1,
+"max_mm": 0.165
+},
+"zan_dorsal_digital_arteries_of_foot_l": {
+"n": 10,
+"max_mm": 0.943
+},
+"zan_dorsal_digital_arteries_of_foot_r": {
+"n": 1,
+"max_mm": 0.041
+},
+"zan_dorsal_digital_branches_of_deep_fibular_nerve_l": {
+"n": 9,
+"max_mm": 0.482
+},
+"zan_dorsal_digital_branches_of_superficial_fibular_nerve_r": {
+"n": 15,
+"max_mm": 2.363
+},
+"zan_dorsal_digital_veins_of_foot_l": {
+"n": 17,
+"max_mm": 3.936
+},
+"zan_dorsal_digital_veins_of_foot_r": {
+"n": 5,
+"max_mm": 3.294
+},
+"zan_left_testicular_vein": {
+"n": 131,
+"max_mm": 1.097
+},
+"zan_plantar_digital_veins_l": {
+"n": 9,
+"max_mm": 0.509
+},
+"zan_plantar_digital_veins_r": {
+"n": 11,
+"max_mm": 0.552
+},
+"zan_proper_plantar_digital_arteries_l": {
+"n": 7,
+"max_mm": 0.438
+},
+"zan_proper_plantar_digital_arteries_r": {
+"n": 12,
+"max_mm": 1.268
+},
+"zan_proper_plantar_digital_branches_of_medial_plantar_nerve_l": {
+"n": 2,
+"max_mm": 0.053
+},
+"zan_right_testicular_vein": {
+"n": 127,
+"max_mm": 1.099
+},
+"zan_submental_artery_l": {
+"n": 5,
+"max_mm": 0.238
+},
+"zan_superficial_anterior_cervical_nodes": {
+"n": 29,
+"max_mm": 0.873
+},
+"zan_superficial_investing_cervical_fascia_l": {
+"n": 1,
+"max_mm": 0.211
+},
+"zan_superficial_investing_cervical_fascia_r": {
+"n": 35,
+"max_mm": 2.386
+},
+"zan_crural_fascia_l": {
+"n": 1,
+"max_mm": 0.021
+},
+"zan_dorsal_fascia_of_hand_l": {
+"n": 1,
+"max_mm": 0.543
+},
+"transverse_cervical_n_r": {
+"n": 41,
+"max_mm": 4.874
+},
+"fat_subcut_head": {
+"n": 2,
+"max_mm": 0.45
+},
+"soft_unlabelled_head": {
+"n": 16,
+"max_mm": 0.933
+},
+"fat_subcut_neck": {
+"n": 3,
+"max_mm": 0.384
+},
+"soft_unlabelled_neck": {
+"n": 9,
+"max_mm": 0.995
+},
+"fat_deep_abdomen": {
+"n": 4,
+"max_mm": 1.267
+},
+"fat_subcut_pelvis": {
+"n": 21,
+"max_mm": 0.866
+},
+"fat_deep_pelvis": {
+"n": 10,
+"max_mm": 1.323
+},
+"fat_deep_foot_r": {
+"n": 21,
+"max_mm": 1.223
+},
+"fat_deep_foot_l": {
+"n": 21,
+"max_mm": 3.217
+}
+},
+"neck_ext_lat": {
+"trapezius_r": {
+"n": 2,
+"max_mm": 0.44
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_l": {
+"n": 1,
+"max_mm": 0.056
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_r": {
+"n": 2,
+"max_mm": 0.138
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_r": {
+"n": 1,
+"max_mm": 0.004
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_l": {
+"n": 2,
+"max_mm": 0.536
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_r": {
+"n": 1,
+"max_mm": 0.368
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_l": {
+"n": 5,
+"max_mm": 0.493
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_r": {
+"n": 3,
+"max_mm": 0.433
+},
+"zan_distal_phalanx_of_fifth_finger_of_hand_l": {
+"n": 3,
+"max_mm": 0.486
+},
+"zan_distal_phalanx_of_third_finger_of_hand_r": {
+"n": 1,
+"max_mm": 0.165
+},
+"zan_dorsal_digital_arteries_of_foot_l": {
+"n": 10,
+"max_mm": 0.943
+},
+"zan_dorsal_digital_arteries_of_foot_r": {
+"n": 1,
+"max_mm": 0.041
+},
+"zan_dorsal_digital_branches_of_deep_fibular_nerve_l": {
+"n": 9,
+"max_mm": 0.482
+},
+"zan_dorsal_digital_branches_of_superficial_fibular_nerve_r": {
+"n": 15,
+"max_mm": 2.363
+},
+"zan_dorsal_digital_veins_of_foot_l": {
+"n": 17,
+"max_mm": 3.936
+},
+"zan_dorsal_digital_veins_of_foot_r": {
+"n": 5,
+"max_mm": 3.294
+},
+"zan_internal_jugular_vein_l": {
+"n": 2,
+"max_mm": 1.083
+},
+"zan_left_testicular_vein": {
+"n": 131,
+"max_mm": 1.097
+},
+"zan_plantar_digital_veins_l": {
+"n": 9,
+"max_mm": 0.509
+},
+"zan_plantar_digital_veins_r": {
+"n": 11,
+"max_mm": 0.552
+},
+"zan_proper_plantar_digital_arteries_l": {
+"n": 7,
+"max_mm": 0.438
+},
+"zan_proper_plantar_digital_arteries_r": {
+"n": 12,
+"max_mm": 1.268
+},
+"zan_proper_plantar_digital_branches_of_medial_plantar_nerve_l": {
+"n": 2,
+"max_mm": 0.053
+},
+"zan_right_testicular_vein": {
+"n": 127,
+"max_mm": 1.099
+},
+"zan_superficial_investing_cervical_fascia_l": {
+"n": 3,
+"max_mm": 1.468
+},
+"zan_superficial_investing_cervical_fascia_r": {
+"n": 16,
+"max_mm": 0.721
+},
+"zan_superior_thyroid_vein_l": {
+"n": 97,
+"max_mm": 4.898
+},
+"zan_crural_fascia_l": {
+"n": 1,
+"max_mm": 0.021
+},
+"zan_dorsal_fascia_of_hand_l": {
+"n": 1,
+"max_mm": 0.543
+},
+"transverse_cervical_n_l": {
+"n": 13,
+"max_mm": 1.109
+},
+"fat_subcut_head": {
+"n": 3,
+"max_mm": 0.355
+},
+"soft_unlabelled_head": {
+"n": 1,
+"max_mm": 0.42
+},
+"soft_unlabelled_neck": {
+"n": 12,
+"max_mm": 1.754
+},
+"fat_deep_abdomen": {
+"n": 4,
+"max_mm": 1.267
+},
+"fat_subcut_pelvis": {
+"n": 21,
+"max_mm": 0.866
+},
+"fat_deep_pelvis": {
+"n": 10,
+"max_mm": 1.323
+},
+"fat_deep_foot_r": {
+"n": 21,
+"max_mm": 1.223
+},
+"fat_deep_foot_l": {
+"n": 21,
+"max_mm": 3.217
+}
+},
+"trunk": {
+"brachial_fascia_r": {
+"n": 1,
+"max_mm": 0.297
+},
+"external_oblique_l": {
+"n": 8,
+"max_mm": 3.502
+},
+"external_oblique_r": {
+"n": 3,
+"max_mm": 0.706
+},
+"internal_oblique_l": {
+"n": 1,
+"max_mm": 0.699
+},
+"latissimus_dorsi_l": {
+"n": 6,
+"max_mm": 0.53
+},
+"palmar_aponeurosis_r": {
+"n": 1,
+"max_mm": 0.494
+},
+"pectoral_fascia_r": {
+"n": 6,
+"max_mm": 0.586
+},
+"platysma_r": {
+"n": 2,
+"max_mm": 0.461
+},
+"rectus_abdominis_l": {
+"n": 12,
+"max_mm": 17.143
+},
+"rectus_abdominis_r": {
+"n": 6,
+"max_mm": 6.368
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_l": {
+"n": 1,
+"max_mm": 0.056
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_r": {
+"n": 2,
+"max_mm": 0.138
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_r": {
+"n": 1,
+"max_mm": 0.004
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_l": {
+"n": 2,
+"max_mm": 0.536
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_r": {
+"n": 1,
+"max_mm": 0.368
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_l": {
+"n": 5,
+"max_mm": 0.493
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_r": {
+"n": 3,
+"max_mm": 0.433
+},
+"zan_distal_phalanx_of_fifth_finger_of_hand_l": {
+"n": 2,
+"max_mm": 0.486
+},
+"zan_dorsal_digital_arteries_of_foot_l": {
+"n": 10,
+"max_mm": 0.943
+},
+"zan_dorsal_digital_arteries_of_foot_r": {
+"n": 1,
+"max_mm": 0.041
+},
+"zan_dorsal_digital_branches_of_deep_fibular_nerve_l": {
+"n": 9,
+"max_mm": 0.482
+},
+"zan_dorsal_digital_branches_of_superficial_fibular_nerve_r": {
+"n": 15,
+"max_mm": 2.363
+},
+"zan_dorsal_digital_veins_of_foot_l": {
+"n": 17,
+"max_mm": 3.936
+},
+"zan_dorsal_digital_veins_of_foot_r": {
+"n": 5,
+"max_mm": 3.294
+},
+"zan_dorsal_digital_veins_of_hand_r": {
+"n": 1,
+"max_mm": 0.079
+},
+"zan_investing_abdominal_fascia_l": {
+"n": 41,
+"max_mm": 5.602
+},
+"zan_investing_abdominal_fascia_r": {
+"n": 28,
+"max_mm": 3.128
+},
+"zan_lateral_thoracic_vein_l": {
+"n": 13,
+"max_mm": 4.268
+},
+"zan_lateral_thoracic_vein_r": {
+"n": 4,
+"max_mm": 1.952
+},
+"zan_left_testicular_vein": {
+"n": 131,
+"max_mm": 1.097
+},
+"zan_medial_antebrachial_cutaneous_nerve_l": {
+"n": 1,
+"max_mm": 0.006
+},
+"zan_plantar_digital_veins_l": {
+"n": 9,
+"max_mm": 0.509
+},
+"zan_plantar_digital_veins_r": {
+"n": 11,
+"max_mm": 0.552
+},
+"zan_proper_plantar_digital_arteries_l": {
+"n": 7,
+"max_mm": 0.438
+},
+"zan_proper_plantar_digital_arteries_r": {
+"n": 12,
+"max_mm": 1.268
+},
+"zan_proper_plantar_digital_branches_of_medial_plantar_nerve_l": {
+"n": 2,
+"max_mm": 0.053
+},
+"zan_right_testicular_vein": {
+"n": 127,
+"max_mm": 1.099
+},
+"zan_crural_fascia_l": {
+"n": 1,
+"max_mm": 0.021
+},
+"zan_dorsal_fascia_of_hand_l": {
+"n": 1,
+"max_mm": 0.543
+},
+"zan_palmar_aponeurosis_l": {
+"n": 1,
+"max_mm": 0.406
+},
+"transverse_cervical_n_l": {
+"n": 7,
+"max_mm": 0.62
+},
+"transverse_cervical_n_r": {
+"n": 8,
+"max_mm": 0.65
+},
+"subcostal_n_lateral_cutaneous_l": {
+"n": 21,
+"max_mm": 2.27
+},
+"subcostal_n_lateral_cutaneous_r": {
+"n": 26,
+"max_mm": 3.654
+},
+"fat_subcut_head": {
+"n": 1,
+"max_mm": 0.266
+},
+"soft_unlabelled_head": {
+"n": 1,
+"max_mm": 0.42
+},
+"soft_unlabelled_neck": {
+"n": 4,
+"max_mm": 1.056
+},
+"fat_subcut_thorax": {
+"n": 1,
+"max_mm": 0.424
+},
+"fat_deep_thorax": {
+"n": 18,
+"max_mm": 4.71
+},
+"soft_unlabelled_thorax": {
+"n": 14,
+"max_mm": 1.324
+},
+"fat_subcut_abdomen": {
+"n": 51,
+"max_mm": 4.278
+},
+"fat_deep_abdomen": {
+"n": 20,
+"max_mm": 4.309
+},
+"soft_unlabelled_abdomen": {
+"n": 15,
+"max_mm": 1.017
+},
+"fat_subcut_pelvis": {
+"n": 121,
+"max_mm": 7.562
+},
+"fat_deep_pelvis": {
+"n": 10,
+"max_mm": 1.323
+},
+"fat_deep_upper_arm_r": {
+"n": 24,
+"max_mm": 2.043
+},
+"soft_unlabelled_upper_arm_l": {
+"n": 2,
+"max_mm": 1.43
+},
+"fat_subcut_forearm_r": {
+"n": 3,
+"max_mm": 3.461
+},
+"fat_deep_foot_r": {
+"n": 21,
+"max_mm": 1.223
+},
+"fat_deep_foot_l": {
+"n": 21,
+"max_mm": 3.217
+}
+}
+},
+"sanity": {
+"digits": {
+"hand": {
+"faces": 5754,
+"mean": {
+"-1.5": 0.002,
+"-0.5": 0.001,
+"-0.25": 0.001,
+"0.25": 0.96,
+"0.5": 0.974,
+"1.0": 0.988,
+"1.5": 0.991
+},
+"worst_digit": {
+"-1.5": 0.012,
+"-0.5": 0.003,
+"-0.25": 0.003,
+"0.25": 0.942,
+"0.5": 0.961,
+"1.0": 0.968,
+"1.5": 0.979
+}
+},
+"foot": {
+"faces": 4311,
+"mean": {
+"-1.5": 0.039,
+"-0.5": 0.057,
+"-0.25": 0.071,
+"0.25": 0.913,
+"0.5": 0.926,
+"1.0": 0.938,
+"1.5": 0.931
+},
+"worst_digit": {
+"-1.5": 0.07,
+"-0.5": 0.09,
+"-0.25": 0.158,
+"0.25": 0.853,
+"0.5": 0.887,
+"1.0": 0.893,
+"1.5": 0.895
+}
+},
+"note": "fraction of points read OUTSIDE; points = centroids of digit skin faces seen from outside, pushed x mm along the outward normal (+ = outside: should be 1; - = under the surface: should be 0)"
+},
+"body": {
+"points": 2500,
+"seen_faces": 44528,
+"-0.5": 0.006,
+"0.5": 0.9456,
+"1.5": 0.9468,
+"note": "whole-body rule (closest outer triangle + ray parity + winding), fraction read OUTSIDE of points pushed x mm off faces seen from outside; digits are judged by the per-digit test instead"
+}
+}
+}

@@ -1,0 +1,8213 @@
+{
+"schema": "nmsk.q400.fix.v1",
+"page": "viewer_zan_atlas",
+"generated": "2026-11-29",
+"note": "per changed structure: every pass's kept candidate with vertices moved, max move, volume before / after (mm^3) or area change, faces turned, and vertices outside / deepest mm per state before and after (the test as it stood when that pass ran)",
+"changed": {
+"crural_fascia_r": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.15t",
+"fit": {
+"moved": 32,
+"max_mm": 3.184,
+"p95_mm": 2.367,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.032,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+2,
+0.236
+]
+},
+"before": {
+"rest": [
+2,
+0.83
+],
+"sh_abd": [
+2,
+0.83
+],
+"sh_flex": [
+2,
+0.83
+],
+"arm_elbow": [
+2,
+0.83
+],
+"hipknee": [
+4,
+0.83
+],
+"neck_flex_rot": [
+2,
+0.83
+],
+"neck_ext_lat": [
+2,
+0.83
+],
+"trunk": [
+2,
+0.83
+]
+},
+"after": {
+"rest": [
+2,
+0.236
+],
+"sh_abd": [
+2,
+0.236
+],
+"sh_flex": [
+2,
+0.236
+],
+"arm_elbow": [
+2,
+0.236
+],
+"hipknee": [
+4,
+0.236
+],
+"neck_flex_rot": [
+2,
+0.236
+],
+"neck_ext_lat": [
+2,
+0.236
+],
+"trunk": [
+2,
+0.236
+]
+}
+},
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 16,
+"max_mm": 2.347,
+"p95_mm": 1.554,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.005,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+1,
+0.188
+],
+"sh_abd": [
+1,
+0.188
+],
+"sh_flex": [
+1,
+0.188
+],
+"arm_elbow": [
+1,
+0.188
+],
+"hipknee": [
+3,
+0.188
+],
+"neck_flex_rot": [
+1,
+0.188
+],
+"neck_ext_lat": [
+1,
+0.188
+],
+"trunk": [
+1,
+0.188
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+2,
+0.166
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_deep_hand_l": [
+{
+"pass_": 1,
+"candidate": "compress_1o",
+"fit": {
+"moved": 30,
+"max_mm": 1.166,
+"p95_mm": 0.858,
+"volume_before_mm3": 1075.3,
+"volume_after_mm3": 1076.9,
+"volume_signed_pct": 0.149,
+"area_change_pct": 0.009,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+3,
+0.736
+],
+"sh_abd": [
+3,
+0.736
+],
+"sh_flex": [
+3,
+0.736
+],
+"arm_elbow": [
+3,
+0.736
+],
+"hipknee": [
+3,
+0.736
+],
+"neck_flex_rot": [
+3,
+0.736
+],
+"neck_ext_lat": [
+3,
+0.736
+],
+"trunk": [
+3,
+0.736
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_subcut_foot_l": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 841,
+"max_mm": 3.302,
+"p95_mm": 2.278,
+"volume_before_mm3": 50105.1,
+"volume_after_mm3": 41735.2,
+"volume_signed_pct": -16.705,
+"area_change_pct": 6.626,
+"closed_manifold": true,
+"flipped_pct": 0.148,
+"faces_turned": 3,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+4,
+0.349
+],
+"sh_abd": [
+4,
+0.349
+],
+"sh_flex": [
+4,
+0.349
+],
+"arm_elbow": [
+4,
+0.349
+],
+"hipknee": [
+4,
+0.349
+],
+"neck_flex_rot": [
+4,
+0.349
+],
+"neck_ext_lat": [
+4,
+0.349
+],
+"trunk": [
+4,
+0.349
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_subcut_forearm_r": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 869,
+"max_mm": 2.969,
+"p95_mm": 2.505,
+"volume_before_mm3": 76895.9,
+"volume_after_mm3": 66181.7,
+"volume_signed_pct": -13.933,
+"area_change_pct": 7.431,
+"closed_manifold": true,
+"flipped_pct": 0.369,
+"faces_turned": 7,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.351
+],
+"sh_abd": [
+2,
+0.351
+],
+"sh_flex": [
+2,
+0.351
+],
+"arm_elbow": [
+6,
+1.545
+],
+"hipknee": [
+2,
+0.351
+],
+"neck_flex_rot": [
+2,
+0.351
+],
+"neck_ext_lat": [
+2,
+0.351
+],
+"trunk": [
+6,
+3.538
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+1,
+1.286
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+3,
+3.461
+]
+}
+}
+],
+"fat_subcut_hand_r": [
+{
+"pass_": 1,
+"candidate": "compress_1o",
+"fit": {
+"moved": 153,
+"max_mm": 1.056,
+"p95_mm": 0.53,
+"volume_before_mm3": 3110.4,
+"volume_after_mm3": 2969.5,
+"volume_signed_pct": -4.53,
+"area_change_pct": 1.704,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+6,
+0.607
+],
+"sh_abd": [
+6,
+0.607
+],
+"sh_flex": [
+6,
+0.607
+],
+"arm_elbow": [
+6,
+0.607
+],
+"hipknee": [
+6,
+0.607
+],
+"neck_flex_rot": [
+6,
+0.607
+],
+"neck_ext_lat": [
+6,
+0.607
+],
+"trunk": [
+6,
+0.607
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_subcut_neck": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 2008,
+"max_mm": 2.979,
+"p95_mm": 2.502,
+"volume_before_mm3": 81202.3,
+"volume_after_mm3": 64822.3,
+"volume_signed_pct": -20.172,
+"area_change_pct": 8.91,
+"closed_manifold": true,
+"flipped_pct": 0.152,
+"faces_turned": 7,
+"inside_bone": [
+91,
+91
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+1,
+0.05
+],
+"sh_abd": [
+30,
+1.633
+],
+"sh_flex": [
+27,
+1.629
+],
+"arm_elbow": [
+8,
+0.706
+],
+"hipknee": [
+1,
+0.05
+],
+"neck_flex_rot": [
+12,
+1.484
+],
+"neck_ext_lat": [
+11,
+1.11
+],
+"trunk": [
+8,
+0.373
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+3,
+0.384
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_subcut_thigh_l": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 7555,
+"max_mm": 2.976,
+"p95_mm": 2.0,
+"volume_before_mm3": 1213903.3,
+"volume_after_mm3": 1135582.6,
+"volume_signed_pct": -6.452,
+"area_change_pct": 2.661,
+"closed_manifold": true,
+"flipped_pct": 0.084,
+"faces_turned": 14,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+1,
+0.045
+],
+"sh_abd": [
+1,
+0.045
+],
+"sh_flex": [
+1,
+0.045
+],
+"arm_elbow": [
+1,
+0.045
+],
+"hipknee": [
+219,
+7.644
+],
+"neck_flex_rot": [
+1,
+0.045
+],
+"neck_ext_lat": [
+1,
+0.045
+],
+"trunk": [
+1,
+0.045
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+148,
+7.644
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_subcut_thorax": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 6550,
+"max_mm": 2.973,
+"p95_mm": 2.385,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 5.795,
+"closed_manifold": false,
+"flipped_pct": 0.035,
+"faces_turned": 5,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+3,
+0.52
+],
+"sh_abd": [
+431,
+15.731
+],
+"sh_flex": [
+1355,
+20.113
+],
+"arm_elbow": [
+138,
+12.913
+],
+"hipknee": [
+3,
+0.52
+],
+"neck_flex_rot": [
+3,
+0.52
+],
+"neck_ext_lat": [
+3,
+0.52
+],
+"trunk": [
+60,
+3.376
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+367,
+14.346
+],
+"sh_flex": [
+1254,
+20.113
+],
+"arm_elbow": [
+79,
+11.121
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+13,
+1.016
+]
+}
+}
+],
+"fat_subcut_upper_arm_r": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 2073,
+"max_mm": 3.021,
+"p95_mm": 2.45,
+"volume_before_mm3": 81941.9,
+"volume_after_mm3": 64393.0,
+"volume_signed_pct": -21.416,
+"area_change_pct": 8.438,
+"closed_manifold": true,
+"flipped_pct": 0.116,
+"faces_turned": 5,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.422
+],
+"sh_abd": [
+97,
+8.757
+],
+"sh_flex": [
+218,
+22.503
+],
+"arm_elbow": [
+32,
+1.82
+],
+"hipknee": [
+2,
+0.422
+],
+"neck_flex_rot": [
+2,
+0.422
+],
+"neck_ext_lat": [
+2,
+0.422
+],
+"trunk": [
+5,
+0.462
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+19,
+8.757
+],
+"sh_flex": [
+186,
+22.503
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"saphenous_n_r": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3o",
+"fit": {
+"moved": 1,
+"max_mm": 0.837,
+"p95_mm": 0.837,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.572,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+1,
+0.537
+],
+"sh_abd": [
+1,
+0.537
+],
+"sh_flex": [
+1,
+0.537
+],
+"arm_elbow": [
+1,
+0.537
+],
+"hipknee": [
+1,
+0.537
+],
+"neck_flex_rot": [
+1,
+0.537
+],
+"neck_ext_lat": [
+1,
+0.537
+],
+"trunk": [
+1,
+0.537
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"soft_unlabelled_head": [
+{
+"pass_": 1,
+"candidate": "compress_1o",
+"fit": {
+"moved": 180,
+"max_mm": 18.971,
+"p95_mm": 0.791,
+"volume_before_mm3": 83733.8,
+"volume_after_mm3": 83436.6,
+"volume_signed_pct": -0.355,
+"area_change_pct": 0.289,
+"closed_manifold": true,
+"flipped_pct": 0.462,
+"faces_turned": 3,
+"inside_bone": [
+49,
+49
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+13,
+18.671
+],
+"sh_abd": [
+13,
+18.671
+],
+"sh_flex": [
+13,
+18.671
+],
+"arm_elbow": [
+13,
+18.671
+],
+"hipknee": [
+13,
+18.671
+],
+"neck_flex_rot": [
+30,
+18.697
+],
+"neck_ext_lat": [
+14,
+18.704
+],
+"trunk": [
+14,
+18.671
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+16,
+0.933
+],
+"neck_ext_lat": [
+1,
+0.419
+],
+"trunk": [
+1,
+0.419
+]
+}
+}
+],
+"soft_unlabelled_neck": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 2002,
+"max_mm": 2.975,
+"p95_mm": 2.619,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 3.912,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+48,
+48
+],
+"fails": [],
+"rest_after": [
+3,
+1.057
+]
+},
+"before": {
+"rest": [
+5,
+1.057
+],
+"sh_abd": [
+35,
+3.384
+],
+"sh_flex": [
+59,
+1.619
+],
+"arm_elbow": [
+10,
+1.877
+],
+"hipknee": [
+5,
+1.057
+],
+"neck_flex_rot": [
+26,
+1.613
+],
+"neck_ext_lat": [
+43,
+2.074
+],
+"trunk": [
+23,
+2.211
+]
+},
+"after": {
+"rest": [
+3,
+1.057
+],
+"sh_abd": [
+7,
+1.699
+],
+"sh_flex": [
+5,
+1.057
+],
+"arm_elbow": [
+4,
+1.057
+],
+"hipknee": [
+3,
+1.057
+],
+"neck_flex_rot": [
+8,
+1.34
+],
+"neck_ext_lat": [
+16,
+1.849
+],
+"trunk": [
+4,
+1.057
+]
+}
+},
+{
+"pass_": 2,
+"candidate": "compress_2t",
+"fit": {
+"moved": 1993,
+"max_mm": 0.661,
+"p95_mm": 0.6,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.895,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+48,
+48
+],
+"fails": [],
+"rest_after": [
+3,
+1.057
+]
+},
+"before": {
+"rest": [
+3,
+1.057
+],
+"sh_abd": [
+7,
+1.699
+],
+"sh_flex": [
+5,
+1.057
+],
+"arm_elbow": [
+4,
+1.057
+],
+"hipknee": [
+3,
+1.057
+],
+"neck_flex_rot": [
+8,
+1.339
+],
+"neck_ext_lat": [
+16,
+1.849
+],
+"trunk": [
+4,
+1.057
+]
+},
+"after": {
+"rest": [
+3,
+1.057
+],
+"sh_abd": [
+6,
+1.194
+],
+"sh_flex": [
+3,
+1.057
+],
+"arm_elbow": [
+3,
+1.057
+],
+"hipknee": [
+3,
+1.057
+],
+"neck_flex_rot": [
+9,
+0.994
+],
+"neck_ext_lat": [
+12,
+1.754
+],
+"trunk": [
+4,
+1.057
+]
+}
+}
+],
+"soft_unlabelled_thigh_l": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 2871,
+"max_mm": 4.398,
+"p95_mm": 2.328,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 2.335,
+"closed_manifold": false,
+"flipped_pct": 0.029,
+"faces_turned": 2,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+3,
+3.707
+],
+"sh_abd": [
+3,
+3.707
+],
+"sh_flex": [
+3,
+3.707
+],
+"arm_elbow": [
+3,
+3.707
+],
+"hipknee": [
+136,
+9.032
+],
+"neck_flex_rot": [
+3,
+3.707
+],
+"neck_ext_lat": [
+3,
+3.707
+],
+"trunk": [
+3,
+3.707
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+94,
+9.032
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"soft_unlabelled_upper_arm_l": [
+{
+"pass_": 1,
+"candidate": "refit",
+"fit": {
+"moved": 10,
+"max_mm": 3.668,
+"p95_mm": 2.838,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.023,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.37
+],
+"sh_abd": [
+106,
+3.508
+],
+"sh_flex": [
+418,
+22.456
+],
+"arm_elbow": [
+17,
+0.468
+],
+"hipknee": [
+2,
+0.37
+],
+"neck_flex_rot": [
+2,
+0.37
+],
+"neck_ext_lat": [
+2,
+0.37
+],
+"trunk": [
+4,
+1.43
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+105,
+3.508
+],
+"sh_flex": [
+417,
+22.456
+],
+"arm_elbow": [
+15,
+0.468
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+2,
+1.43
+]
+}
+}
+],
+"supraclavicular_n_l": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.15t",
+"fit": {
+"moved": 211,
+"max_mm": 3.285,
+"p95_mm": 3.049,
+"volume_before_mm3": 57.0,
+"volume_after_mm3": 56.5,
+"volume_signed_pct": -0.877,
+"area_change_pct": 0.271,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+15,
+0.584
+],
+"sh_abd": [
+12,
+0.525
+],
+"sh_flex": [
+12,
+0.525
+],
+"arm_elbow": [
+15,
+0.584
+],
+"hipknee": [
+15,
+0.584
+],
+"neck_flex_rot": [
+19,
+0.693
+],
+"neck_ext_lat": [
+12,
+0.396
+],
+"trunk": [
+66,
+2.363
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_l": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3t",
+"fit": {
+"moved": 34,
+"max_mm": 1.054,
+"p95_mm": 0.882,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.221,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+5,
+5
+],
+"fails": [],
+"rest_after": [
+5,
+0.536
+]
+},
+"before": {
+"rest": [
+6,
+0.571
+],
+"sh_abd": [
+6,
+0.571
+],
+"sh_flex": [
+6,
+0.571
+],
+"arm_elbow": [
+6,
+0.571
+],
+"hipknee": [
+6,
+0.571
+],
+"neck_flex_rot": [
+6,
+0.571
+],
+"neck_ext_lat": [
+6,
+0.571
+],
+"trunk": [
+6,
+0.571
+]
+},
+"after": {
+"rest": [
+5,
+0.536
+],
+"sh_abd": [
+5,
+0.536
+],
+"sh_flex": [
+5,
+0.536
+],
+"arm_elbow": [
+5,
+0.536
+],
+"hipknee": [
+5,
+0.536
+],
+"neck_flex_rot": [
+5,
+0.536
+],
+"neck_ext_lat": [
+5,
+0.536
+],
+"trunk": [
+5,
+0.536
+]
+}
+}
+],
+"zan_articular_capsules_of_proximal_interphalangeal_joints_r": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3t",
+"fit": {
+"moved": 16,
+"max_mm": 1.747,
+"p95_mm": 1.251,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.063,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+2,
+2
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+1,
+0.094
+],
+"sh_abd": [
+1,
+0.094
+],
+"sh_flex": [
+1,
+0.094
+],
+"arm_elbow": [
+1,
+0.094
+],
+"hipknee": [
+1,
+0.094
+],
+"neck_flex_rot": [
+1,
+0.094
+],
+"neck_ext_lat": [
+1,
+0.094
+],
+"trunk": [
+0,
+0.0
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_collateral_interphalangeal_ligaments_of_foot_r": [
+{
+"pass_": 1,
+"candidate": "compress_0.5o",
+"fit": {
+"moved": 57,
+"max_mm": 3.85,
+"p95_mm": 0.91,
+"volume_before_mm3": 247.9,
+"volume_after_mm3": 245.8,
+"volume_signed_pct": -0.847,
+"area_change_pct": 0.018,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+5,
+5
+],
+"fails": [],
+"rest_after": [
+11,
+0.434
+]
+},
+"before": {
+"rest": [
+20,
+0.752
+],
+"sh_abd": [
+20,
+0.752
+],
+"sh_flex": [
+20,
+0.752
+],
+"arm_elbow": [
+20,
+0.752
+],
+"hipknee": [
+20,
+0.752
+],
+"neck_flex_rot": [
+20,
+0.752
+],
+"neck_ext_lat": [
+20,
+0.752
+],
+"trunk": [
+20,
+0.752
+]
+},
+"after": {
+"rest": [
+11,
+0.434
+],
+"sh_abd": [
+11,
+0.434
+],
+"sh_flex": [
+11,
+0.434
+],
+"arm_elbow": [
+11,
+0.434
+],
+"hipknee": [
+11,
+0.434
+],
+"neck_flex_rot": [
+11,
+0.434
+],
+"neck_ext_lat": [
+11,
+0.434
+],
+"trunk": [
+11,
+0.434
+]
+}
+},
+{
+"pass_": 2,
+"candidate": "compress_0.5o",
+"fit": {
+"moved": 60,
+"max_mm": 0.49,
+"p95_mm": 0.407,
+"volume_before_mm3": 245.8,
+"volume_after_mm3": 241.1,
+"volume_signed_pct": -1.912,
+"area_change_pct": 0.226,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+5,
+5
+],
+"fails": [],
+"rest_after": [
+3,
+0.434
+]
+},
+"before": {
+"rest": [
+3,
+0.434
+],
+"sh_abd": [
+3,
+0.434
+],
+"sh_flex": [
+3,
+0.434
+],
+"arm_elbow": [
+3,
+0.434
+],
+"hipknee": [
+4,
+0.434
+],
+"neck_flex_rot": [
+3,
+0.434
+],
+"neck_ext_lat": [
+3,
+0.434
+],
+"trunk": [
+3,
+0.434
+]
+},
+"after": {
+"rest": [
+3,
+0.434
+],
+"sh_abd": [
+3,
+0.434
+],
+"sh_flex": [
+3,
+0.434
+],
+"arm_elbow": [
+3,
+0.434
+],
+"hipknee": [
+3,
+0.434
+],
+"neck_flex_rot": [
+3,
+0.434
+],
+"neck_ext_lat": [
+3,
+0.434
+],
+"trunk": [
+3,
+0.434
+]
+}
+}
+],
+"zan_collateral_metatarsophalangeal_ligaments_r": [
+{
+"pass_": 1,
+"candidate": "compress_0.5o",
+"fit": {
+"moved": 11,
+"max_mm": 0.403,
+"p95_mm": 0.363,
+"volume_before_mm3": 468.9,
+"volume_after_mm3": 462.9,
+"volume_signed_pct": -1.28,
+"area_change_pct": 0.166,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+1,
+0.002
+],
+"sh_abd": [
+1,
+0.002
+],
+"sh_flex": [
+1,
+0.002
+],
+"arm_elbow": [
+1,
+0.002
+],
+"hipknee": [
+1,
+0.002
+],
+"neck_flex_rot": [
+1,
+0.002
+],
+"neck_ext_lat": [
+1,
+0.002
+],
+"trunk": [
+1,
+0.002
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_dorsal_digital_arteries_of_hand_r": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3t",
+"fit": {
+"moved": 21,
+"max_mm": 1.991,
+"p95_mm": 1.981,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.017,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.013
+],
+"sh_abd": [
+2,
+0.013
+],
+"sh_flex": [
+2,
+0.013
+],
+"arm_elbow": [
+2,
+0.013
+],
+"hipknee": [
+2,
+0.013
+],
+"neck_flex_rot": [
+2,
+0.013
+],
+"neck_ext_lat": [
+2,
+0.013
+],
+"trunk": [
+2,
+0.013
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_dorsal_digital_branches_of_radial_nerve_r": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3o",
+"fit": {
+"moved": 12,
+"max_mm": 1.842,
+"p95_mm": 1.747,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.128,
+"closed_manifold": false,
+"flipped_pct": 2.941,
+"faces_turned": 1,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+9,
+1.435
+],
+"sh_abd": [
+9,
+1.435
+],
+"sh_flex": [
+9,
+1.435
+],
+"arm_elbow": [
+9,
+1.435
+],
+"hipknee": [
+9,
+1.435
+],
+"neck_flex_rot": [
+9,
+1.435
+],
+"neck_ext_lat": [
+9,
+1.435
+],
+"trunk": [
+9,
+1.435
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_dorsal_fascia_of_hand_r": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3t",
+"fit": {
+"moved": 23,
+"max_mm": 3.276,
+"p95_mm": 3.243,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.01,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+1,
+0.143
+]
+},
+"before": {
+"rest": [
+5,
+0.895
+],
+"sh_abd": [
+3,
+0.631
+],
+"sh_flex": [
+5,
+0.895
+],
+"arm_elbow": [
+5,
+0.895
+],
+"hipknee": [
+5,
+0.895
+],
+"neck_flex_rot": [
+5,
+0.895
+],
+"neck_ext_lat": [
+5,
+0.895
+],
+"trunk": [
+2,
+0.143
+]
+},
+"after": {
+"rest": [
+1,
+0.143
+],
+"sh_abd": [
+1,
+0.143
+],
+"sh_flex": [
+1,
+0.143
+],
+"arm_elbow": [
+1,
+0.143
+],
+"hipknee": [
+1,
+0.143
+],
+"neck_flex_rot": [
+1,
+0.143
+],
+"neck_ext_lat": [
+1,
+0.143
+],
+"trunk": [
+1,
+0.143
+]
+}
+},
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 75,
+"max_mm": 1.98,
+"p95_mm": 0.786,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.213,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+1,
+1
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+1,
+0.143
+],
+"sh_abd": [
+1,
+0.143
+],
+"sh_flex": [
+1,
+0.143
+],
+"arm_elbow": [
+1,
+0.143
+],
+"hipknee": [
+1,
+0.143
+],
+"neck_flex_rot": [
+1,
+0.143
+],
+"neck_ext_lat": [
+1,
+0.143
+],
+"trunk": [
+1,
+0.143
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_epicranial_aponeurosis_r": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3t",
+"fit": {
+"moved": 7,
+"max_mm": 1.915,
+"p95_mm": 1.744,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.023,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+4,
+1.217
+],
+"sh_abd": [
+4,
+1.217
+],
+"sh_flex": [
+4,
+1.217
+],
+"arm_elbow": [
+4,
+1.217
+],
+"hipknee": [
+4,
+1.217
+],
+"neck_flex_rot": [
+4,
+1.217
+],
+"neck_ext_lat": [
+4,
+1.217
+],
+"trunk": [
+4,
+1.217
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_proper_palmar_digital_branches_of_median_nerve_r": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.15t",
+"fit": {
+"moved": 25,
+"max_mm": 3.244,
+"p95_mm": 3.074,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.084,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.05
+],
+"sh_abd": [
+3,
+0.05
+],
+"sh_flex": [
+2,
+0.05
+],
+"arm_elbow": [
+4,
+0.407
+],
+"hipknee": [
+2,
+0.05
+],
+"neck_flex_rot": [
+2,
+0.05
+],
+"neck_ext_lat": [
+2,
+0.05
+],
+"trunk": [
+3,
+0.05
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+1,
+0.022
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+2,
+0.407
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+1,
+0.022
+]
+}
+}
+],
+"zan_superficial_temporal_artery_r": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3t",
+"fit": {
+"moved": 8,
+"max_mm": 1.915,
+"p95_mm": 1.851,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.633,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+4,
+0.616
+],
+"sh_abd": [
+4,
+0.616
+],
+"sh_flex": [
+4,
+0.616
+],
+"arm_elbow": [
+4,
+0.616
+],
+"hipknee": [
+4,
+0.616
+],
+"neck_flex_rot": [
+4,
+0.623
+],
+"neck_ext_lat": [
+4,
+0.636
+],
+"trunk": [
+4,
+0.616
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_deep_foot_r": [
+{
+"pass_": 1,
+"candidate": "refit",
+"fit": {
+"moved": 3,
+"max_mm": 0.736,
+"p95_mm": 0.693,
+"volume_before_mm3": 49136.0,
+"volume_after_mm3": 49134.8,
+"volume_signed_pct": -0.002,
+"area_change_pct": 0.004,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+65,
+8.035
+]
+},
+"before": {
+"rest": [
+67,
+8.035
+],
+"sh_abd": [
+67,
+8.035
+],
+"sh_flex": [
+67,
+8.035
+],
+"arm_elbow": [
+67,
+8.035
+],
+"hipknee": [
+67,
+8.035
+],
+"neck_flex_rot": [
+67,
+8.035
+],
+"neck_ext_lat": [
+67,
+8.035
+],
+"trunk": [
+67,
+8.035
+]
+},
+"after": {
+"rest": [
+65,
+8.035
+],
+"sh_abd": [
+65,
+8.035
+],
+"sh_flex": [
+65,
+8.035
+],
+"arm_elbow": [
+65,
+8.035
+],
+"hipknee": [
+65,
+8.035
+],
+"neck_flex_rot": [
+65,
+8.035
+],
+"neck_ext_lat": [
+65,
+8.035
+],
+"trunk": [
+65,
+8.035
+]
+}
+},
+{
+"pass_": 2,
+"candidate": "digit_0.4",
+"fit": {
+"moved": 289,
+"max_mm": 1.655,
+"p95_mm": 0.825,
+"volume_before_mm3": 49134.7,
+"volume_after_mm3": 49221.5,
+"volume_signed_pct": 0.177,
+"area_change_pct": 0.098,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+21,
+1.223
+]
+},
+"before": {
+"rest": [
+23,
+1.839
+],
+"sh_abd": [
+23,
+1.839
+],
+"sh_flex": [
+23,
+1.839
+],
+"arm_elbow": [
+23,
+1.839
+],
+"hipknee": [
+24,
+1.839
+],
+"neck_flex_rot": [
+23,
+1.839
+],
+"neck_ext_lat": [
+23,
+1.839
+],
+"trunk": [
+23,
+1.839
+]
+},
+"after": {
+"rest": [
+21,
+1.223
+],
+"sh_abd": [
+21,
+1.223
+],
+"sh_flex": [
+21,
+1.223
+],
+"arm_elbow": [
+21,
+1.223
+],
+"hipknee": [
+18,
+1.223
+],
+"neck_flex_rot": [
+21,
+1.223
+],
+"neck_ext_lat": [
+21,
+1.223
+],
+"trunk": [
+21,
+1.223
+]
+}
+}
+],
+"fat_deep_hand_r": [
+{
+"pass_": 1,
+"candidate": "compress_1o",
+"fit": {
+"moved": 29,
+"max_mm": 2.229,
+"p95_mm": 1.611,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.068,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+3,
+0.443
+],
+"sh_abd": [
+4,
+0.443
+],
+"sh_flex": [
+3,
+0.443
+],
+"arm_elbow": [
+3,
+0.443
+],
+"hipknee": [
+3,
+0.443
+],
+"neck_flex_rot": [
+3,
+0.443
+],
+"neck_ext_lat": [
+3,
+0.443
+],
+"trunk": [
+3,
+0.443
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+1,
+0.233
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_subcut_foot_r": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 975,
+"max_mm": 3.227,
+"p95_mm": 2.352,
+"volume_before_mm3": 60371.3,
+"volume_after_mm3": 50786.7,
+"volume_signed_pct": -15.876,
+"area_change_pct": 6.817,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.268
+],
+"sh_abd": [
+2,
+0.268
+],
+"sh_flex": [
+2,
+0.268
+],
+"arm_elbow": [
+2,
+0.268
+],
+"hipknee": [
+2,
+0.268
+],
+"neck_flex_rot": [
+2,
+0.268
+],
+"neck_ext_lat": [
+2,
+0.268
+],
+"trunk": [
+2,
+0.268
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_subcut_hand_l": [
+{
+"pass_": 1,
+"candidate": "compress_1o",
+"fit": {
+"moved": 190,
+"max_mm": 0.815,
+"p95_mm": 0.455,
+"volume_before_mm3": 3378.6,
+"volume_after_mm3": 3285.6,
+"volume_signed_pct": -2.753,
+"area_change_pct": 1.392,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.316
+],
+"sh_abd": [
+2,
+0.316
+],
+"sh_flex": [
+2,
+0.316
+],
+"arm_elbow": [
+2,
+0.316
+],
+"hipknee": [
+2,
+0.316
+],
+"neck_flex_rot": [
+2,
+0.316
+],
+"neck_ext_lat": [
+2,
+0.316
+],
+"trunk": [
+2,
+0.316
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_subcut_head": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 1148,
+"max_mm": 3.306,
+"p95_mm": 2.621,
+"volume_before_mm3": 25556.1,
+"volume_after_mm3": 18840.7,
+"volume_signed_pct": -26.277,
+"area_change_pct": 11.043,
+"closed_manifold": true,
+"flipped_pct": 0.286,
+"faces_turned": 7,
+"inside_bone": [
+348,
+348
+],
+"fails": [],
+"rest_after": [
+3,
+0.359
+]
+},
+"before": {
+"rest": [
+6,
+0.359
+],
+"sh_abd": [
+6,
+0.359
+],
+"sh_flex": [
+6,
+0.359
+],
+"arm_elbow": [
+6,
+0.359
+],
+"hipknee": [
+6,
+0.359
+],
+"neck_flex_rot": [
+12,
+1.64
+],
+"neck_ext_lat": [
+7,
+0.49
+],
+"trunk": [
+6,
+0.359
+]
+},
+"after": {
+"rest": [
+3,
+0.359
+],
+"sh_abd": [
+3,
+0.359
+],
+"sh_flex": [
+3,
+0.359
+],
+"arm_elbow": [
+3,
+0.359
+],
+"hipknee": [
+3,
+0.359
+],
+"neck_flex_rot": [
+4,
+0.449
+],
+"neck_ext_lat": [
+5,
+0.49
+],
+"trunk": [
+3,
+0.359
+]
+}
+},
+{
+"pass_": 2,
+"candidate": "compress_1o",
+"fit": {
+"moved": 19,
+"max_mm": 0.85,
+"p95_mm": 0.707,
+"volume_before_mm3": 18840.9,
+"volume_after_mm3": 18793.0,
+"volume_signed_pct": -0.254,
+"area_change_pct": 0.11,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+2,
+2
+],
+"fails": [],
+"rest_after": [
+1,
+0.266
+]
+},
+"before": {
+"rest": [
+3,
+0.36
+],
+"sh_abd": [
+3,
+0.36
+],
+"sh_flex": [
+3,
+0.36
+],
+"arm_elbow": [
+3,
+0.36
+],
+"hipknee": [
+3,
+0.36
+],
+"neck_flex_rot": [
+4,
+0.45
+],
+"neck_ext_lat": [
+5,
+0.489
+],
+"trunk": [
+3,
+0.36
+]
+},
+"after": {
+"rest": [
+1,
+0.266
+],
+"sh_abd": [
+1,
+0.266
+],
+"sh_flex": [
+1,
+0.266
+],
+"arm_elbow": [
+1,
+0.266
+],
+"hipknee": [
+1,
+0.266
+],
+"neck_flex_rot": [
+2,
+0.45
+],
+"neck_ext_lat": [
+3,
+0.355
+],
+"trunk": [
+1,
+0.266
+]
+}
+}
+],
+"fat_subcut_pelvis": [
+{
+"pass_": 1,
+"candidate": "compress_1o",
+"fit": {
+"moved": 1937,
+"max_mm": 3.261,
+"p95_mm": 0.816,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.114,
+"closed_manifold": false,
+"flipped_pct": 0.083,
+"faces_turned": 6,
+"inside_bone": [
+1,
+1
+],
+"fails": [],
+"rest_after": [
+36,
+0.751
+]
+},
+"before": {
+"rest": [
+82,
+2.163
+],
+"sh_abd": [
+82,
+2.163
+],
+"sh_flex": [
+82,
+2.163
+],
+"arm_elbow": [
+82,
+2.163
+],
+"hipknee": [
+350,
+4.143
+],
+"neck_flex_rot": [
+82,
+2.163
+],
+"neck_ext_lat": [
+82,
+2.163
+],
+"trunk": [
+198,
+7.879
+]
+},
+"after": {
+"rest": [
+36,
+0.751
+],
+"sh_abd": [
+36,
+0.751
+],
+"sh_flex": [
+36,
+0.751
+],
+"arm_elbow": [
+36,
+0.751
+],
+"hipknee": [
+236,
+4.143
+],
+"neck_flex_rot": [
+36,
+0.751
+],
+"neck_ext_lat": [
+36,
+0.751
+],
+"trunk": [
+136,
+7.563
+]
+}
+},
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 428,
+"max_mm": 2.365,
+"p95_mm": 0.894,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.018,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+1,
+1
+],
+"fails": [],
+"rest_after": [
+21,
+0.866
+]
+},
+"before": {
+"rest": [
+27,
+0.755
+],
+"sh_abd": [
+27,
+0.755
+],
+"sh_flex": [
+27,
+0.755
+],
+"arm_elbow": [
+27,
+0.755
+],
+"hipknee": [
+226,
+4.138
+],
+"neck_flex_rot": [
+27,
+0.755
+],
+"neck_ext_lat": [
+27,
+0.755
+],
+"trunk": [
+127,
+7.562
+]
+},
+"after": {
+"rest": [
+21,
+0.866
+],
+"sh_abd": [
+21,
+0.866
+],
+"sh_flex": [
+21,
+0.866
+],
+"arm_elbow": [
+21,
+0.866
+],
+"hipknee": [
+221,
+4.138
+],
+"neck_flex_rot": [
+21,
+0.866
+],
+"neck_ext_lat": [
+21,
+0.866
+],
+"trunk": [
+121,
+7.562
+]
+}
+}
+],
+"fat_subcut_thigh_r": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 7752,
+"max_mm": 3.182,
+"p95_mm": 2.343,
+"volume_before_mm3": 1290447.2,
+"volume_after_mm3": 1178312.4,
+"volume_signed_pct": -8.69,
+"area_change_pct": 4.138,
+"closed_manifold": true,
+"flipped_pct": 0.042,
+"faces_turned": 7,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+4,
+2.236
+],
+"sh_abd": [
+4,
+2.236
+],
+"sh_flex": [
+4,
+2.236
+],
+"arm_elbow": [
+4,
+2.236
+],
+"hipknee": [
+267,
+5.777
+],
+"neck_flex_rot": [
+4,
+2.236
+],
+"neck_ext_lat": [
+4,
+2.236
+],
+"trunk": [
+4,
+2.236
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+146,
+5.777
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_subcut_upper_arm_l": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 1569,
+"max_mm": 4.274,
+"p95_mm": 3.075,
+"volume_before_mm3": 89549.9,
+"volume_after_mm3": 69915.1,
+"volume_signed_pct": -21.926,
+"area_change_pct": 7.874,
+"closed_manifold": true,
+"flipped_pct": 0.172,
+"faces_turned": 6,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+103,
+1.383
+],
+"sh_abd": [
+333,
+9.036
+],
+"sh_flex": [
+449,
+24.383
+],
+"arm_elbow": [
+166,
+3.474
+],
+"hipknee": [
+103,
+1.383
+],
+"neck_flex_rot": [
+103,
+1.383
+],
+"neck_ext_lat": [
+103,
+1.383
+],
+"trunk": [
+93,
+0.828
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+123,
+8.832
+],
+"sh_flex": [
+315,
+24.383
+],
+"arm_elbow": [
+13,
+1.145
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"palmar_aponeurosis_r": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3o",
+"fit": {
+"moved": 37,
+"max_mm": 4.055,
+"p95_mm": 3.65,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.024,
+"closed_manifold": false,
+"flipped_pct": 1.124,
+"faces_turned": 1,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+2,
+0.493
+]
+},
+"before": {
+"rest": [
+7,
+1.113
+],
+"sh_abd": [
+8,
+1.052
+],
+"sh_flex": [
+7,
+1.113
+],
+"arm_elbow": [
+10,
+1.144
+],
+"hipknee": [
+7,
+1.113
+],
+"neck_flex_rot": [
+7,
+1.113
+],
+"neck_ext_lat": [
+7,
+1.113
+],
+"trunk": [
+8,
+1.113
+]
+},
+"after": {
+"rest": [
+2,
+0.493
+],
+"sh_abd": [
+4,
+0.554
+],
+"sh_flex": [
+2,
+0.493
+],
+"arm_elbow": [
+2,
+0.554
+],
+"hipknee": [
+2,
+0.493
+],
+"neck_flex_rot": [
+2,
+0.493
+],
+"neck_ext_lat": [
+2,
+0.493
+],
+"trunk": [
+3,
+0.493
+]
+}
+},
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 87,
+"max_mm": 0.806,
+"p95_mm": 0.698,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.206,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.493
+],
+"sh_abd": [
+4,
+0.554
+],
+"sh_flex": [
+2,
+0.493
+],
+"arm_elbow": [
+2,
+0.554
+],
+"hipknee": [
+2,
+0.493
+],
+"neck_flex_rot": [
+2,
+0.493
+],
+"neck_ext_lat": [
+2,
+0.493
+],
+"trunk": [
+3,
+0.493
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+1,
+0.494
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+1,
+0.494
+]
+}
+}
+],
+"soft_unlabelled_foot_l": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 946,
+"max_mm": 4.438,
+"p95_mm": 3.415,
+"volume_before_mm3": 66272.4,
+"volume_after_mm3": 47344.6,
+"volume_signed_pct": -28.561,
+"area_change_pct": 9.893,
+"closed_manifold": true,
+"flipped_pct": 0.483,
+"faces_turned": 11,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+7,
+0.612
+],
+"sh_abd": [
+7,
+0.612
+],
+"sh_flex": [
+7,
+0.612
+],
+"arm_elbow": [
+7,
+0.612
+],
+"hipknee": [
+7,
+0.612
+],
+"neck_flex_rot": [
+7,
+0.612
+],
+"neck_ext_lat": [
+7,
+0.612
+],
+"trunk": [
+7,
+0.612
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"soft_unlabelled_leg_l": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 2654,
+"max_mm": 2.978,
+"p95_mm": 2.281,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 5.697,
+"closed_manifold": false,
+"flipped_pct": 0.05,
+"faces_turned": 3,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.432
+],
+"sh_abd": [
+2,
+0.432
+],
+"sh_flex": [
+2,
+0.432
+],
+"arm_elbow": [
+2,
+0.432
+],
+"hipknee": [
+33,
+2.008
+],
+"neck_flex_rot": [
+2,
+0.432
+],
+"neck_ext_lat": [
+2,
+0.432
+],
+"trunk": [
+2,
+0.432
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+2,
+0.423
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"soft_unlabelled_pelvis": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 2056,
+"max_mm": 2.979,
+"p95_mm": 2.538,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 1.949,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+4,
+0.543
+],
+"sh_abd": [
+4,
+0.543
+],
+"sh_flex": [
+4,
+0.543
+],
+"arm_elbow": [
+4,
+0.543
+],
+"hipknee": [
+58,
+2.013
+],
+"neck_flex_rot": [
+4,
+0.543
+],
+"neck_ext_lat": [
+4,
+0.543
+],
+"trunk": [
+5,
+0.543
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+18,
+2.013
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"soft_unlabelled_thigh_r": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 2668,
+"max_mm": 4.034,
+"p95_mm": 2.392,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 2.518,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+3.527
+],
+"sh_abd": [
+2,
+3.527
+],
+"sh_flex": [
+2,
+3.527
+],
+"arm_elbow": [
+2,
+3.527
+],
+"hipknee": [
+140,
+10.628
+],
+"neck_flex_rot": [
+2,
+3.527
+],
+"neck_ext_lat": [
+2,
+3.527
+],
+"trunk": [
+2,
+3.527
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+116,
+10.628
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"soft_unlabelled_upper_arm_r": [
+{
+"pass_": 1,
+"candidate": "compress_2t",
+"fit": {
+"moved": 1407,
+"max_mm": 2.98,
+"p95_mm": 2.471,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 5.053,
+"closed_manifold": false,
+"flipped_pct": 0.03,
+"faces_turned": 1,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.165
+],
+"sh_abd": [
+49,
+11.786
+],
+"sh_flex": [
+364,
+21.69
+],
+"arm_elbow": [
+84,
+3.624
+],
+"hipknee": [
+2,
+0.165
+],
+"neck_flex_rot": [
+2,
+0.165
+],
+"neck_ext_lat": [
+2,
+0.165
+],
+"trunk": [
+5,
+0.196
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+7,
+11.786
+],
+"sh_flex": [
+339,
+21.69
+],
+"arm_elbow": [
+20,
+1.625
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_l": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.15t",
+"fit": {
+"moved": 99,
+"max_mm": 1.545,
+"p95_mm": 1.016,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.536,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+16,
+8
+],
+"fails": [],
+"rest_after": [
+4,
+0.438
+]
+},
+"before": {
+"rest": [
+7,
+0.549
+],
+"sh_abd": [
+7,
+0.549
+],
+"sh_flex": [
+7,
+0.549
+],
+"arm_elbow": [
+7,
+0.549
+],
+"hipknee": [
+7,
+0.549
+],
+"neck_flex_rot": [
+7,
+0.549
+],
+"neck_ext_lat": [
+7,
+0.549
+],
+"trunk": [
+7,
+0.549
+]
+},
+"after": {
+"rest": [
+4,
+0.438
+],
+"sh_abd": [
+4,
+0.438
+],
+"sh_flex": [
+4,
+0.438
+],
+"arm_elbow": [
+4,
+0.438
+],
+"hipknee": [
+4,
+0.438
+],
+"neck_flex_rot": [
+4,
+0.438
+],
+"neck_ext_lat": [
+4,
+0.438
+],
+"trunk": [
+4,
+0.438
+]
+}
+}
+],
+"zan_articular_capsules_of_proximal_interphalangeal_joints_l": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3t",
+"fit": {
+"moved": 16,
+"max_mm": 1.748,
+"p95_mm": 1.252,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.063,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+2,
+2
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+1,
+0.094
+],
+"sh_abd": [
+1,
+0.094
+],
+"sh_flex": [
+1,
+0.094
+],
+"arm_elbow": [
+1,
+0.094
+],
+"hipknee": [
+1,
+0.094
+],
+"neck_flex_rot": [
+1,
+0.094
+],
+"neck_ext_lat": [
+1,
+0.094
+],
+"trunk": [
+1,
+0.094
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_r": [
+{
+"pass_": 1,
+"candidate": "compress_1t",
+"fit": {
+"moved": 80,
+"max_mm": 2.346,
+"p95_mm": 1.329,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 1.717,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+6,
+4
+],
+"fails": [],
+"rest_after": [
+1,
+0.368
+]
+},
+"before": {
+"rest": [
+3,
+0.727
+],
+"sh_abd": [
+3,
+0.727
+],
+"sh_flex": [
+3,
+0.727
+],
+"arm_elbow": [
+3,
+0.727
+],
+"hipknee": [
+3,
+0.727
+],
+"neck_flex_rot": [
+3,
+0.727
+],
+"neck_ext_lat": [
+3,
+0.727
+],
+"trunk": [
+3,
+0.727
+]
+},
+"after": {
+"rest": [
+1,
+0.368
+],
+"sh_abd": [
+1,
+0.368
+],
+"sh_flex": [
+1,
+0.368
+],
+"arm_elbow": [
+1,
+0.368
+],
+"hipknee": [
+1,
+0.368
+],
+"neck_flex_rot": [
+1,
+0.368
+],
+"neck_ext_lat": [
+1,
+0.368
+],
+"trunk": [
+1,
+0.368
+]
+}
+}
+],
+"zan_collateral_interphalangeal_ligaments_of_foot_l": [
+{
+"pass_": 1,
+"candidate": "compress_1t",
+"fit": {
+"moved": 127,
+"max_mm": 6.46,
+"p95_mm": 0.904,
+"volume_before_mm3": 247.7,
+"volume_after_mm3": 243.1,
+"volume_signed_pct": -1.857,
+"area_change_pct": 1.767,
+"closed_manifold": true,
+"flipped_pct": 0.471,
+"faces_turned": 2,
+"inside_bone": [
+24,
+23
+],
+"fails": [],
+"rest_after": [
+23,
+0.859
+]
+},
+"before": {
+"rest": [
+26,
+0.859
+],
+"sh_abd": [
+26,
+0.859
+],
+"sh_flex": [
+26,
+0.859
+],
+"arm_elbow": [
+26,
+0.859
+],
+"hipknee": [
+26,
+0.859
+],
+"neck_flex_rot": [
+26,
+0.859
+],
+"neck_ext_lat": [
+26,
+0.859
+],
+"trunk": [
+26,
+0.859
+]
+},
+"after": {
+"rest": [
+23,
+0.859
+],
+"sh_abd": [
+23,
+0.859
+],
+"sh_flex": [
+23,
+0.859
+],
+"arm_elbow": [
+23,
+0.859
+],
+"hipknee": [
+23,
+0.859
+],
+"neck_flex_rot": [
+23,
+0.859
+],
+"neck_ext_lat": [
+23,
+0.859
+],
+"trunk": [
+23,
+0.859
+]
+}
+},
+{
+"pass_": 2,
+"candidate": "compress_1o",
+"fit": {
+"moved": 87,
+"max_mm": 1.035,
+"p95_mm": 0.508,
+"volume_before_mm3": 243.1,
+"volume_after_mm3": 242.5,
+"volume_signed_pct": -0.247,
+"area_change_pct": 0.874,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+7,
+7
+],
+"fails": [],
+"rest_after": [
+5,
+0.493
+]
+},
+"before": {
+"rest": [
+7,
+0.709
+],
+"sh_abd": [
+7,
+0.709
+],
+"sh_flex": [
+7,
+0.709
+],
+"arm_elbow": [
+7,
+0.709
+],
+"hipknee": [
+9,
+0.709
+],
+"neck_flex_rot": [
+7,
+0.709
+],
+"neck_ext_lat": [
+7,
+0.709
+],
+"trunk": [
+7,
+0.709
+]
+},
+"after": {
+"rest": [
+5,
+0.493
+],
+"sh_abd": [
+5,
+0.493
+],
+"sh_flex": [
+5,
+0.493
+],
+"arm_elbow": [
+5,
+0.493
+],
+"hipknee": [
+5,
+0.491
+],
+"neck_flex_rot": [
+5,
+0.493
+],
+"neck_ext_lat": [
+5,
+0.493
+],
+"trunk": [
+5,
+0.493
+]
+}
+}
+],
+"zan_collateral_metatarsophalangeal_ligaments_l": [
+{
+"pass_": 1,
+"candidate": "compress_0.5o",
+"fit": {
+"moved": 11,
+"max_mm": 0.403,
+"p95_mm": 0.362,
+"volume_before_mm3": 469.0,
+"volume_after_mm3": 463.1,
+"volume_signed_pct": -1.258,
+"area_change_pct": 0.165,
+"closed_manifold": true,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+1,
+0.002
+],
+"sh_abd": [
+1,
+0.002
+],
+"sh_flex": [
+1,
+0.002
+],
+"arm_elbow": [
+1,
+0.002
+],
+"hipknee": [
+1,
+0.002
+],
+"neck_flex_rot": [
+1,
+0.002
+],
+"neck_ext_lat": [
+1,
+0.002
+],
+"trunk": [
+1,
+0.002
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_crural_fascia_l": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3t",
+"fit": {
+"moved": 49,
+"max_mm": 4.908,
+"p95_mm": 2.689,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.016,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+3,
+0.646
+]
+},
+"before": {
+"rest": [
+9,
+1.797
+],
+"sh_abd": [
+9,
+1.797
+],
+"sh_flex": [
+9,
+1.797
+],
+"arm_elbow": [
+9,
+1.797
+],
+"hipknee": [
+17,
+1.797
+],
+"neck_flex_rot": [
+9,
+1.797
+],
+"neck_ext_lat": [
+9,
+1.797
+],
+"trunk": [
+9,
+1.797
+]
+},
+"after": {
+"rest": [
+3,
+0.646
+],
+"sh_abd": [
+3,
+0.646
+],
+"sh_flex": [
+3,
+0.646
+],
+"arm_elbow": [
+3,
+0.646
+],
+"hipknee": [
+12,
+1.32
+],
+"neck_flex_rot": [
+3,
+0.646
+],
+"neck_ext_lat": [
+3,
+0.646
+],
+"trunk": [
+3,
+0.646
+]
+}
+}
+],
+"zan_dorsal_digital_arteries_of_hand_l": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3t",
+"fit": {
+"moved": 21,
+"max_mm": 2.005,
+"p95_mm": 1.999,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.023,
+"closed_manifold": false,
+"flipped_pct": 4.348,
+"faces_turned": 2,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.04
+],
+"sh_abd": [
+2,
+0.04
+],
+"sh_flex": [
+2,
+0.04
+],
+"arm_elbow": [
+2,
+0.04
+],
+"hipknee": [
+2,
+0.04
+],
+"neck_flex_rot": [
+2,
+0.04
+],
+"neck_ext_lat": [
+2,
+0.04
+],
+"trunk": [
+2,
+0.04
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_dorsal_digital_branches_of_radial_nerve_l": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.15o",
+"fit": {
+"moved": 37,
+"max_mm": 1.82,
+"p95_mm": 1.62,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.382,
+"closed_manifold": false,
+"flipped_pct": 2.062,
+"faces_turned": 2,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+12,
+1.484
+],
+"sh_abd": [
+12,
+1.484
+],
+"sh_flex": [
+12,
+1.484
+],
+"arm_elbow": [
+12,
+1.484
+],
+"hipknee": [
+12,
+1.484
+],
+"neck_flex_rot": [
+12,
+1.484
+],
+"neck_ext_lat": [
+12,
+1.484
+],
+"trunk": [
+12,
+1.484
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_dorsal_digital_branches_of_ulnar_nerve_l": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3o",
+"fit": {
+"moved": 6,
+"max_mm": 0.353,
+"p95_mm": 0.339,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.036,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+1,
+0.053
+],
+"sh_abd": [
+1,
+0.053
+],
+"sh_flex": [
+1,
+0.053
+],
+"arm_elbow": [
+1,
+0.053
+],
+"hipknee": [
+1,
+0.053
+],
+"neck_flex_rot": [
+1,
+0.053
+],
+"neck_ext_lat": [
+1,
+0.053
+],
+"trunk": [
+1,
+0.053
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_dorsal_fascia_of_hand_l": [
+{
+"pass_": 1,
+"candidate": "compress_1o",
+"fit": {
+"moved": 121,
+"max_mm": 1.11,
+"p95_mm": 0.649,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.447,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+1,
+1
+],
+"fails": [],
+"rest_after": [
+1,
+1.067
+]
+},
+"before": {
+"rest": [
+5,
+1.067
+],
+"sh_abd": [
+4,
+1.067
+],
+"sh_flex": [
+5,
+1.067
+],
+"arm_elbow": [
+5,
+1.067
+],
+"hipknee": [
+5,
+1.067
+],
+"neck_flex_rot": [
+5,
+1.067
+],
+"neck_ext_lat": [
+5,
+1.067
+],
+"trunk": [
+5,
+1.067
+]
+},
+"after": {
+"rest": [
+1,
+1.067
+],
+"sh_abd": [
+1,
+1.067
+],
+"sh_flex": [
+1,
+1.067
+],
+"arm_elbow": [
+1,
+1.067
+],
+"hipknee": [
+1,
+1.067
+],
+"neck_flex_rot": [
+1,
+1.067
+],
+"neck_ext_lat": [
+1,
+1.067
+],
+"trunk": [
+1,
+1.067
+]
+}
+},
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 90,
+"max_mm": 1.981,
+"p95_mm": 0.734,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.112,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+1,
+1
+],
+"fails": [],
+"rest_after": [
+1,
+0.543
+]
+},
+"before": {
+"rest": [
+1,
+1.067
+],
+"sh_abd": [
+1,
+1.067
+],
+"sh_flex": [
+1,
+1.067
+],
+"arm_elbow": [
+1,
+1.067
+],
+"hipknee": [
+1,
+1.067
+],
+"neck_flex_rot": [
+1,
+1.067
+],
+"neck_ext_lat": [
+1,
+1.067
+],
+"trunk": [
+1,
+1.067
+]
+},
+"after": {
+"rest": [
+1,
+0.543
+],
+"sh_abd": [
+1,
+0.543
+],
+"sh_flex": [
+1,
+0.543
+],
+"arm_elbow": [
+1,
+0.543
+],
+"hipknee": [
+1,
+0.543
+],
+"neck_flex_rot": [
+1,
+0.543
+],
+"neck_ext_lat": [
+1,
+0.543
+],
+"trunk": [
+1,
+0.543
+]
+}
+}
+],
+"zan_epicranial_aponeurosis_l": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3t",
+"fit": {
+"moved": 9,
+"max_mm": 2.263,
+"p95_mm": 2.009,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.034,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+4,
+1.963
+],
+"sh_abd": [
+4,
+1.963
+],
+"sh_flex": [
+4,
+1.963
+],
+"arm_elbow": [
+4,
+1.963
+],
+"hipknee": [
+4,
+1.963
+],
+"neck_flex_rot": [
+4,
+1.963
+],
+"neck_ext_lat": [
+3,
+0.923
+],
+"trunk": [
+4,
+1.963
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_proper_plantar_digital_arteries_l": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.08o",
+"fit": {
+"moved": 167,
+"max_mm": 7.083,
+"p95_mm": 6.643,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 1.368,
+"closed_manifold": false,
+"flipped_pct": 0.845,
+"faces_turned": 3,
+"inside_bone": [
+3,
+2
+],
+"fails": [],
+"rest_after": [
+14,
+0.593
+]
+},
+"before": {
+"rest": [
+43,
+7.02
+],
+"sh_abd": [
+43,
+7.02
+],
+"sh_flex": [
+43,
+7.02
+],
+"arm_elbow": [
+43,
+7.02
+],
+"hipknee": [
+43,
+7.02
+],
+"neck_flex_rot": [
+43,
+7.02
+],
+"neck_ext_lat": [
+43,
+7.02
+],
+"trunk": [
+43,
+7.02
+]
+},
+"after": {
+"rest": [
+14,
+0.593
+],
+"sh_abd": [
+14,
+0.593
+],
+"sh_flex": [
+14,
+0.593
+],
+"arm_elbow": [
+14,
+0.593
+],
+"hipknee": [
+14,
+0.593
+],
+"neck_flex_rot": [
+14,
+0.593
+],
+"neck_ext_lat": [
+14,
+0.593
+],
+"trunk": [
+14,
+0.593
+]
+}
+},
+{
+"pass_": 2,
+"candidate": "digit_0.4",
+"fit": {
+"moved": 23,
+"max_mm": 0.706,
+"p95_mm": 0.391,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.261,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+7,
+0.438
+]
+},
+"before": {
+"rest": [
+7,
+0.56
+],
+"sh_abd": [
+7,
+0.56
+],
+"sh_flex": [
+7,
+0.56
+],
+"arm_elbow": [
+7,
+0.56
+],
+"hipknee": [
+5,
+0.419
+],
+"neck_flex_rot": [
+7,
+0.56
+],
+"neck_ext_lat": [
+7,
+0.56
+],
+"trunk": [
+7,
+0.56
+]
+},
+"after": {
+"rest": [
+7,
+0.438
+],
+"sh_abd": [
+7,
+0.438
+],
+"sh_flex": [
+7,
+0.438
+],
+"arm_elbow": [
+7,
+0.438
+],
+"hipknee": [
+5,
+0.411
+],
+"neck_flex_rot": [
+7,
+0.438
+],
+"neck_ext_lat": [
+7,
+0.438
+],
+"trunk": [
+7,
+0.438
+]
+}
+}
+],
+"zan_superficial_temporal_artery_l": [
+{
+"pass_": 1,
+"candidate": "gclamp_0.3t",
+"fit": {
+"moved": 22,
+"max_mm": 3.276,
+"p95_mm": 2.069,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.186,
+"closed_manifold": false,
+"flipped_pct": 5.769,
+"faces_turned": 3,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+5,
+0.727
+],
+"sh_abd": [
+5,
+0.727
+],
+"sh_flex": [
+5,
+0.727
+],
+"arm_elbow": [
+5,
+0.727
+],
+"hipknee": [
+5,
+0.727
+],
+"neck_flex_rot": [
+9,
+1.204
+],
+"neck_ext_lat": [
+8,
+1.08
+],
+"trunk": [
+8,
+1.168
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_deep_pelvis": [
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 305,
+"max_mm": 2.103,
+"p95_mm": 0.83,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.008,
+"closed_manifold": false,
+"flipped_pct": 0.0,
+"faces_turned": 0,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+10,
+1.321
+]
+},
+"before": {
+"rest": [
+17,
+1.341
+],
+"sh_abd": [
+17,
+1.341
+],
+"sh_flex": [
+17,
+1.341
+],
+"arm_elbow": [
+17,
+1.341
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+17,
+1.341
+],
+"neck_ext_lat": [
+17,
+1.341
+],
+"trunk": [
+17,
+1.341
+]
+},
+"after": {
+"rest": [
+10,
+1.321
+],
+"sh_abd": [
+10,
+1.321
+],
+"sh_flex": [
+10,
+1.321
+],
+"arm_elbow": [
+10,
+1.321
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+10,
+1.321
+],
+"neck_ext_lat": [
+10,
+1.321
+],
+"trunk": [
+10,
+1.321
+]
+}
+}
+],
+"zan_dorsal_digital_arteries_of_foot_l": [
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 94,
+"max_mm": 2.879,
+"p95_mm": 2.328,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 7.532,
+"closed_manifold": false,
+"flipped_pct": 2.564,
+"faces_turned": 6,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+10,
+0.942
+]
+},
+"before": {
+"rest": [
+16,
+2.276
+],
+"sh_abd": [
+16,
+2.276
+],
+"sh_flex": [
+16,
+2.276
+],
+"arm_elbow": [
+16,
+2.276
+],
+"hipknee": [
+16,
+2.275
+],
+"neck_flex_rot": [
+16,
+2.276
+],
+"neck_ext_lat": [
+16,
+2.276
+],
+"trunk": [
+16,
+2.276
+]
+},
+"after": {
+"rest": [
+10,
+0.942
+],
+"sh_abd": [
+10,
+0.942
+],
+"sh_flex": [
+10,
+0.942
+],
+"arm_elbow": [
+10,
+0.942
+],
+"hipknee": [
+12,
+0.942
+],
+"neck_flex_rot": [
+10,
+0.942
+],
+"neck_ext_lat": [
+10,
+0.942
+],
+"trunk": [
+10,
+0.942
+]
+}
+}
+],
+"zan_dorsal_digital_branches_of_deep_fibular_nerve_l": [
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 228,
+"max_mm": 1.601,
+"p95_mm": 1.011,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 1.744,
+"closed_manifold": false,
+"flipped_pct": 1.386,
+"faces_turned": 7,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+9,
+0.482
+]
+},
+"before": {
+"rest": [
+24,
+0.909
+],
+"sh_abd": [
+24,
+0.909
+],
+"sh_flex": [
+24,
+0.909
+],
+"arm_elbow": [
+24,
+0.909
+],
+"hipknee": [
+24,
+0.909
+],
+"neck_flex_rot": [
+24,
+0.909
+],
+"neck_ext_lat": [
+24,
+0.909
+],
+"trunk": [
+24,
+0.909
+]
+},
+"after": {
+"rest": [
+9,
+0.482
+],
+"sh_abd": [
+9,
+0.482
+],
+"sh_flex": [
+9,
+0.482
+],
+"arm_elbow": [
+9,
+0.482
+],
+"hipknee": [
+7,
+0.408
+],
+"neck_flex_rot": [
+9,
+0.482
+],
+"neck_ext_lat": [
+9,
+0.482
+],
+"trunk": [
+9,
+0.482
+]
+}
+}
+],
+"zan_dorsal_digital_veins_of_foot_r": [
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 135,
+"max_mm": 2.194,
+"p95_mm": 1.027,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 2.767,
+"closed_manifold": false,
+"flipped_pct": 0.571,
+"faces_turned": 2,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+5,
+3.294
+]
+},
+"before": {
+"rest": [
+9,
+3.763
+],
+"sh_abd": [
+9,
+3.763
+],
+"sh_flex": [
+9,
+3.763
+],
+"arm_elbow": [
+9,
+3.763
+],
+"hipknee": [
+10,
+3.763
+],
+"neck_flex_rot": [
+9,
+3.763
+],
+"neck_ext_lat": [
+9,
+3.763
+],
+"trunk": [
+9,
+3.763
+]
+},
+"after": {
+"rest": [
+5,
+3.294
+],
+"sh_abd": [
+5,
+3.294
+],
+"sh_flex": [
+5,
+3.294
+],
+"arm_elbow": [
+5,
+3.294
+],
+"hipknee": [
+5,
+3.294
+],
+"neck_flex_rot": [
+5,
+3.294
+],
+"neck_ext_lat": [
+5,
+3.294
+],
+"trunk": [
+5,
+3.294
+]
+}
+}
+],
+"zan_plantar_digital_veins_r": [
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 111,
+"max_mm": 2.758,
+"p95_mm": 2.355,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 1.957,
+"closed_manifold": false,
+"flipped_pct": 4.797,
+"faces_turned": 13,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+11,
+0.552
+]
+},
+"before": {
+"rest": [
+26,
+1.732
+],
+"sh_abd": [
+26,
+1.732
+],
+"sh_flex": [
+26,
+1.732
+],
+"arm_elbow": [
+26,
+1.732
+],
+"hipknee": [
+26,
+1.732
+],
+"neck_flex_rot": [
+26,
+1.732
+],
+"neck_ext_lat": [
+26,
+1.732
+],
+"trunk": [
+26,
+1.732
+]
+},
+"after": {
+"rest": [
+11,
+0.552
+],
+"sh_abd": [
+11,
+0.552
+],
+"sh_flex": [
+11,
+0.552
+],
+"arm_elbow": [
+11,
+0.552
+],
+"hipknee": [
+12,
+0.637
+],
+"neck_flex_rot": [
+11,
+0.552
+],
+"neck_ext_lat": [
+11,
+0.552
+],
+"trunk": [
+11,
+0.552
+]
+}
+}
+],
+"zan_proper_plantar_digital_arteries_r": [
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 127,
+"max_mm": 2.536,
+"p95_mm": 1.908,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 2.649,
+"closed_manifold": false,
+"flipped_pct": 1.645,
+"faces_turned": 5,
+"inside_bone": [
+4,
+4
+],
+"fails": [],
+"rest_after": [
+12,
+1.268
+]
+},
+"before": {
+"rest": [
+17,
+3.263
+],
+"sh_abd": [
+17,
+3.263
+],
+"sh_flex": [
+17,
+3.263
+],
+"arm_elbow": [
+17,
+3.263
+],
+"hipknee": [
+15,
+3.263
+],
+"neck_flex_rot": [
+17,
+3.263
+],
+"neck_ext_lat": [
+17,
+3.263
+],
+"trunk": [
+17,
+3.263
+]
+},
+"after": {
+"rest": [
+12,
+1.268
+],
+"sh_abd": [
+12,
+1.268
+],
+"sh_flex": [
+12,
+1.268
+],
+"arm_elbow": [
+12,
+1.268
+],
+"hipknee": [
+10,
+1.268
+],
+"neck_flex_rot": [
+12,
+1.268
+],
+"neck_ext_lat": [
+12,
+1.268
+],
+"trunk": [
+12,
+1.268
+]
+}
+}
+],
+"zan_proper_plantar_digital_branches_of_lateral_plantar_nerve_r": [
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 133,
+"max_mm": 1.523,
+"p95_mm": 0.963,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 2.688,
+"closed_manifold": false,
+"flipped_pct": 1.024,
+"faces_turned": 3,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.31
+],
+"sh_abd": [
+2,
+0.31
+],
+"sh_flex": [
+2,
+0.31
+],
+"arm_elbow": [
+2,
+0.31
+],
+"hipknee": [
+1,
+0.041
+],
+"neck_flex_rot": [
+2,
+0.31
+],
+"neck_ext_lat": [
+2,
+0.31
+],
+"trunk": [
+2,
+0.31
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_proper_plantar_digital_branches_of_medial_plantar_nerve_r": [
+{
+"pass_": 2,
+"candidate": "gclamp_0.15t",
+"fit": {
+"moved": 70,
+"max_mm": 3.79,
+"p95_mm": 3.745,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 1.258,
+"closed_manifold": false,
+"flipped_pct": 1.389,
+"faces_turned": 2,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+2,
+0.068
+],
+"sh_abd": [
+2,
+0.068
+],
+"sh_flex": [
+2,
+0.068
+],
+"arm_elbow": [
+2,
+0.068
+],
+"hipknee": [
+2,
+0.068
+],
+"neck_flex_rot": [
+2,
+0.068
+],
+"neck_ext_lat": [
+2,
+0.068
+],
+"trunk": [
+2,
+0.068
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"fat_subcut_abdomen": [
+{
+"pass_": 2,
+"candidate": "compress_2t",
+"fit": {
+"moved": 8133,
+"max_mm": 3.734,
+"p95_mm": 2.347,
+"volume_before_mm3": 820331.7,
+"volume_after_mm3": 709228.2,
+"volume_signed_pct": -13.544,
+"area_change_pct": 3.822,
+"closed_manifold": true,
+"flipped_pct": 0.006,
+"faces_turned": 1,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+5,
+0.976
+],
+"sh_abd": [
+137,
+7.9
+],
+"sh_flex": [
+138,
+8.277
+],
+"arm_elbow": [
+36,
+5.812
+],
+"hipknee": [
+5,
+0.976
+],
+"neck_flex_rot": [
+5,
+0.976
+],
+"neck_ext_lat": [
+5,
+0.976
+],
+"trunk": [
+122,
+5.436
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+126,
+7.9
+],
+"sh_flex": [
+120,
+8.277
+],
+"arm_elbow": [
+32,
+5.923
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+50,
+4.278
+]
+}
+}
+],
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_r": [
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 72,
+"max_mm": 0.678,
+"p95_mm": 0.471,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.693,
+"closed_manifold": false,
+"flipped_pct": 0.459,
+"faces_turned": 1,
+"inside_bone": [
+1,
+1
+],
+"fails": [],
+"rest_after": [
+2,
+0.138
+]
+},
+"before": {
+"rest": [
+3,
+0.203
+],
+"sh_abd": [
+3,
+0.203
+],
+"sh_flex": [
+3,
+0.203
+],
+"arm_elbow": [
+3,
+0.203
+],
+"hipknee": [
+3,
+0.203
+],
+"neck_flex_rot": [
+3,
+0.203
+],
+"neck_ext_lat": [
+3,
+0.203
+],
+"trunk": [
+3,
+0.203
+]
+},
+"after": {
+"rest": [
+2,
+0.138
+],
+"sh_abd": [
+2,
+0.138
+],
+"sh_flex": [
+2,
+0.138
+],
+"arm_elbow": [
+2,
+0.138
+],
+"hipknee": [
+2,
+0.138
+],
+"neck_flex_rot": [
+2,
+0.138
+],
+"neck_ext_lat": [
+2,
+0.138
+],
+"trunk": [
+2,
+0.138
+]
+}
+}
+],
+"zan_dorsal_digital_arteries_of_foot_r": [
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 93,
+"max_mm": 2.854,
+"p95_mm": 2.399,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 7.268,
+"closed_manifold": false,
+"flipped_pct": 1.724,
+"faces_turned": 4,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+1,
+0.041
+]
+},
+"before": {
+"rest": [
+8,
+2.186
+],
+"sh_abd": [
+8,
+2.186
+],
+"sh_flex": [
+8,
+2.186
+],
+"arm_elbow": [
+8,
+2.186
+],
+"hipknee": [
+8,
+2.186
+],
+"neck_flex_rot": [
+8,
+2.186
+],
+"neck_ext_lat": [
+8,
+2.186
+],
+"trunk": [
+8,
+2.186
+]
+},
+"after": {
+"rest": [
+1,
+0.041
+],
+"sh_abd": [
+1,
+0.041
+],
+"sh_flex": [
+1,
+0.041
+],
+"arm_elbow": [
+1,
+0.041
+],
+"hipknee": [
+1,
+0.041
+],
+"neck_flex_rot": [
+1,
+0.041
+],
+"neck_ext_lat": [
+1,
+0.041
+],
+"trunk": [
+1,
+0.041
+]
+}
+}
+],
+"zan_dorsal_digital_branches_of_superficial_fibular_nerve_l": [
+{
+"pass_": 2,
+"candidate": "gclamp_0.3o",
+"fit": {
+"moved": 17,
+"max_mm": 0.834,
+"p95_mm": 0.813,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 0.344,
+"closed_manifold": false,
+"flipped_pct": 5.172,
+"faces_turned": 3,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+4,
+0.203
+],
+"sh_abd": [
+4,
+0.203
+],
+"sh_flex": [
+4,
+0.203
+],
+"arm_elbow": [
+4,
+0.203
+],
+"hipknee": [
+4,
+0.203
+],
+"neck_flex_rot": [
+4,
+0.203
+],
+"neck_ext_lat": [
+4,
+0.203
+],
+"trunk": [
+4,
+0.203
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+],
+"zan_dorsal_digital_veins_of_foot_l": [
+{
+"pass_": 2,
+"candidate": "digit_0.4",
+"fit": {
+"moved": 84,
+"max_mm": 1.134,
+"p95_mm": 0.369,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 2.079,
+"closed_manifold": false,
+"flipped_pct": 2.183,
+"faces_turned": 5,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+17,
+3.936
+]
+},
+"before": {
+"rest": [
+18,
+4.184
+],
+"sh_abd": [
+18,
+4.184
+],
+"sh_flex": [
+18,
+4.184
+],
+"arm_elbow": [
+18,
+4.184
+],
+"hipknee": [
+22,
+4.184
+],
+"neck_flex_rot": [
+18,
+4.184
+],
+"neck_ext_lat": [
+18,
+4.184
+],
+"trunk": [
+18,
+4.184
+]
+},
+"after": {
+"rest": [
+17,
+3.936
+],
+"sh_abd": [
+17,
+3.936
+],
+"sh_flex": [
+17,
+3.936
+],
+"arm_elbow": [
+17,
+3.936
+],
+"hipknee": [
+20,
+3.936
+],
+"neck_flex_rot": [
+17,
+3.936
+],
+"neck_ext_lat": [
+17,
+3.936
+],
+"trunk": [
+17,
+3.936
+]
+}
+}
+],
+"zan_plantar_digital_veins_l": [
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 112,
+"max_mm": 2.757,
+"p95_mm": 2.337,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 3.82,
+"closed_manifold": false,
+"flipped_pct": 3.957,
+"faces_turned": 11,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+9,
+0.508
+]
+},
+"before": {
+"rest": [
+24,
+1.732
+],
+"sh_abd": [
+24,
+1.732
+],
+"sh_flex": [
+24,
+1.732
+],
+"arm_elbow": [
+24,
+1.732
+],
+"hipknee": [
+24,
+1.732
+],
+"neck_flex_rot": [
+24,
+1.732
+],
+"neck_ext_lat": [
+24,
+1.732
+],
+"trunk": [
+24,
+1.732
+]
+},
+"after": {
+"rest": [
+9,
+0.508
+],
+"sh_abd": [
+9,
+0.508
+],
+"sh_flex": [
+9,
+0.508
+],
+"arm_elbow": [
+9,
+0.508
+],
+"hipknee": [
+10,
+0.639
+],
+"neck_flex_rot": [
+9,
+0.508
+],
+"neck_ext_lat": [
+9,
+0.508
+],
+"trunk": [
+9,
+0.508
+]
+}
+}
+],
+"zan_proper_plantar_digital_branches_of_lateral_plantar_nerve_l": [
+{
+"pass_": 2,
+"candidate": "digit_1.3",
+"fit": {
+"moved": 126,
+"max_mm": 1.44,
+"p95_mm": 0.855,
+"volume_before_mm3": null,
+"volume_after_mm3": null,
+"volume_signed_pct": null,
+"area_change_pct": 2.718,
+"closed_manifold": false,
+"flipped_pct": 0.704,
+"faces_turned": 2,
+"inside_bone": [
+0,
+0
+],
+"fails": [],
+"rest_after": [
+0,
+0.0
+]
+},
+"before": {
+"rest": [
+1,
+0.06
+],
+"sh_abd": [
+1,
+0.06
+],
+"sh_flex": [
+1,
+0.06
+],
+"arm_elbow": [
+1,
+0.06
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+1,
+0.06
+],
+"neck_ext_lat": [
+1,
+0.06
+],
+"trunk": [
+1,
+0.06
+]
+},
+"after": {
+"rest": [
+0,
+0.0
+],
+"sh_abd": [
+0,
+0.0
+],
+"sh_flex": [
+0,
+0.0
+],
+"arm_elbow": [
+0,
+0.0
+],
+"hipknee": [
+0,
+0.0
+],
+"neck_flex_rot": [
+0,
+0.0
+],
+"neck_ext_lat": [
+0,
+0.0
+],
+"trunk": [
+0,
+0.0
+]
+}
+}
+]
+},
+"tried": {
+"crural_fascia_r": {
+"sys": "fascia",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"fat_deep_foot_l": {
+"sys": "fat",
+"last_best": "cur",
+"guards_failed": {
+"digit_1.3": [
+"moved vertices inside bone 1 -> 2"
+],
+"digit_2": [
+"moved vertices inside bone 1 -> 3"
+],
+"compress_2t": [
+"flipped 1.709 % of moved faces (21)"
+],
+"compress_1t": [
+"flipped 0.826 % of moved faces (8)"
+],
+"compress_1o": [
+"flipped 1.299 % of moved faces (5)"
+],
+"compress_0.5o": [
+"flipped 1.695 % of moved faces (5)"
+]
+}
+},
+"fat_deep_hand_l": {
+"sys": "fat",
+"last_best": "compress_1o",
+"guards_failed": {
+"compress_2t": [
+"flipped 0.781 % of moved faces (2)"
+],
+"compress_1t": [
+"flipped 2.094 % of moved faces (4)"
+]
+}
+},
+"fat_deep_pelvis": {
+"sys": "fat",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"fat_subcut_foot_l": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"fat_subcut_forearm_r": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"fat_subcut_hand_r": {
+"sys": "fat",
+"last_best": "compress_1o",
+"guards_failed": {
+"compress_2t": [
+"flipped 0.824 % of moved faces (9)",
+"volume change 59.21 %"
+],
+"compress_1t": [
+"volume change 54.16 %"
+]
+}
+},
+"fat_subcut_neck": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"fat_subcut_thigh_l": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"fat_subcut_thorax": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"fat_subcut_upper_arm_r": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"flexor_digitorum_brevis_r": {
+"sys": "muscle",
+"last_best": "cur",
+"guards_failed": {
+"gclamp_0.3t": [
+"move 12.07 mm > cap 12",
+"flipped 11.463 % of moved faces (76)"
+],
+"gclamp_0.15t": [
+"flipped 12.189 % of moved faces (93)"
+],
+"compress_1t": [
+"flipped 4.871 % of moved faces (17)"
+],
+"compress_1o": [
+"flipped 5.941 % of moved faces (6)"
+],
+"compress_0.5o": [
+"flipped 8.0 % of moved faces (6)"
+],
+"gclamp_0.3o": [
+"flipped 9.895 % of moved faces (47)"
+],
+"gclamp_0.15o": [
+"flipped 5.772 % of moved faces (40)"
+],
+"gclamp_0.08o": [
+"flipped 8.128 % of moved faces (66)"
+]
+}
+},
+"saphenous_n_r": {
+"sys": "nerve",
+"last_best": "gclamp_0.3o",
+"guards_failed": {}
+},
+"soft_unlabelled_head": {
+"sys": "fat",
+"last_best": "compress_1o",
+"guards_failed": {}
+},
+"soft_unlabelled_neck": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"soft_unlabelled_thigh_l": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"soft_unlabelled_upper_arm_l": {
+"sys": "fat",
+"last_best": "refit",
+"guards_failed": {}
+},
+"supraclavicular_n_l": {
+"sys": "nerve",
+"last_best": "gclamp_0.15t",
+"guards_failed": {
+"gclamp_0.3t": [
+"volume change 4.39 %"
+]
+}
+},
+"transverse_cervical_n_r": {
+"sys": "nerve",
+"last_best": "cur",
+"guards_failed": {
+"gclamp_0.3t": [
+"volume change 12.31 %"
+],
+"gclamp_0.15t": [
+"volume change 10.77 %"
+],
+"gclamp_0.3o": [
+"volume change 4.62 %"
+],
+"gclamp_0.15o": [
+"volume change 4.10 %"
+],
+"gclamp_0.08o": [
+"volume change 3.08 %"
+]
+}
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_r": {
+"sys": "joint",
+"last_best": "cur",
+"guards_failed": {
+"digit_1.3": [
+"moved vertices inside bone 6 -> 9"
+],
+"digit_0.8": [
+"moved vertices inside bone 3 -> 6"
+],
+"digit_2": [
+"moved vertices inside bone 7 -> 18"
+]
+}
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_l": {
+"sys": "joint",
+"last_best": "cur",
+"guards_failed": {
+"digit_1.3": [
+"moved vertices inside bone 3 -> 5"
+],
+"digit_0.8": [
+"moved vertices inside bone 2 -> 3"
+],
+"digit_0.4": [
+"moved vertices inside bone 2 -> 3"
+],
+"digit_2": [
+"moved vertices inside bone 3 -> 6"
+]
+}
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_r": {
+"sys": "joint",
+"last_best": "gclamp_0.3t",
+"guards_failed": {}
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_r": {
+"sys": "joint",
+"last_best": "compress_0.5o",
+"guards_failed": {
+"digit_1.3": [
+"moved vertices inside bone 4 -> 9",
+"volume change 19.37 %"
+],
+"digit_0.8": [
+"moved vertices inside bone 0 -> 1",
+"volume change 13.43 %"
+],
+"digit_0.4": [
+"moved vertices inside bone 0 -> 1"
+],
+"digit_2": [
+"moved vertices inside bone 5 -> 10",
+"volume change 26.85 %"
+],
+"compress_1t": [
+"volume change 5.17 %"
+],
+"compress_1o": [
+"volume change 5.25 %"
+]
+}
+},
+"zan_collateral_metatarsophalangeal_ligaments_r": {
+"sys": "joint",
+"last_best": "compress_0.5o",
+"guards_failed": {
+"compress_1t": [
+"volume change 6.82 %"
+],
+"compress_1o": [
+"volume change 2.60 %"
+]
+}
+},
+"zan_distal_phalanx_of_fifth_finger_of_hand_l": {
+"sys": "bone",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_distal_phalanx_of_fourth_finger_of_hand_l": {
+"sys": "bone",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_distal_phalanx_of_third_finger_of_hand_r": {
+"sys": "bone",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_dorsal_digital_arteries_of_foot_r": {
+"sys": "vessel",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"zan_dorsal_digital_arteries_of_hand_r": {
+"sys": "vessel",
+"last_best": "gclamp_0.3t",
+"guards_failed": {}
+},
+"zan_dorsal_digital_branches_of_deep_fibular_nerve_r": {
+"sys": "nerve",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_dorsal_digital_branches_of_radial_nerve_r": {
+"sys": "nerve",
+"last_best": "gclamp_0.3o",
+"guards_failed": {
+"gclamp_0.3t": [
+"flipped 11.765 % of moved faces (4)"
+],
+"gclamp_0.15t": [
+"flipped 7.407 % of moved faces (4)"
+]
+}
+},
+"zan_dorsal_digital_branches_of_superficial_fibular_nerve_r": {
+"sys": "nerve",
+"last_best": "cur",
+"guards_failed": {
+"digit_1.3": [
+"moved vertices inside bone 7 -> 13"
+],
+"digit_0.8": [
+"moved vertices inside bone 0 -> 4"
+],
+"digit_0.4": [
+"moved vertices inside bone 0 -> 1"
+],
+"digit_2": [
+"moved vertices inside bone 7 -> 24",
+"area change 14.55 % (open mesh)"
+],
+"gclamp_0.3t": [
+"flipped 15.464 % of moved faces (15)",
+"area change 6.03 % (open mesh)"
+],
+"gclamp_0.15t": [
+"flipped 14.729 % of moved faces (19)",
+"area change 13.64 % (open mesh)"
+],
+"gclamp_0.3o": [
+"area change 4.41 % (open mesh)"
+],
+"gclamp_0.15o": [
+"flipped 8.661 % of moved faces (11)",
+"area change 5.20 % (open mesh)"
+],
+"gclamp_0.08o": [
+"flipped 10.949 % of moved faces (15)",
+"area change 9.32 % (open mesh)"
+]
+}
+},
+"zan_dorsal_digital_branches_of_ulnar_nerve_r": {
+"sys": "nerve",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_dorsal_digital_veins_of_foot_r": {
+"sys": "vessel",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"zan_dorsal_fascia_of_hand_r": {
+"sys": "fascia",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"zan_epicranial_aponeurosis_r": {
+"sys": "fascia",
+"last_best": "gclamp_0.3t",
+"guards_failed": {}
+},
+"zan_major_alar_cartilage_r": {
+"sys": "bone",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_plantar_digital_veins_l": {
+"sys": "vessel",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"zan_proper_palmar_digital_branches_of_median_nerve_r": {
+"sys": "nerve",
+"last_best": "gclamp_0.15t",
+"guards_failed": {
+"gclamp_0.3t": [
+"flipped 11.111 % of moved faces (4)"
+]
+}
+},
+"zan_proper_plantar_digital_arteries_r": {
+"sys": "vessel",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"zan_proper_plantar_digital_branches_of_lateral_plantar_nerve_r": {
+"sys": "nerve",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"zan_proper_plantar_digital_branches_of_medial_plantar_nerve_r": {
+"sys": "nerve",
+"last_best": "gclamp_0.15t",
+"guards_failed": {
+"digit_0.4": [
+"flipped 6.324 % of moved faces (16)"
+],
+"digit_2": [
+"flipped 6.314 % of moved faces (31)"
+],
+"gclamp_0.3t": [
+"flipped 14.019 % of moved faces (15)",
+"area change 2.54 % (open mesh)"
+]
+}
+},
+"zan_proximal_phalanx_of_second_finger_of_foot_l": {
+"sys": "bone",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_right_testicular_vein": {
+"sys": "vessel",
+"last_best": "cur",
+"guards_failed": {
+"gclamp_0.3t": [
+"flipped 22.031 % of moved faces (115)",
+"area change 57.86 % (open mesh)"
+],
+"gclamp_0.15t": [
+"flipped 8.322 % of moved faces (62)",
+"area change 90.70 % (open mesh)"
+],
+"gclamp_0.3o": [
+"flipped 19.003 % of moved faces (61)",
+"area change 11.90 % (open mesh)"
+],
+"gclamp_0.15o": [
+"flipped 17.414 % of moved faces (66)",
+"area change 11.75 % (open mesh)"
+],
+"gclamp_0.08o": [
+"flipped 12.476 % of moved faces (65)",
+"area change 16.54 % (open mesh)"
+]
+}
+},
+"zan_superficial_temporal_artery_r": {
+"sys": "vessel",
+"last_best": "gclamp_0.3t",
+"guards_failed": {}
+},
+"fat_deep_abdomen": {
+"sys": "fat",
+"last_best": "cur",
+"guards_failed": {}
+},
+"fat_deep_foot_r": {
+"sys": "fat",
+"last_best": "digit_0.4",
+"guards_failed": {}
+},
+"fat_deep_hand_r": {
+"sys": "fat",
+"last_best": "compress_1o",
+"guards_failed": {
+"compress_2t": [
+"flipped 1.662 % of moved faces (6)"
+],
+"compress_1t": [
+"flipped 1.923 % of moved faces (5)"
+]
+}
+},
+"fat_subcut_abdomen": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"fat_subcut_foot_r": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"fat_subcut_hand_l": {
+"sys": "fat",
+"last_best": "compress_1o",
+"guards_failed": {
+"compress_2t": [
+"volume change 54.42 %"
+],
+"compress_1t": [
+"flipped 0.612 % of moved faces (7)",
+"volume change 48.60 %"
+]
+}
+},
+"fat_subcut_head": {
+"sys": "fat",
+"last_best": "compress_1o",
+"guards_failed": {}
+},
+"fat_subcut_pelvis": {
+"sys": "fat",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"fat_subcut_thigh_r": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"fat_subcut_upper_arm_l": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"flexor_digitorum_brevis_l": {
+"sys": "muscle",
+"last_best": "cur",
+"guards_failed": {
+"gclamp_0.3t": [
+"flipped 17.247 % of moved faces (114)"
+],
+"gclamp_0.15t": [
+"flipped 8.661 % of moved faces (66)"
+],
+"compress_1t": [
+"flipped 3.836 % of moved faces (14)"
+],
+"compress_1o": [
+"flipped 6.667 % of moved faces (6)"
+],
+"compress_0.5o": [
+"flipped 9.677 % of moved faces (6)"
+],
+"gclamp_0.3o": [
+"flipped 7.775 % of moved faces (36)"
+],
+"gclamp_0.15o": [
+"flipped 3.143 % of moved faces (22)"
+],
+"gclamp_0.08o": [
+"flipped 5.161 % of moved faces (45)"
+]
+}
+},
+"palmar_aponeurosis_r": {
+"sys": "fascia",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"soft_unlabelled_foot_l": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"soft_unlabelled_leg_l": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"soft_unlabelled_pelvis": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"soft_unlabelled_thigh_r": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"soft_unlabelled_upper_arm_r": {
+"sys": "fat",
+"last_best": "compress_2t",
+"guards_failed": {}
+},
+"transverse_cervical_n_l": {
+"sys": "nerve",
+"last_best": "cur",
+"guards_failed": {
+"gclamp_0.3t": [
+"volume change 12.23 %"
+],
+"gclamp_0.15t": [
+"volume change 10.64 %"
+],
+"gclamp_0.3o": [
+"volume change 4.26 %"
+],
+"gclamp_0.15o": [
+"volume change 3.72 %"
+],
+"gclamp_0.08o": [
+"volume change 2.66 %"
+]
+}
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_l": {
+"sys": "joint",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_l": {
+"sys": "joint",
+"last_best": "gclamp_0.3t",
+"guards_failed": {}
+},
+"zan_articular_capsules_of_proximal_interphalangeal_joints_of_foot_r": {
+"sys": "joint",
+"last_best": "cur",
+"guards_failed": {
+"digit_1.3": [
+"moved vertices inside bone 3 -> 5"
+],
+"digit_0.8": [
+"moved vertices inside bone 2 -> 3"
+],
+"digit_0.4": [
+"moved vertices inside bone 2 -> 3"
+],
+"digit_2": [
+"moved vertices inside bone 3 -> 7"
+]
+}
+},
+"zan_collateral_interphalangeal_ligaments_of_foot_l": {
+"sys": "joint",
+"last_best": "compress_1o",
+"guards_failed": {
+"digit_1.3": [
+"moved vertices inside bone 0 -> 2",
+"volume change 15.75 %"
+],
+"digit_0.8": [
+"moved vertices inside bone 0 -> 1",
+"volume change 13.12 %"
+],
+"digit_0.4": [
+"moved vertices inside bone 0 -> 1",
+"volume change 10.16 %"
+],
+"digit_2": [
+"moved vertices inside bone 3 -> 6",
+"volume change 22.95 %"
+],
+"compress_1t": [
+"volume change 7.61 %"
+]
+}
+},
+"zan_collateral_metatarsophalangeal_ligaments_l": {
+"sys": "joint",
+"last_best": "compress_0.5o",
+"guards_failed": {
+"compress_1t": [
+"volume change 6.80 %"
+],
+"compress_1o": [
+"volume change 2.58 %"
+]
+}
+},
+"zan_crural_fascia_l": {
+"sys": "fascia",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_distal_phalanx_of_first_finger_of_foot_r": {
+"sys": "bone",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_distal_phalanx_of_fourth_finger_of_hand_r": {
+"sys": "bone",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_dorsal_digital_arteries_of_foot_l": {
+"sys": "vessel",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"zan_dorsal_digital_arteries_of_hand_l": {
+"sys": "vessel",
+"last_best": "gclamp_0.3t",
+"guards_failed": {}
+},
+"zan_dorsal_digital_branches_of_deep_fibular_nerve_l": {
+"sys": "nerve",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"zan_dorsal_digital_branches_of_radial_nerve_l": {
+"sys": "nerve",
+"last_best": "gclamp_0.15o",
+"guards_failed": {
+"gclamp_0.3t": [
+"flipped 15.888 % of moved faces (17)"
+],
+"gclamp_0.15t": [
+"flipped 10.072 % of moved faces (14)"
+],
+"gclamp_0.3o": [
+"flipped 5.882 % of moved faces (4)"
+]
+}
+},
+"zan_dorsal_digital_branches_of_superficial_fibular_nerve_l": {
+"sys": "nerve",
+"last_best": "gclamp_0.3o",
+"guards_failed": {
+"digit_1.3": [
+"moved vertices inside bone 5 -> 10"
+],
+"digit_0.8": [
+"moved vertices inside bone 0 -> 3"
+],
+"digit_0.4": [
+"moved vertices inside bone 0 -> 1"
+],
+"digit_2": [
+"moved vertices inside bone 5 -> 20"
+],
+"gclamp_0.3t": [
+"flipped 12.5 % of moved faces (11)"
+],
+"gclamp_0.15t": [
+"flipped 13.889 % of moved faces (15)"
+]
+}
+},
+"zan_dorsal_digital_branches_of_ulnar_nerve_l": {
+"sys": "nerve",
+"last_best": "gclamp_0.3o",
+"guards_failed": {
+"gclamp_0.3t": [
+"flipped 14.286 % of moved faces (7)"
+],
+"gclamp_0.15t": [
+"flipped 7.778 % of moved faces (7)"
+]
+}
+},
+"zan_dorsal_digital_veins_of_foot_l": {
+"sys": "vessel",
+"last_best": "digit_0.4",
+"guards_failed": {}
+},
+"zan_dorsal_fascia_of_hand_l": {
+"sys": "fascia",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"zan_epicranial_aponeurosis_l": {
+"sys": "fascia",
+"last_best": "gclamp_0.3t",
+"guards_failed": {}
+},
+"zan_left_testicular_vein": {
+"sys": "vessel",
+"last_best": "cur",
+"guards_failed": {
+"gclamp_0.3t": [
+"flipped 16.952 % of moved faces (89)",
+"area change 45.04 % (open mesh)"
+],
+"gclamp_0.15t": [
+"flipped 14.849 % of moved faces (113)",
+"area change 69.35 % (open mesh)"
+],
+"gclamp_0.3o": [
+"flipped 19.375 % of moved faces (62)",
+"area change 12.29 % (open mesh)"
+],
+"gclamp_0.15o": [
+"flipped 16.41 % of moved faces (64)",
+"area change 13.45 % (open mesh)"
+],
+"gclamp_0.08o": [
+"flipped 10.795 % of moved faces (57)",
+"area change 12.47 % (open mesh)"
+]
+}
+},
+"zan_palmar_aponeurosis_l": {
+"sys": "fascia",
+"last_best": "cur",
+"guards_failed": {
+"compress_1t": [
+"area change 3.62 % (open mesh)"
+]
+}
+},
+"zan_plantar_digital_veins_r": {
+"sys": "vessel",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"zan_proper_plantar_digital_arteries_l": {
+"sys": "vessel",
+"last_best": "digit_0.4",
+"guards_failed": {}
+},
+"zan_proper_plantar_digital_branches_of_lateral_plantar_nerve_l": {
+"sys": "nerve",
+"last_best": "digit_1.3",
+"guards_failed": {}
+},
+"zan_proper_plantar_digital_branches_of_medial_plantar_nerve_l": {
+"sys": "nerve",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_proximal_phalanx_of_fourth_finger_of_foot_r": {
+"sys": "bone",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_proximal_phalanx_of_third_finger_of_foot_l": {
+"sys": "bone",
+"last_best": "cur",
+"guards_failed": {}
+},
+"zan_superficial_temporal_artery_l": {
+"sys": "vessel",
+"last_best": "gclamp_0.3t",
+"guards_failed": {}
+},
+"zan_articular_capsules_of_distal_interphalangeal_joints_of_foot_r": {
+"sys": "joint",
+"last_best": "digit_1.3",
+"guards_failed": {}
+}
+}
+}

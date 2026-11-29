@@ -42,7 +42,9 @@ K_NEAR, K_FAR, FAR_MM = 24, 6, 15.0
 DIRKEY = {"viewer_zan_atlas": "base_m", "viewer_base_female": "base_f"}
 SKIN_SKIP = re.compile(r"nail_plate")
 CLS_VER = "d"   # bump when the sheet labelling changes (cache key)
+VIS_VER = "c"   # Q400 visibility labelling version (cache key)
 SINGLE = os.environ.get("Q399_SINGLE", "1") != "0"   # Q399 single-sheet completion of the test (0: the Q394 / Q398 test)
+Q400 = os.environ.get("Q400_TEST", "1") != "0"        # Q400: visibility-checked sheet labels + winding-number digit test (0: the Q399 test)
 
 # What legitimately lies on / passes through the surface.  (regex on the structure id, reason)
 EXCLUDE = [
@@ -217,13 +219,13 @@ class Skin:
     outer sheet (distance and parity) and, flipped, the inner sheet (thickness 0 where no inner sheet exists); -2 faces join the
     inner sheet; +3 faces join the outer sheet flipped and the inner sheet as they are."""
 
-    def __init__(self, ids, pos, F, cls):
+    def __init__(self, ids, pos, F, cls, seen=None):
         Vo, Fo, Oo, Fi, Oi, off = [], [], [], [], [], 0
         for i, k in enumerate(ids):
             v, f, c = pos[k], F[k], cls[k]
             Vo.append(v)
             fo = np.vstack([f[(c == 1) | (c == 2)], f[c == 3][:, [0, 2, 1]]])
-            fi = np.vstack([f[(c == -1) | (c == -2) | (c == 3)], f[c == 2][:, [0, 2, 1]]])
+            fi = np.vstack([f[(c == -1) | (c == -2) | (c == 3)], f[(c == 2) | (c == -3)][:, [0, 2, 1]]])
             Fo.append(fo + off); Oo.append(np.full(len(fo), i)); Fi.append(fi + off); Oi.append(np.full(len(fi), i))
             off += len(v)
         V = np.vstack(Vo)
@@ -237,6 +239,16 @@ class Skin:
                 Fp.append(F[k][np.abs(c) != 1] + off)
             off += len(pos[k])
         self.parity_F = np.vstack(Fp)
+        # Q400 winding surface: the outer sheet (oriented outward) + the faces of the single-sheet pieces (auricle) that are seen
+        # from outside, oriented by the side they are seen from (their unseen faces are left out: no orientation is known)
+        Fw, off = [Fp[0]], 0
+        for k in ids:
+            c = cls[k]
+            if (np.abs(c) == 1).mean() < 0.2 and not (c >= 2).any() and seen is not None and k in seen:
+                sn = seen[k]; f = F[k]
+                Fw.append(np.vstack([f[(np.abs(c) != 1) & (sn > 0)], f[(np.abs(c) != 1) & (sn < 0)][:, [0, 2, 1]]]) + off)
+            off += len(pos[k])
+        self.wind_F = np.vstack(Fw)
         self.outer = Sheet(V, np.vstack(Fo), np.concatenate(Oo))
         self.inner = Sheet(V, np.vstack(Fi), np.concatenate(Oi))
 
@@ -245,13 +257,27 @@ class Skin:
         so, q, t, _ = self.outer.query(P)
         si, _, _, _ = self.inner.query(P)
         tang = np.linalg.norm((P - q) - so[:, None] * self.outer.N[t], axis=1)
-        out = (so > 0) & (si < 0) & (tang < TANG_MAX)
+        # Q400: the "not deeper than the closest inner-sheet triangle" clause (si < 0) is dropped -- that triangle often belongs to
+        # another part of the skin (the far side of a digit / the auricle, the arm against the flank), and the clause hid 7 % of
+        # points pushed 0.5 mm outside a visible outer face (measured, Base·F; sensitivity 91.9 -> 96.9 %); the ray-parity
+        # confirmation (census) is what keeps points under the skin out
+        out = (so > 0) & (tang < TANG_MAX) & ((si < 0) | Q400)
         return out, so, si, self.outer.own[t], tang, q
 
     def confirm(self, P):
         if not hasattr(self, "_bins"):
             self._bins = {ax: _axis_bins(self.outer.V, self.parity_F, ax) for ax in {r[0] for r in RAYS}}
-        return parity_outside(self.outer.V, self.parity_F, P, bins=self._bins)
+        ok = parity_outside(self.outer.V, self.parity_F, P, bins=self._bins)
+        if Q400 and ok.any():
+            # Q400: and the winding number about the same surface is < 0.5 (1 under the skin, 0 outside). Five axis rays can leak
+            # together (a midline point runs along the seam of the left / right pieces; a cavity); the winding number changes
+            # smoothly near a hole instead. Measured on points 0.5 mm off faces seen from outside (Base·F): parity alone reads
+            # 98.6 % outside / 2.8 % of points under the skin; winding alone 99.5 % / 4.6 %; both, with the closest-triangle
+            # clauses, 96-97 % / < 1 %.
+            m = np.where(ok)[0]
+            V, F = self.outer.V, self.wind_F
+            ok[m] = winding(P[m], V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]) < 0.5
+        return ok
 
 
 # ------------------------------------------------------------------ page + rig
@@ -373,6 +399,133 @@ def confirm_single(ids, V, F, cls, h=0.4):
     return out
 
 
+# ------------------------------------------------------------------ Q400: sheet labels checked by visibility from outside
+VIS_DIRS, VIS_MIN, VIS_COS, VIS_EPS, VIS_PARTNER = 96, 6, 0.25, 0.05, 6.0
+
+
+def _fib_dirs(n):
+    i = np.arange(n) + 0.5
+    ph = np.arccos(1 - 2 * i / n); th = np.pi * (1 + 5 ** 0.5) * i
+    return np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1)
+
+
+def _frame(d):
+    """rotation whose third row is d (so (X @ R.T)[:, 2] is the coordinate along d)"""
+    return _rot_to(d)
+
+
+def visibility(Vall, Fall, C, N, eps=VIS_EPS, dirs=VIS_DIRS):
+    """for each oriented point (C, N): the number of directions d (of `dirs`, d . N > VIS_COS) along which the ray from C + eps N
+    leaves the occluder mesh (Vall, Fall) without crossing any triangle -- seen from infinity. -> int array"""
+    D = _fib_dirs(dirs)
+    seen = np.zeros(len(C), np.int32)
+    P = C + eps * N
+    for d in D:
+        m = np.where(N @ d > VIS_COS)[0]
+        if not len(m):
+            continue
+        R = _frame(d)
+        Vr = Vall @ R.T
+        bn = _axis_bins(Vr, Fall, 2, cell=3.0)
+        Pm = P[m] @ R.T
+        for lo in range(0, len(m), 20000):
+            h = _axis_hits(Vr, Fall, Pm[lo:lo + 20000], 2, 1, cell=3.0, bins=bn)
+            seen[m[lo:lo + 20000]] += (h == 0)
+    return seen
+
+
+def _first_hit(tm, O, Dv, dmax, k=48, chunk=20000):
+    """first hit of rays (O, Dv unit) on the triangle soup tm = (A, B, C, centroid tree) within dmax mm: Moeller-Trumbore against the
+    k triangles whose centroids are nearest the ray's midpoint -> (hit triangle index or -1, distance)"""
+    A, B, C, tree = tm
+    face = np.full(len(O), -1); dist = np.full(len(O), np.inf)
+    for lo in range(0, len(O), chunk):
+        o, d = O[lo:lo + chunk], Dv[lo:lo + chunk]
+        _, cand = tree.query(o + 0.5 * dmax * d, k=k)
+        a, e1, e2 = A[cand], B[cand] - A[cand], C[cand] - A[cand]
+        dd = np.repeat(d[:, None, :], k, 1)
+        pv = np.cross(dd, e2); det = (e1 * pv).sum(2)
+        ok = np.abs(det) > 1e-12
+        inv = 1.0 / np.where(ok, det, 1.0)
+        tv = o[:, None, :] - a
+        u = (tv * pv).sum(2) * inv
+        qv = np.cross(tv, e1)
+        v = (dd * qv).sum(2) * inv
+        t = (e2 * qv).sum(2) * inv
+        hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6) & (t < dmax)
+        t = np.where(hit, t, np.inf)
+        j = np.argmin(t, 1); r = np.arange(len(o))
+        h = np.isfinite(t[r, j])
+        face[lo:lo + chunk] = np.where(h, cand[r, j], -1); dist[lo:lo + chunk] = t[r, j]
+    return face, dist
+
+
+def visible_labels(ids, V, F, cls, occ_V, occ_F, skip=None):
+    """Q400. Q353 / Q394 / Q399 decide a skin face's side (outer / inner sheet) from the direction away from the nearest BONE
+    vertices. Measured on Base·F: both philtrum pieces (56 faces each) carry the two labels swapped -- the nearest "bone" vertices
+    there are the alar cartilages and the incisors, in front of / below the lip -- so the maxilla 10 mm BEHIND the lip skin read
+    "8.4 mm outside" (and the orbicularis oris 3.6-3.8 mm). A label-free check: a face side that is seen from infinity (a ray leaves
+    it and crosses no skin and no surface structure -- eye, teeth, tongue, mucosa, nails, external genitalia: the occluders -- in at
+    least VIS_MIN of VIS_DIRS directions) while the other side is seen from none IS the outer surface. Rules (rest geometry):
+      seen on its normal side only  -> outer sheet: +1 if it was a sheet face or a slab face lies < 6 mm behind it, else +2
+      seen on its back side only    -> the only sheet there, wound inward: +3
+      not seen, labelled outer, and a ray along its normal (or against it) meets within 6 mm the BACK of a seen outer face
+      facing the same way           -> it lies under the outer sheet: inner sheet, -3 (wound outward) or -1
+      anything else                 -> unchanged (folds, webs, cavities: no evidence).
+    Pieces matching `skip` (the auricle and the lids, as in Q399) are not relabelled. -> (cls, report)"""
+    import trimesh
+    out = {k: c.copy() for k, c in cls.items()}
+    Cs, Ns, sl, o = [], [], {}, 0
+    for k in ids:
+        v, f = V[k], F[k]
+        a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
+        n = np.cross(b - a, c - a); ln = np.linalg.norm(n, axis=1, keepdims=True)
+        Cs.append((a + b + c) / 3); Ns.append(n / np.maximum(ln, 1e-12)); sl[k] = slice(o, o + len(f)); o += len(f)
+    C = np.vstack(Cs); N = np.vstack(Ns)
+    vp = visibility(occ_V, occ_F, C, N); vm = visibility(occ_V, occ_F, C, -N)
+    seen_p = (vp >= VIS_MIN) & (vm == 0); seen_m = (vm >= VIS_MIN) & (vp == 0)
+    rep = dict(faces=int(len(C)), seen_normal_side=int(seen_p.sum()), seen_back_side=int(seen_m.sum()), changed={})
+    rep["_seen"] = {k: (seen_p[sl[k]].astype(np.int8) - seen_m[sl[k]].astype(np.int8)) for k in ids}
+    # all skin as one mesh for the cover test
+    offs = np.r_[0, np.cumsum([len(V[k]) for k in ids])]
+    Vs = np.vstack([V[k] for k in ids]); Fs = np.vstack([F[k] + offs[i] for i, k in enumerate(ids)])
+    tm = (Vs[Fs[:, 0]], Vs[Fs[:, 1]], Vs[Fs[:, 2]], cKDTree(C))
+    lab = np.concatenate([out[k] for k in ids])
+    new = lab.copy()
+    # seen faces
+    back_f, back_d = _first_hit(tm, C[seen_p] - 0.02 * N[seen_p], -N[seen_p], VIS_PARTNER)
+    ip = np.where(seen_p)[0]
+    has_partner = back_f >= 0
+    new[ip] = np.where((lab[ip] == 1) | (lab[ip] == -1) | has_partner, 1, 2)
+    new[seen_m] = 3
+    # unseen faces labelled outer that lie UNDER the outer sheet: a ray along +n or -n meets, within 6 mm, the back of a seen outer
+    # face that faces the same way (cos > 0.5; a grazing hit is a slab wall: unchanged)
+    lo = np.where(~seen_p & ~seen_m & (lab >= 1))[0]
+    outn_all = np.where(seen_m[:, None], -N, N)
+    seen = seen_p | seen_m
+    for sgn, code in ((1.0, -3), (-1.0, -1)):
+        if not len(lo):
+            break
+        hf, hd = _first_hit(tm, C[lo] + 0.02 * sgn * N[lo], sgn * N[lo], VIS_PARTNER)
+        ok = hf >= 0
+        cov = np.zeros(len(lo), bool)
+        h = hf[ok]
+        cov[ok] = seen[h] & (((sgn * N[lo])[ok] * outn_all[h]).sum(1) > 0.5)
+        new[lo[cov]] = code
+        lo = lo[~cov]
+    rep["demoted_under_outer"] = int(((new == -3) | ((new == -1) & (lab >= 1))).sum())
+    for k in ids:
+        if skip is not None and skip(k):
+            continue
+        nk = new[sl[k]]
+        ch = int((nk != out[k]).sum())
+        if ch:
+            rep["changed"][k] = dict(faces=int(len(nk)), changed=ch,
+                                     before=np.bincount(out[k] + 3, minlength=7).tolist(), after=np.bincount(nk + 3, minlength=7).tolist())
+            out[k] = nk
+    return out, rep
+
+
 class Page:
     def __init__(self, d, rig_path=None, cache_dir=None):
         import conform_skin_q353 as Q
@@ -397,9 +550,11 @@ class Page:
             if self.cache_dir:
                 import hashlib
                 h = hashlib.sha1(b"".join(np.ascontiguousarray(self.V[k]).tobytes() + self.F[k].tobytes() for k in self.skin_ids)).hexdigest()[:16]
-                cf = self.cache_dir / f"sheets399{CLS_VER}_{self.d.name}_{h}.pkl"
+                cf = self.cache_dir / (f"sheets400{CLS_VER}{VIS_VER}_{self.d.name}_{h}.pkl" if Q400 else f"sheets399{CLS_VER}_{self.d.name}_{h}.pkl")
                 if cf.exists():
                     self._cls = pickle.load(open(cf, "rb"))
+                    if isinstance(self._cls, tuple):
+                        self._cls, self.vis_report = self._cls
                     return self._cls
             self._cls = {k: sheet_vote(self.V[k], self.F[k], self.g.sheets(k)[0], self.g)[0] for k in self.skin_ids}
             if SINGLE:
@@ -407,10 +562,25 @@ class Page:
                     if not EAR_RE.search(k) and not NO_SINGLE_RE.search(k):
                         self._cls[k] = single_sheet(self.V[k], self.F[k], self._cls[k], self.g)
                 self._cls = confirm_single(self.skin_ids, self.V, self.F, self._cls)
+            if Q400:
+                self._cls, self.vis_report = visible_labels(self.skin_ids, self.V, self.F, self._cls, *self.occluders(),
+                                                            skip=lambda k: bool(EAR_RE.search(k) or NO_SINGLE_RE.search(k)))
             if cf:
                 cf.parent.mkdir(parents=True, exist_ok=True)
-                pickle.dump(self._cls, open(cf, "wb"))
+                pickle.dump((self._cls, self.vis_report) if Q400 else self._cls, open(cf, "wb"))
         return self._cls
+
+    def seen(self):
+        """Q400: per skin piece, per face: +1 seen from outside on its normal side, -1 on its back side, 0 not seen (None: Q399 test)"""
+        self.cls()
+        return getattr(self, "vis_report", {}).get("_seen") if Q400 else None
+
+    def occluders(self):
+        """Q400 visibility: every skin piece (nail plates included) and every EXCLUDED structure (what fills the openings: eye,
+        teeth, tongue, mucosa, external genitalia) as one triangle soup"""
+        ks = [k for k in self.ids if self.sys[k] == "skin" or excluded(k)]
+        offs = np.r_[0, np.cumsum([len(self.V[k]) for k in ks])]
+        return np.vstack([self.V[k] for k in ks]), np.vstack([self.F[k] + offs[i] for i, k in enumerate(ks)])
 
     def tested(self):
         """the set that must be under the skin, and the excluded structures with their reason"""
@@ -544,6 +714,14 @@ class Digits:
         for i in range(len(self.keys)):
             Pi = self.P[self.L == i]; R = self.frame[i]; t = Pi @ R[2]
             self.ax.append((Pi.mean(0), R[2], t.min(), t.max()))
+        # Q400: the boundary between two digits is where the distances to their BONE SURFACES are equal (distance to the axis
+        # minus the digit's median phalanx radius), not midway between the axes -- the hallux (radius ~6 mm) lies beside the
+        # second toe (~3.5 mm): midway between the axes the hallux's whole lateral skin fell to the second toe
+        self.rb = np.zeros(len(self.keys))
+        if Q400:
+            for i, (c0, a_, t0_, t1_) in enumerate(self.ax):
+                Pi = self.P[self.L == i]; tt = np.clip((Pi - c0) @ a_, t0_ - c0 @ a_, t1_ - c0 @ a_)
+                self.rb[i] = np.median(np.linalg.norm(Pi - (c0 + tt[:, None] * a_), axis=1))
         # outward-facing skin faces per digit
         Vs, Fs, off, src = [], [], 0, []
         for k in page.skin_ids:
@@ -592,7 +770,7 @@ class Digits:
         for i, (c0, a, t0, t1) in enumerate(self.ax):
             t = np.clip((X - c0) @ a, t0 - c0 @ a, t1 - c0 @ a)
             D[:, i] = np.linalg.norm(X - (c0 + t[:, None] * a), axis=1)
-        j = np.argmin(D, 1); dm = D[np.arange(len(X)), j]
+        j = np.argmin(D - self.rb[None, :], 1); dm = D[np.arange(len(X)), j]
         return np.where(dm < rmax, j, -1)
 
     def test(self, X):
@@ -622,6 +800,204 @@ class Digits:
                 out[m[o]] = True; dep[m[o]] = dist
         return ind, out, dep
 
+# ------------------------------------------------------------------ Q400: per-digit test by winding number
+W_BACK, W_NEIGH, W_RAD, W_VOTES = 12.0, 2, 0.3, 4
+ENV_DT, ENV_NA, W_ENV_TOL = 2.0, 24, 1.0
+
+
+def winding(X, A, B, C, chunk=None):
+    """generalised winding number of points X about the oriented triangle soup (A, B, C) (Van Oosterom & Strackee 1983 solid angle,
+    summed / 4 pi): 1 inside a closed outward-oriented surface, 0 outside, and -- unlike ray parity -- it changes smoothly near a hole,
+    so a missing face or a coarse facet shifts it a little instead of flipping the answer"""
+    w = np.zeros(len(X))
+    chunk = chunk or max(1, int(3e6 // max(len(A), 1)))
+    for lo in range(0, len(X), chunk):
+        x = X[lo:lo + chunk][:, None, :]
+        a, b, c = A[None] - x, B[None] - x, C[None] - x
+        la, lb, lc = np.linalg.norm(a, axis=2), np.linalg.norm(b, axis=2), np.linalg.norm(c, axis=2)
+        num = (a * np.cross(b, c)).sum(2)
+        den = la * lb * lc + (a * b).sum(2) * lc + (b * c).sum(2) * la + (c * a).sum(2) * lb
+        w[lo:lo + chunk] = (2 * np.arctan2(num, den)).sum(1) / (4 * np.pi)
+    return w
+
+
+class DigitsW(Digits):
+    """Q400 per-digit test. Q399's used eight rays perpendicular to the digit against the faces LABELLED outer; on the coarse toe
+    meshes it read only 22-87 % of points 0.5-1.5 mm outside the skin as outside (a ray through a missing / mislabelled face flips
+    the parity). Here the digit's skin is every skin face nearest that digit's axis (outer sheet, inner sheet, single sheets -- no
+    label is used), each oriented radially away from the axis, from W_BACK mm proximal of the gate on; a point is OUTSIDE when its
+    winding number about that surface is < 0.5 for its own digit and for the next-nearest digit (under one sheet it is ~1, under a
+    slab's two sheets ~2, outside ~0). Depth = distance to that digit's skin. Validated with points pushed known distances off
+    the skin (`digit_sanity`)."""
+
+    def __init__(self, page, pos, cls):
+        self.ok = False
+        Digits.__init__(self, page, pos, cls)
+        if not getattr(self, "keys", None):
+            return
+        Vs, Fs, off = [], [], 0
+        for k in page.skin_ids:
+            Vs.append(pos[k]); Fs.append(page.F[k] + off); off += len(pos[k])
+        lab_all = [cls[k] for k in page.skin_ids]
+        # the nail plates close the hole the digit skin has at the nail (measured: without them the winding number near the
+        # nail folds is ~0.5 and a third of the points 0.5 mm UNDER the hallux skin there read outside)
+        for k in page.ids:
+            if SKIN_SKIP.search(k) and page.sys.get(k) == "skin" and k in pos:
+                Vs.append(pos[k]); Fs.append(page.F[k] + off); off += len(pos[k]); lab_all.append(np.full(len(page.F[k]), 9))
+        V = np.vstack(Vs); F = np.vstack(Fs)
+        lab_all = np.concatenate(lab_all)
+        A, B, C = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+        cen = (A + B + C) / 3; n = np.cross(B - A, C - A)
+        ok = np.linalg.norm(n, axis=1) > 1e-12
+        lab = self.assign(cen, TUBE_R)
+        self.wt, self.env = {}, {}
+        for i in range(len(self.keys)):
+            c0, a, t0, t1 = self.ax[i]
+            m = np.where((lab == i) & ok)[0]
+            if not len(m):
+                continue
+            m = m[cen[m] @ a >= self.t0[i] - W_BACK]
+            if not len(m):
+                continue
+            t = np.clip((cen[m] - c0) @ a, t0 - c0 @ a, t1 - c0 @ a)
+            r = cen[m] - (c0 + t[:, None] * a)
+            rad = (n[m] * r).sum(1) / (np.linalg.norm(n[m], axis=1) * np.linalg.norm(r, axis=1) + 1e-12)
+            keep = np.abs(rad) >= W_RAD        # slab walls (between the dorsal and the plantar piece, rims) face along the surface:
+            keep |= lab_all[m] != 0
+            m, r, rad = m[keep], r[keep], rad[keep]   # left out -- two coincident walls would be oriented alike and add up
+            if not len(m):
+                continue
+            # orientation (which side of the face is away from the digit): the label where the labelling knows it -- a seen face,
+            # or one under a seen face (visible_labels) -- else radial. Radial alone is wrong at the nail folds (their under-
+            # surface faces the nail), the labels alone are unknown in the webs.
+            L = lab_all[m]
+            flip = np.where(np.isin(L, (1, 2, -3)), False, np.where(np.isin(L, (3, -1, -2)), True, rad < 0))
+            Am, Bm, Cm = A[m], np.where(flip[:, None], C[m], B[m]), np.where(flip[:, None], B[m], C[m])
+            u, inv = np.unique(F[m], return_inverse=True)
+            self.wt[i] = (Am, Bm, Cm, Sheet(V[u], inv.reshape(-1, 3), np.zeros(len(m), np.int64)), lab_all[m], flip)
+            # the digit skin's outer envelope in the digit's cylindrical frame: the outermost skin point per (t, angle) cell
+            X = np.vstack([(Am + Bm + Cm) / 3, (Am + Bm) / 2, (Bm + Cm) / 2, (Cm + Am) / 2, Am, Bm, Cm])
+            tlo = self.t0[i] - W_BACK - c0 @ a
+            tx = (X - c0) @ a; rr = (X - c0) - np.outer(tx, a); rho = np.linalg.norm(rr, axis=1)
+            R = self.frame[i]; th = np.arctan2(rr @ R[1], rr @ R[0])
+            nt = max(int(np.ceil((tx.max() - tlo) / ENV_DT)) + 1, 2)
+            it = np.floor((tx - tlo) / ENV_DT).astype(int); ia = np.floor((th + np.pi) / (2 * np.pi) * ENV_NA).astype(int) % ENV_NA
+            okc = (it >= 0) & (it < nt)
+            G = np.full((nt, ENV_NA), -1.0); np.maximum.at(G, (it[okc], ia[okc]), rho[okc])
+            for _ in range(nt + ENV_NA):
+                miss = G < 0
+                if not miss.any():
+                    break
+                nb = np.stack([np.roll(G, 1, 1), np.roll(G, -1, 1), np.vstack([G[:1], G[:-1]]), np.vstack([G[1:], G[-1:]])])
+                cnt = (nb >= 0).sum(0)
+                mean = np.where(cnt > 0, np.where(nb >= 0, nb, 0).sum(0) / np.maximum(cnt, 1), -1.0)
+                G = np.where(miss, mean, G)
+            self.env[i] = (tlo, nt, G, t1 - c0 @ a)
+        self.ok = bool(self.wt)
+
+    def beyond_envelope(self, i, X, tol):
+        """True where X lies within `tol` mm of, or beyond, digit i's outermost skin radius in its (t, angle) cell; True also
+        distal of the axis segment's end (the tip cap is not a height field of the axis) and outside the grid"""
+        c0, a, _, _ = self.ax[i]; R = self.frame[i]
+        tlo, nt, G, tend = self.env[i]
+        tx = (X - c0) @ a; rr = (X - c0) - np.outer(tx, a); rho = np.linalg.norm(rr, axis=1)
+        th = np.arctan2(rr @ R[1], rr @ R[0])
+        it = np.floor((tx - tlo) / ENV_DT).astype(int); ia = np.floor((th + np.pi) / (2 * np.pi) * ENV_NA).astype(int) % ENV_NA
+        inside_grid = (it >= 0) & (it < nt) & (tx <= tend)
+        g = G[np.clip(it, 0, nt - 1), ia]
+        return ~inside_grid | (g < 0) | (rho > g - tol)
+
+    def near2(self, X):
+        D = np.full((len(X), len(self.ax)), np.inf)
+        for i, (c0, a, t0, t1) in enumerate(self.ax):
+            t = np.clip((X - c0) @ a, t0 - c0 @ a, t1 - c0 @ a)
+            D[:, i] = np.linalg.norm(X - (c0 + t[:, None] * a), axis=1)
+        o = np.argsort(D - self.rb[None, :], 1)[:, :W_NEIGH]
+        return o, np.take_along_axis(D, o, 1)
+
+    def test(self, X):
+        n = len(X)
+        ind = np.zeros(n, bool); out = np.zeros(n, bool); dep = np.zeros(n)
+        if not self.ok or not n:
+            return ind, out, dep
+        o, d = self.near2(X)
+        own = np.where(d[:, 0] < DIG_R, o[:, 0], -1)
+        wmax = np.zeros(n)
+        for i, (A, B, C, sh, _, _) in self.wt.items():
+            a = self.ax[i][1]
+            m = np.where(own == i)[0]
+            if len(m):
+                m = m[X[m] @ a >= self.t0[i]]
+            if len(m):
+                ind[m] = True
+                wmax[m] = np.maximum(wmax[m], winding(X[m], A, B, C))
+        # the next-nearest digit (two toes touch: a point just outside its own toe's side skin may lie inside its neighbour)
+        for i, (A, B, C, sh, _, _) in self.wt.items():
+            m = np.where(ind & (wmax < 0.5) & (o[:, 1] == i) & (d[:, 1] < DIG_R))[0]
+            if len(m):
+                wmax[m] = np.maximum(wmax[m], winding(X[m], A, B, C))
+        out = ind & (wmax < 0.5)
+        # and at least W_VOTES of Q399's eight rays agree (measured on faces seen from outside, Base·F: fingers 99.7 % of points
+        # 0.25-1.5 mm outside read outside and 0.2-0.6 % of points under the skin; toes 98.6 % and 9-14 % -- the toe skins have
+        # nail folds and no faces between the toes; winding alone 20-43 % there, Q399's 7-of-8 rays 54-68 % / 4-6 %)
+        for i, (Ft, sh, rots) in self.tubes.items():
+            m = np.where(out & (own == i))[0]
+            if not len(m):
+                continue
+            votes = np.zeros(len(m), int)
+            for Rz, Vr, bns in rots:
+                Pr = X[m] @ Rz.T
+                for ax, sg in ((0, 1), (0, -1), (1, 1), (1, -1)):
+                    votes += (_axis_hits(Vr, Ft, Pr, ax, sg, cell=2.0, bins=bns[ax]) % 2 == 0)
+            out[m[votes < W_VOTES]] = False
+        # and it is not well inside the digit skin's own outer envelope (measured, Base·M toes: 50-70 % of the vertices the two
+        # clauses above call outside lay MORE than 2 mm inside the outermost skin radius of their cell -- the toe skins' faces
+        # cannot all be oriented, their winding numbers there are 0.2 or negative)
+        for i in self.env:
+            m = np.where(out & (own == i))[0]
+            if len(m):
+                out[m[~self.beyond_envelope(i, X[m], W_ENV_TOL)]] = False
+        for i, (A, B, C, sh, _, _) in self.wt.items():
+            m = np.where(out & (own == i))[0]
+            if len(m):
+                dep[m] = sh.query(X[m])[3]
+        return ind, out, dep
+
+
+def digit_sanity(page, pos=None, cls=None, steps=(-1.5, -0.5, -0.25, 0.25, 0.5, 1.0, 1.5), old=False):
+    """validation of the per-digit test with synthetic points: centroids of each digit's skin faces that are seen from outside
+    (visible_labels; distal of the gate) pushed `steps` mm along the outward normal; -> {digit: {step: fraction read
+    outside}} (+ = outside the skin: should read 1; - = under the outer surface: should read 0)"""
+    pos = pos or {k: page.V[k] for k in page.ids}
+    cls = cls or page.cls()
+    dg = (Digits if old else DigitsW)(page, pos, cls)
+    res = {}
+    if not dg.ok:
+        return res
+    Vs, Fs, off, L = [], [], 0, []
+    for k in page.skin_ids:
+        Vs.append(pos[k]); Fs.append(page.F[k] + off); off += len(pos[k]); L.append(cls[k])
+    V = np.vstack(Vs); F = np.vstack(Fs); L = np.concatenate(L)
+    A, B, C = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    cen = (A + B + C) / 3; n = np.cross(B - A, C - A); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    n = np.where((L == 3)[:, None], -n, n)
+    seen = getattr(page, "vis_report", {}).get("_seen")
+    SN = np.concatenate([seen[k] != 0 for k in page.skin_ids]) if seen else (L >= 1)
+    lab = dg.assign(cen, TUBE_R)
+    for i, dk in enumerate(dg.keys):
+        c0, a, t0, t1 = dg.ax[i]
+        m = np.where((lab == i) & SN & (cen @ a >= dg.t0[i] + 1.0))[0]
+        if not len(m):
+            continue
+        row = {"faces": int(len(m))}
+        for s in steps:
+            X = cen[m] + s * n[m]
+            ind, out, dep = dg.test(X)
+            row[str(s)] = round(float(out[ind].mean()), 3) if ind.any() else None
+        res["_".join(dk)] = row
+    return res
+
+
 # ------------------------------------------------------------------ census
 def region_of(skin_id):
     return re.sub(r"^zan_skin_", "", skin_id).replace("_", " ")
@@ -633,7 +1009,7 @@ def census(page: Page, state="rest", ids=None, pos=None):
     ids = inc if ids is None else ids
     if pos is None:
         pos = page.posed(state, ids=list(ids) + page.skin_ids)
-    sk = Skin(page.skin_ids, pos, page.F, page.cls())
+    sk = Skin(page.skin_ids, pos, page.F, page.cls(), seen=page.seen())
     P = np.vstack([pos[k] for k in ids]); own = np.repeat(np.arange(len(ids)), [len(pos[k]) for k in ids])
     off = np.r_[0, np.cumsum([len(pos[k]) for k in ids])]
     out, so, si, sown, tang, _ = sk.test(P)
@@ -646,7 +1022,7 @@ def census(page: Page, state="rest", ids=None, pos=None):
         need = [k for k in page.ids if (PHAL_RE.match(k) or (SKIN_SKIP.search(k) and page.sys.get(k) == "skin")) and k not in pos]
         if need:
             pos = dict(pos); pos.update(page.posed(state, ids=need))
-        dg = Digits(page, pos, page.cls())
+        dg = (DigitsW if Q400 else Digits)(page, pos, page.cls())
         dig_in, dig_out, dig_d = dg.test(P)
         out[dig_in] = dig_out[dig_in]; so = so.copy(); so[dig_in] = dig_d[dig_in]
         suspect[dig_in] = False
@@ -661,7 +1037,7 @@ def census(page: Page, state="rest", ids=None, pos=None):
     # Q398: outside by the ray-parity test and over the skin (s_out > 0, tangential < TANG_MAX) but deeper than the CLOSEST inner
     # sheet triangle -- which there belongs to another part of the skin (the next toe / finger, the far side of a thin digit, or
     # the rim of an opening): the definition above (Q353's) does not count these; reported apart, not in `res`
-    h = np.where((so > 0) & (si >= 0) & (tang < TANG_MAX) & ~dig_in)[0]
+    h = np.where((so > 0) & (si >= 0) & (tang < TANG_MAX) & ~dig_in & (not Q400))[0]   # Q400 counts these (Skin.test)
     hid = {}
     if len(h):
         hp = sk.confirm(P[h]); h = h[hp]

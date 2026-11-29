@@ -48,8 +48,8 @@ class Eval:
         extra = [k for k in pg.ids if U.PHAL_RE.match(k) or (U.SKIN_SKIP.search(k) and pg.sys.get(k) == "skin")]
         for s in self.states:
             pos = pg.posed(s, ids=pg.skin_ids + extra)
-            self.sk[s] = U.Skin(pg.skin_ids, pos, pg.F, cls)
-            self.dg[s] = U.Digits(pg, pos, cls) if U.DIGITS else None
+            self.sk[s] = U.Skin(pg.skin_ids, pos, pg.F, cls, seen=pg.seen())
+            self.dg[s] = (U.DigitsW if U.Q400 else U.Digits)(pg, pos, cls) if U.DIGITS else None
         self._alt = {}
 
     def alt_rig(self, path):
@@ -84,7 +84,7 @@ class Eval:
         if self.dg[s] is not None:
             din, dout, dd = self.dg[s].test(P)
             out[din] = dout[din]; so = so.copy(); so[din] = dd[din]
-        h = np.where((so > 0) & (si >= 0) & (tang < U.TANG_MAX) & ~din)[0]
+        h = np.where((so > 0) & (si >= 0) & (tang < U.TANG_MAX) & ~din & (not U.Q400))[0]
         hid = np.zeros(len(P), bool)
         if len(h):
             hid[h[sk.confirm(P[h])]] = True
