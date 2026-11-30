@@ -14744,3 +14744,17 @@ the Q378 agent's `q378/v/`, the Q377 agent's `q377/v/`.
   still too clean. **The owner's fascia reference picture never arrived — ask again; a second image round waits
   for it.** **Q385** (`viewer/selection`): "Clear N" in the bar's second row while anything is marked (first and
   sticky on a phone); verifier `q385/verify_clear_q385.py`.
+
+
+## Moved from PROJECT_STATE 2026-11-30 (Q384 pose, published v107/v103)
+
+- **Q384 pose — PUBLISHED v107/v103 (2026-11-23), index.html of `regen/q389` (= agent's regen_7, cmp identical).** Dual-quaternion
+  blend + `smooth_rig_q384.py` (ZONE_IN 0, muscles "plain" zone; skin gaps ≤0.5 mm, rest bit-exact), E1 elbow ring reachable,
+  E2 rings sized per view / edge-on ring = bar, E3 attachments kept (0 of ~490 ends lost incl. latissimus), E4 Pose panel
+  "This joint only" + tile (own localStorage key `nmsk.pose.panel.v1`), E5 finger MCP abd/add (ASSUMPTION row ±20°) + thumb
+  CMC opposition (Cooney 1981, Hamann 2014). **Known limits (told to owner):** part b FAIL: biceps kink +144…156° at elbow 120°,
+  cephalic +47…53°, brachial a. +38…40°, sciatic length +19…21 %, Base·M femoral v. −13 % / a. −12 %; muscle patches in the
+  cubital crease, behind the knee and the lat/pectoral "curtain" under the abducted arm. Rig rebuild: pre-round rig `$S/q384/rig0`
+  → `smooth_rig_q384.py` → `hand_dofs_q384.py`. Verdicts `$S/v389/` (flaky under load: q382 layout chip/double-tap, q344 phone
+  Labels, q347 FHL start-scan; each passes on rerun / fails the same on the live page). **Q386 windows** (resize grip, inner scroll,
+  text size global + per box, `viewer/resize`) in the same publish.
