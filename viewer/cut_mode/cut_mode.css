@@ -40,6 +40,9 @@ body.cut-armed canvas{cursor:crosshair!important}
 #cut-svg .cut-back{fill-opacity:.07;stroke-dasharray:5 4}
 #cut-svg .cut-nofill{fill:none}
 #cut-svg .cut-arrow{stroke:var(--cp-warn);stroke-width:2.4;stroke-linecap:round;fill:none}
+/* Q405: in a radiographic style (X-ray / CT / MRI of the model) the warning-red "removed" arrow read as a stray red line on the film;
+   the Cut panel still says which side is removed */
+:root.q301-film #cut-svg .cut-arrow,:root.q301-film #cut-svg .cut-head,:root.q301-film #cut-svg text{display:none}
 #cut-svg .cut-head{fill:var(--cp-warn)}
 #cut-svg .cut-pt{fill:none;stroke:var(--cp-warn);stroke-width:2}
 #cut-svg text{fill:var(--cp-warn);font:600 11px system-ui,sans-serif;paint-order:stroke;stroke:var(--cp-bg);stroke-width:3px}

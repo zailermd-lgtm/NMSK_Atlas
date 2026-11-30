@@ -290,6 +290,9 @@ body.cut-armed canvas{cursor:crosshair!important}
 #cut-svg .cut-back{fill-opacity:.07;stroke-dasharray:5 4}
 #cut-svg .cut-nofill{fill:none}
 #cut-svg .cut-arrow{stroke:var(--cp-warn);stroke-width:2.4;stroke-linecap:round;fill:none}
+/* Q405: in a radiographic style (X-ray / CT / MRI of the model) the warning-red "removed" arrow read as a stray red line on the film;
+   the Cut panel still says which side is removed */
+:root.q301-film #cut-svg .cut-arrow,:root.q301-film #cut-svg .cut-head,:root.q301-film #cut-svg text{display:none}
 #cut-svg .cut-head{fill:var(--cp-warn)}
 #cut-svg .cut-pt{fill:none;stroke:var(--cp-warn);stroke-width:2}
 #cut-svg text{fill:var(--cp-warn);font:600 11px system-ui,sans-serif;paint-order:stroke;stroke:var(--cp-bg);stroke-width:3px}
@@ -13483,9 +13486,9 @@ window.__ANATOMY_MANIFEST__=__MANIFEST_JSON__;
       " float f=max(dot(n,normalize(vec3(-0.55,0.05,-0.5))),0.0)*0.32;" +
       " float rim=pow(1.0-abs(n.z),2.5)*0.26;" +
       " vec3 c=uColor*(0.34+d*0.74+f)+rim*uColor;" +
-      " c=mix(c,uHLc,uHL*0.6);" +
       " if(uFlat>0.0) c=uColor*mix(0.34+d*0.74+f,1.0,uFlat)+rim*uColor*(1.0-uFlat);" +   // Q301: in CT / MRI the grey IS the datum, so the shading must not swamp it
-      " if(uXr>0.5){gl_FragColor=vec4(1.0,1.0,1.0,clamp(1.0-exp(-uMu*uD0),0.004,0.995));}" +   // Q301: a DRR
+      " c=mix(c,uHLc,uHL*0.6);" +      // Q405: after the CT / MRI flattening (which used to overwrite it), so the picked structure shows in every style
+      " if(uXr>0.5){gl_FragColor=vec4(mix(vec3(1.0),uHLc,uHL*0.6),max(clamp(1.0-exp(-uMu*uD0),0.004,0.995),uHL*0.35));}" +   // Q301: a DRR; Q405: the picked structure keeps its tint, at least faintly opaque (a soft-tissue shell alone is nearly clear)
       " else gl_FragColor=vec4(c,uAlpha);}";
     function sh(t, s) {
       var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
@@ -13529,7 +13532,9 @@ window.__ANATOMY_MANIFEST__=__MANIFEST_JSON__;
 
     var ctrAll = [(bbMin[0]+bbMax[0])/2,(bbMin[1]+bbMax[1])/2,(bbMin[2]+bbMax[2])/2];
     var HGT = bbMax[1]-bbMin[1];
-    var DEF = { az:0.45, el:0.05, dist:HGT*1.3, tgt:ctrAll.slice() };
+    /* Q405: on a phone held upright the figure at HGT*1.3 filled 85 % of the height and its head ran under the control bar at the top;
+       from a little further away (1.5) it sits between the bar and the chips at the bottom. Desktop unchanged. */
+    var DEF = { az:0.45, el:0.05, dist:HGT*((window.innerWidth <= 560 && window.innerHeight > window.innerWidth) ? 1.5 : 1.3), tgt:ctrAll.slice() };
     var cam = { az:DEF.az, el:DEF.el, dist:DEF.dist, tgt:DEF.tgt.slice() };
 
     var on = {}; LK.forEach(function (k) { on[k] = true; });
@@ -19090,11 +19095,14 @@ var NMSKCapCore = (function(){
   function recolor(res, items){
     if (!res.w) return res;
     var pal = new Uint32Array(res.items.length + 1), lc = new Float32Array(res.items.length * 3 + 3), by = items;
+    /* Q405: in a radiographic style (X-ray / CT / MRI of the model) the cut face is a slice picture whose grey IS the datum, so the
+       contours take the structure's own grey; darkened to 0.45 they drew every boundary black and the face read as one dark patch. */
+    var film = typeof document !== "undefined" && document.documentElement && document.documentElement.classList.contains("q301-film"), lk = film ? 1 : 0.45;
     res.items.forEach(function(r){
       var it = by[r.ii], a = Math.round(Math.max(0, Math.min(1, capA(it))) * 255), c = it.rgb;
       var R = Math.round(Math.max(0, Math.min(1, c[0])) * 255), G = Math.round(Math.max(0, Math.min(1, c[1])) * 255), B = Math.round(Math.max(0, Math.min(1, c[2])) * 255);
       pal[r.code] = (r.status === "filled" || r.status === "band") ? ((a << 24) | (B << 16) | (G << 8) | R) >>> 0 : 0;
-      lc[3*r.code] = c[0] * 0.45; lc[3*r.code+1] = c[1] * 0.45; lc[3*r.code+2] = c[2] * 0.45;
+      lc[3*r.code] = c[0] * lk; lc[3*r.code+1] = c[1] * lk; lc[3*r.code+2] = c[2] * lk;
     });
     var n = res.w * res.h;
     if (!res.rgba || res.rgba.length !== n * 4) res.rgba = new Uint8Array(n * 4);

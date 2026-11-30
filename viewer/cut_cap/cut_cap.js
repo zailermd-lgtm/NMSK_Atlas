@@ -330,11 +330,14 @@ var NMSKCapCore = (function(){
   function recolor(res, items){
     if (!res.w) return res;
     var pal = new Uint32Array(res.items.length + 1), lc = new Float32Array(res.items.length * 3 + 3), by = items;
+    /* Q405: in a radiographic style (X-ray / CT / MRI of the model) the cut face is a slice picture whose grey IS the datum, so the
+       contours take the structure's own grey; darkened to 0.45 they drew every boundary black and the face read as one dark patch. */
+    var film = typeof document !== "undefined" && document.documentElement && document.documentElement.classList.contains("q301-film"), lk = film ? 1 : 0.45;
     res.items.forEach(function(r){
       var it = by[r.ii], a = Math.round(Math.max(0, Math.min(1, capA(it))) * 255), c = it.rgb;
       var R = Math.round(Math.max(0, Math.min(1, c[0])) * 255), G = Math.round(Math.max(0, Math.min(1, c[1])) * 255), B = Math.round(Math.max(0, Math.min(1, c[2])) * 255);
       pal[r.code] = (r.status === "filled" || r.status === "band") ? ((a << 24) | (B << 16) | (G << 8) | R) >>> 0 : 0;
-      lc[3*r.code] = c[0] * 0.45; lc[3*r.code+1] = c[1] * 0.45; lc[3*r.code+2] = c[2] * 0.45;
+      lc[3*r.code] = c[0] * lk; lc[3*r.code+1] = c[1] * lk; lc[3*r.code+2] = c[2] * lk;
     });
     var n = res.w * res.h;
     if (!res.rgba || res.rgba.length !== n * 4) res.rgba = new Uint8Array(n * 4);
