@@ -168,3 +168,76 @@ def fk(rig, pose):
         else:
             M[i] = M[par] @ about(dR, c)
     return M
+
+
+# ---------------------------------------------------------------- Q403: pose-space correctives (viewer/pose/pose.js corWeights / corApply)
+# A corrective (rig["correctives"][c]) belongs to one joint (src, e.g. shoulder_l). Its pose space is the joint's first two dof
+# values (shoulder: flexion, abduction); on the rectilinear grid gx x gy it carries, per node, a REST-SPACE offset for some
+# vertices of some structures (the blob). The posed vertex is the skinned position of (rest vertex + sum over the four grid nodes
+# around the pose of bilinear weight x node offset): pose-space deformation (Lewis, Cordner & Fong, SIGGRAPH 2000) with a bilinear
+# kernel. The node at the joint's rest values carries no offset, so the rest pose (and every pose with that joint at rest) is the
+# skinned rest geometry exactly. Blob per entry [si, nv, off, nn, nc] (little endian, off 4-aligned): nv uint32 vertex indices, nn uint16
+# node ids, 3 nv uint16 control ids, 2 nv uint8 weights (/255, the first = 255 - the others), pad to 2, nn x nc x 3 int16 control
+# offsets in units of c["unit"] mm; a vertex's offset = the weighted sum of its three controls' (scripts/anatomy/q403/psd_q403.py pack).
+
+def cor_axis(g, v):
+    """-> (i, t): v clamped to [g0, g_last] lies at g[i] + t (g[i+1] - g[i])"""
+    n = len(g)
+    v = min(max(v, g[0]), g[-1])
+    i = 0
+    while i < n - 2 and v >= g[i + 1]:
+        i += 1
+    return i, (v - g[i]) / (g[i + 1] - g[i])
+
+
+def cor_weights(cor, q):
+    """bilinear weights {node id: w > 0} of corrective `cor` for the source joint's values q (node id = iy * len(gx) + ix)"""
+    ix, tx = cor_axis(cor["gx"], q[0])
+    iy, ty = cor_axis(cor["gy"], q[1])
+    nx = len(cor["gx"]); out = {}
+    for dy, wy in ((0, 1.0 - ty), (1, ty)):
+        for dx, wx in ((0, 1.0 - tx), (1, tx)):
+            w = wx * wy
+            if w > 0:
+                out[(iy + dy) * nx + ix + dx] = out.get((iy + dy) * nx + ix + dx, 0.0) + w
+    return out
+
+
+def cor_decode(rig, cblob):
+    """-> {structure index: [(corrective index, vertex indices, node ids, offsets (nn, nv, 3) mm)]}"""
+    out = {}
+    for ci, c in enumerate(rig.get("correctives") or []):
+        u = c.get("unit", 0.01)
+        for si, nv, off, nn, nc in c["ent"]:
+            vi = np.frombuffer(cblob, "<u4", nv, off).astype(np.int64); p = off + 4 * nv
+            nd = np.frombuffer(cblob, "<u2", nn, p).astype(np.int64); p += 2 * nn
+            cid = np.frombuffer(cblob, "<u2", 3 * nv, p).reshape(nv, 3).astype(np.int64); p += 6 * nv
+            w = np.frombuffer(cblob, np.uint8, 2 * nv, p).reshape(nv, 2).astype(np.float64); p += 2 * nv
+            p += p % 2
+            Dc = np.frombuffer(cblob, "<i2", nn * nc * 3, p).reshape(nn, nc, 3).astype(np.float64) * u
+            W3 = np.hstack([255.0 - w.sum(1, keepdims=True), w]) / 255.0
+            D = np.einsum("vk,nvkc->nvc", W3, Dc[:, cid, :])      # each vertex: its 3 controls, weighted
+            out.setdefault(si, []).append((ci, vi, nd, D))
+    return out
+
+
+def cor_offsets(rig, dec, qof):
+    """{structure index: (vertex indices, rest-space offsets)} for the pose; qof(joint dict) -> its dof values"""
+    jid = {j["id"]: j for j in rig["joints"]}
+    W = [cor_weights(c, qof(jid[c["src"]])) for c in rig.get("correctives") or []]
+    res = {}
+    for si, L in dec.items():
+        acc = {}
+        for ci, vi, nd, D in L:
+            w = W[ci]
+            for k, n in enumerate(nd):
+                wn = w.get(int(n), 0.0)
+                if wn <= 0:
+                    continue
+                if ci not in acc:
+                    acc[ci] = [vi, np.zeros((len(vi), 3))]
+                acc[ci][1] += wn * D[k]
+        if acc:
+            vi = np.concatenate([a[0] for a in acc.values()]); off = np.vstack([a[1] for a in acc.values()])
+            res[si] = (vi, off)
+    return res

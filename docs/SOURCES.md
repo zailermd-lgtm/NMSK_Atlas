@@ -393,3 +393,13 @@ strain shoulder abduction": no hit); an ala-specific soft-tissue thickness.
 
 The helper technique itself (a segment driven by a fraction of a joint's rotation) is a display convention of skinned
 characters, not anatomy; no source is claimed for it.
+
+## Q403 (2026-11-30) -- rest-pose leftovers and the axillary pose-space correctives: sources
+
+| Source | What it says | What it decided in Q403 |
+|---|---|---|
+| Lewis JP, Cordner M, Fong N. Pose space deformation: a unified approach to shape interpolation and skeleton-driven deformation. Proc. SIGGRAPH 2000, pp. 165-172. doi:10.1145/344779.344862 | skinning artefacts at a joint are corrected by displacements defined at sample poses in the rest frame, interpolated over the pose space (the joint angles), added before the skinning | the technique of the Q403 correctives (`viewer/pose/pose.js` corApply, `scripts/anatomy/q241/fk.py` cor_*): per shoulder, displacements at a grid of (flexion, abduction) poses, bilinear between them, added to the rest vertex before the dual-quaternion skinning. The paper's own kernel (radial basis functions) is not used; the grid, the bilinear kernel and the "keep the cover" rule that makes the displacements are this project's display convention |
+| Mannan's Regional Dissection and Surface Anatomy (owner's book; knowledge only), PDF pp. 181, 186, 297 (as in Q400) | the digital vessels and nerves run in the superficial fascia along the sides of the digit | the toe vessels moved in Q403 keep the Q400 rules (digit_M radial scaling, gclamp); nothing new is claimed |
+
+No source is claimed for the alar-cartilage move (rule: the cartilage goes under the unchanged nasal skin, owner's delegated
+decision) or for the fat_subcut_thorax compression (Q400's rule `compress`); both are badged rule-based on their cards.

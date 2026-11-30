@@ -310,7 +310,65 @@ var NMSKPoseCore = (function(){
     o.idx = I; o.w = Wb; o.k = 3; o.ready = true; o.blob = null;
   }
 
-  return {planeShare:planeShare, dqMix:dqMix, decodeSkin:decodeSkin, dqPalette:dqPalette, skinDQ:skinDQ, rotM:rotM, mul3:mul3, tr3:tr3, mv3:mv3, prepare:prepare, jointR:jointR, elevation:elevation, defaultPose:defaultPose, anatomicalPose:anatomicalPose, fk:fk, sameM:sameM, rigid:rigid, skin:skin, clamp:clamp, levelRange:levelRange, levelTotal:levelTotal};
+  /* Q403: POSE-SPACE CORRECTIVES (rig.correctives; none in an older rig, which then runs exactly as before). A corrective belongs to
+     one joint (src, the shoulder); its pose space is that joint's first two values (flexion, abduction) on the grid gx x gy, which
+     holds the joint's rest values as a node. Each node carries, for some vertices of some structures, an offset in the REST frame;
+     the vertex is skinned from (rest + sum over the four nodes around the pose of bilinear weight x offset) -- pose-space
+     deformation (Lewis, Cordner & Fong, SIGGRAPH 2000) with a bilinear kernel. The rest node carries nothing, so the rest pose and
+     every pose with that joint at rest give the skinned rest geometry exactly. Used for the axilla: in shoulder flexion no weight
+     set keeps the axillary skin over the tissue under it (docs/Q403_axilla_corrective.md). Same maths as
+     scripts/anatomy/q241/fk.py cor_weights / cor_offsets (tests/test_q403_corrective.py).
+     corWeights: {node id: weight} (node id = iy * gx.length + ix) */
+  function corAxis(g, v){
+    var n = g.length, i = 0;
+    v = v < g[0] ? g[0] : v > g[n - 1] ? g[n - 1] : v;
+    while (i < n - 2 && v >= g[i + 1]) i++;
+    return [i, (v - g[i]) / (g[i + 1] - g[i])];
+  }
+  function corWeights(cor, q){
+    var ax = corAxis(cor.gx, q[0]), ay = corAxis(cor.gy, q[1]), nx = cor.gx.length, out = {}, dy, dx;
+    for (dy = 0; dy < 2; dy++) for (dx = 0; dx < 2; dx++){
+      var w = (dx ? ax[1] : 1 - ax[1]) * (dy ? ay[1] : 1 - ay[1]);
+      if (w > 0){ var id = (ay[0] + dy) * nx + ax[0] + dx; out[id] = (out[id] || 0) + w; }
+    }
+    return out;
+  }
+  /* one entry of the corrective blob, [si, nv, off, nn, nc] (off 4-aligned): nv uint32 vertex ids, nn uint16 node ids, 3 nv uint16
+     control ids, 2 nv uint8 weights (/255, the first = 255 - the others), pad to 2, nn x nc x 3 int16 control offsets (unit mm) */
+  function corEntry(b, ci, u, en){
+    var nv = en[1], off = en[2], nn = en[3], nc = en[4], p = b.byteOffset + off, o = {c:ci, nv:nv, nc:nc, u:u};
+    o.vi = new Uint32Array(b.buffer, p, nv); p += 4 * nv;
+    o.nd = new Uint16Array(b.buffer, p, nn); p += 2 * nn;
+    o.cid = new Uint16Array(b.buffer, p, 3 * nv); p += 6 * nv;
+    o.cw = new Uint8Array(b.buffer, p, 2 * nv); p += 2 * nv;
+    p += (p - b.byteOffset) % 2;
+    o.D = new Int16Array(b.buffer, p, 3 * nc * nn);
+    return o;
+  }
+  /* the rest positions of skin entry o with the correctives of the pose (W[c] = corWeights of corrective c) -> o.rpc (a private copy) */
+  function corApply(o, rp, W){
+    var out = o.rpc || (o.rpc = Float32Array.from(rp)), e, i, k, v;
+    for (e = 0; e < o.cor.length; e++){ var E = o.cor[e]; for (i = 0; i < E.nv; i++){ v = 3 * E.vi[i]; out[v] = rp[v]; out[v+1] = rp[v+1]; out[v+2] = rp[v+2]; } }
+    for (e = 0; e < o.cor.length; e++){
+      var C = o.cor[e], w = W[C.c], cx = C.cx || (C.cx = new Float64Array(3 * C.nc)), any = false;
+      cx.fill(0);
+      for (k = 0; k < C.nd.length; k++){      /* the controls' offset for this pose: node offsets, bilinear weights */
+        var wk = w[C.nd[k]];
+        if (!wk) continue;
+        var s = wk * C.u, base = 3 * C.nc * k, D = C.D; any = true;
+        for (i = 0; i < 3 * C.nc; i++) cx[i] += s * D[base + i];
+      }
+      if (!any) continue;
+      for (i = 0; i < C.nv; i++){      /* each vertex: its three controls, weighted */
+        var a = 3 * C.cid[3*i], b = 3 * C.cid[3*i + 1], c3 = 3 * C.cid[3*i + 2], w1 = C.cw[2*i] / 255, w2 = C.cw[2*i + 1] / 255, w0 = 1 - w1 - w2;
+        v = 3 * C.vi[i];
+        out[v] += w0 * cx[a] + w1 * cx[b] + w2 * cx[c3]; out[v+1] += w0 * cx[a+1] + w1 * cx[b+1] + w2 * cx[c3+1]; out[v+2] += w0 * cx[a+2] + w1 * cx[b+2] + w2 * cx[c3+2];
+      }
+    }
+    return out;
+  }
+
+  return {corWeights:corWeights, corEntry:corEntry, corApply:corApply, planeShare:planeShare, dqMix:dqMix, decodeSkin:decodeSkin, dqPalette:dqPalette, skinDQ:skinDQ, rotM:rotM, mul3:mul3, tr3:tr3, mv3:mv3, prepare:prepare, jointR:jointR, elevation:elevation, defaultPose:defaultPose, anatomicalPose:anatomicalPose, fk:fk, sameM:sameM, rigid:rigid, skin:skin, clamp:clamp, levelRange:levelRange, levelTotal:levelTotal};
 })();
 
 /* Q316, owner: "RENDER and other panels should be movable on screen too". Left alone on a narrow screen, where the
@@ -353,12 +411,12 @@ function NMSKPose(E){
     var el = $("nmsk-pose-rig"), d = null;
     try { d = el ? JSON.parse(el.textContent) : null; } catch (err){ d = null; }
     if (!d || !d.j) return Promise.resolve(false);
-    return Promise.all([inflate(b64(d.j)), d.w ? inflate(b64(d.w)) : Promise.resolve(new Uint8Array(0))]).then(function(r){
+    return Promise.all([inflate(b64(d.j)), d.w ? inflate(b64(d.w)) : Promise.resolve(new Uint8Array(0)), d.c ? inflate(b64(d.c)) : Promise.resolve(null)]).then(function(r){
       var rig = JSON.parse(new TextDecoder().decode(r[0])), blob = r[1];
-      return setup(rig, blob);
+      return setup(rig, blob, r[2]);
     });
   }
-  function setup(rig, blob){
+  function setup(rig, blob, cblob){
     st.rig = rig; st.P = C.prepare(rig);
     if (rig.count !== E.count()){ st.failed = "The pose rig was made for " + rig.count + " structures, this page has " + E.count() + ". Pose is off."; return false; }
     var n = rig.segs.length, i, k;
@@ -373,6 +431,17 @@ function NMSKPose(E){
       st.skins.push(o); st.skinOf[si] = o; st.verts.skin += nv;
     });
     if (bad){ st.failed = "The pose rig does not match this page's geometry (" + bad + " structures differ). Pose is off."; return false; }
+    /* Q403: pose-space correctives (C.corEntry / C.corApply) */
+    st.cor = []; st.corSig = [];
+    if (rig.correctives && cblob && cblob.length){
+      rig.correctives.forEach(function(c, ci){
+        st.cor.push(c); st.corSig.push("");
+        c.ent.forEach(function(en){
+          var o = st.skinOf[en[0]];
+          if (o) (o.cor || (o.cor = [])).push(C.corEntry(cblob, ci, c.unit || 0.01, en));
+        });
+      });
+    }
     st.rest = C.defaultPose(st.P);
     st.pose = JSON.parse(JSON.stringify(st.rest));
     for (i = 0; i < n; i++){ st.M[i] = new Float64Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]); st.last[i] = new Float64Array(st.M[i]); }
@@ -414,16 +483,23 @@ function NMSKPose(E){
         E.touch(si); changed.push(si);
       }
     }
+    var CW = [], corDirty = [];      /* Q403: the correctives' node weights for this pose, and which of them changed */
+    for (q = 0; q < st.cor.length; q++){
+      var cj = st.cor[q].src;
+      CW.push(C.corWeights(st.cor[q], st.pose.j[cj]));
+      var sig = JSON.stringify(CW[q]); corDirty.push(sig !== st.corSig[q]); st.corSig[q] = sig;
+    }
     for (i = 0; i < st.skins.length; i++){
       var o = st.skins[i], any = false;
-      for (q = 0; q < o.pal.length; q++) if (dirty[o.pal[q]]){ any = true; break; }
+      if (o.cor) for (q = 0; q < o.cor.length; q++) if (corDirty[o.cor[q].c]){ any = true; break; }
+      for (q = 0; q < o.pal.length && !any; q++) if (dirty[o.pal[q]]){ any = true; break; }
       if (!any) continue;
       for (q = 0; q < o.pal.length; q++) o.PM.set(st.M[o.pal[q]], 12 * q);
       if (!o.ready) C.decodeSkin(o, E.rest(o.i).pos);
-      var r2 = E.rest(o.i), l2 = E.live(o.i);
+      var r2 = E.rest(o.i), l2 = E.live(o.i), rp2 = o.cor && !home ? C.corApply(o, r2.pos, CW) : r2.pos;
       if (home){ l2.pos.set(r2.pos); l2.nrm.set(r2.nrm); }
-      else if (o.DQ){ C.dqPalette(o.PM, o.pal.length, o.DQ); C.skinDQ(o, o.DQ, r2.pos, r2.nrm, l2.pos, l2.nrm); }
-      else C.skin(o, o.PM, r2.pos, r2.nrm, l2.pos, l2.nrm);
+      else if (o.DQ){ C.dqPalette(o.PM, o.pal.length, o.DQ); C.skinDQ(o, o.DQ, rp2, r2.nrm, l2.pos, l2.nrm); }
+      else C.skin(o, o.PM, rp2, r2.nrm, l2.pos, l2.nrm);
       E.touch(o.i); changed.push(o.i);
     }
     for (s = 0; s < n; s++) if (dirty[s]) st.last[s].set(st.M[s]);

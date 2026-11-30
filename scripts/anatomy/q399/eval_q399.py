@@ -57,10 +57,12 @@ class Eval:
             self._alt[path] = PR.load_rig(path)
         return self._alt[path]
 
-    def pose(self, s, v, o):
+    def pose(self, s, v, o, k=None):
         M = self.M[s]
         if M is None:
             return v
+        if k is not None and o[0] != "rigid":      # Q403: the rig's pose-space corrective offsets of structure k (none: unchanged)
+            v = PR.cor_apply(M, self.pg.idx[k], v)
         return v @ M[o[1]][:3, :3].T + M[o[1]][:3, 3] if o[0] == "rigid" else self.blend(v, o[1], o[2], M)
 
     def entry(self, k, v=None, rig_path=None):
@@ -97,7 +99,7 @@ class Eval:
             o = self.entry(k, v)
         r = {}
         for s in (states or self.states):
-            P = self.pose(s, v, o)
+            P = self.pose(s, v, o, k)
             out, so, si, hid, sown = self.test(s, P)
             r[s] = (int(out.sum()), round(float(so[out].max()), 3) if out.any() else 0.0,
                     int(hid.sum()), round(float(so[hid].max()), 3) if hid.any() else 0.0)

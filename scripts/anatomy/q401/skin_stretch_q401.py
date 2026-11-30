@@ -9,6 +9,8 @@ abduction 90 + flexion 30 with the elbow at 120), posed by the numpy port of the
   flips     faces whose posed normal points against the rest normal carried by the rigid motion fitted (Kabsch) to the rest ->
             posed positions of the piece's vertices within 12 mm of the face (a fold of the sheet, not a turn of the whole patch)
   seam gap  border vertices of different skin pieces that coincide at rest (<= 0.05 mm): the distance between them posed (a tear)
+Q403: the poses include the rig's pose-space correctives (pose_replica_q384 cor_apply); the pieces checked are the re-weighted ones
+plus every skin piece a corrective of the AFTER rig moves.
 Verdict Q401_SKIN_STRETCH_OK when, in every pose: the largest stretch is not above before x 1.05 (or <= 2), the flipped faces are
 not more than before + max(5, 2 %), and the largest seam gap is <= 0.5 mm or not above before + 0.05 mm. Reads only."""
 from __future__ import annotations
@@ -70,7 +72,7 @@ def measure(pg, rig_path, ids):
         pos = {}
         for i, k in enumerate(skin):
             o = W[pg.idx[k]]; v = pg.V[k]
-            pos[i] = v @ M[o[1]][:3, :3].T + M[o[1]][:3, 3] if o[0] == "rigid" else blend(v, o[1], o[2], M)
+            pos[i] = v @ M[o[1]][:3, :3].T + M[o[1]][:3, 3] if o[0] == "rigid" else blend(PR.cor_apply(M, pg.idx[k], v), o[1], o[2], M)
         r = []; fl = 0
         for k in ids:
             i = skin.index(k); F = pg.F[k]; E = edges(F); V0 = pg.V[k]; V1 = pos[i]
@@ -99,6 +101,8 @@ def main(argv=None):
     nseg = max(len(r0["segs"]), len(r1["segs"]))      # Q402: a rig with helper segments has more
     import rig_q398 as RQ
     ids = [k for k in pg.skin_ids if np.abs(RQ.dense_of(W0[pg.idx[k]], len(pg.V[k]), nseg) - RQ.dense_of(W1[pg.idx[k]], len(pg.V[k]), nseg)).max() > 1e-6]
+    cor = {e[0] for c in r1.get("correctives") or [] for e in c["ent"]}      # Q403: + the skin pieces a pose-space corrective moves
+    ids += [k for k in pg.skin_ids if pg.idx[k] in cor and k not in ids]
     print(f"Q401 skin stretch: {pg.d.name}, {len(ids)} skin pieces re-weighted", flush=True)
     m0, _ = measure(pg, a.before, ids); m1, _ = measure(pg, a.after, ids)
     bad = []

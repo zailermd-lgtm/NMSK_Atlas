@@ -59,7 +59,7 @@ def fk(rig, pose):
             M[i] = M[par].copy(); continue
         A = np.eye(4); A[:3, :3] = dR; A[:3, 3] = c - dR @ c
         M[i] = M[par] @ A
-    return M
+    return with_cor(rig, M, qof)
 
 def helper_M(rig, h, jid, qof, M, par):
     """Q402: a helper segment's matrix (q241/fk.py helper_M / plane_share)"""
@@ -70,7 +70,45 @@ def helper_M(rig, h, jid, qof, M, par):
 
 def load_rig(f):
     src = json.loads(Path(f).read_text(encoding='utf-8'))
-    return src['rig'], zlib.decompress(base64.b64decode(src['weights_zlib_b64']))
+    rig = src['rig']
+    if rig.get('correctives') and src.get('corrective_zlib_b64'):      # Q403: pose-space correctives (fk.py cor_*)
+        cor_register(rig, zlib.decompress(base64.b64decode(src['corrective_zlib_b64'])))
+    return rig, zlib.decompress(base64.b64decode(src['weights_zlib_b64']))
+
+
+# Q403: a rig's decoded correctives, by id of the rig dict (load_rig registers them; fk() then hands the posed offsets on with M)
+_COR = {}
+
+
+class Ms(list):
+    """the segment matrices of a pose, plus .cor = {structure index: (vertex indices, rest-space offsets)} of the rig's correctives"""
+    cor = {}
+
+
+def cor_register(rig, cblob):
+    import fk as FK241
+    _COR[id(rig)] = (rig, FK241.cor_decode(rig, cblob))
+
+
+def with_cor(rig, M, qof):
+    """M (list of 4x4) -> Ms carrying the corrective offsets of this pose (none when the rig has no correctives)"""
+    M = Ms(M)
+    e = _COR.get(id(rig))
+    if e is not None and e[0] is rig:
+        import fk as FK241
+        M.cor = FK241.cor_offsets(rig, e[1], qof)
+    return M
+
+
+def cor_apply(M, si, v):
+    """rest vertices of structure si + the pose's corrective offsets (the same array when there are none)"""
+    c = getattr(M, 'cor', None)
+    if not c or si not in c:
+        return v
+    vi, off = c[si]
+    v = np.array(v, float)
+    np.add.at(v, vi, off)
+    return v
 
 def decode_all(rig, blob, S, cache=None):
     import pickle
@@ -134,7 +172,7 @@ def posed(S, W, M, ids=None, blend=lbs):
         i = x['idx']
         if ids is not None and i not in ids: continue
         o = W[i]; v = np.asarray(x['v'], float)
-        res[i] = v @ M[o[1]][:3, :3].T + M[o[1]][:3, 3] if o[0] == 'rigid' else blend(v, o[1], o[2], M)
+        res[i] = v @ M[o[1]][:3, :3].T + M[o[1]][:3, 3] if o[0] == 'rigid' else blend(cor_apply(M, i, v), o[1], o[2], M)
     return res
 
 

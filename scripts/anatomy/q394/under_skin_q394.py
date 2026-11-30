@@ -611,12 +611,13 @@ class Page:
         st = STATES[state] if isinstance(state, str) else state
         if not st:
             return {k: self.V[k] for k in (ids or self.ids)}
+        import pose_replica_q384 as PR
         rig, W, blend = self.rig()
         M = fk(rig, st)
         out = {}
         for k in (ids or self.ids):
             o = W[self.idx[k]]; v = self.V[k]
-            out[k] = v @ M[o[1]][:3, :3].T + M[o[1]][:3, 3] if o[0] == "rigid" else blend(v, o[1], o[2], M)
+            out[k] = v @ M[o[1]][:3, :3].T + M[o[1]][:3, 3] if o[0] == "rigid" else blend(PR.cor_apply(M, self.idx[k], v), o[1], o[2], M)
         return out
 
 
@@ -662,7 +663,7 @@ def fk(rig, st):
             continue
         A = np.eye(4); A[:3, :3] = dR; A[:3, 3] = c - dR @ c
         M[i] = M[par] @ A
-    return M
+    return PR.with_cor(rig, M, qof)      # Q403: + the pose's corrective offsets (rigs without correctives: none)
 
 
 
