@@ -86,7 +86,7 @@ class Ctx:
         self.pg = pg = U.Page(page, rig_path, cache)
         self.rig, self.W, self.blend = pg.rig()
         PR._COR.pop(id(self.rig), None)       # samples are taken on the rig WITHOUT correctives
-        self.rig.pop("correctives", None)
+        self.rig.pop("correctives", None); self.rig.pop("correctives_1d", None)   # Q404: and the one-dof ones
         J = {j["id"]: j for j in self.rig["joints"]}
         self.J = J
         self.sides = {s: np.array(J["shoulder_" + s]["c"]) for s in "lr"}

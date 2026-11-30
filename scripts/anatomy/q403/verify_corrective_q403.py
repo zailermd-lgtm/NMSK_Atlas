@@ -84,9 +84,9 @@ def main(argv=None):
                 if a.timing_only:
                     print(f"Q403_TIMING {d.name}: median {ms[len(ms) // 2]:.1f} ms, max {ms[-1]:.1f} ms")
                     return 0
-                rig = pg.evaluate("() => { const r = window.__poseApi.rig(); return {c: (r.correctives || []).map(c => [c.id, c.src, c.ent.length])}; }")
+                rig = pg.evaluate("() => { const r = window.__poseApi.rig(); return {c: (r.correctives || []).concat(r.correctives_1d || []).map(c => [c.id, c.src, c.ent.length])}; }")
                 print(f"  1. correctives on the page: {rig['c']}", flush=True)
-                if sorted(c[1] for c in rig["c"]) != ["shoulder_l", "shoulder_r"]:
+                if not {"shoulder_l", "shoulder_r"} <= {c[1] for c in rig["c"]}:      # Q404: more joints may carry correctives too
                     fails.append("1 correctives missing")
                 os = __import__("os"); os.environ["Q241_SRC_" + key] = str(d)
                 S = MD.Model(key).S

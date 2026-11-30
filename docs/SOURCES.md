@@ -403,3 +403,15 @@ characters, not anatomy; no source is claimed for it.
 
 No source is claimed for the alar-cartilage move (rule: the cartilage goes under the unchanged nasal skin, owner's delegated
 decision) or for the fat_subcut_thorax compression (Q400's rule `compress`); both are badged rule-based on their cards.
+
+## Q404 (2026-11-30) -- one pose binding per skin seam, rest-pose push, pose-space correctives for elbow / knee / hip: sources
+
+| Source | What it says | What it decided in Q404 |
+|---|---|---|
+| Baran I, Popović J. Automatic rigging and animation of 3D characters. ACM Trans Graph 2007;26(3):72 (SIGGRAPH 2007). doi:10.1145/1276377.1276467 | skinning weights obtained by heat diffusion over the surface are smooth, and smooth weights keep a skinned surface free of the artefacts that abrupt weight changes cause | the technique of `scripts/anatomy/q404/seam_weights_q404.py`: at a skin seam the two pieces get one binding, and where a seam tore (weights differing by more than 0.3) the weights within 40 / 60 mm are re-solved as a harmonic field over the welded skin with the surroundings fixed |
+| Jacobson A, Baran I, Popović J, Sorkine O. Bounded biharmonic weights for real-time deformation. ACM Trans Graph 2011;30(4):78 (SIGGRAPH 2011). doi:10.1145/2010324.1964973 | smoothness of the weight field (minimised Laplacian energy, bounded to [0, 1]) is what gives fold-free deformation | the same rule (harmonic, clipped to [0, 1], renormalised); the bilaplacian of the paper is not used |
+| Lewis JP, Cordner M, Fong N. Pose space deformation (SIGGRAPH 2000), as in Q403 | displacements at sample poses, interpolated over the pose space, added before skinning | the elbow / knee (one dof) and hip (flexion x abduction) correctives of `scripts/anatomy/q404/psd_q404.py`; grids, the keep-the-cover rule, the chain filter and the fold damp are this project's display convention |
+
+No anatomy source is claimed for the seam binding, the rest-pose push (`scripts/anatomy/q404/fix_q404.py`, badged "Q404:" on the
+cards it changed) or the correctives: they are display rules that keep tissue under the skin, judged with the Q394 census and the
+Q401 / Q404 fold guards. The joint ranges of the grids are the rig's (docs/pose_rom_table.md).

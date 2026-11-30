@@ -231,7 +231,7 @@ def inject(d: Path):
         raise SystemExit("%s: geometry differs from the rig's (structure / vertex counts): rebuild the rig with make_pose_rig.py %s" % (d, key))
     j = zlib.compress(json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8"), 9)
     blk = {"v": 1, "j": base64.b64encode(j).decode("ascii"), "w": src["weights_zlib_b64"]}
-    if payload.get("correctives") and src.get("corrective_zlib_b64"):      # Q403: pose-space correctives (pose.js corApply); absent: as before
+    if (payload.get("correctives") or payload.get("correctives_1d")) and src.get("corrective_zlib_b64"):      # Q403: pose-space correctives (pose.js corApply); absent: as before
         blk["c"] = src["corrective_zlib_b64"]
     block = BEGIN + '<script type="application/json" id="nmsk-pose-rig">' + json.dumps(blk, separators=(",", ":")) + "</script>" + END
     n = 0

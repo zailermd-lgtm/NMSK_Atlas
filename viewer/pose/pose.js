@@ -321,6 +321,7 @@ var NMSKPoseCore = (function(){
      corWeights: {node id: weight} (node id = iy * gx.length + ix) */
   function corAxis(g, v){
     var n = g.length, i = 0;
+    if (n < 2) return [0, 0];        /* Q404: a one-value axis (rig.correctives_1d: elbow, knee -- one dof) */
     v = v < g[0] ? g[0] : v > g[n - 1] ? g[n - 1] : v;
     while (i < n - 2 && v >= g[i + 1]) i++;
     return [i, (v - g[i]) / (g[i + 1] - g[i])];
@@ -433,8 +434,9 @@ function NMSKPose(E){
     if (bad){ st.failed = "The pose rig does not match this page's geometry (" + bad + " structures differ). Pose is off."; return false; }
     /* Q403: pose-space correctives (C.corEntry / C.corApply) */
     st.cor = []; st.corSig = [];
-    if (rig.correctives && cblob && cblob.length){
-      rig.correctives.forEach(function(c, ci){
+    var corL = (rig.correctives || []).concat(rig.correctives_1d || []);   /* Q404: + one-dof joints (fk.py cor_list) */
+    if (corL.length && cblob && cblob.length){
+      corL.forEach(function(c, ci){
         st.cor.push(c); st.corSig.push("");
         c.ent.forEach(function(en){
           var o = st.skinOf[en[0]];

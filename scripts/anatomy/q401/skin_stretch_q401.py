@@ -101,7 +101,7 @@ def main(argv=None):
     nseg = max(len(r0["segs"]), len(r1["segs"]))      # Q402: a rig with helper segments has more
     import rig_q398 as RQ
     ids = [k for k in pg.skin_ids if np.abs(RQ.dense_of(W0[pg.idx[k]], len(pg.V[k]), nseg) - RQ.dense_of(W1[pg.idx[k]], len(pg.V[k]), nseg)).max() > 1e-6]
-    cor = {e[0] for c in r1.get("correctives") or [] for e in c["ent"]}      # Q403: + the skin pieces a pose-space corrective moves
+    cor = {e[0] for c in (r1.get("correctives") or []) + (r1.get("correctives_1d") or []) for e in c["ent"]}      # Q403: + the skin pieces a pose-space corrective moves
     ids += [k for k in pg.skin_ids if pg.idx[k] in cor and k not in ids]
     print(f"Q401 skin stretch: {pg.d.name}, {len(ids)} skin pieces re-weighted", flush=True)
     m0, _ = measure(pg, a.before, ids); m1, _ = measure(pg, a.after, ids)

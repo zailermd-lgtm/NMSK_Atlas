@@ -71,7 +71,7 @@ def helper_M(rig, h, jid, qof, M, par):
 def load_rig(f):
     src = json.loads(Path(f).read_text(encoding='utf-8'))
     rig = src['rig']
-    if rig.get('correctives') and src.get('corrective_zlib_b64'):      # Q403: pose-space correctives (fk.py cor_*)
+    if (rig.get('correctives') or rig.get('correctives_1d')) and src.get('corrective_zlib_b64'):      # Q403: pose-space correctives (fk.py cor_*)
         cor_register(rig, zlib.decompress(base64.b64decode(src['corrective_zlib_b64'])))
     return rig, zlib.decompress(base64.b64decode(src['weights_zlib_b64']))
 

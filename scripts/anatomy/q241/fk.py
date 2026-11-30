@@ -180,9 +180,17 @@ def fk(rig, pose):
 # node ids, 3 nv uint16 control ids, 2 nv uint8 weights (/255, the first = 255 - the others), pad to 2, nn x nc x 3 int16 control
 # offsets in units of c["unit"] mm; a vertex's offset = the weighted sum of its three controls' (scripts/anatomy/q403/psd_q403.py pack).
 
+def cor_list(rig):
+    """Q404: the rig's correctives in blob order: rig["correctives"] (two-dof joints) then rig["correctives_1d"] (one-dof joints:
+    elbow, knee -- gy = [0], a single row; scripts/anatomy/q404/psd_q404.py)"""
+    return list(rig.get("correctives") or []) + list(rig.get("correctives_1d") or [])
+
+
 def cor_axis(g, v):
-    """-> (i, t): v clamped to [g0, g_last] lies at g[i] + t (g[i+1] - g[i])"""
+    """-> (i, t): v clamped to [g0, g_last] lies at g[i] + t (g[i+1] - g[i]); a one-value axis (Q404, one-dof joints): (0, 0)"""
     n = len(g)
+    if n < 2:
+        return 0, 0.0
     v = min(max(v, g[0]), g[-1])
     i = 0
     while i < n - 2 and v >= g[i + 1]:
@@ -193,7 +201,7 @@ def cor_axis(g, v):
 def cor_weights(cor, q):
     """bilinear weights {node id: w > 0} of corrective `cor` for the source joint's values q (node id = iy * len(gx) + ix)"""
     ix, tx = cor_axis(cor["gx"], q[0])
-    iy, ty = cor_axis(cor["gy"], q[1])
+    iy, ty = cor_axis(cor["gy"], q[1] if len(q) > 1 else 0.0)
     nx = len(cor["gx"]); out = {}
     for dy, wy in ((0, 1.0 - ty), (1, ty)):
         for dx, wx in ((0, 1.0 - tx), (1, tx)):
@@ -206,7 +214,7 @@ def cor_weights(cor, q):
 def cor_decode(rig, cblob):
     """-> {structure index: [(corrective index, vertex indices, node ids, offsets (nn, nv, 3) mm)]}"""
     out = {}
-    for ci, c in enumerate(rig.get("correctives") or []):
+    for ci, c in enumerate(cor_list(rig)):
         u = c.get("unit", 0.01)
         for si, nv, off, nn, nc in c["ent"]:
             vi = np.frombuffer(cblob, "<u4", nv, off).astype(np.int64); p = off + 4 * nv
@@ -224,7 +232,7 @@ def cor_decode(rig, cblob):
 def cor_offsets(rig, dec, qof):
     """{structure index: (vertex indices, rest-space offsets)} for the pose; qof(joint dict) -> its dof values"""
     jid = {j["id"]: j for j in rig["joints"]}
-    W = [cor_weights(c, qof(jid[c["src"]])) for c in rig.get("correctives") or []]
+    W = [cor_weights(c, qof(jid[c["src"]])) for c in cor_list(rig)]
     res = {}
     for si, L in dec.items():
         acc = {}
