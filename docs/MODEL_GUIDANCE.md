@@ -20,7 +20,7 @@ Read this file before dispatching work. It is compared against the real usage lo
 ## 1. The models, and what they cost
 
 Prices per million tokens, from the `claude-api` skill's table (cached 2026‑11‑03; re-read
-2026‑11‑28, unchanged). Always re-read that table in a review rather than trusting the copy below.
+2026‑12‑01, unchanged). Always re-read that table in a review rather than trusting the copy below.
 
 | Model | id | in | out | cache read | context |
 |---|---|---|---|---|---|
@@ -55,7 +55,7 @@ Pick by **what kind of wrongness the task risks**, not by how big it feels.
 | Anatomical fact work: ROM tables, tissue properties, ligament subdivision, citations | `claude-opus-5-5` | `high` | The standing rule — real sources only, never fabricated geometry — makes a confident invention far more expensive than any token saving. |
 | Running a test suite, a build, a regeneration; reading a log and reporting pass/fail | `claude-haiku-5-5` | — | No judgement required. Must return only the verdict lines, never the log. |
 | Mechanical sweeps: rename across files, apply one known edit to six build dirs, collect ids from a manifest | `claude-haiku-5-5` | — | Verify the result with a test, not by reading it. |
-| Something genuinely stuck after a strong-model attempt has failed twice | `claude-fable-5-2` | `high` | Twice Opus 5.5's input/output price but the same cache-read price, so on this project's bill the gap is smaller than 2x (unmeasured). Stood in 3 of 3 times for Opus rows at the weekly limit with no rework (Q378, Q381, Q383). Escape hatch, not a default; record in the log why it was needed. |
+| Something genuinely stuck after a strong-model attempt has failed twice | `claude-fable-5-2` | `high` | Twice Opus 5.5's input/output price but the same cache-read price, so on this project's bill the gap is smaller than 2x (unmeasured). As the weekly-limit stand-in for Opus rows: 2 of 3 clean (Q378, Q381); Q383's scan constants were recalled, not sourced, and redone by Q407. Under its own name once (Q400, after three Opus partials): the largest step of that chain, no defect rework. Escape hatch, not a default; record in the log why it was needed. |
 
 **Effort.** Opus 5.5 defaults to `medium`, which is below where this project's hard work wants to
 be, so set it explicitly. Do not use `max`: on the tasks above it has not been shown to buy anything
@@ -133,7 +133,7 @@ worth reading **by path**, and the scope boundary. The prompt is the only contex
   5-hour limit twice in a day and stopped every agent *and* the main session each time. Anything
   beyond that waits for a slot.
 - **If the routed model is at its weekly limit** (Opus 5.5 hit it 2026-11-18, reset
-  2026-11-22 13:00 UTC; Opus rows have run again since, 8 logged entries Q388…Q398): rows that
+  2026-11-22 13:00 UTC; Opus rows have run again since: Q388…Q398 and Q401…Q409): rows that
   risk a wrong answer (geometry, anatomical fact, cross-module, unknown-cause debug) either wait or go
   to `claude-fable-5-2` `high` (one at a time) — never to a cheaper model; Sonnet 5.5 `high` is allowed
   only for rows the table already gives Sonnet; Haiku rows are unaffected. Record the substitution in
@@ -147,6 +147,11 @@ worth reading **by path**, and the scope boundary. The prompt is the only contex
   no model, and then "was the row followed?" cannot be answered from the log. An agent resumed
   after a limit stop: add up every notice's counts and say so in the notes (review 2026-11-22: 4 of 4
   resumed agents were logged "tokens unknown").
+- **One entry per agent stretch, written at hand-back, not at dispatch** (Q400 has a dispatch entry
+  and a result entry naming different rows). **`followed` means the row's model *and* effort**: Q402
+  ran at `low` under a `high` row and was logged `yes`. **Start `rework_of` with `defect:`,
+  `open list:` or `owner:`**, so a review can tell repair from continuation (review 2026-12-01: of 10
+  `rework_of` entries, 1 was a defect, 6 an open list, 3 an owner's follow-up).
 
 ### The project rules every agent inherits
 
@@ -202,3 +207,8 @@ cap (Q381-383 predate it), Sonnet rows at seams, Haiku never run.
 unchanged); Opus rows confirmed running again after the weekly reset; `--model` made explicit in the
 logging rule; watch items: Q400 (first `stuck`-row use, Fable high) after three Opus partials, whether
 escalating at the second failure would have paid, Sonnet rows at seams, Haiku never run.
+`reviews/2026-12-01.md` — no routing row changed (0 of 12 window entries priced: 12 `unknown`, 0
+`delta_suspect`; skill table unchanged); Fable stand-in record corrected to 2 of 3 clean (Q383 redone
+by Q407), Q400 recorded as the first own-name `stuck` use (paid on outcome); logging rule: one entry at
+hand-back, `followed` covers effort, `rework_of` prefixes; watch items: priced entries, the flat Q408
+round, a Sonnet run on layout work, Haiku never run.
