@@ -434,3 +434,21 @@ All abstracts read through PubMed in this round; values used are the abstracts' 
 No source is claimed for: the perimysium / fat-septum / perineurium physical width (`line_phys_mm` 0 = thinner than any sample,
 rule), the one-value-per-mesh fascia thickness, the exam seats (rule from the page's meshes) and their starting frequency / depth
 (typical values, not a protocol), the muscle anisotropy (rule; Crass 1988 found none in beef muscle).
+
+## Q408 (2026-12-01) -- fold-free re-solve of the pose-space correctives; nerve courses and motion limits looked up
+
+Facts only. Book pages are PDF page numbers of the owner's copy (text extracted in an earlier session); PubMed abstracts were
+read -- a number is quoted only when the abstract prints it.
+
+| Source | What it says | What it decided in Q408 |
+|---|---|---|
+| Sorkine O, Cohen-Or D, Lipman Y, Alexa M, Rössl C, Seidel H-P. Laplacian surface editing. Proc. Eurographics/ACM SIGGRAPH Symposium on Geometry Processing 2004, pp. 175-184. doi:10.1145/1057432.1057456 | a surface region is re-solved from its Laplacian (differential) coordinates with the region's border fixed | technique of `scripts/anatomy/q408/fold_free_q408.py`: inside the zone where a corrective folds the skin, the corrected displacement is re-solved as a harmonic field (Laplacian = 0) from the zone border. Measured and NOT used: the rotated-rest-coordinates variant (it unfolds, but the skin sinks: up to 4666 structure vertices / 39 mm outside at one node) |
+| Baran & Popović 2007; Jacobson et al. 2011 (as in Q404) | smooth (harmonic) fields avoid the artefacts of abrupt changes | the same smoothness rule for the neighbours of a pushed vertex (`scripts/anatomy/q408/fix_q408.py`, candidate `hpush`, measured, not written) |
+| Lewis, Cordner & Fong 2000 (as in Q403) | pose-space deformation | the shoulder nodes re-solved in place; a re-solve / damp of the hip corrective at poses between its nodes was measured and not adopted (cover cost) |
+| Mannan's Regional Dissection and Surface Anatomy (owner's book; knowledge only), PDF p. 227 | the anterior branch of the obturator nerve lies in the gap between pectineus and adductor longus, descending behind them in front of adductor brevis | the wanted course of the obturator nerve (item 3); see docs/Q408_posing.md for what was done with it |
+| same, PDF p. 260 | adductor brevis lies behind pectineus and adductor longus | same |
+| same, PDF p. 137; p. 103 | the roots emerge between scalenus anterior and medius and form the trunks; in the subclavian triangle the lower trunk separates the subclavian artery from scalenus medius | the plexus levels the Q388 check fails lie lateral to the interscalene groove (trunks on scalenus medius): not re-routed |
+| Martin HD et al. J Hip Preserv Surg 2017;4(2):178-186. doi:10.1093/jhps/hnx008 | cadaver strain gauges on the sciatic nerve at terminal hip flexion; strain falls with abduction (no strain % for hip 90 / knee 90 in the abstract) | no applicable elongation limit |
+| Babbage CS, Coppieters MW, McGowan CM. Vet J 2007;174(2):330-6. doi:10.1016/j.tvjl.2006.07.005 | dog sciatic nerve: 7.2 +/- 2.8 % cumulative strain; the nerve "accommodates to joint movements by stretching and gliding" (10 mm excursion) | context only (animal); the model's tubes cannot glide, which is why their posed length grows with the bed |
+| Coppieters MW et al. J Orthop Res 2006;24(9):1883-9. doi:10.1002/jor.20210; Boyd BS, Topp KS, Coppieters MW. J Orthop Sports Phys Ther 2013;43(6):398-403. doi:10.2519/jospt.2013.4413 | sciatic / tibial nerve strain and excursion in the straight-leg raise; strain greatest near the moving joint, excursion transmitted along the nerve (no strain % in the abstracts) | no applicable elongation limit; the q384 length threshold (12 %, a convention) is not changed |
+| Lundborg G, Rydevik B. J Bone Joint Surg Br 1973;55(2):390-401. PMID 4707307 | rabbit tibial nerve stretching (no abstract available) | not used |

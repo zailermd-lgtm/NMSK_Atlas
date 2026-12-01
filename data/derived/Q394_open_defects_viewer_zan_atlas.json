@@ -1,8 +1,8 @@
 {
  "schema": "nmsk.q394.open_defects.v4",
  "page": "viewer_zan_atlas",
- "generated": "2026-11-30",
- "note": "Q394 open-defect list, updated by Q400 (test made exact: sheet labels checked by visibility from outside, winding-number digit test, ray parity + winding confirmation, the closest-inner-sheet clause dropped; structures placed under the skin by rule; pose-rig weights). Every (state, structure) still outside the skin, its numbers, its value on the Q399 page under the same test, and the reason. Read by scripts/anatomy/q394/verify_under_skin_q394.py. Updated by Q402 (axillary helper segments in the pose rig; values before = the Q400 rig). Updated by Q403 (rest-pose leftovers placed by rule; axillary pose-space correctives; values before = the Q402 page). Updated by Q404 (one pose binding per skin seam; rest-pose push; elbow / knee / hip pose-space correctives; values before = the Q403 page).",
+ "generated": "2026-12-01",
+ "note": "Q394 open-defect list, updated by Q400 (test made exact: sheet labels checked by visibility from outside, winding-number digit test, ray parity + winding confirmation, the closest-inner-sheet clause dropped; structures placed under the skin by rule; pose-rig weights). Every (state, structure) still outside the skin, its numbers, its value on the Q399 page under the same test, and the reason. Read by scripts/anatomy/q394/verify_under_skin_q394.py. Updated by Q402 (axillary helper segments in the pose rig; values before = the Q400 rig). Updated by Q403 (rest-pose leftovers placed by rule; axillary pose-space correctives; values before = the Q402 page). Updated by Q404 (one pose binding per skin seam; rest-pose push; elbow / knee / hip pose-space correctives; values before = the Q403 page). Updated by Q408 (fold-free re-solve of the pose-space correctives; values before = the Q404 page).",
  "open": [
   {
    "state": "rest",
@@ -12,7 +12,7 @@
    "max_mm": 0.056,
    "p95_mm": 0.056,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.056
    },
@@ -27,7 +27,7 @@
    "max_mm": 0.138,
    "p95_mm": 0.134,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.138
    },
@@ -42,7 +42,7 @@
    "max_mm": 0.004,
    "p95_mm": 0.004,
    "region": "palmar surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.004
    },
@@ -57,7 +57,7 @@
    "max_mm": 0.536,
    "p95_mm": 0.528,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.536
    },
@@ -72,7 +72,7 @@
    "max_mm": 0.368,
    "p95_mm": 0.368,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.368
    },
@@ -87,7 +87,7 @@
    "max_mm": 0.493,
    "p95_mm": 0.493,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 5,
     "max_mm": 0.493
    },
@@ -102,7 +102,7 @@
    "max_mm": 0.433,
    "p95_mm": 0.425,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.433
    },
@@ -117,7 +117,7 @@
    "max_mm": 0.486,
    "p95_mm": 0.478,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.486
    },
@@ -132,7 +132,7 @@
    "max_mm": 0.165,
    "p95_mm": 0.165,
    "region": "dorsal surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.165
    },
@@ -147,9 +147,9 @@
    "max_mm": 0.756,
    "p95_mm": 0.752,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
-    "max_mm": 0.943
+   "q404_page_same_test": {
+    "n": 6,
+    "max_mm": 0.756
    },
    "worse_than_before": false,
    "reason": "Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -162,7 +162,7 @@
    "max_mm": 0.041,
    "p95_mm": 0.041,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.041
    },
@@ -177,7 +177,7 @@
    "max_mm": 0.482,
    "p95_mm": 0.452,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 9,
     "max_mm": 0.482
    },
@@ -192,7 +192,7 @@
    "max_mm": 2.363,
    "p95_mm": 2.313,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 15,
     "max_mm": 2.363
    },
@@ -207,8 +207,8 @@
    "max_mm": 3.936,
    "p95_mm": 3.898,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 17,
+   "q404_page_same_test": {
+    "n": 12,
     "max_mm": 3.936
    },
    "worse_than_before": false,
@@ -222,7 +222,7 @@
    "max_mm": 0.607,
    "p95_mm": 0.607,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.607
    },
@@ -237,7 +237,7 @@
    "max_mm": 1.097,
    "p95_mm": 0.993,
    "region": "urogenital region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 131,
     "max_mm": 1.097
    },
@@ -252,7 +252,7 @@
    "max_mm": 0.187,
    "p95_mm": 0.186,
    "region": "nasal region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.187
    },
@@ -267,8 +267,8 @@
    "max_mm": 0.552,
    "p95_mm": 0.552,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 11,
+   "q404_page_same_test": {
+    "n": 1,
     "max_mm": 0.552
    },
    "worse_than_before": false,
@@ -282,7 +282,7 @@
    "max_mm": 0.438,
    "p95_mm": 0.43,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.438
    },
@@ -297,7 +297,7 @@
    "max_mm": 1.268,
    "p95_mm": 1.128,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 12,
     "max_mm": 1.268
    },
@@ -312,7 +312,7 @@
    "max_mm": 0.053,
    "p95_mm": 0.053,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.053
    },
@@ -327,7 +327,7 @@
    "max_mm": 1.099,
    "p95_mm": 0.981,
    "region": "urogenital region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 127,
     "max_mm": 1.099
    },
@@ -342,7 +342,7 @@
    "max_mm": 0.021,
    "p95_mm": 0.021,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.021
    },
@@ -357,7 +357,7 @@
    "max_mm": 0.543,
    "p95_mm": 0.543,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.543
    },
@@ -372,7 +372,7 @@
    "max_mm": 0.62,
    "p95_mm": 0.609,
    "region": "sternocleidomastoid region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.62
    },
@@ -387,7 +387,7 @@
    "max_mm": 0.65,
    "p95_mm": 0.632,
    "region": "sternocleidomastoid region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 8,
     "max_mm": 0.65
    },
@@ -402,7 +402,7 @@
    "max_mm": 0.266,
    "p95_mm": 0.266,
    "region": "buccal region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.266
    },
@@ -417,7 +417,7 @@
    "max_mm": 1.056,
    "p95_mm": 1.044,
    "region": "submental triangle l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 1.056
    },
@@ -432,7 +432,7 @@
    "max_mm": 1.267,
    "p95_mm": 1.253,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 4,
     "max_mm": 1.267
    },
@@ -447,8 +447,8 @@
    "max_mm": 0.866,
    "p95_mm": 0.859,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 0.866
    },
    "worse_than_before": false,
@@ -462,8 +462,8 @@
    "max_mm": 1.323,
    "p95_mm": 1.314,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
+   "q404_page_same_test": {
+    "n": 7,
     "max_mm": 1.323
    },
    "worse_than_before": false,
@@ -477,8 +477,8 @@
    "max_mm": 1.223,
    "p95_mm": 1.168,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 1.223
    },
    "worse_than_before": false,
@@ -492,9 +492,9 @@
    "max_mm": 3.218,
    "p95_mm": 2.441,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
-    "max_mm": 3.217
+   "q404_page_same_test": {
+    "n": 11,
+    "max_mm": 3.218
    },
    "worse_than_before": false,
    "reason": "4 candidates failed their guards (e.g. compress_0.5o: flipped 4.04 % of moved faces (16)); digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -507,7 +507,7 @@
    "max_mm": 0.494,
    "p95_mm": 0.494,
    "region": "palmar surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.494
    },
@@ -522,7 +522,7 @@
    "max_mm": 0.056,
    "p95_mm": 0.056,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.056
    },
@@ -537,7 +537,7 @@
    "max_mm": 0.138,
    "p95_mm": 0.134,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.138
    },
@@ -552,7 +552,7 @@
    "max_mm": 0.004,
    "p95_mm": 0.004,
    "region": "palmar surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.004
    },
@@ -567,7 +567,7 @@
    "max_mm": 0.536,
    "p95_mm": 0.528,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.536
    },
@@ -582,7 +582,7 @@
    "max_mm": 0.368,
    "p95_mm": 0.368,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.368
    },
@@ -597,7 +597,7 @@
    "max_mm": 0.493,
    "p95_mm": 0.493,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 5,
     "max_mm": 0.493
    },
@@ -612,7 +612,7 @@
    "max_mm": 0.433,
    "p95_mm": 0.425,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.433
    },
@@ -627,7 +627,7 @@
    "max_mm": 0.486,
    "p95_mm": 0.47,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.486
    },
@@ -642,7 +642,7 @@
    "max_mm": 0.165,
    "p95_mm": 0.165,
    "region": "dorsal surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.165
    },
@@ -657,9 +657,9 @@
    "max_mm": 0.756,
    "p95_mm": 0.752,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
-    "max_mm": 0.943
+   "q404_page_same_test": {
+    "n": 6,
+    "max_mm": 0.756
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -672,7 +672,7 @@
    "max_mm": 0.041,
    "p95_mm": 0.041,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.041
    },
@@ -687,7 +687,7 @@
    "max_mm": 0.482,
    "p95_mm": 0.452,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 9,
     "max_mm": 0.482
    },
@@ -702,7 +702,7 @@
    "max_mm": 2.363,
    "p95_mm": 2.313,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 15,
     "max_mm": 2.363
    },
@@ -717,8 +717,8 @@
    "max_mm": 3.936,
    "p95_mm": 3.898,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 17,
+   "q404_page_same_test": {
+    "n": 12,
     "max_mm": 3.936
    },
    "worse_than_before": false,
@@ -732,7 +732,7 @@
    "max_mm": 0.607,
    "p95_mm": 0.607,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.607
    },
@@ -747,7 +747,7 @@
    "max_mm": 1.097,
    "p95_mm": 0.993,
    "region": "urogenital region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 131,
     "max_mm": 1.097
    },
@@ -762,7 +762,7 @@
    "max_mm": 0.187,
    "p95_mm": 0.186,
    "region": "nasal region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.187
    },
@@ -777,8 +777,8 @@
    "max_mm": 0.552,
    "p95_mm": 0.552,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 11,
+   "q404_page_same_test": {
+    "n": 1,
     "max_mm": 0.552
    },
    "worse_than_before": false,
@@ -792,7 +792,7 @@
    "max_mm": 0.438,
    "p95_mm": 0.43,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.438
    },
@@ -807,7 +807,7 @@
    "max_mm": 1.268,
    "p95_mm": 1.128,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 12,
     "max_mm": 1.268
    },
@@ -822,7 +822,7 @@
    "max_mm": 0.053,
    "p95_mm": 0.053,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.053
    },
@@ -837,7 +837,7 @@
    "max_mm": 1.099,
    "p95_mm": 0.981,
    "region": "urogenital region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 127,
     "max_mm": 1.099
    },
@@ -852,7 +852,7 @@
    "max_mm": 0.021,
    "p95_mm": 0.021,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.021
    },
@@ -867,7 +867,7 @@
    "max_mm": 0.543,
    "p95_mm": 0.543,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.543
    },
@@ -882,7 +882,7 @@
    "max_mm": 0.554,
    "p95_mm": 0.547,
    "region": "palmar surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.554
    },
@@ -894,10 +894,10 @@
    "id": "fat_subcut_thorax",
    "n": 1,
    "nv": 11452,
-   "max_mm": 0.306,
-   "p95_mm": 0.306,
+   "max_mm": 0.3,
+   "p95_mm": 0.3,
    "region": "vertebral region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.306
    },
@@ -907,12 +907,12 @@
   {
    "state": "sh_abd",
    "id": "soft_unlabelled_thorax",
-   "n": 8,
+   "n": 9,
    "nv": 14447,
    "max_mm": 1.534,
-   "p95_mm": 1.165,
+   "p95_mm": 1.346,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 8,
     "max_mm": 1.534
    },
@@ -922,12 +922,12 @@
   {
    "state": "sh_abd",
    "id": "fat_subcut_abdomen",
-   "n": 13,
+   "n": 11,
    "nv": 15762,
-   "max_mm": 0.954,
-   "p95_mm": 0.574,
+   "max_mm": 0.955,
+   "p95_mm": 0.65,
    "region": "lateral region of thorax l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 13,
     "max_mm": 0.954
    },
@@ -937,12 +937,12 @@
   {
    "state": "sh_abd",
    "id": "soft_unlabelled_abdomen",
-   "n": 8,
+   "n": 7,
    "nv": 17791,
    "max_mm": 0.398,
-   "p95_mm": 0.374,
+   "p95_mm": 0.381,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 8,
     "max_mm": 0.398
    },
@@ -957,8 +957,8 @@
    "max_mm": 0.866,
    "p95_mm": 0.859,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 0.866
    },
    "worse_than_before": false,
@@ -972,8 +972,8 @@
    "max_mm": 1.323,
    "p95_mm": 1.314,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
+   "q404_page_same_test": {
+    "n": 7,
     "max_mm": 1.323
    },
    "worse_than_before": false,
@@ -987,7 +987,7 @@
    "max_mm": 5.009,
    "p95_mm": 5.009,
    "region": "anterior region of elbow l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 5.009
    },
@@ -1002,8 +1002,8 @@
    "max_mm": 1.223,
    "p95_mm": 1.168,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 1.223
    },
    "worse_than_before": false,
@@ -1017,9 +1017,9 @@
    "max_mm": 3.218,
    "p95_mm": 2.441,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
-    "max_mm": 3.217
+   "q404_page_same_test": {
+    "n": 11,
+    "max_mm": 3.218
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); 4 candidates failed their guards (e.g. compress_0.5o: flipped 4.04 % of moved faces (16)); digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -1032,7 +1032,7 @@
    "max_mm": 2.375,
    "p95_mm": 2.02,
    "region": "lateral region of thorax l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 6,
     "max_mm": 2.375
    },
@@ -1044,10 +1044,10 @@
    "id": "latissimus_dorsi_r",
    "n": 1,
    "nv": 1806,
-   "max_mm": 0.096,
-   "p95_mm": 0.096,
+   "max_mm": 0.223,
+   "p95_mm": 0.223,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.096
    },
@@ -1059,10 +1059,10 @@
    "id": "scapula_r",
    "n": 41,
    "nv": 3001,
-   "max_mm": 7.104,
-   "p95_mm": 6.924,
+   "max_mm": 7.02,
+   "p95_mm": 6.828,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 41,
     "max_mm": 7.104
    },
@@ -1077,7 +1077,7 @@
    "max_mm": 0.266,
    "p95_mm": 0.266,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.266
    },
@@ -1092,7 +1092,7 @@
    "max_mm": 0.126,
    "p95_mm": 0.126,
    "region": "lateral region of thorax l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.126
    },
@@ -1107,7 +1107,7 @@
    "max_mm": 0.056,
    "p95_mm": 0.056,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.056
    },
@@ -1122,7 +1122,7 @@
    "max_mm": 0.138,
    "p95_mm": 0.134,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.138
    },
@@ -1137,7 +1137,7 @@
    "max_mm": 0.004,
    "p95_mm": 0.004,
    "region": "palmar surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.004
    },
@@ -1152,7 +1152,7 @@
    "max_mm": 0.536,
    "p95_mm": 0.528,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.536
    },
@@ -1167,7 +1167,7 @@
    "max_mm": 0.368,
    "p95_mm": 0.368,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.368
    },
@@ -1182,7 +1182,7 @@
    "max_mm": 2.681,
    "p95_mm": 2.6,
    "region": "deltoid region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 4,
     "max_mm": 2.681
    },
@@ -1197,7 +1197,7 @@
    "max_mm": 2.97,
    "p95_mm": 2.788,
    "region": "deltoid region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 2.97
    },
@@ -1212,7 +1212,7 @@
    "max_mm": 0.249,
    "p95_mm": 0.249,
    "region": "deltoid region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.249
    },
@@ -1227,7 +1227,7 @@
    "max_mm": 0.367,
    "p95_mm": 0.367,
    "region": "deltoid region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.367
    },
@@ -1242,7 +1242,7 @@
    "max_mm": 0.035,
    "p95_mm": 0.035,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.035
    },
@@ -1257,7 +1257,7 @@
    "max_mm": 0.493,
    "p95_mm": 0.493,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 5,
     "max_mm": 0.493
    },
@@ -1272,7 +1272,7 @@
    "max_mm": 0.433,
    "p95_mm": 0.425,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.433
    },
@@ -1287,7 +1287,7 @@
    "max_mm": 0.486,
    "p95_mm": 0.482,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.486
    },
@@ -1302,7 +1302,7 @@
    "max_mm": 0.165,
    "p95_mm": 0.165,
    "region": "dorsal surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.165
    },
@@ -1317,9 +1317,9 @@
    "max_mm": 0.756,
    "p95_mm": 0.752,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
-    "max_mm": 0.943
+   "q404_page_same_test": {
+    "n": 6,
+    "max_mm": 0.756
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -1332,7 +1332,7 @@
    "max_mm": 0.041,
    "p95_mm": 0.041,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.041
    },
@@ -1347,7 +1347,7 @@
    "max_mm": 0.482,
    "p95_mm": 0.452,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 9,
     "max_mm": 0.482
    },
@@ -1362,7 +1362,7 @@
    "max_mm": 2.363,
    "p95_mm": 2.313,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 15,
     "max_mm": 2.363
    },
@@ -1377,8 +1377,8 @@
    "max_mm": 3.936,
    "p95_mm": 3.898,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 17,
+   "q404_page_same_test": {
+    "n": 12,
     "max_mm": 3.936
    },
    "worse_than_before": false,
@@ -1392,7 +1392,7 @@
    "max_mm": 0.607,
    "p95_mm": 0.607,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.607
    },
@@ -1407,7 +1407,7 @@
    "max_mm": 0.038,
    "p95_mm": 0.037,
    "region": "lateral region of thorax l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.038
    },
@@ -1419,10 +1419,10 @@
    "id": "zan_investing_abdominal_fascia_r",
    "n": 1,
    "nv": 1894,
-   "max_mm": 0.316,
-   "p95_mm": 0.316,
+   "max_mm": 0.14,
+   "p95_mm": 0.14,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.316
    },
@@ -1437,7 +1437,7 @@
    "max_mm": 0.172,
    "p95_mm": 0.15,
    "region": "deltoid region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 6,
     "max_mm": 0.172
    },
@@ -1452,7 +1452,7 @@
    "max_mm": 1.097,
    "p95_mm": 0.993,
    "region": "urogenital region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 131,
     "max_mm": 1.097
    },
@@ -1467,7 +1467,7 @@
    "max_mm": 0.251,
    "p95_mm": 0.251,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.251
    },
@@ -1482,7 +1482,7 @@
    "max_mm": 0.187,
    "p95_mm": 0.186,
    "region": "nasal region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.187
    },
@@ -1497,8 +1497,8 @@
    "max_mm": 0.552,
    "p95_mm": 0.552,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 11,
+   "q404_page_same_test": {
+    "n": 1,
     "max_mm": 0.552
    },
    "worse_than_before": false,
@@ -1512,7 +1512,7 @@
    "max_mm": 0.438,
    "p95_mm": 0.43,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.438
    },
@@ -1527,7 +1527,7 @@
    "max_mm": 1.268,
    "p95_mm": 1.128,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 12,
     "max_mm": 1.268
    },
@@ -1542,7 +1542,7 @@
    "max_mm": 0.053,
    "p95_mm": 0.053,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.053
    },
@@ -1557,7 +1557,7 @@
    "max_mm": 1.099,
    "p95_mm": 0.981,
    "region": "urogenital region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 127,
     "max_mm": 1.099
    },
@@ -1572,7 +1572,7 @@
    "max_mm": 0.021,
    "p95_mm": 0.021,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.021
    },
@@ -1587,7 +1587,7 @@
    "max_mm": 0.543,
    "p95_mm": 0.543,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.543
    },
@@ -1602,7 +1602,7 @@
    "max_mm": 1.394,
    "p95_mm": 1.253,
    "region": "lateral region of thorax l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 15,
     "max_mm": 1.394
    },
@@ -1614,10 +1614,10 @@
    "id": "fat_deep_thorax",
    "n": 2,
    "nv": 10612,
-   "max_mm": 2.057,
-   "p95_mm": 1.96,
+   "max_mm": 2.095,
+   "p95_mm": 1.996,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 2.057
    },
@@ -1629,10 +1629,10 @@
    "id": "soft_unlabelled_thorax",
    "n": 5,
    "nv": 14447,
-   "max_mm": 0.929,
-   "p95_mm": 0.825,
+   "max_mm": 0.943,
+   "p95_mm": 0.836,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 5,
     "max_mm": 0.929
    },
@@ -1642,12 +1642,12 @@
   {
    "state": "sh_flex",
    "id": "fat_subcut_abdomen",
-   "n": 24,
+   "n": 21,
    "nv": 15762,
-   "max_mm": 1.406,
-   "p95_mm": 1.202,
+   "max_mm": 1.439,
+   "p95_mm": 1.264,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 24,
     "max_mm": 1.406
    },
@@ -1657,12 +1657,12 @@
   {
    "state": "sh_flex",
    "id": "soft_unlabelled_abdomen",
-   "n": 23,
+   "n": 22,
    "nv": 17791,
-   "max_mm": 2.369,
-   "p95_mm": 1.912,
+   "max_mm": 2.289,
+   "p95_mm": 1.923,
    "region": "infrascapular region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 23,
     "max_mm": 2.369
    },
@@ -1677,8 +1677,8 @@
    "max_mm": 0.866,
    "p95_mm": 0.859,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 0.866
    },
    "worse_than_before": false,
@@ -1692,8 +1692,8 @@
    "max_mm": 1.323,
    "p95_mm": 1.314,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
+   "q404_page_same_test": {
+    "n": 7,
     "max_mm": 1.323
    },
    "worse_than_before": false,
@@ -1707,7 +1707,7 @@
    "max_mm": 1.109,
    "p95_mm": 1.087,
    "region": "deltoid region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 6,
     "max_mm": 1.109
    },
@@ -1719,10 +1719,10 @@
    "id": "soft_unlabelled_upper_arm_r",
    "n": 1,
    "nv": 3477,
-   "max_mm": 0.002,
-   "p95_mm": 0.002,
+   "max_mm": 0.13,
+   "p95_mm": 0.13,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.002
    },
@@ -1734,10 +1734,10 @@
    "id": "fat_subcut_upper_arm_l",
    "n": 1,
    "nv": 2868,
-   "max_mm": 0.064,
-   "p95_mm": 0.064,
+   "max_mm": 0.076,
+   "p95_mm": 0.076,
    "region": "lateral region of thorax l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.064
    },
@@ -1752,7 +1752,7 @@
    "max_mm": 0.336,
    "p95_mm": 0.336,
    "region": "lateral region of thorax l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.336
    },
@@ -1767,7 +1767,7 @@
    "max_mm": 0.908,
    "p95_mm": 0.771,
    "region": "deltoid region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.908
    },
@@ -1782,8 +1782,8 @@
    "max_mm": 1.223,
    "p95_mm": 1.168,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 1.223
    },
    "worse_than_before": false,
@@ -1797,9 +1797,9 @@
    "max_mm": 3.218,
    "p95_mm": 2.441,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
-    "max_mm": 3.217
+   "q404_page_same_test": {
+    "n": 11,
+    "max_mm": 3.218
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); 4 candidates failed their guards (e.g. compress_0.5o: flipped 4.04 % of moved faces (16)); digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -1812,9 +1812,9 @@
    "max_mm": 6.169,
    "p95_mm": 5.692,
    "region": "anterior region of arm l",
-   "q403_page_same_test": {
-    "n": 133,
-    "max_mm": 9.024
+   "q404_page_same_test": {
+    "n": 90,
+    "max_mm": 6.169
    },
    "worse_than_before": false,
    "reason": "pose only; measured by the browser pose verifier (q384 part B list): its weights are not changed"
@@ -1827,9 +1827,9 @@
    "max_mm": 5.692,
    "p95_mm": 5.36,
    "region": "anterior region of arm r",
-   "q403_page_same_test": {
-    "n": 132,
-    "max_mm": 8.462
+   "q404_page_same_test": {
+    "n": 62,
+    "max_mm": 5.692
    },
    "worse_than_before": false,
    "reason": "pose only; measured by the browser pose verifier (q384 part B list): its weights are not changed"
@@ -1842,7 +1842,7 @@
    "max_mm": 0.056,
    "p95_mm": 0.056,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.056
    },
@@ -1857,7 +1857,7 @@
    "max_mm": 0.138,
    "p95_mm": 0.134,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.138
    },
@@ -1872,7 +1872,7 @@
    "max_mm": 0.004,
    "p95_mm": 0.004,
    "region": "palmar surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.004
    },
@@ -1887,7 +1887,7 @@
    "max_mm": 0.536,
    "p95_mm": 0.528,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.536
    },
@@ -1902,7 +1902,7 @@
    "max_mm": 0.368,
    "p95_mm": 0.368,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.368
    },
@@ -1917,7 +1917,7 @@
    "max_mm": 0.493,
    "p95_mm": 0.493,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 5,
     "max_mm": 0.493
    },
@@ -1932,7 +1932,7 @@
    "max_mm": 0.433,
    "p95_mm": 0.425,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.433
    },
@@ -1947,7 +1947,7 @@
    "max_mm": 0.486,
    "p95_mm": 0.47,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.486
    },
@@ -1962,7 +1962,7 @@
    "max_mm": 0.165,
    "p95_mm": 0.165,
    "region": "dorsal surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.165
    },
@@ -1977,9 +1977,9 @@
    "max_mm": 0.756,
    "p95_mm": 0.752,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
-    "max_mm": 0.943
+   "q404_page_same_test": {
+    "n": 6,
+    "max_mm": 0.756
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -1992,7 +1992,7 @@
    "max_mm": 0.041,
    "p95_mm": 0.041,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.041
    },
@@ -2007,7 +2007,7 @@
    "max_mm": 0.482,
    "p95_mm": 0.452,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 9,
     "max_mm": 0.482
    },
@@ -2022,7 +2022,7 @@
    "max_mm": 2.363,
    "p95_mm": 2.313,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 15,
     "max_mm": 2.363
    },
@@ -2037,8 +2037,8 @@
    "max_mm": 3.936,
    "p95_mm": 3.898,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 17,
+   "q404_page_same_test": {
+    "n": 12,
     "max_mm": 3.936
    },
    "worse_than_before": false,
@@ -2052,7 +2052,7 @@
    "max_mm": 0.607,
    "p95_mm": 0.607,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.607
    },
@@ -2067,7 +2067,7 @@
    "max_mm": 0.079,
    "p95_mm": 0.079,
    "region": "palmar surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.079
    },
@@ -2082,7 +2082,7 @@
    "max_mm": 1.097,
    "p95_mm": 0.993,
    "region": "urogenital region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 131,
     "max_mm": 1.097
    },
@@ -2097,7 +2097,7 @@
    "max_mm": 0.187,
    "p95_mm": 0.186,
    "region": "nasal region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.187
    },
@@ -2112,9 +2112,9 @@
    "max_mm": 0.099,
    "p95_mm": 0.099,
    "region": "anterior region of forearm l",
-   "q403_page_same_test": {
-    "n": 0,
-    "max_mm": 0.0
+   "q404_page_same_test": {
+    "n": 1,
+    "max_mm": 0.099
    },
    "worse_than_before": false,
    "reason": "Q404: newly outside, within the tolerance of the Q403 value; open"
@@ -2127,11 +2127,11 @@
    "max_mm": 0.394,
    "p95_mm": 0.394,
    "region": "anterior region of forearm r",
-   "q403_page_same_test": {
-    "n": 0,
-    "max_mm": 0.0
+   "q404_page_same_test": {
+    "n": 1,
+    "max_mm": 0.394
    },
-   "worse_than_before": true,
+   "worse_than_before": false,
    "reason": "Q404: worse than on the Q403 page: the Q404 skin seam binding (the skin pieces of a seam now pose together) or a Q404 pose-space corrective (elbow / knee / hip, sampled with the other joints at rest and interpolated between nodes) changes the surroundings of this structure in this pose; open (docs/Q404_anatomy_final.md)"
   },
   {
@@ -2142,8 +2142,8 @@
    "max_mm": 0.552,
    "p95_mm": 0.552,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 11,
+   "q404_page_same_test": {
+    "n": 1,
     "max_mm": 0.552
    },
    "worse_than_before": false,
@@ -2157,7 +2157,7 @@
    "max_mm": 0.438,
    "p95_mm": 0.43,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.438
    },
@@ -2172,7 +2172,7 @@
    "max_mm": 1.268,
    "p95_mm": 1.128,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 12,
     "max_mm": 1.268
    },
@@ -2187,7 +2187,7 @@
    "max_mm": 0.053,
    "p95_mm": 0.053,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.053
    },
@@ -2202,7 +2202,7 @@
    "max_mm": 1.099,
    "p95_mm": 0.981,
    "region": "urogenital region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 127,
     "max_mm": 1.099
    },
@@ -2217,7 +2217,7 @@
    "max_mm": 0.021,
    "p95_mm": 0.021,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.021
    },
@@ -2232,7 +2232,7 @@
    "max_mm": 0.543,
    "p95_mm": 0.543,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.543
    },
@@ -2247,7 +2247,7 @@
    "max_mm": 0.406,
    "p95_mm": 0.406,
    "region": "palmar surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.406
    },
@@ -2262,7 +2262,7 @@
    "max_mm": 0.62,
    "p95_mm": 0.609,
    "region": "sternocleidomastoid region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.62
    },
@@ -2277,7 +2277,7 @@
    "max_mm": 0.266,
    "p95_mm": 0.266,
    "region": "buccal region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.266
    },
@@ -2292,7 +2292,7 @@
    "max_mm": 1.056,
    "p95_mm": 1.056,
    "region": "submental triangle l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 1.056
    },
@@ -2304,10 +2304,10 @@
    "id": "fat_deep_thorax",
    "n": 1,
    "nv": 10612,
-   "max_mm": 0.055,
-   "p95_mm": 0.055,
+   "max_mm": 0.051,
+   "p95_mm": 0.051,
    "region": "interscapular region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.055
    },
@@ -2322,7 +2322,7 @@
    "max_mm": 0.74,
    "p95_mm": 0.736,
    "region": "deltoid region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 4,
     "max_mm": 0.74
    },
@@ -2337,8 +2337,8 @@
    "max_mm": 0.866,
    "p95_mm": 0.859,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 0.866
    },
    "worse_than_before": false,
@@ -2352,8 +2352,8 @@
    "max_mm": 1.323,
    "p95_mm": 1.314,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
+   "q404_page_same_test": {
+    "n": 7,
     "max_mm": 1.323
    },
    "worse_than_before": false,
@@ -2367,7 +2367,7 @@
    "max_mm": 0.205,
    "p95_mm": 0.205,
    "region": "lateral bicipital groove r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.205
    },
@@ -2382,9 +2382,9 @@
    "max_mm": 0.371,
    "p95_mm": 0.36,
    "region": "anterior region of arm l",
-   "q403_page_same_test": {
-    "n": 15,
-    "max_mm": 0.468
+   "q404_page_same_test": {
+    "n": 3,
+    "max_mm": 0.371
    },
    "worse_than_before": false,
    "reason": "residual < 0.5 mm; pose only; re-weighted in Q400 (skin-follow), residual left"
@@ -2397,9 +2397,9 @@
    "max_mm": 0.119,
    "p95_mm": 0.119,
    "region": "anterior region of forearm l",
-   "q403_page_same_test": {
-    "n": 4,
-    "max_mm": 0.592
+   "q404_page_same_test": {
+    "n": 1,
+    "max_mm": 0.119
    },
    "worse_than_before": false,
    "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
@@ -2412,8 +2412,8 @@
    "max_mm": 1.223,
    "p95_mm": 1.168,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 1.223
    },
    "worse_than_before": false,
@@ -2427,9 +2427,9 @@
    "max_mm": 3.218,
    "p95_mm": 2.441,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
-    "max_mm": 3.217
+   "q404_page_same_test": {
+    "n": 11,
+    "max_mm": 3.218
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); 4 candidates failed their guards (e.g. compress_0.5o: flipped 4.04 % of moved faces (16)); digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -2442,9 +2442,9 @@
    "max_mm": 0.201,
    "p95_mm": 0.201,
    "region": "anterior region of forearm r",
-   "q403_page_same_test": {
-    "n": 21,
-    "max_mm": 3.324
+   "q404_page_same_test": {
+    "n": 1,
+    "max_mm": 0.201
    },
    "worse_than_before": false,
    "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
@@ -2457,9 +2457,9 @@
    "max_mm": 0.95,
    "p95_mm": 0.877,
    "region": "femoral triangle l",
-   "q403_page_same_test": {
-    "n": 11,
-    "max_mm": 2.195
+   "q404_page_same_test": {
+    "n": 3,
+    "max_mm": 0.95
    },
    "worse_than_before": false,
    "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
@@ -2472,9 +2472,9 @@
    "max_mm": 0.391,
    "p95_mm": 0.368,
    "region": "femoral triangle r",
-   "q403_page_same_test": {
-    "n": 15,
-    "max_mm": 2.172
+   "q404_page_same_test": {
+    "n": 3,
+    "max_mm": 0.391
    },
    "worse_than_before": false,
    "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
@@ -2487,9 +2487,9 @@
    "max_mm": 0.109,
    "p95_mm": 0.103,
    "region": "anterior region of thigh l",
-   "q403_page_same_test": {
-    "n": 41,
-    "max_mm": 4.453
+   "q404_page_same_test": {
+    "n": 6,
+    "max_mm": 0.109
    },
    "worse_than_before": false,
    "reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
@@ -2502,9 +2502,9 @@
    "max_mm": 0.435,
    "p95_mm": 0.335,
    "region": "anterior region of thigh r",
-   "q403_page_same_test": {
-    "n": 43,
-    "max_mm": 5.677
+   "q404_page_same_test": {
+    "n": 11,
+    "max_mm": 0.435
    },
    "worse_than_before": false,
    "reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
@@ -2517,9 +2517,9 @@
    "max_mm": 0.316,
    "p95_mm": 0.312,
    "region": "popliteal fossa l",
-   "q403_page_same_test": {
-    "n": 65,
-    "max_mm": 9.454
+   "q404_page_same_test": {
+    "n": 2,
+    "max_mm": 0.316
    },
    "worse_than_before": false,
    "reason": "pose only; skin-follow weights refused: 3-10: 0 states worse, hipknee_l: kink +39 deg (was +26); 6-20: 0 states worse, hipknee_l: kink +46 deg (was +26); 10-30: 0 states worse, hipknee_l: kink +48 deg (was +26)"
@@ -2532,9 +2532,9 @@
    "max_mm": 0.003,
    "p95_mm": 0.003,
    "region": "popliteal fossa r",
-   "q403_page_same_test": {
-    "n": 64,
-    "max_mm": 9.405
+   "q404_page_same_test": {
+    "n": 1,
+    "max_mm": 0.003
    },
    "worse_than_before": false,
    "reason": "pose only; skin-follow weights refused: 3-10: 0 states worse, hipknee_r: kink +35 deg (was +28); 6-20: 0 states worse, hipknee_r: kink +44 deg (was +28); 10-30: 0 states worse, hipknee_r: kink +47 deg (was +28)"
@@ -2547,11 +2547,11 @@
    "max_mm": 0.363,
    "p95_mm": 0.363,
    "region": "inguinal region l",
-   "q403_page_same_test": {
-    "n": 0,
-    "max_mm": 0.0
+   "q404_page_same_test": {
+    "n": 1,
+    "max_mm": 0.363
    },
-   "worse_than_before": true,
+   "worse_than_before": false,
    "reason": "Q404: worse than on the Q403 page: the Q404 skin seam binding (the skin pieces of a seam now pose together) or a Q404 pose-space corrective (elbow / knee / hip, sampled with the other joints at rest and interpolated between nodes) changes the surroundings of this structure in this pose; open (docs/Q404_anatomy_final.md)"
   },
   {
@@ -2562,9 +2562,9 @@
    "max_mm": 2.939,
    "p95_mm": 2.925,
    "region": "anterior region of thigh r",
-   "q403_page_same_test": {
-    "n": 16,
-    "max_mm": 5.327
+   "q404_page_same_test": {
+    "n": 6,
+    "max_mm": 2.939
    },
    "worse_than_before": false,
    "reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
@@ -2577,9 +2577,9 @@
    "max_mm": 0.061,
    "p95_mm": 0.061,
    "region": "posterior region of knee l",
-   "q403_page_same_test": {
-    "n": 169,
-    "max_mm": 13.815
+   "q404_page_same_test": {
+    "n": 1,
+    "max_mm": 0.061
    },
    "worse_than_before": false,
    "reason": "pose only; measured by the browser pose verifier (q384 part B list): its weights are not changed"
@@ -2592,9 +2592,9 @@
    "max_mm": 0.056,
    "p95_mm": 0.056,
    "region": "posterior region of knee r",
-   "q403_page_same_test": {
-    "n": 175,
-    "max_mm": 14.188
+   "q404_page_same_test": {
+    "n": 1,
+    "max_mm": 0.056
    },
    "worse_than_before": false,
    "reason": "pose only; measured by the browser pose verifier (q384 part B list): its weights are not changed"
@@ -2607,9 +2607,9 @@
    "max_mm": 1.849,
    "p95_mm": 1.81,
    "region": "anterior region of thigh r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
-    "max_mm": 3.442
+    "max_mm": 1.849
    },
    "worse_than_before": false,
    "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
@@ -2622,9 +2622,9 @@
    "max_mm": 2.321,
    "p95_mm": 1.885,
    "region": "anterior region of thigh l",
-   "q403_page_same_test": {
-    "n": 88,
-    "max_mm": 4.747
+   "q404_page_same_test": {
+    "n": 24,
+    "max_mm": 2.321
    },
    "worse_than_before": false,
    "reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
@@ -2637,9 +2637,9 @@
    "max_mm": 3.615,
    "p95_mm": 3.22,
    "region": "anterior region of thigh r",
-   "q403_page_same_test": {
-    "n": 83,
-    "max_mm": 5.566
+   "q404_page_same_test": {
+    "n": 28,
+    "max_mm": 3.615
    },
    "worse_than_before": false,
    "reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
@@ -2652,7 +2652,7 @@
    "max_mm": 0.056,
    "p95_mm": 0.056,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.056
    },
@@ -2667,7 +2667,7 @@
    "max_mm": 0.138,
    "p95_mm": 0.134,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.138
    },
@@ -2682,7 +2682,7 @@
    "max_mm": 0.004,
    "p95_mm": 0.004,
    "region": "palmar surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.004
    },
@@ -2697,7 +2697,7 @@
    "max_mm": 0.536,
    "p95_mm": 0.536,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.536
    },
@@ -2712,7 +2712,7 @@
    "max_mm": 0.491,
    "p95_mm": 0.465,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 5,
     "max_mm": 0.491
    },
@@ -2727,7 +2727,7 @@
    "max_mm": 0.433,
    "p95_mm": 0.425,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.433
    },
@@ -2742,7 +2742,7 @@
    "max_mm": 0.165,
    "p95_mm": 0.165,
    "region": "dorsal surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.165
    },
@@ -2757,9 +2757,9 @@
    "max_mm": 0.756,
    "p95_mm": 0.75,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 12,
-    "max_mm": 0.943
+   "q404_page_same_test": {
+    "n": 9,
+    "max_mm": 0.756
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -2772,7 +2772,7 @@
    "max_mm": 0.041,
    "p95_mm": 0.041,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.041
    },
@@ -2787,7 +2787,7 @@
    "max_mm": 0.408,
    "p95_mm": 0.397,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.408
    },
@@ -2802,7 +2802,7 @@
    "max_mm": 2.363,
    "p95_mm": 2.313,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 15,
     "max_mm": 2.363
    },
@@ -2817,8 +2817,8 @@
    "max_mm": 3.936,
    "p95_mm": 3.887,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 20,
+   "q404_page_same_test": {
+    "n": 15,
     "max_mm": 3.936
    },
    "worse_than_before": false,
@@ -2832,7 +2832,7 @@
    "max_mm": 0.607,
    "p95_mm": 0.607,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.607
    },
@@ -2847,9 +2847,9 @@
    "max_mm": 1.097,
    "p95_mm": 1.065,
    "region": "anterior region of thigh l",
-   "q403_page_same_test": {
-    "n": 9,
-    "max_mm": 5.396
+   "q404_page_same_test": {
+    "n": 2,
+    "max_mm": 1.097
    },
    "worse_than_before": false,
    "reason": "pose only; measured by the browser pose verifier (q384 part B list): its weights are not changed"
@@ -2862,9 +2862,9 @@
    "max_mm": 2.676,
    "p95_mm": 2.647,
    "region": "anterior region of thigh r",
-   "q403_page_same_test": {
-    "n": 9,
-    "max_mm": 5.396
+   "q404_page_same_test": {
+    "n": 3,
+    "max_mm": 2.676
    },
    "worse_than_before": false,
    "reason": "pose only; measured by the browser pose verifier (q384 part B list): its weights are not changed"
@@ -2877,9 +2877,9 @@
    "max_mm": 1.582,
    "p95_mm": 1.582,
    "region": "femoral triangle l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
-    "max_mm": 1.63
+    "max_mm": 1.582
    },
    "worse_than_before": false,
    "reason": "pose only; skin-follow weights refused: 3-10: 2 states worse; 6-20: 2 states worse; 10-30: 2 states worse"
@@ -2892,9 +2892,9 @@
    "max_mm": 0.111,
    "p95_mm": 0.111,
    "region": "femoral triangle r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
-    "max_mm": 0.908
+    "max_mm": 0.111
    },
    "worse_than_before": false,
    "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
@@ -2907,9 +2907,9 @@
    "max_mm": 5.591,
    "p95_mm": 5.579,
    "region": "anterior region of thigh l",
-   "q403_page_same_test": {
-    "n": 16,
-    "max_mm": 11.848
+   "q404_page_same_test": {
+    "n": 5,
+    "max_mm": 5.591
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); 5 candidates failed their guards (e.g. gclamp_0.08o: flipped 10.795 % of moved faces (57); area change 12.47 % (open mesh))"
@@ -2922,7 +2922,7 @@
    "max_mm": 0.187,
    "p95_mm": 0.186,
    "region": "nasal region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.187
    },
@@ -2937,8 +2937,8 @@
    "max_mm": 0.639,
    "p95_mm": 0.619,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
+   "q404_page_same_test": {
+    "n": 2,
     "max_mm": 0.639
    },
    "worse_than_before": false,
@@ -2952,8 +2952,8 @@
    "max_mm": 0.636,
    "p95_mm": 0.628,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 12,
+   "q404_page_same_test": {
+    "n": 3,
     "max_mm": 0.636
    },
    "worse_than_before": false,
@@ -2967,11 +2967,11 @@
    "max_mm": 0.293,
    "p95_mm": 0.289,
    "region": "palmar surfaces of digits of hand l",
-   "q403_page_same_test": {
-    "n": 0,
-    "max_mm": 0.0
+   "q404_page_same_test": {
+    "n": 5,
+    "max_mm": 0.293
    },
-   "worse_than_before": true,
+   "worse_than_before": false,
    "reason": "Q404: worse than on the Q403 page: the Q404 skin seam binding (the skin pieces of a seam now pose together) or a Q404 pose-space corrective (elbow / knee / hip, sampled with the other joints at rest and interpolated between nodes) changes the surroundings of this structure in this pose; open (docs/Q404_anatomy_final.md)"
   },
   {
@@ -2982,7 +2982,7 @@
    "max_mm": 0.411,
    "p95_mm": 0.368,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 5,
     "max_mm": 0.411
    },
@@ -2997,7 +2997,7 @@
    "max_mm": 1.268,
    "p95_mm": 1.153,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 10,
     "max_mm": 1.268
    },
@@ -3012,7 +3012,7 @@
    "max_mm": 0.053,
    "p95_mm": 0.053,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.053
    },
@@ -3027,9 +3027,9 @@
    "max_mm": 8.37,
    "p95_mm": 8.358,
    "region": "anterior region of thigh r",
-   "q403_page_same_test": {
-    "n": 17,
-    "max_mm": 13.091
+   "q404_page_same_test": {
+    "n": 12,
+    "max_mm": 8.37
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); 5 candidates failed their guards (e.g. gclamp_0.08o: flipped 12.476 % of moved faces (65); area change 16.54 % (open mesh))"
@@ -3042,9 +3042,9 @@
    "max_mm": 1.881,
    "p95_mm": 1.879,
    "region": "femoral triangle l",
-   "q403_page_same_test": {
-    "n": 21,
-    "max_mm": 2.272
+   "q404_page_same_test": {
+    "n": 17,
+    "max_mm": 1.881
    },
    "worse_than_before": false,
    "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
@@ -3057,9 +3057,9 @@
    "max_mm": 2.004,
    "p95_mm": 1.793,
    "region": "femoral triangle r",
-   "q403_page_same_test": {
-    "n": 21,
-    "max_mm": 2.395
+   "q404_page_same_test": {
+    "n": 12,
+    "max_mm": 2.004
    },
    "worse_than_before": false,
    "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
@@ -3072,11 +3072,11 @@
    "max_mm": 2.548,
    "p95_mm": 2.418,
    "region": "femoral triangle l",
-   "q403_page_same_test": {
-    "n": 8,
-    "max_mm": 2.107
+   "q404_page_same_test": {
+    "n": 6,
+    "max_mm": 2.548
    },
-   "worse_than_before": true,
+   "worse_than_before": false,
    "reason": "Q404: worse than on the Q403 page: the Q404 skin seam binding (the skin pieces of a seam now pose together) or a Q404 pose-space corrective (elbow / knee / hip, sampled with the other joints at rest and interpolated between nodes) changes the surroundings of this structure in this pose; open (docs/Q404_anatomy_final.md)"
   },
   {
@@ -3087,9 +3087,9 @@
    "max_mm": 0.517,
    "p95_mm": 0.511,
    "region": "femoral triangle r",
-   "q403_page_same_test": {
-    "n": 8,
-    "max_mm": 2.512
+   "q404_page_same_test": {
+    "n": 5,
+    "max_mm": 0.517
    },
    "worse_than_before": false,
    "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
@@ -3102,9 +3102,9 @@
    "max_mm": 0.021,
    "p95_mm": 0.021,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 9,
-    "max_mm": 1.164
+   "q404_page_same_test": {
+    "n": 1,
+    "max_mm": 0.021
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); Q400 kept candidate 'gclamp_0.3t' (best over the eight states); what is left could not be cleared by any candidate"
@@ -3117,9 +3117,9 @@
    "max_mm": 1.984,
    "p95_mm": 1.577,
    "region": "anterior region of thigh l",
-   "q403_page_same_test": {
-    "n": 38,
-    "max_mm": 5.714
+   "q404_page_same_test": {
+    "n": 13,
+    "max_mm": 1.984
    },
    "worse_than_before": false,
    "reason": "pose only; skin-follow weights refused: 3-10: 0 states worse; 6-20: 0 states worse; 10-30: 0 states worse"
@@ -3132,7 +3132,7 @@
    "max_mm": 0.62,
    "p95_mm": 0.609,
    "region": "sternocleidomastoid region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.62
    },
@@ -3147,7 +3147,7 @@
    "max_mm": 0.65,
    "p95_mm": 0.632,
    "region": "sternocleidomastoid region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 8,
     "max_mm": 0.65
    },
@@ -3162,7 +3162,7 @@
    "max_mm": 0.266,
    "p95_mm": 0.266,
    "region": "buccal region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.266
    },
@@ -3177,7 +3177,7 @@
    "max_mm": 1.056,
    "p95_mm": 1.044,
    "region": "submental triangle l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 1.056
    },
@@ -3192,7 +3192,7 @@
    "max_mm": 1.267,
    "p95_mm": 1.253,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 4,
     "max_mm": 1.267
    },
@@ -3207,9 +3207,9 @@
    "max_mm": 3.347,
    "p95_mm": 2.168,
    "region": "femoral triangle l",
-   "q403_page_same_test": {
-    "n": 221,
-    "max_mm": 4.138
+   "q404_page_same_test": {
+    "n": 83,
+    "max_mm": 3.347
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate"
@@ -3222,11 +3222,11 @@
    "max_mm": 2.713,
    "p95_mm": 2.268,
    "region": "femoral triangle l",
-   "q403_page_same_test": {
-    "n": 18,
-    "max_mm": 2.015
+   "q404_page_same_test": {
+    "n": 6,
+    "max_mm": 2.713
    },
-   "worse_than_before": true,
+   "worse_than_before": false,
    "reason": "Q404: worse than on the Q403 page: the Q404 skin seam binding (the skin pieces of a seam now pose together) or a Q404 pose-space corrective (elbow / knee / hip, sampled with the other joints at rest and interpolated between nodes) changes the surroundings of this structure in this pose; open (docs/Q404_anatomy_final.md)"
   },
   {
@@ -3237,9 +3237,9 @@
    "max_mm": 1.143,
    "p95_mm": 0.922,
    "region": "anterior region of thigh r",
-   "q403_page_same_test": {
-    "n": 146,
-    "max_mm": 5.776
+   "q404_page_same_test": {
+    "n": 44,
+    "max_mm": 1.143
    },
    "worse_than_before": false,
    "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
@@ -3252,9 +3252,9 @@
    "max_mm": 1.205,
    "p95_mm": 0.921,
    "region": "anterior region of thigh r",
-   "q403_page_same_test": {
-    "n": 14,
-    "max_mm": 4.165
+   "q404_page_same_test": {
+    "n": 8,
+    "max_mm": 1.205
    },
    "worse_than_before": false,
    "reason": "pose only; less than 5 mm further outside than at rest in every state: not re-weighted in Q400"
@@ -3267,9 +3267,9 @@
    "max_mm": 1.269,
    "p95_mm": 1.205,
    "region": "anterior region of thigh r",
-   "q403_page_same_test": {
-    "n": 40,
-    "max_mm": 3.071
+   "q404_page_same_test": {
+    "n": 12,
+    "max_mm": 1.269
    },
    "worse_than_before": false,
    "reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
@@ -3282,9 +3282,9 @@
    "max_mm": 1.033,
    "p95_mm": 0.681,
    "region": "anal region r",
-   "q403_page_same_test": {
-    "n": 120,
-    "max_mm": 3.637
+   "q404_page_same_test": {
+    "n": 27,
+    "max_mm": 1.033
    },
    "worse_than_before": false,
    "reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
@@ -3297,9 +3297,9 @@
    "max_mm": 0.264,
    "p95_mm": 0.233,
    "region": "anterior region of thigh l",
-   "q403_page_same_test": {
-    "n": 28,
-    "max_mm": 5.471
+   "q404_page_same_test": {
+    "n": 5,
+    "max_mm": 0.264
    },
    "worse_than_before": false,
    "reason": "pose only; skin-follow weights refused: 3-10: 0 states worse; 6-20: 0 states worse; 10-30: 0 states worse"
@@ -3312,9 +3312,9 @@
    "max_mm": 0.739,
    "p95_mm": 0.581,
    "region": "anterior region of thigh l",
-   "q403_page_same_test": {
-    "n": 42,
-    "max_mm": 3.227
+   "q404_page_same_test": {
+    "n": 14,
+    "max_mm": 0.739
    },
    "worse_than_before": false,
    "reason": "pose only; re-weighted in Q400 (skin-follow), residual left"
@@ -3327,8 +3327,8 @@
    "max_mm": 1.223,
    "p95_mm": 1.122,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 18,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 1.223
    },
    "worse_than_before": false,
@@ -3342,9 +3342,9 @@
    "max_mm": 1.663,
    "p95_mm": 1.649,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 19,
-    "max_mm": 1.635
+   "q404_page_same_test": {
+    "n": 11,
+    "max_mm": 1.663
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); 4 candidates failed their guards (e.g. compress_0.5o: flipped 4.04 % of moved faces (16)); digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -3357,7 +3357,7 @@
    "max_mm": 1.929,
    "p95_mm": 1.773,
    "region": "carotid triangle r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 15,
     "max_mm": 1.929
    },
@@ -3372,7 +3372,7 @@
    "max_mm": 0.17,
    "p95_mm": 0.17,
    "region": "muscular triangle r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.17
    },
@@ -3387,7 +3387,7 @@
    "max_mm": 0.03,
    "p95_mm": 0.03,
    "region": "occipital region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.03
    },
@@ -3402,7 +3402,7 @@
    "max_mm": 3.46,
    "p95_mm": 2.559,
    "region": "muscular triangle l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 99,
     "max_mm": 3.46
    },
@@ -3417,7 +3417,7 @@
    "max_mm": 3.829,
    "p95_mm": 2.818,
    "region": "muscular triangle l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 66,
     "max_mm": 3.829
    },
@@ -3432,7 +3432,7 @@
    "max_mm": 1.531,
    "p95_mm": 1.494,
    "region": "muscular triangle r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 8,
     "max_mm": 1.531
    },
@@ -3447,7 +3447,7 @@
    "max_mm": 0.056,
    "p95_mm": 0.056,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.056
    },
@@ -3462,7 +3462,7 @@
    "max_mm": 0.138,
    "p95_mm": 0.134,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.138
    },
@@ -3477,7 +3477,7 @@
    "max_mm": 0.004,
    "p95_mm": 0.004,
    "region": "palmar surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.004
    },
@@ -3492,7 +3492,7 @@
    "max_mm": 0.536,
    "p95_mm": 0.528,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.536
    },
@@ -3507,7 +3507,7 @@
    "max_mm": 0.368,
    "p95_mm": 0.368,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.368
    },
@@ -3522,7 +3522,7 @@
    "max_mm": 0.493,
    "p95_mm": 0.493,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 5,
     "max_mm": 0.493
    },
@@ -3537,7 +3537,7 @@
    "max_mm": 0.433,
    "p95_mm": 0.425,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.433
    },
@@ -3552,7 +3552,7 @@
    "max_mm": 0.486,
    "p95_mm": 0.478,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.486
    },
@@ -3567,7 +3567,7 @@
    "max_mm": 0.165,
    "p95_mm": 0.165,
    "region": "dorsal surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.165
    },
@@ -3582,9 +3582,9 @@
    "max_mm": 0.756,
    "p95_mm": 0.752,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
-    "max_mm": 0.943
+   "q404_page_same_test": {
+    "n": 6,
+    "max_mm": 0.756
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -3597,7 +3597,7 @@
    "max_mm": 0.041,
    "p95_mm": 0.041,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.041
    },
@@ -3612,7 +3612,7 @@
    "max_mm": 0.482,
    "p95_mm": 0.452,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 9,
     "max_mm": 0.482
    },
@@ -3627,7 +3627,7 @@
    "max_mm": 2.363,
    "p95_mm": 2.313,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 15,
     "max_mm": 2.363
    },
@@ -3642,8 +3642,8 @@
    "max_mm": 3.936,
    "p95_mm": 3.898,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 17,
+   "q404_page_same_test": {
+    "n": 12,
     "max_mm": 3.936
    },
    "worse_than_before": false,
@@ -3657,7 +3657,7 @@
    "max_mm": 0.607,
    "p95_mm": 0.607,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.607
    },
@@ -3672,7 +3672,7 @@
    "max_mm": 1.097,
    "p95_mm": 0.993,
    "region": "urogenital region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 131,
     "max_mm": 1.097
    },
@@ -3687,7 +3687,7 @@
    "max_mm": 0.187,
    "p95_mm": 0.187,
    "region": "nasal region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.187
    },
@@ -3702,8 +3702,8 @@
    "max_mm": 0.552,
    "p95_mm": 0.552,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 11,
+   "q404_page_same_test": {
+    "n": 1,
     "max_mm": 0.552
    },
    "worse_than_before": false,
@@ -3717,7 +3717,7 @@
    "max_mm": 0.438,
    "p95_mm": 0.43,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.438
    },
@@ -3732,7 +3732,7 @@
    "max_mm": 1.268,
    "p95_mm": 1.128,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 12,
     "max_mm": 1.268
    },
@@ -3747,7 +3747,7 @@
    "max_mm": 0.053,
    "p95_mm": 0.053,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.053
    },
@@ -3762,7 +3762,7 @@
    "max_mm": 1.099,
    "p95_mm": 0.981,
    "region": "urogenital region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 127,
     "max_mm": 1.099
    },
@@ -3777,7 +3777,7 @@
    "max_mm": 0.238,
    "p95_mm": 0.237,
    "region": "submental triangle l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 5,
     "max_mm": 0.238
    },
@@ -3792,7 +3792,7 @@
    "max_mm": 0.873,
    "p95_mm": 0.805,
    "region": "muscular triangle r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 29,
     "max_mm": 0.873
    },
@@ -3807,7 +3807,7 @@
    "max_mm": 0.211,
    "p95_mm": 0.211,
    "region": "muscular triangle r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.211
    },
@@ -3822,7 +3822,7 @@
    "max_mm": 2.386,
    "p95_mm": 1.698,
    "region": "muscular triangle r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 35,
     "max_mm": 2.386
    },
@@ -3837,7 +3837,7 @@
    "max_mm": 0.021,
    "p95_mm": 0.021,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.021
    },
@@ -3852,7 +3852,7 @@
    "max_mm": 0.543,
    "p95_mm": 0.543,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.543
    },
@@ -3867,7 +3867,7 @@
    "max_mm": 4.874,
    "p95_mm": 4.491,
    "region": "lateral region of neck r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 41,
     "max_mm": 4.874
    },
@@ -3882,7 +3882,7 @@
    "max_mm": 0.45,
    "p95_mm": 0.44,
    "region": "lateral region of neck r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.45
    },
@@ -3897,7 +3897,7 @@
    "max_mm": 0.933,
    "p95_mm": 0.891,
    "region": "submandibular triangle l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 16,
     "max_mm": 0.933
    },
@@ -3912,7 +3912,7 @@
    "max_mm": 0.384,
    "p95_mm": 0.364,
    "region": "carotid triangle l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.384
    },
@@ -3927,7 +3927,7 @@
    "max_mm": 0.995,
    "p95_mm": 0.99,
    "region": "muscular triangle r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 9,
     "max_mm": 0.995
    },
@@ -3942,7 +3942,7 @@
    "max_mm": 1.267,
    "p95_mm": 1.253,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 4,
     "max_mm": 1.267
    },
@@ -3957,8 +3957,8 @@
    "max_mm": 0.866,
    "p95_mm": 0.859,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 0.866
    },
    "worse_than_before": false,
@@ -3972,8 +3972,8 @@
    "max_mm": 1.323,
    "p95_mm": 1.314,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
+   "q404_page_same_test": {
+    "n": 7,
     "max_mm": 1.323
    },
    "worse_than_before": false,
@@ -3987,8 +3987,8 @@
    "max_mm": 1.223,
    "p95_mm": 1.168,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 1.223
    },
    "worse_than_before": false,
@@ -4002,9 +4002,9 @@
    "max_mm": 3.218,
    "p95_mm": 2.441,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
-    "max_mm": 3.217
+   "q404_page_same_test": {
+    "n": 11,
+    "max_mm": 3.218
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); 4 candidates failed their guards (e.g. compress_0.5o: flipped 4.04 % of moved faces (16)); digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -4017,7 +4017,7 @@
    "max_mm": 0.44,
    "p95_mm": 0.423,
    "region": "posterior region of neck r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.44
    },
@@ -4032,7 +4032,7 @@
    "max_mm": 0.056,
    "p95_mm": 0.056,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.056
    },
@@ -4047,7 +4047,7 @@
    "max_mm": 0.138,
    "p95_mm": 0.134,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.138
    },
@@ -4062,7 +4062,7 @@
    "max_mm": 0.004,
    "p95_mm": 0.004,
    "region": "palmar surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.004
    },
@@ -4077,7 +4077,7 @@
    "max_mm": 0.536,
    "p95_mm": 0.528,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.536
    },
@@ -4092,7 +4092,7 @@
    "max_mm": 0.368,
    "p95_mm": 0.368,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.368
    },
@@ -4107,7 +4107,7 @@
    "max_mm": 0.493,
    "p95_mm": 0.493,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 5,
     "max_mm": 0.493
    },
@@ -4122,7 +4122,7 @@
    "max_mm": 0.433,
    "p95_mm": 0.425,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.433
    },
@@ -4137,7 +4137,7 @@
    "max_mm": 0.486,
    "p95_mm": 0.478,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.486
    },
@@ -4152,7 +4152,7 @@
    "max_mm": 0.165,
    "p95_mm": 0.165,
    "region": "dorsal surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.165
    },
@@ -4167,9 +4167,9 @@
    "max_mm": 0.756,
    "p95_mm": 0.752,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
-    "max_mm": 0.943
+   "q404_page_same_test": {
+    "n": 6,
+    "max_mm": 0.756
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -4182,7 +4182,7 @@
    "max_mm": 0.041,
    "p95_mm": 0.041,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.041
    },
@@ -4197,7 +4197,7 @@
    "max_mm": 0.482,
    "p95_mm": 0.452,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 9,
     "max_mm": 0.482
    },
@@ -4212,7 +4212,7 @@
    "max_mm": 2.363,
    "p95_mm": 2.313,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 15,
     "max_mm": 2.363
    },
@@ -4227,8 +4227,8 @@
    "max_mm": 3.936,
    "p95_mm": 3.898,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 17,
+   "q404_page_same_test": {
+    "n": 12,
     "max_mm": 3.936
    },
    "worse_than_before": false,
@@ -4242,7 +4242,7 @@
    "max_mm": 0.607,
    "p95_mm": 0.607,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.607
    },
@@ -4257,7 +4257,7 @@
    "max_mm": 1.083,
    "p95_mm": 1.042,
    "region": "sternocleidomastoid region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 1.083
    },
@@ -4272,7 +4272,7 @@
    "max_mm": 1.097,
    "p95_mm": 0.993,
    "region": "urogenital region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 131,
     "max_mm": 1.097
    },
@@ -4287,7 +4287,7 @@
    "max_mm": 0.187,
    "p95_mm": 0.187,
    "region": "nasal region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.187
    },
@@ -4302,8 +4302,8 @@
    "max_mm": 0.552,
    "p95_mm": 0.552,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 11,
+   "q404_page_same_test": {
+    "n": 1,
     "max_mm": 0.552
    },
    "worse_than_before": false,
@@ -4317,7 +4317,7 @@
    "max_mm": 0.438,
    "p95_mm": 0.43,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.438
    },
@@ -4332,7 +4332,7 @@
    "max_mm": 1.268,
    "p95_mm": 1.128,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 12,
     "max_mm": 1.268
    },
@@ -4347,7 +4347,7 @@
    "max_mm": 0.053,
    "p95_mm": 0.053,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.053
    },
@@ -4362,7 +4362,7 @@
    "max_mm": 1.099,
    "p95_mm": 0.981,
    "region": "urogenital region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 127,
     "max_mm": 1.099
    },
@@ -4377,7 +4377,7 @@
    "max_mm": 1.468,
    "p95_mm": 1.391,
    "region": "posterior region of neck l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 1.468
    },
@@ -4392,7 +4392,7 @@
    "max_mm": 0.721,
    "p95_mm": 0.513,
    "region": "posterior region of neck r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 16,
     "max_mm": 0.721
    },
@@ -4407,7 +4407,7 @@
    "max_mm": 4.898,
    "p95_mm": 4.686,
    "region": "sternocleidomastoid region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 97,
     "max_mm": 4.898
    },
@@ -4422,7 +4422,7 @@
    "max_mm": 0.021,
    "p95_mm": 0.021,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.021
    },
@@ -4437,7 +4437,7 @@
    "max_mm": 0.543,
    "p95_mm": 0.543,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.543
    },
@@ -4452,7 +4452,7 @@
    "max_mm": 1.109,
    "p95_mm": 1.099,
    "region": "sternocleidomastoid region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 13,
     "max_mm": 1.109
    },
@@ -4467,7 +4467,7 @@
    "max_mm": 0.355,
    "p95_mm": 0.346,
    "region": "oral region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.355
    },
@@ -4482,7 +4482,7 @@
    "max_mm": 0.42,
    "p95_mm": 0.42,
    "region": "philtrum r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.42
    },
@@ -4497,7 +4497,7 @@
    "max_mm": 1.754,
    "p95_mm": 1.435,
    "region": "posterior region of neck r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 12,
     "max_mm": 1.754
    },
@@ -4512,7 +4512,7 @@
    "max_mm": 1.267,
    "p95_mm": 1.253,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 4,
     "max_mm": 1.267
    },
@@ -4527,8 +4527,8 @@
    "max_mm": 0.866,
    "p95_mm": 0.859,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 0.866
    },
    "worse_than_before": false,
@@ -4542,8 +4542,8 @@
    "max_mm": 1.323,
    "p95_mm": 1.314,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
+   "q404_page_same_test": {
+    "n": 7,
     "max_mm": 1.323
    },
    "worse_than_before": false,
@@ -4557,8 +4557,8 @@
    "max_mm": 1.223,
    "p95_mm": 1.168,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 1.223
    },
    "worse_than_before": false,
@@ -4572,9 +4572,9 @@
    "max_mm": 3.218,
    "p95_mm": 2.441,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
-    "max_mm": 3.217
+   "q404_page_same_test": {
+    "n": 11,
+    "max_mm": 3.218
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); 4 candidates failed their guards (e.g. compress_0.5o: flipped 4.04 % of moved faces (16)); digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -4587,7 +4587,7 @@
    "max_mm": 0.284,
    "p95_mm": 0.284,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.284
    },
@@ -4602,7 +4602,7 @@
    "max_mm": 3.502,
    "p95_mm": 3.265,
    "region": "umbilical region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 8,
     "max_mm": 3.502
    },
@@ -4617,7 +4617,7 @@
    "max_mm": 0.706,
    "p95_mm": 0.693,
    "region": "epigastric region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.706
    },
@@ -4632,7 +4632,7 @@
    "max_mm": 0.699,
    "p95_mm": 0.699,
    "region": "umbilical region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.699
    },
@@ -4647,7 +4647,7 @@
    "max_mm": 0.53,
    "p95_mm": 0.477,
    "region": "vertebral region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 6,
     "max_mm": 0.53
    },
@@ -4662,7 +4662,7 @@
    "max_mm": 0.494,
    "p95_mm": 0.494,
    "region": "palmar surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.494
    },
@@ -4677,7 +4677,7 @@
    "max_mm": 0.586,
    "p95_mm": 0.533,
    "region": "presternal region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 6,
     "max_mm": 0.586
    },
@@ -4692,7 +4692,7 @@
    "max_mm": 0.461,
    "p95_mm": 0.451,
    "region": "sternocleidomastoid region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.461
    },
@@ -4707,7 +4707,7 @@
    "max_mm": 17.143,
    "p95_mm": 16.314,
    "region": "gluteal region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 12,
     "max_mm": 17.143
    },
@@ -4722,7 +4722,7 @@
    "max_mm": 6.368,
    "p95_mm": 5.771,
    "region": "gluteal region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 6,
     "max_mm": 6.368
    },
@@ -4737,7 +4737,7 @@
    "max_mm": 0.056,
    "p95_mm": 0.056,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.056
    },
@@ -4752,7 +4752,7 @@
    "max_mm": 0.138,
    "p95_mm": 0.134,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.138
    },
@@ -4767,7 +4767,7 @@
    "max_mm": 0.004,
    "p95_mm": 0.004,
    "region": "palmar surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.004
    },
@@ -4782,7 +4782,7 @@
    "max_mm": 0.536,
    "p95_mm": 0.528,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.536
    },
@@ -4797,7 +4797,7 @@
    "max_mm": 0.368,
    "p95_mm": 0.368,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.368
    },
@@ -4812,7 +4812,7 @@
    "max_mm": 0.493,
    "p95_mm": 0.493,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 5,
     "max_mm": 0.493
    },
@@ -4827,7 +4827,7 @@
    "max_mm": 0.433,
    "p95_mm": 0.425,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.433
    },
@@ -4842,7 +4842,7 @@
    "max_mm": 0.486,
    "p95_mm": 0.47,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.486
    },
@@ -4857,9 +4857,9 @@
    "max_mm": 0.756,
    "p95_mm": 0.752,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
-    "max_mm": 0.943
+   "q404_page_same_test": {
+    "n": 6,
+    "max_mm": 0.756
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); Q400 kept candidate 'digit_1.3' (best over the eight states); what is left could not be cleared by any candidate; digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
@@ -4872,7 +4872,7 @@
    "max_mm": 0.041,
    "p95_mm": 0.041,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.041
    },
@@ -4887,7 +4887,7 @@
    "max_mm": 0.482,
    "p95_mm": 0.452,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 9,
     "max_mm": 0.482
    },
@@ -4902,7 +4902,7 @@
    "max_mm": 2.363,
    "p95_mm": 2.313,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 15,
     "max_mm": 2.363
    },
@@ -4917,8 +4917,8 @@
    "max_mm": 3.936,
    "p95_mm": 3.898,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 17,
+   "q404_page_same_test": {
+    "n": 12,
     "max_mm": 3.936
    },
    "worse_than_before": false,
@@ -4932,7 +4932,7 @@
    "max_mm": 0.607,
    "p95_mm": 0.607,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.607
    },
@@ -4947,7 +4947,7 @@
    "max_mm": 0.079,
    "p95_mm": 0.079,
    "region": "palmar surfaces of digits of hand r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.079
    },
@@ -4962,7 +4962,7 @@
    "max_mm": 5.602,
    "p95_mm": 4.703,
    "region": "lateral region of abdomen l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 41,
     "max_mm": 5.602
    },
@@ -4977,7 +4977,7 @@
    "max_mm": 0.476,
    "p95_mm": 0.466,
    "region": "epigastric region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 3,
     "max_mm": 0.476
    },
@@ -4992,7 +4992,7 @@
    "max_mm": 4.268,
    "p95_mm": 4.018,
    "region": "lateral region of abdomen l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 13,
     "max_mm": 4.268
    },
@@ -5007,7 +5007,7 @@
    "max_mm": 1.952,
    "p95_mm": 1.818,
    "region": "lateral region of abdomen r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 4,
     "max_mm": 1.952
    },
@@ -5022,7 +5022,7 @@
    "max_mm": 1.097,
    "p95_mm": 0.993,
    "region": "urogenital region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 131,
     "max_mm": 1.097
    },
@@ -5037,8 +5037,8 @@
    "max_mm": 0.552,
    "p95_mm": 0.552,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 11,
+   "q404_page_same_test": {
+    "n": 1,
     "max_mm": 0.552
    },
    "worse_than_before": false,
@@ -5052,7 +5052,7 @@
    "max_mm": 0.438,
    "p95_mm": 0.43,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.438
    },
@@ -5067,7 +5067,7 @@
    "max_mm": 1.268,
    "p95_mm": 1.128,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 12,
     "max_mm": 1.268
    },
@@ -5082,7 +5082,7 @@
    "max_mm": 0.053,
    "p95_mm": 0.053,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 0.053
    },
@@ -5097,7 +5097,7 @@
    "max_mm": 1.099,
    "p95_mm": 0.981,
    "region": "urogenital region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 127,
     "max_mm": 1.099
    },
@@ -5112,7 +5112,7 @@
    "max_mm": 0.021,
    "p95_mm": 0.021,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.021
    },
@@ -5127,7 +5127,7 @@
    "max_mm": 0.543,
    "p95_mm": 0.543,
    "region": "dorsal surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.543
    },
@@ -5142,7 +5142,7 @@
    "max_mm": 0.406,
    "p95_mm": 0.406,
    "region": "palmar surfaces of digits of hand l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.406
    },
@@ -5157,7 +5157,7 @@
    "max_mm": 0.62,
    "p95_mm": 0.609,
    "region": "sternocleidomastoid region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 7,
     "max_mm": 0.62
    },
@@ -5172,7 +5172,7 @@
    "max_mm": 0.65,
    "p95_mm": 0.632,
    "region": "sternocleidomastoid region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 8,
     "max_mm": 0.65
    },
@@ -5187,7 +5187,7 @@
    "max_mm": 2.27,
    "p95_mm": 2.249,
    "region": "lumbar region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 21,
     "max_mm": 2.27
    },
@@ -5202,7 +5202,7 @@
    "max_mm": 3.654,
    "p95_mm": 3.616,
    "region": "lumbar region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 26,
     "max_mm": 3.654
    },
@@ -5217,7 +5217,7 @@
    "max_mm": 0.266,
    "p95_mm": 0.266,
    "region": "buccal region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.266
    },
@@ -5232,7 +5232,7 @@
    "max_mm": 0.42,
    "p95_mm": 0.42,
    "region": "philtrum r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.42
    },
@@ -5247,7 +5247,7 @@
    "max_mm": 1.056,
    "p95_mm": 1.038,
    "region": "submental triangle l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 4,
     "max_mm": 1.056
    },
@@ -5262,7 +5262,7 @@
    "max_mm": 0.424,
    "p95_mm": 0.424,
    "region": "posterior region of arm r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 1,
     "max_mm": 0.424
    },
@@ -5277,7 +5277,7 @@
    "max_mm": 4.71,
    "p95_mm": 4.29,
    "region": "anterior region of arm r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 18,
     "max_mm": 4.71
    },
@@ -5292,7 +5292,7 @@
    "max_mm": 1.324,
    "p95_mm": 1.096,
    "region": "infrascapular region r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 14,
     "max_mm": 1.324
    },
@@ -5307,7 +5307,7 @@
    "max_mm": 4.278,
    "p95_mm": 3.251,
    "region": "lateral region of abdomen l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 51,
     "max_mm": 4.278
    },
@@ -5322,7 +5322,7 @@
    "max_mm": 4.354,
    "p95_mm": 4.026,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 20,
     "max_mm": 4.354
    },
@@ -5337,7 +5337,7 @@
    "max_mm": 1.017,
    "p95_mm": 0.975,
    "region": "umbilical region l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 15,
     "max_mm": 1.017
    },
@@ -5352,8 +5352,8 @@
    "max_mm": 7.562,
    "p95_mm": 5.314,
    "region": "lumbar region r",
-   "q403_page_same_test": {
-    "n": 121,
+   "q404_page_same_test": {
+    "n": 113,
     "max_mm": 7.562
    },
    "worse_than_before": false,
@@ -5367,8 +5367,8 @@
    "max_mm": 1.323,
    "p95_mm": 1.314,
    "region": "plantar surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 10,
+   "q404_page_same_test": {
+    "n": 7,
     "max_mm": 1.323
    },
    "worse_than_before": false,
@@ -5382,7 +5382,7 @@
    "max_mm": 2.043,
    "p95_mm": 1.774,
    "region": "lateral region of thorax r",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 24,
     "max_mm": 2.043
    },
@@ -5397,7 +5397,7 @@
    "max_mm": 1.429,
    "p95_mm": 1.41,
    "region": "anterior region of arm l",
-   "q403_page_same_test": {
+   "q404_page_same_test": {
     "n": 2,
     "max_mm": 1.429
    },
@@ -5412,8 +5412,8 @@
    "max_mm": 1.223,
    "p95_mm": 1.168,
    "region": "plantar surfaces of digits of foot r",
-   "q403_page_same_test": {
-    "n": 21,
+   "q404_page_same_test": {
+    "n": 13,
     "max_mm": 1.223
    },
    "worse_than_before": false,
@@ -5427,9 +5427,9 @@
    "max_mm": 3.218,
    "p95_mm": 2.441,
    "region": "dorsal surfaces of digits of foot l",
-   "q403_page_same_test": {
-    "n": 21,
-    "max_mm": 3.217
+   "q404_page_same_test": {
+    "n": 11,
+    "max_mm": 3.218
    },
    "worse_than_before": false,
    "reason": "outside at rest too (see the rest entry); 4 candidates failed their guards (e.g. compress_0.5o: flipped 4.04 % of moved faces (16)); digit: the per-digit test reads 3-17 % of points UNDER the toe skin as outside (nail folds, coarse toe skin: see the census sanity numbers), so a toe residual may be over-reported"
