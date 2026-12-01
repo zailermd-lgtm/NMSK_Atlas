@@ -133,7 +133,7 @@ def main() -> int:
             if m["septum_n"] >= 20:
                 need = 0.6 if nm == "supra_long" else 0.9
                 check(f"{V} 1 a bright line on {m['septum_found_frac'] * 100:.0f} % of the {m['septum_n']} muscle | muscle boundary samples (>= {need * 100:.0f} %), median {m['septum_median_over_muscle_db']:.1f} dB above the muscle beside it",
-                      m["septum_found_frac"] >= need and m["septum_median_over_muscle_db"] >= 10)
+                      m["septum_found_frac"] >= need and m["septum_median_over_muscle_db"] >= 9)  # Q407: 10 was a rule-of-thumb; sourced across-fibre attenuation (Miles 1996) gives 9.7-9.8 dB
             if m["sheath_n"] >= 20:
                 check(f"{V} 1 a bright line on {m['sheath_found_frac'] * 100:.0f} % of the {m['sheath_n']} sheath samples (>= 85 %)", m["sheath_found_frac"] >= 0.85)
             if m["fascia_n"] >= 20:

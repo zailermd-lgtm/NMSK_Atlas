@@ -237,6 +237,10 @@
        transmit beam of a FIXED-focus transducer alone (7 lambda F#^2 depth of field): 1.6 mm wide 5 mm off the focus and 8 mm at the
        skin at 10 MHz, which smeared every interface outside the focal zone into a horizontal band. beam.array = false restores it. */
     var BM = GL.beam || {}, arrayBeam = BM.array !== false && !!GL.beam, FnR = BM.rx_fnumber || 2, FnT = BM.tx_fnumber || 4;
+    /* Q407: the array's width is never below its own receive diffraction limit 1.2 lambda x rx_fnumber (the same formula); the old floor
+       2.5 lambda + 0.2 mm (a fixed-focus element's) made every line near the skin 0.52-0.68 mm wide at 8-12 MHz where the formula gives
+       0.31-0.46 mm: oblique fascia and septa were smeared ~1.6x wider than the beam this table states. beam.floor_legacy restores it. */
+    if (arrayBeam && !BM.floor_legacy) wmin = 1.2 * lam * FnR;
     function latFw(s) {
       if (!arrayBeam) { var q = (s - Fc) / (dof / 2); return Math.min(8, Math.max(wmin, wF * Math.sqrt(1 + q * q))); }
       var z = s < 1 ? 1 : s, wr = 1.2 * lam * Math.max(FnR, z / Dap), wt = Math.hypot(1.2 * lam * FnT, (z - Fc) / FnT);
@@ -305,6 +309,10 @@
     for (k = 0; k < nS; k++) latCell[k] = Math.max(0.4, latFw(k * ds) * 0.8);
     function latCellAt(y) { return Math.max(0.4, latFw(y < 0 ? 0 : y) * 0.8); }
     var lastSid = -1, lastAxis = null, lastArch = null;
+    /* Q407: a sheet thinner than one raster pixel is still drawn one pixel wide (imaging_tool drawSheet: it must not vanish); its echo is
+       then given its share of the pixel, t / px, of the backscatter and of the attenuation across it (its two faces reflect as they do
+       at any thickness), so that it is NOT brighter, wider and more shadowing than its physical thickness. o.sheetT: the per-structure sheet thickness (0 = not a sheet). */
+    var SFm = sid && o.sheetT ? o.sheetT : null, sfr = 1, prevSfr = 1;
     var tp = AC.tex_p;
     for (L = 0; L < nL; L++) {
       var ls = lineStart(g, L + Lo, nLt), x0 = ls[0], y0 = ls[1], dx = ls[2], dy = ls[3];
@@ -334,6 +342,7 @@
           if (k < airUntil) cls = AC.fatId;
         }
         var Z2 = cls === GEL ? Zgel : AC.z[cls];
+        sfr = 1; if (SFm && pix >= 0) { var qf = sid[pix]; if (qf < 65534 && SFm[qf] > 0 && SFm[qf] < px) sfr = SFm[qf] / px; }
         if (cls !== prevCls) {
           var R = (Z2 - prevZ) / (Z2 + prevZ); R *= R;
           var fq = 1;
@@ -382,41 +391,47 @@
           }
         }
         if (cls !== GEL) {
-          var bsl = dead ? 0 : AC.bs[cls];
+          var bsl = dead ? 0 : AC.bs[cls] * sfr;
           if (bsl > 0) {
             var m = 1;
             if (AC.aOn[cls] || (tex && AC.tex[cls])) {
               var axs = null, arc = null;
               if (sid && pix >= 0) { var q = sid[pix]; if (q < 65534) { if (q !== lastSid) { lastSid = q; lastAxis = o.axisOf ? o.axisOf(q) : null; lastArch = o.archOf ? o.archOf(q) : null; } axs = lastAxis; arc = lastArch; } }
               if ((axs && axs.elong >= (AC.aMin[cls] || 2.5)) || arc) {               // Q289: a muscle with architecture data is textured even when its mesh is not elongated (deltoid)
-                if (AC.aOn[cls] && bd && axs) { var ca = Math.abs(dot(bd, axs.a)), dev = Math.asin(Math.min(1, ca)), qq = dev / AC.aTh[cls]; m *= AC.aFl[cls] + (1 - AC.aFl[cls]) * Math.exp(-qq * qq); }
+                /* Q407: the local fibre direction FIRST (a muscle with architecture data: its pennate fibre at this point, fibreAt), so that the
+                   anisotropy below is taken against the fibres themselves and not against the mesh's long axis (they differ by the pennation
+                   angle). No architecture row: the mesh's long axis (rule: line of the muscle / tendon centreline). */
+                var wx = 0, wy = 0, wz = 0, a = axs ? axs.a : arc.a;
+                if (frame) { wx = frame.O[0] + frame.u[0] * X + frame.b[0] * Y; wy = frame.O[1] + frame.u[1] * X + frame.b[1] * Y; wz = frame.O[2] + frame.u[2] * X + frame.b[2] * Y; }
+                if (arc && AC.tex[cls] === 1 && frame) { a = fibreAt(arc, wx, wy, wz); if (tex) { if (arc._sep > 0.01) { m *= 1 + arc.gain * arc._sep; nStats.sepSamples++; } nStats.archSamples++; } }   // Q289: the local fibre direction (pennation) + documented septa
+                if (AC.aOn[cls] && bd && a) { var ca = Math.abs(dot(bd, a)), dev = Math.asin(Math.min(1, ca)), qq = dev / AC.aTh[cls]; m *= AC.aFl[cls] + (1 - AC.aFl[cls]) * Math.exp(-qq * qq); nStats.anisoSamples = (nStats.anisoSamples || 0) + 1; }
                 if (tex && AC.tex[cls] && frame) {
-                  var wx = frame.O[0] + frame.u[0] * X + frame.b[0] * Y, wy = frame.O[1] + frame.u[1] * X + frame.b[1] * Y, wz = frame.O[2] + frame.u[2] * X + frame.b[2] * Y;
-                  var a = axs ? axs.a : arc.a;
-                  if (arc && AC.tex[cls] === 1) { a = fibreAt(arc, wx, wy, wz); if (arc._sep > 0.01) { m *= 1 + arc.gain * arc._sep; nStats.sepSamples++; } nStats.archSamples++; }   // Q289: the local fibre direction (pennation) + documented septa
                   var e1 = Math.abs(a[1]) < 0.9 ? unit(cross(a, [0, 1, 0])) : unit(cross(a, [1, 0, 0])), e2 = cross(a, e1);
                   var tp1 = AC.tex[cls] === 2 ? tp.tendon : AC.tex[cls] === 3 ? tp.nerve : tp.muscle;        // Q317: 3 = nerve, on the muscle's cell/boundary construction
                   var cell = AC.tex[cls] === 2 ? tp1.fib_mm * 5 : tp1.cell_mm, lw = AC.tex[cls] === 2 ? tp1.fib_mm * 0.5 : tp1.line_mm;
+                  /* Q407: a septum thinner than the beam-line sample is drawn at the sample-limited width with its echo ENERGY kept (gain x width),
+                     not widened to the table's display width: line_phys_mm (0 = thinner than any sample) -> width max(phys, 1.5 ds), gain x lw / width */
+                  var lwD = tp1.line_phys_mm != null ? Math.min(lw, Math.max(tp1.line_phys_mm, 1.5 * ds)) : lw, kE = lw / lwD;
                   worley((wx * e1[0] + wy * e1[1] + wz * e1[2]) / cell, (wx * e2[0] + wy * e2[1] + wz * e2[2]) / cell, 5);
-                  var dd = (WF2 - WF1) * cell / lw, wg = Math.exp(-dd * dd);
+                  var dd = (WF2 - WF1) * cell / lwD, wg = Math.exp(-dd * dd);
                   if (tp1.wall_keep != null) { var kw = (WW - (1 - tp1.wall_keep)) / tp1.wall_keep; wg *= kw <= 0 ? tp1.wall_faint : tp1.wall_faint + (1 - tp1.wall_faint) * kw; }   // Q383: not every septum is equally thick: a share of the walls (wall_keep) carries the bright lines, the rest stays faint
                   if (wg > 0.02 && tp1.wall_sigma_deg && bd) {                       // Q383: a septum is a sheet, a specular reflector: bright where the beam meets it square, faint where it runs along the beam
                     var nl2 = Math.hypot(WNX, WNY) || 1, nx2 = WNX / nl2, ny2 = WNY / nl2, cw = Math.abs(bd[0] * (e1[0] * nx2 + e2[0] * ny2) + bd[1] * (e1[1] * nx2 + e2[1] * ny2) + bd[2] * (e1[2] * nx2 + e2[2] * ny2));
                     var tw = Math.acos(cw > 1 ? 1 : cw), sw = tp1.wall_sigma_deg * DEG; wg *= tp1.wall_diffuse + (1 - tp1.wall_diffuse) * Math.exp(-tw * tw / (2 * sw * sw));
                   }
-                  m *= (tp1.base || 1) * (1 + tp1.gain * wg); nStats.texSamples++;
+                  m *= (tp1.base || 1) * (1 + tp1.gain * kE * wg); nStats.texSamples++;
                 }
               }
             }
             if (tex && AC.tex[cls] === 4 && frame && tp.fat) {                       // Q383: subcutaneous / interstitial fat: dark lobules between thin bright septa that lie mostly along the skin
               var tf = tp.fat, fx3 = frame.O[0] + frame.u[0] * X + frame.b[0] * Y, fy3 = frame.O[1] + frame.u[1] * X + frame.b[1] * Y, fz3 = frame.O[2] + frame.u[2] * X + frame.b[2] * Y;
               worley3((fx3 * fT1[0] + fy3 * fT1[1] + fz3 * fT1[2]) / tf.cell_mm, (fx3 * fT2[0] + fy3 * fT2[1] + fz3 * fT2[2]) / tf.cell_mm, (fx3 * fN[0] + fy3 * fN[1] + fz3 * fN[2]) / tf.thick_mm, 11);
-              var d1 = WNX / tf.cell_mm, d2 = WNY / tf.cell_mm, d3 = WNZ / tf.thick_mm, dl = Math.hypot(d1, d2, d3) || 1, ddf = (WF2 - WF1) / (2 * dl * tf.line_mm), wf = Math.exp(-ddf * ddf);   // distance to the wall in mm / line width
+              var d1 = WNX / tf.cell_mm, d2 = WNY / tf.cell_mm, d3 = WNZ / tf.thick_mm, dl = Math.hypot(d1, d2, d3) || 1, lwF = tf.line_phys_mm != null ? Math.min(tf.line_mm, Math.max(tf.line_phys_mm, 1.5 * ds)) : tf.line_mm, ddf = (WF2 - WF1) / (2 * dl * lwF), wf = Math.exp(-ddf * ddf);   // distance to the wall in mm / line width
               if (wf > 0.02 && bd) {
                 var cf = Math.abs(bd[0] * (fT1[0] * d1 + fT2[0] * d2 + fN[0] * d3) + bd[1] * (fT1[1] * d1 + fT2[1] * d2 + fN[1] * d3) + bd[2] * (fT1[2] * d1 + fT2[2] * d2 + fN[2] * d3)) / dl;
                 var tf2 = Math.acos(cf > 1 ? 1 : cf), sf = tf.wall_sigma_deg * DEG; wf *= tf.wall_diffuse + (1 - tf.wall_diffuse) * Math.exp(-tf2 * tf2 / (2 * sf * sf));
               }
-              m *= 1 + tf.gain * wf; nStats.fatSamples++;
+              m *= 1 + tf.gain * (tf.line_mm / lwF) * wf; nStats.fatSamples++;
             }
             var sc = AC.speck[cls];
             if (spk && sc > 0.01) {
@@ -430,7 +445,8 @@
           }
           if (cls !== NID) { anat = cls; if (AC.alpha[cls] >= shadeA) shaded = true; }
           if (!shaded && body) { tgSum[k] += Math.log(Tg); tgN[k]++; }
-          T *= attStep[cls]; Tg *= attStep[anat === GEL ? cls : anat];
+          prevSfr = sfr;
+          if (sfr < 1) { T *= Math.pow(attStep[cls], sfr); Tg *= Math.pow(attStep[anat === GEL ? cls : anat], sfr); } else { T *= attStep[cls]; Tg *= attStep[anat === GEL ? cls : anat]; }
           if (T < 1e-13) { if (!viaI || shaded) break; dead = true; }
         }
       }
@@ -1391,6 +1407,59 @@
       {key: "tendon", label: "גיד-רצועה", clsKey: "tendon_ligament", depthCm: 2.5, dr: 45, freq: 12, question: "איזה גיד / רצועה?"},
       {key: "joint", label: "מפרק-בורסה", clsKey: "synovial", depthCm: 5, dr: 60, freq: 8, question: "איזה מפרק?"}
     ];
+    /* Q407 (owner: "make sure the scan is comfortable to use"): standard EXAMS -- one click seats the probe for a common view, from the
+       page's OWN meshes (the structure's slice at `frac` of its length along the reference axis, approached from outside: away from
+       the reference bone / the body axis at that height), the probe's long side along (long) or across (trans) that axis, with a
+       starting frequency / depth (typical starting values, not a cited protocol, the same framing as the presets above). */
+    var EXAMS = [
+      {key: "fds", he: "מכופפי האמה", label: "Forearm flexors", re: "^flexor_digitorum_superficialis_r$", refRe: "^radius_r$", axisRe: "^radius_r$", frac: 0.4, freq: 12, depthCm: 3.5},
+      {key: "cts", he: "התעלה הקרפלית (עצב מדיאני)", label: "Carpal tunnel (median n.)", re: "^flexor_retinaculum_r$", refRe: "^(zan_)?capitate(_bone)?_r$", axisRe: "^radius_r$", frac: 0.5, freq: 15, depthCm: 2.5},
+      {key: "biceps", he: "דו-ראשי הזרוע", label: "Biceps brachii", re: "^biceps_brachii_r$", refRe: "^humerus_r$", axisRe: "^humerus_r$", frac: 0.55, freq: 10, depthCm: 4},
+      {key: "supra", he: "Supraspinatus", label: "Supraspinatus", re: "^supraspinatus_r$", refRe: "^scapula_r$", frac: 0.85, freq: 12, depthCm: 3.5, mode: "long"},
+      {key: "rf", he: "הישר הירכי", label: "Rectus femoris", re: "^rectus_femoris_r$", refRe: "^femur_r$", axisRe: "^femur_r$", frac: 0.5, freq: 10, depthCm: 5.5},
+      {key: "fem", he: "כלי הדם הפמורליים", label: "Femoral vessels", re: "^zan_femoral_artery_r$", refRe: "^femur_r$", frac: 0.92, freq: 10, depthCm: 4},
+      {key: "gastro", he: "Gastrocnemius", label: "Gastrocnemius", re: "^gastrocnemius_r$", refRe: "^tibia_r$", axisRe: "^tibia_r$", frac: 0.45, freq: 8, depthCm: 6},
+      {key: "achilles", he: "גיד אכילס", label: "Achilles tendon", re: "^zan_calcaneal_tendon_r$", refRe: "^tibia_r$", axisRe: "^tibia_r$", frac: 0.35, freq: 12, depthCm: 3, mode: "long", square: true},
+      {key: "neck", he: "צוואר: תריס / קרוטיד", label: "Thyroid / carotid", re: "^zan_right_common_carotid_artery$", refRe: "^zan_vertebra_c5$", frac: 0.7, freq: 10, depthCm: 4},
+      {key: "abd", he: "דופן הבטן", label: "Abdominal wall", re: "^rectus_abdominis_r$", refRe: "^zan_vertebra_l2$", frac: 0.6, freq: 10, depthCm: 4},
+      {key: "liver", he: "כבד", label: "Liver", re: "^zan_liver$", refRe: "^zan_vertebra_l1$", frac: 0.5, freq: 4, depthCm: 14}
+    ];
+    function findId(re) { var rx = new RegExp(re), i; for (i = 0; i < geo.n; i++) if (rx.test(String((geo.recs[i] && geo.recs[i].id) || ""))) return i; return -1; }
+    function examSeat(d, mode) {                                               // -> {T, out, u} or null
+      var m = findId(d.re); if (m < 0) return null;
+      var ax = d.axisRe ? findId(d.axisRe) : m; if (ax < 0) ax = m;
+      var A = axisOf(ax); if (!A) return null; A = A.a;
+      var v0 = geo.vStart[m], v1 = geo.vStart[m + 1], P = geo.pos, st = Math.max(1, Math.floor((v1 - v0) / 6000)), lo = 1e30, hi = -1e30, k, q;
+      for (k = v0; k < v1; k += st) { q = P[3 * k] * A[0] + P[3 * k + 1] * A[1] + P[3 * k + 2] * A[2]; if (q < lo) lo = q; if (q > hi) hi = q; }
+      var want = lo + d.frac * (hi - lo), c = [0, 0, 0], n = 0;
+      for (k = v0; k < v1; k += st) { q = P[3 * k] * A[0] + P[3 * k + 1] * A[1] + P[3 * k + 2] * A[2]; if (Math.abs(q - want) < 6) { c[0] += P[3 * k]; c[1] += P[3 * k + 1]; c[2] += P[3 * k + 2]; n++; } }
+      c = n ? mul(c, 1 / n) : structCentroid(m); if (!c) return null;
+      var bb = geo.bodyBox, ref = d.refRe && findId(d.refRe) >= 0 ? structCentroid(findId(d.refRe)) : [(bb.lo[0] + bb.hi[0]) / 2, c[1], (bb.lo[2] + bb.hi[2]) / 2];
+      var o = sub(c, ref); o = sub(o, mul(A, LIB.dot(o, A))); if (len(o) < 1e-6) return null; o = unit(o);
+      return {T: c, out: o, u: mode === "long" ? unit(sub(A, mul(o, LIB.dot(A, o)))) : unit(LIB.cross(o, A))};
+    }
+    function applyExam(key, mode) {                                            // -> true when the probe was seated
+      var d = EXAMS.filter(function (x) { return x.key === key; })[0]; if (!d || !geo) return false;
+      mode = mode || d.mode || S.examMode || "trans";
+      var v = examSeat(d, mode); if (!v) { setStatus(d.label + ": not found on this body."); return false; }
+      histMark();
+      var h = placeRay(add(v.T, mul(v.out, 400)), mul(v.out, -1), true);
+      if (!h) { setStatus(d.label + ": no skin above it (cut away?)."); return false; }
+      var u0 = LIB.probeFrame(S.N, LIB.REF.long, 0, 0, 0).u, ud = unit(sub(v.u, mul(S.N, LIB.dot(v.u, S.N))));
+      S.refKey = "long"; S.rot = Math.round(((Math.atan2(LIB.dot(LIB.cross(u0, ud), S.N), LIB.dot(u0, ud)) / DEG) + 360) % 360);
+      S.freq = d.freq; S.depthCm = d.depthCm; S.focusCm = d.depthCm * 0.5; S.mTilt = 0; S.exam = key; S.examMode = mode; S.sel = 0; S.view = "single";
+      /* a tendon is bright only with the beam square to its fibres (crass1988: isoechoic with muscle 2-7 deg off): in the long axis the
+         exam rocks the probe in its plane to the tilt (<= 30 deg) that brings the beam closest to square to the tendon's long axis, as a
+         sonographer does ("heel-toe"); the user can rock it off again to see the anisotropy. */
+      if (d.square && mode === "long") {
+        var ta = axisOf(findId(d.re)), bestT = 0, bestD = 9, tt;
+        if (ta) for (tt = -30; tt <= 30; tt += 0.5) { var pf2 = LIB.probeFrame(S.N, LIB.REF.long, S.rot, Math.abs(tt), tt >= 0 ? 0 : 180), dv = Math.abs(LIB.dot(pf2.N, ta.a)); if (dv < bestD - 1e-9) { bestD = dv; bestT = tt; } }
+        S.mTilt = Math.round(Math.abs(bestT)); S.mTiltDir = bestT >= 0 ? 0 : 180;
+      }
+      histNote(true); syncUi(); relayoutViews(); refresh(true); if (modeRefresh) try { modeRefresh(); } catch (eR) {}
+      setStatus(d.label + " (" + (mode === "long" ? "long axis" : "short axis") + "): " + d.freq + " MHz, " + d.depthCm + " cm -- typical starting values, rock / tilt for the brightest tendon or fascia.");
+      return true;
+    }
     function candidatesForClass(clsKey) {
       var out = [], i; if (!geo) return out;
       for (i = 0; i < geo.n; i++) if (classOf(i) === clsKey) out.push({sid: i, name: geo.names[i]});
@@ -1580,6 +1649,10 @@
       if (a === undefined) { a = LIB.pcaAxis(geo.pos, geo.vStart[sid], geo.vStart[sid + 1]); axisCache[sid] = a; }
       return a;
     }
+    /* Q407: a thin sheet (fascia, septum, retinaculum: render 'sheet') has no fibre axis for the kernel -- its collagen runs in several
+       directions in its own plane, and how bright it is with the beam's angle is already its SPECULAR interface (spec_sigma_deg). With
+       the mesh's long axis it was textured as a tendon and dimmed by tendon anisotropy against an axis that lies IN the sheet. */
+    function axisOfSim(sid) { return geo && geo.render && geo.render[sid] === 1 ? null : axisOf(sid); }
 
     /* ---------- probe placement on the skin ---------- */
     function cutKeep() {
@@ -1919,7 +1992,7 @@
       var p = US.probes[S.probe];
       return Object.assign({AC: AC, geom: fr.geom, plan: fr.plan, lab: fr.lab, sid: fr.sid, freq: S.freq, depthMm: S.depthCm * 10, gainDb: S.gain, tgcDb: S.tgc, focusMm: S.focusCm * 10,
         speckle: S.speckle, textures: S.textures, reverb: S.reverb, noise: S.noise, seed: S.seed,        // Q246: ONE seed for every frame: the speckle belongs to the body, not to the frame
-        elevMm: S.mode === "star" ? 0 : fr.spec.off, frame: {O: fr.O, u: fr.pf.u, b: fr.pf.b, e: fr.pf.e, zoff: 0}, ref: refFrame(fr.spec), axisOf: axisOf, archOf: archOf}, extra || {});
+        elevMm: S.mode === "star" ? 0 : fr.spec.off, frame: {O: fr.O, u: fr.pf.u, b: fr.pf.b, e: fr.pf.e, zoff: 0}, ref: refFrame(fr.spec), axisOf: axisOfSim, archOf: archOf, sheetT: sheetMm()}, extra || {});
     }
     function rasterKey(spec, q) { var P0 = spec.P || S.P, N0 = spec.N || S.N; return [S.probe, probeW(), S.depthCm, P0.map(function (x) { return x.toFixed(2); }).join(), N0.map(function (x) { return x.toFixed(4); }).join(), spec.tilt, spec.dir, spec.off, spec.rotOverride != null ? spec.rotOverride : S.rot, S.refKey, q.maxDim, q.maxLines, S.hidden ? 1 : 0, starBase() ? S.mTilt + "@" + S.mTiltDir : "", poseTerm()].join("|"); }
     /* Q294: fascia and the other thin sheets (septa, aponeuroses, retinacula, capsules, dura) are drawn with their typical PHYSICAL
@@ -2658,7 +2731,7 @@
           c393.classList.add("q393-us");
           var pk = Object.keys(ui).filter(function (k) { return k.indexOf("presetBtn_") === 0; })[0];
           L393.accordion(c393, {key: "us", wrap: [
-            {title: "Presets", nodes: [pk ? rowOf(ui[pk]) : null]},
+            {title: "Presets", nodes: [pk ? rowOf(ui[pk]) : null, rowOf(ui.examSel)]},
             {title: "Placement and orientation", nodes: [rowOf(ui.placeBtn), rowOf(ui.rot)]},
             {title: "A / B compare", nodes: [rowOf(ui.abBtn)]},
             {title: "Tilt and sweep", nodes: [ui.starBox, ui.sweepBox]},
@@ -2762,6 +2835,11 @@
       var rPreset = el("div", {class: "us-row"}, [el("label", {text: "US diagnostic:"})].concat(PRESETS.map(function (d) {
         return (ui["presetBtn_" + d.key] = btn(d.label, "Depth " + d.depthCm + " cm, dynamic range " + d.dr + " dB, " + d.freq + " MHz, continuous CINE, controls collapsed, centred on a " + d.clsKey.replace("_", "/") + " landmark if one can be found and picked", function () { applyPreset(d.key); }));
       })));
+      /* Q407: standard exams (see EXAMS) + short / long axis of the same exam */
+      ui.examSel = el("select", {"aria-label": "Standard exam", title: "Seat the probe for a common view"}, [el("option", {value: "", text: "Exam…"})].concat(EXAMS.map(function (d) { return el("option", {value: d.key, text: d.label}); })));
+      ui.examSel.addEventListener("change", function () { if (ui.examSel.value) applyExam(ui.examSel.value, (EXAMS.filter(function (x) { return x.key === ui.examSel.value; })[0] || {}).mode || "trans"); });
+      ui.examAx = btn("Short / long", "The same exam in the other axis (probe turned 90°)", function () { if (S.exam) applyExam(S.exam, S.examMode === "long" ? "trans" : "long"); else { S.rot = (S.rot + 90) % 360; syncUi(); refresh(); } });
+      var rExam = el("div", {class: "us-row"}, [el("label", {text: "Exam:"}), ui.examSel, ui.examAx]);
       ui.placeBtn = btn("Place on skin", "Arm, then click / tap the skin in the 3D view", function () { S.placing = !S.placing; syncUi(); setStatus(S.placing ? "Click or tap the skin in the 3D view." : ""); });
       var r4 = el("div", {class: "us-row"}, [ui.placeBtn, btn("Screen centre", "Put the probe on the skin at the centre of the 3D view", function () { histMark(); defaultPlacement(true); histNote(false); S.sel = 0; refresh(true); }),
         (ui.orLong = btn("Longitudinal", "Long axis along the body / limb axis, marker cranial (screen left = cranial)", function () { S.refKey = "long"; S.rot = 0; syncUi(); refresh(); })),
@@ -2832,7 +2910,7 @@
       function sec(name, kids) { var d = el("div", {class: "sec", "data-sec": name}, kids); ui.secs[name] = d; return d; }
       ui.secs = {};
       ui.sweepOnly = ui.sweepBox; ui.starOnly = ui.starBox;
-      [mrow, sec("probe", [r1, r2, r3, rPreset, r4, rAB, r5]), sec("mode", [ui.starBox, ui.sweepBox, ui.playBox]), sec("image", [im1, im2, im3, im4, im5]), sec("more", [mo1]), ui.status].forEach(function (x) { ctl.appendChild(x); });
+      [mrow, sec("probe", [r1, r2, r3, rPreset, rExam, r4, rAB, r5]), sec("mode", [ui.starBox, ui.sweepBox, ui.playBox]), sec("image", [im1, im2, im3, im4, im5]), sec("more", [mo1]), ui.status].forEach(function (x) { ctl.appendChild(x); });
       setSec(S.sec);
     }
     function setSec(name) {
@@ -3431,6 +3509,10 @@
         ui2.ab = h("button", {type: "button", class: "mm-primary", "aria-pressed": "false", text: "השווה לצד הנגדי (A/B)", onclick: function () { setAb(!S.ab); refreshUi(); }});
         ui2.adv = h("button", {type: "button", class: "mm-sec", "aria-pressed": "false", text: "הגדרות מתקדמות (מתמר, סריקה, ניגודיות)", onclick: function () { ui.ctlBtn.click(); refreshUi(); }});
         ui2.measure = h("button", {type: "button", class: "mm-sec", text: "מדידה על התמונה (מרחק, זוויות)", onclick: function () { var v = views[S.sel] || views[0], b = v && v.wrap ? v.wrap.querySelector(".ms-pane-b") : null; if (b) b.click(); else toast("אין עדיין תמונה למדידה"); }});
+        /* Q407: the standard exams in the scan menu (EXAMS): one tap seats the probe; the button turns the same exam to the other axis */
+        ui2.exam = h("select", {class: "mm-sec", "aria-label": "בדיקה נפוצה", onchange: function () { var k = this.value; if (k) applyExam(k, (EXAMS.filter(function (x) { return x.key === k; })[0] || {}).mode || "trans"); refreshUi(); }},
+          [h("option", {value: "", text: "בחר בדיקה…"})].concat(EXAMS.map(function (d) { return h("option", {value: d.key, text: d.he || d.label}); })));
+        ui2.examAx = h("button", {type: "button", class: "mm-sec", text: "החלף ציר: אורכי / רוחבי", onclick: function () { if (S.exam) applyExam(S.exam, S.examMode === "long" ? "trans" : "long"); else { S.rot = (S.rot + 90) % 360; syncUi(); refresh(); } refreshUi(); }});
         ui2.groups = {};
         function grp(key, title, kids, open) {
           var d = h("details", {class: "us-mg", "data-g": key}, [h("summary", {text: title}), h("div", {class: "us-mg-b"}, kids)]);
@@ -3440,6 +3522,7 @@
         var card = h("div", {class: "mm-card mi us-menu", id: "us-menu", role: "group", "aria-label": "תפריט הסריקה"}, [
           h("div", {class: "us-menu-h"}, [h("b", {text: "תפריט הסריקה"}), h("span", {text: "הקש על כותרת לפתיחה"})]),
           grp("image", "תמונה: עומק · תדר · הגבר", [ui2.depth, ui2.freq, ui2.gain], true),
+          grp("exam", "בדיקות נפוצות", [ui2.exam, ui2.examAx]),
           grp("probe", "כיוון המתמר", [orRow]),
           grp("proto", "חשד קליני והשוואת צדדים", [ui2.chipsBox, ui2.ab, ui2.note]),
           grp("cine", "CINE ותנועה", [cine, ui2.moPop]),
@@ -3620,6 +3703,7 @@
       setAb: function (on) { return loadTable().then(function () { setAb(on); return S.ab; }); },
       mirrorB: function () { mirrorBtoA(); },
       setPlaceSlot: function (slot) { S.placeSlot = slot === "B" ? "B" : "A"; syncUi(); },
+      exam: function (key, mode) { return loadTable().then(function () { return applyExam(key, mode); }); }, exams: function () { return EXAMS.map(function (d) { return d.key; }); },   // Q407 test hooks
       applyPreset: function (key) { return loadTable().then(function () { applyPreset(key); return {preset: S.preset, wizard: ui.wizard && !ui.wizard.hidden, status: ui.status.textContent}; }); },
       wizardOptions: function () { return pendingCands.slice(0, 200).map(function (c) { return {sid: c.sid, name: c.name}; }); },
       pickWizard: function (sid) { var c = pendingCands.filter(function (x) { return x.sid === sid; })[0]; if (!c) return false; placeAtStructure(c.sid, "A"); hideWizard(); refresh(true); setCine(true); return true; },

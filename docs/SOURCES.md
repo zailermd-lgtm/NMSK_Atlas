@@ -415,3 +415,22 @@ decision) or for the fat_subcut_thorax compression (Q400's rule `compress`); bot
 No anatomy source is claimed for the seam binding, the rest-pose push (`scripts/anatomy/q404/fix_q404.py`, badged "Q404:" on the
 cards it changed) or the correctives: they are display rules that keep tissue under the skin, judged with the Q394 census and the
 Q401 / Q404 fold guards. The joint ranges of the grids are the rig's (docs/pose_rom_table.md).
+
+## Q407 (2026-11-30) -- scan simulation: thin tissues at their thickness, fibre direction, anisotropy: sources
+
+All abstracts read through PubMed in this round; values used are the abstracts' own numbers.
+
+| Source | What it says | What it decided in Q407 |
+|---|---|---|
+| Pirri C, Fede C, Petrelli L, et al. An anatomical comparison of the fasciae of the thigh: a macroscopic, microscopic and ultrasound imaging study. J Anat 2021;238(4):999-1009. PMID 33219512, doi:10.1111/joa.13360 | thigh deep fascia 557 +- 176 um anterior, 820 medial, 730 posterior, 1112 +- 238 um lateral (histology); superficial fascia 128-154 um; ultrasound reads larger (posterior deep fascia 1.64 +- 0.85 mm) | `sheet_thickness`: fascia lata 1.0 -> 0.8 mm (one value per mesh, rule), iliotibial tract 1.1 mm; audit reference for the drawn thickness |
+| Stecco C et al. 2009, Surg Radiol Anat 31:523-529, PMID 19242635 (already cited, Q294) | crural fascia mean 924 um, three ~278 um layers | the deep-fascia default 0.9 mm, unchanged; audit reference |
+| Wang et al. Quantification of normal skin thickness using very high-frequency ultrasound: a clinical study in Chinese adults. Quant Imaging Med Surg 2025. PMID 40606357, doi:10.21037/qims-2024-2637 | full-thickness skin forearm 1.68-1.73 mm, leg 1.83-1.90 mm (50 MHz) | the kernel's 1.8 mm skin rim is within the limb values: unchanged; verifier range 1.6-2.0 mm |
+| Crass JR, van de Vegte GL, Harkavy LA. Tendon echogenicity: ex vivo study. Radiology 1988;167(2):499-501. PMID 3282264, doi:10.1148/radiology.167.2.3282264 | tendon (linear array) more echogenic than muscle square to the beam, isoechoic at 2-7 deg off, hypoechoic beyond; muscle unchanged with angle | tendon anisotropy re-fitted (theta 8 -> 2.4 deg, floor 0.05 -> 0.02; rule fit to the middle of 2-7 deg); muscle anisotropy kept mild (rule) |
+| Fornage BD. The hypoechoic normal tendon. A pitfall. J Ultrasound Med 1987;6(1):19-22. PMID 3546718, doi:10.7863/jum.1987.6.1.19 | beam obliquity in long axis, or a non-perpendicular plane in short axis, makes a normal tendon artefactually hypoechoic | supports the same anisotropy; the Achilles exam rocks the probe square to the tendon |
+| Garcia T, Hornof WJ, Insana MF. On the ultrasonic properties of tendon. Ultrasound Med Biol 2003;29(12):1787-1797. PMID 14698346, doi:10.1016/s0301-5629(03)01069-x | strong dependence of tendon echogenicity on insonation angle; fluid spaces around fascicles likely scatterers | context for the anisotropy rule |
+| Miles CA. Ultrasonic properties of tendon: velocity, attenuation, and backscattering in equine digital flexor tendons. J Acoust Soc Am 1996;99(5):3225-3232. PMID 8642128, doi:10.1121/1.414866 | at 7 MHz attenuation 58 dB/cm along the fibres, 11.3 dB/cm across; backscatter across the fibres frequency-independent (fascicle boundaries) | `tendon_ligament` alpha 4.7 -> 1.6 dB/cm/MHz (across the fibres, the way a scan insonates tendon and fascia; linear in f assumed, rule) |
+| Szabo TL. Diagnostic Ultrasound Imaging: Inside Out, 2004 (already cited, recalled) | array beam: lateral width 1.2 lambda x F-number; axial resolution = half the spatial pulse length | array beam floor = 1.2 lambda x rx F-number (was 2.5 lambda + 0.2 mm); the verifier's FWHM limit = drawn + 1 px + axial_cycles x lambda / 2 |
+
+No source is claimed for: the perimysium / fat-septum / perineurium physical width (`line_phys_mm` 0 = thinner than any sample,
+rule), the one-value-per-mesh fascia thickness, the exam seats (rule from the page's meshes) and their starting frequency / depth
+(typical values, not a protocol), the muscle anisotropy (rule; Crass 1988 found none in beef muscle).

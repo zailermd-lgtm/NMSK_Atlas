@@ -118,7 +118,8 @@ def test_ultrasound_sheet_table_is_cited():
     assert 0.5 <= st["default_mm"] <= 1.5 and "924" in st["default_src"] and "10.1007/s00276-009-0474-2" in st["default_src"]
     for r in st["rules"]:
         re.compile(r["re"]); assert 0.3 <= r["mm"] <= 4 and r["src"]
-    names = {"Fascia lata": 1.0, "Thoracolumbar fascia": 1.0, "Plantar aponeurosis (fascia)": 3.0, "Antebrachial (deep) fascia of the forearm": 0.9}
+    names = {"Fascia lata": 0.8, "Iliotibial tract": 1.1, "Thoracolumbar fascia": 1.0,   # Q407: fascia lata / ITB from Pirri 2021 (PMID 33219512)
+              "Plantar aponeurosis (fascia)": 3.0, "Antebrachial (deep) fascia of the forearm": 0.9}
     for n, mm in names.items():
         got = next((r["mm"] for r in st["rules"] if re.search(r["re"], n, re.I)), st["default_mm"])
         assert got == mm, (n, got)

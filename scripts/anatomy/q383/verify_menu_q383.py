@@ -110,7 +110,7 @@ def main() -> int:
 
             # ---- B: the screen
             g = pg.evaluate(f"() => {U}.menu.groups()")
-            check(f"{T} B the menu has its six groups {[x['key'] for x in g]}, only 'image' open", [x["key"] for x in g] == ["image", "probe", "proto", "cine", "layers", "more"] and [x["key"] for x in g if x["open"]] == ["image"])
+            check(f"{T} B the menu has its seven groups (Q407: + exam) {[x['key'] for x in g]}, only 'image' open", [x["key"] for x in g] == ["image", "exam", "probe", "proto", "cine", "layers", "more"] and [x["key"] for x in g if x["open"]] == ["image"])
             around = pg.evaluate("""() => {
               const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 2 && r.height > 2 && cs.visibility !== 'hidden' && cs.display !== 'none' && r.bottom > 0 && r.top < innerHeight; };
               const top = e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return !!t && (t === e || e.contains(t) || t.contains(e)); };
