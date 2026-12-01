@@ -50,6 +50,9 @@ def marks(pg):
 def open_card(pg, i):
     ev(pg, "(i) => NMSKQuick.open(i, null, null)", i)
     pg.wait_for_timeout(250)
+    # Q409: the card opens short; the swatch, ADD and Related come with More... - press it so the checks see them.
+    ev(pg, "() => { const c = document.querySelector('.qc'), m = c && c.querySelector('.qc-more'); if (m && !c.classList.contains('qc-open')) m.click(); }")
+    pg.wait_for_timeout(250)
 
 
 def sw(pg):
