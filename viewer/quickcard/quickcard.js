@@ -23,7 +23,7 @@
 var NMSKQuickCard = (function(){
   "use strict";
   var GAP = 14, MARG = 8, STUB = 36, DOCKW = 560, CAP = 0.6, live = null, KEY = "nmsk.q321.prefs";   /* Q354: CAP = the open card's share of the view */
-  var POS = ["tl", "point", "drag"], LEAD = ["auto", "always", "never"], CHIPS = ["card", "bottom"], SHOW = ["fade", "only", "zoom", "more"];
+  var POS = ["tl", "point", "drag"], LEAD = ["auto", "always", "never"], CHIPS = ["card", "bottom"], SHOW = ["hide", "fade", "only", "zoom", "more"];
   /* Q335, owner: the groups / adjacent / related row "becomes ONE button 'Related structures' on the name card that opens a
      small menu". The menu lists FAMILIES from this registry, in `order`. A family either runs at once (run(id), with a
      count(id)) or opens a sub-menu (items(id) -> [{label, n, run}]). Functional group / Adjacent / Related are built in;
@@ -84,14 +84,18 @@ var NMSKQuickCard = (function(){
   family({key:"adj", label:"Adjacent", order:20, count:function(id){ return q8n(id, "adj"); }, run:function(){ q8run("adj"); }});
   family({key:"rel", label:"Related", order:30, count:function(id){ return q8n(id, "rel"); }, run:function(){ q8run("rel"); }});
   function prefs(){
-    var p = {pos:"tl", lead:"auto", chips:"card", compact:false, show:{fade:true, only:true, zoom:true, more:true}};
+    /* Q409, owner: "Too many buttons open every time I click. What should open is the selected structure." The card opens SHORT: the
+       name, its short info, Select and More... (Related structures, Zoom to, the colour swatch and ADD come with More...); Hide / Fade /
+       Show only are not on it by default -- the selection box does them for the selected or, with Invert, for all the others. Each one
+       can be put back from the card's menu (Buttons on the card). */
+    var p = {pos:"tl", lead:"auto", chips:"card", compact:false, lean:true, show:{hide:false, fade:false, only:false, zoom:true, more:true}};
     try {
       var j = JSON.parse(localStorage.getItem(KEY) || "null");
       if (j && typeof j === "object"){
         if (POS.indexOf(j.pos) >= 0) p.pos = j.pos;
         if (LEAD.indexOf(j.lead) >= 0) p.lead = j.lead;
         if (CHIPS.indexOf(j.chips) >= 0) p.chips = j.chips;
-        p.compact = !!j.compact;
+        p.compact = !!j.compact; if (j.lean === false) p.lean = false;
         if (j.show && typeof j.show === "object") SHOW.forEach(function(k){ if (k in j.show) p.show[k] = !!j.show[k]; });
       }
     } catch (err){}
@@ -171,7 +175,7 @@ var NMSKQuickCard = (function(){
     }
     function dress(){
       if (!card) return;
-      card.classList.toggle("qc-compact", !!P.compact);
+      card.classList.toggle("qc-compact", !!P.compact); card.classList.toggle("qc-lean", P.lean !== false && !!P.show.more);
       SHOW.forEach(function(k){ if (btns[k]) btns[k].hidden = !P.show[k]; });
       if (btns.rel) btns.rel.hidden = P.chips === "bottom";        /* at the bottom the strip carries them instead */
     }
@@ -453,7 +457,8 @@ var NMSKQuickCard = (function(){
                      {head:"Line to the clicked point"}, radio("lead", "auto", "Auto: none while it is coloured"), radio("lead", "always", "Always (short marker)"), radio("lead", "never", "Never"),
                      {head:"Groups / adjacent / related"}, radio("chips", "card", "Under the name"), radio("chips", "bottom", "At the bottom of the screen"),
                      {head:"Buttons on the card"}];
-          [["fade", "Fade"], ["only", "Show only"], ["zoom", "Zoom to"], ["more", "More… (details)"]].forEach(function(q){
+          out.push({label:"Short card (the rest under More…)", key:"lean", checked:P.lean !== false, run:function(){ P.lean = P.lean === false; save(); dress(); place(); }});
+          [["hide", "Hide"], ["fade", "Fade"], ["only", "Show only"], ["zoom", "Zoom to"], ["more", "More… (details)"]].forEach(function(q){
             out.push({label:q[1], key:"show-" + q[0], checked:!!P.show[q[0]], run:function(){ P.show[q[0]] = !P.show[q[0]]; save(); dress(); place(); }});
           });
           return out;

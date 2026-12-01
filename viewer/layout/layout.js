@@ -193,9 +193,9 @@ var NMSKLayout = (function(){
     {t:"needle", l:"Needle panel (plan a path)", s:"#needle-panel", h:"needle", k:"needle injection path entry target plan", he:"מחט הזרקה"},
     {t:"needle", l:"Workspaces (planning, scan, compare)", s:"#t-mode", h:"page", k:"mode workspace planning injection", he:"מצב תכנון"},
     {t:"cover", l:"Underwear display cover", s:"#cv-box", h:"systems", k:"cover underwear garment modesty", he:"כיסוי"},
-    {t:"colour", l:"Colour of the selected", s:"#ss-col", h:"mark", k:"colour color selected marked tint", he:"צבע"},
-    {t:"colour", l:"Highlight the selected", s:"#sel-p-hlsel", h:"mark", k:"highlight selected"},
-    {t:"colour", l:"Fade the others", s:"#sel-p-fadeoth", h:"mark", k:"fade others ghost"},
+    {t:"colour", l:"Colour of the selected", s:"#ss-col", h:"sel", k:"colour color selected marked tint", he:"צבע"},     /* Q409: in the selection box */
+    {t:"colour", l:"Highlight the selected", s:"#ss-panel [data-a=hl]", h:"sel", k:"highlight selected"},
+    {t:"colour", l:"Fade the others (Invert, then Fade)", s:"#ssp-inv", h:"sel", k:"fade others ghost invert"},
     {t:"safety", l:"Risk halos and safer pathways (needle)", s:"#ncl-risk", h:"needle", k:"risk halo safety margin vessels nerves safer", he:"בטיחות סיכון"}];
   function REG(){
     var out = [];
@@ -215,6 +215,7 @@ var NMSKLayout = (function(){
     var G = window.NMSKGroups;
     if (r.h === SELF){ var lz = document.getElementById("q393-lz"); if (lz) lz.open = true; return; }
     api.close();
+    if (r.h === "sel"){ var SC = window.NMSKSelectCtl; if (SC && SC.openPanel) SC.openPanel(); if (r.s === "#ss-col"){ var cb = document.querySelector("#ss-panel [data-a=colour]"), ch = document.getElementById("ssp-col"); if (cb && ch && ch.hidden) cb.click(); } return; }
     if (r.h === "labels"){ var lc = window.__labCtl, lp = document.getElementById("lab-panel"); if (lp && lp.hidden){ if (lc && lc.openPanel) lc.openPanel(true); else { var tb = document.getElementById("t-labels"); if (tb) tb.click(); } } return; }
     if (r.h === "pose"){ var pp = document.getElementById("pose-panel"), bp = document.getElementById("btn-pose"); if (pp && !shownEl(pp) && bp) bp.click(); return; }
     if (r.h === "needle"){ var np = document.getElementById("needle-panel"), bn = document.getElementById("t-needle"); if (np && np.hidden && bn) bn.click(); return; }
@@ -302,7 +303,7 @@ var NMSKLayout = (function(){
      the side they sit on (left / right); phone: the bottom sheet's height. With nothing open the canvas is the whole screen, as before.
      Only in the Model-only / Split layouts without an image pane, and outside the workspace modes (those dock the canvas themselves). Can be switched off in Settings. */
   var FIT_KEY = "nmsk.q393.fit", fitPref = null, lastRoom = null, fitT = 0, applied = false;
-  var ROOM = ["#q301-sheet", "#lab-panel", "#lab-legend", "#pose-panel", "#q382-panel", "#needle-panel", "#cut-panel", "#ms-bar", "#rail", "#q301-info", "#xsp-panel", "#ref-root"];   /* Q406: + info, slices, reference image */
+  var ROOM = ["#q301-sheet", "#lab-panel", "#lab-legend", "#pose-panel", "#q382-panel", "#needle-panel", "#cut-panel", "#ms-bar", "#rail", "#q301-info", "#xsp-panel", "#ref-root", "#ss-panel"];   /* Q406: + info, slices, reference image; Q409: the selection box */
   function fitOn(){ if (fitPref == null){ try { fitPref = localStorage.getItem(FIT_KEY) !== "0"; } catch (e){ fitPref = true; } } return fitPref; }
   function fitSet(on){ fitPref = !!on; try { localStorage.setItem(FIT_KEY, on ? "1" : "0"); } catch (e){} fitNow(); }
   function fitSoon(){ clearTimeout(fitT); fitT = setTimeout(fitNow, 60); }
@@ -418,9 +419,9 @@ var NMSKLayout = (function(){
      The canvas moves into the free part gradually (about a third of a second, eased), not in one jump. */
   var FOLD = [["#pose-panel", "Pose", "qg-pose btn-pose"], ["#lab-panel", "Labels", "qg-labels t-labels"], ["#lab-legend", "Abbreviations", "lab-legend-btn"],
     ["#q382-panel", "Settings", "q382-settings q382-gear qg-settings"], ["#needle-panel", "Needle", "t-needle"], ["#cut-panel", "Cut", "t-cut"],
-    ["#q301-info", "Info", ""], ["#xsp-panel", "Slices", "t-slices"], ["#ref-root", "Reference image", ""], ["#info", "Structure", ""]];
+    ["#q301-info", "Info", ""], ["#xsp-panel", "Slices", "t-slices"], ["#ref-root", "Reference image", ""], ["#info", "Structure", ""], ["#ss-panel", "Selection", ""]];
   var SPLIT = ["#img-root", "#us-root"], BUDGET = 0.4;
-  var opened = {}, folded = {}, asked = {}, byHand = {}, hadSplit = false, pressed = {}, tabs = null, dockSig = "";
+  var opened = {}, folded = {}, asked = {}, byHand = {}, hadSplit = false, pressed = {}, tabs = null, dockSig = "", sheetAt = 0;
   function openEl(e){ if (!e || e.hidden) return false; var s = getComputedStyle(e); return s.display !== "none" && e.getClientRects().length > 0; }
   function sideOf(r, vw, vh){
     if (r.width < 40 || r.height < vh * 0.18 || r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) return null;
@@ -450,7 +451,10 @@ var NMSKLayout = (function(){
     /* who stays: the boxes asked for, then (no split pane) the newest one; the others are candidates, oldest first */
     var shownNow = live.filter(function(x){ return !folded[x.f[0]]; });
     var newest = null; live.forEach(function(x){ if (!newest || opened[x.f[0]] > opened[newest.f[0]]) newest = x; });
-    var keep = function(x){ return asked[x.f[0]] || (x === newest && (!split.length || byHand[x.f[0]])); };
+    /* Q409: the selection box gives way to a group sheet opened after it (the sheet is the newer request; on a phone both are bottom sheets) */
+    var shE = document.querySelector("#q301-sheet"); if (openEl(shE)){ if (!sheetAt) sheetAt = now; } else sheetAt = 0;
+    var keep = function(x){ if (x.f[0] === "#ss-panel" && sheetAt && sheetAt > opened[x.f[0]] && !asked[x.f[0]]) return false;
+      return asked[x.f[0]] || (x === newest && (!split.length || byHand[x.f[0]])); };
     /* a folded box comes back by itself when there is room for it again */
     live.filter(function(x){ return folded[x.f[0]]; }).sort(function(a, b){ return opened[b.f[0]] - opened[a.f[0]]; }).forEach(function(x){
       var trial = split.concat(shownNow.map(function(y){ return y.e; })).concat([x.e]), a = x.e.getBoundingClientRect();
@@ -489,7 +493,7 @@ var NMSKLayout = (function(){
   }
   /* Q406, phone: the bottom sheet is compact (the figure keeps >= 60 % of the height); a "More room" handle on its top edge grows it in two
      steps (58 % and 76 % of the height, animated), a third tap brings it back. Only shown when the sheet has more to show. */
-  var GROW = ["#q301-sheet", "#pose-panel", "#lab-panel", "#lab-legend", "#q382-panel", "#q301-info", "#cut-panel", "#xsp-panel", "#ref-root"];
+  var GROW = ["#q301-sheet", "#pose-panel", "#lab-panel", "#lab-legend", "#q382-panel", "#q301-info", "#cut-panel", "#xsp-panel", "#ref-root", "#ss-panel"];
   var grower = null, growFor = null, growAnim = 0;
   function growHandle(){
     var vw = window.innerWidth, vh = window.innerHeight, top = null;

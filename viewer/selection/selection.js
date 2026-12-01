@@ -16,6 +16,7 @@ function NMSKSelect(E){
   var $ = function(id){ return document.getElementById(id); };
   var MODEL = String(E.modelId()), KEY = "nmsk.sel.v1:" + MODEL, LP_MS = 520, MARKLIMIT = 400;
   var marks = [], set = {}, ss = "show", os = "show", ghostPref = false, markMode = false, storageOK = true, suppress = false;
+  var scope = "sel";                                                            // Q409: what the selection box's actions apply to: "sel" the marked, "oth" all the others (never changes the marks)
   var fade = 0.15, hl = "#ffb000", tintOn = true, inv = null;                   // Q232: fade opacity 0..1, highlight colour, amber tint of marked structures, inv = {id:1} ids left out by Invert (null = not inverted)
   /* Q300: a floor on the fade, per tissue class. Until now ONE flat number faded every class, so in the fade view the
      skeleton went to 0.15 exactly like the skin and the owner could not see it ("the skeleton should appear better than
@@ -158,6 +159,7 @@ function NMSKSelect(E){
     for (var fi = 0; fi < ft.length; fi++) ft[fi].setAttribute("aria-pressed", String(Math.round(fade * 100) === +ft[fi].getAttribute("data-fa")));
     scene();
     if (document.body && document.body.classList) document.body.classList.toggle("ss-marking", markMode);
+    paintPanel();
   }
   var LOOKW = {show:"shown", fade:"faded", hide:"hidden", ghost:"ghosted", xray:"x-ray", hl:"highlighted"};
   function histOn(){ return (typeof window !== "undefined" && window.NMSKHistory && window.NMSKHistory.active && window.NMSKHistory.active()) ? window.NMSKHistory : null; }
@@ -334,20 +336,24 @@ function NMSKSelect(E){
     var own = b("Own colour", "ss-col-own", "Put the structure's own colour back"); own.id = "ss-col-own"; sw.appendChild(own);
     box.appendChild(sw);
     var note = document.createElement("p"); note.className = "ss-col-note"; note.setAttribute("aria-live", "polite"); box.appendChild(note);
+    /* Q409: with the selection box's scope on "All others", "All selected" colours the others (the marks themselves are untouched) */
+    function oth(){ return mode === "all" && scope === "oth"; }
+    function apply(hex){ step(function(){ if (oth()){ var L = othersIds(); if (L.length) setUserColour(hex, "ids", L); else say("Nothing else is shown."); } else setUserColour(hex, mode); }); }
     function paint(){
       bAll.setAttribute("aria-pressed", String(mode === "all")); bNext.setAttribute("aria-pressed", String(mode === "next"));
+      bAll.textContent = scope === "oth" ? "All others" : "All selected";
       var n = marks.length;
-      note.textContent = (mode === "all" ? (n ? "Applies to the " + n + " selected now." : "Nothing is selected yet: mark a structure first.")
+      note.textContent = (mode === "all" ? (oth() ? "Applies to the " + othersIds().length + " others shown now." : n ? "Applies to the " + n + " selected now." : "Nothing is selected yet: mark a structure first.")
                                          : "Applies to what you mark next; the ones already marked keep theirs.") +
         (ucolNext ? " From now on: " + ucolNext + "." : "");
     }
     mrow.addEventListener("click", function(ev){ var t = ev.target.closest ? ev.target.closest("[data-m]") : null; if (t){ mode = t.getAttribute("data-m"); paint(); } });
     sw.addEventListener("click", function(ev){
       var t = ev.target.closest ? ev.target.closest("button") : null; if (!t) return;
-      if (t === own) setUserColour(null, mode); else if (t.getAttribute("data-hex")) setUserColour(t.getAttribute("data-hex"), mode);
+      if (t === own) apply(null); else if (t.getAttribute("data-hex")) apply(t.getAttribute("data-hex"));
       paint();
     });
-    cu.addEventListener("change", function(){ setUserColour(cu.value, mode); paint(); });
+    cu.addEventListener("change", function(){ apply(cu.value); paint(); });
     setInterval(paint, 600);
     paint();
     return box;
@@ -602,6 +608,7 @@ function NMSKSelect(E){
   bind("sel-undo", function(){ var H = histOn(); if (H) H.undo(); else undo(); });
   bind("sel-redo", function(){ var H = histOn(); if (H) H.redo(); });
   bind("ss-q-all", showAll);
+  bind("sel-openbox", function(){ openPanel(); });
   Array.prototype.forEach.call(document.querySelectorAll("#ss-fadetaps [data-fa]"), function(b){ b.addEventListener("click", function(){ setFade(+b.getAttribute("data-fa") / 100); }); });
   bind("sel-save", function(){ save(); });
   bind("sel-load", function(){ load(); });
@@ -612,9 +619,9 @@ function NMSKSelect(E){
   if (remEl) remEl.addEventListener("change", function(){ persistLast(); say(remEl.checked ? "The last selection is remembered." : "The last selection is no longer remembered."); });
   if (chipsEl) chipsEl.addEventListener("click", function(e){
     var b = e.target && e.target.closest ? e.target.closest("button[data-id]") : null;
-    if (b){ var id = b.getAttribute("data-id"); mark(id, false); say(name(id) + " unmarked."); changed(); return; }
+    if (b){ var id = b.getAttribute("data-id"); step(function(){ mark(id, false); say(name(id) + " unmarked."); changed(); }); return; }     /* Q409: one undo step each */
     var x = e.target && e.target.closest ? e.target.closest("button[data-exc]") : null;
-    if (x){ var xi = x.getAttribute("data-exc"); mark(xi, true); say(name(xi) + " marked too."); changed(); }
+    if (x){ var xi = x.getAttribute("data-exc"); step(function(){ mark(xi, true); say(name(xi) + " marked too."); changed(); }); }
   });
   if (nameEl) nameEl.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); save(); } });
   if (E.canvas){
@@ -646,7 +653,7 @@ function NMSKSelect(E){
     var t = e.target, tag = t && t.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
     var k = String(e.key || "").toLowerCase(), used = true;
-    if (k === "i") invert();
+    if (k === "i") setScope(scope === "oth" ? "sel" : "oth");          /* Q409: I flips the scope of the actions, like the box's Invert (the marks stay) */
     else if (k === "f") setGroup(e.shiftKey ? "sel" : "oth", "fade");
     else if (k === "h") setGroup(e.shiftKey ? "oth" : "sel", "hide");
     else used = false;
@@ -665,6 +672,168 @@ function NMSKSelect(E){
   window.addEventListener("keydown", onUndoKey, true);
   function layout(){ var r = document.documentElement; if (r && r.classList) r.classList.toggle("ss-phone", !!(E.isPhone && E.isPhone())); }
   window.addEventListener("resize", layout);
+  /* ---- Q409, owner (2026-12-01): "Too many buttons open every time I click. What should open is the selected structure or the selected
+     structures. I want an invert button, and according to it I can perform the actions ... in the selection area I can cancel a selection.
+     Much fewer buttons, and it opens scrollable." ONE box, docked at the side (a bottom sheet on a phone), that appears while something is
+     marked and shows the selection itself: a chip per structure with its x, ONE scope switch (Invert: the actions apply to the selected or to
+     all the others -- the marks themselves never change), ONE row of actions, the rare ones under More, and Clear selection. "Only marked",
+     "Fade others", "Hide marked" ... are scope x action here and nowhere else. Every action is one undo step. The older controls of the side
+     panel (#sel-sec) keep their ids and listeners (tests, links, saved sets), they are no longer drawn there. ---- */
+  var pan = null, panAsked = false, panClosed = false, panN = 0, panBtns = {}, colHost = null, colBox = null;
+  function step(f){
+    var H = histOn(); if (H && H.commit){ try { H.commit(); } catch (e1){} }
+    var r = f();
+    if (H && H.commit){ try { H.commit(); } catch (e2){} }
+    return r;
+  }
+  function othersIds(){ return eligibleIds().filter(function(id){ return set[id] !== 1; }); }
+  function grp(){ return scope === "oth" ? "oth" : "sel"; }
+  function setScope(v){ scope = v === "oth" ? "oth" : "sel"; say(scope === "oth" ? "Actions now apply to all the others (the selection stays as it is)." : "Actions now apply to the selected."); ui(); return scope; }
+  function labCtl(){ return (typeof window !== "undefined" && window.__labCtl && window.__labCtl.setMode) ? window.__labCtl : null; }
+  function onlyState(){ return scope === "oth" ? ["hide", "show"] : ["show", "hide"]; }
+  function act(k){
+    if (k === "colour"){ if (colHost){ colHost.hidden = !colHost.hidden; if (panBtns.colour) panBtns.colour.setAttribute("aria-expanded", String(!colHost.hidden)); } return true; }
+    if (k === "markmode"){ markMode = !markMode; say(markMode ? "Click or tap structures on the model to mark / unmark them." : "Mark by clicking is off."); ui(); return true; }
+    if (k === "zoom"){
+      var zi = scope === "oth" ? othersIds() : marks.slice();
+      if (!zi.length){ say("Nothing to zoom to."); return false; }
+      if (E.frame) E.frame(zi); return true;
+    }
+    if (k === "label"){
+      var L = labCtl(); if (!L || scope === "oth") return false;
+      var on0 = false; try { on0 = L.settings().mode === "sel"; } catch (e0){}
+      L.setMode(on0 ? "off" : "sel"); say(on0 ? "Labels off." : "Labels on the selected."); ui(); return true;
+    }
+    if (!marks.length){ say("Mark at least one structure first."); return false; }
+    return step(function(){
+      if (k === "markvis"){ markVisible(); return true; }
+      if (k === "showall"){ showAll(); return true; }
+      if (k === "clear"){ clearMarks(); return true; }
+      if (k === "only"){
+        var p = onlyState();
+        beginChange();
+        if (ss === p[0] && os === p[1]){ ss = os = "show"; say("Showing everything again (the selection stays)."); }
+        else { ss = p[0]; os = p[1]; if (scope === "sel" && E.reveal) E.reveal(marks); say(scope === "oth" ? "Showing only the others: the " + marks.length + " selected are hidden." : "Showing only the " + marks.length + " selected."); }
+        ghostPref = false; changed(); return true;
+      }
+      if (k === "hl" && scope === "oth") return false;
+      if (STATES[k]){ setGroup(grp(), k); return true; }
+      return false;
+    });
+  }
+  function panelShown(){ return !!(pan && !pan.hidden && !(pan.classList && pan.classList.contains("q406-fold"))); }
+  function openPanel(){
+    panAsked = true; panClosed = false;
+    /* the Search sheet's "Selection" entry takes you TO the box: the sheet closes, so the figure keeps its room */
+    if (typeof window !== "undefined" && window.NMSKGroups && NMSKGroups.isOpen && NMSKGroups.isOpen()){ try { NMSKGroups.close(); } catch (e0){} }
+    ui();
+    if (pan && typeof window !== "undefined" && window.NMSKLayout && NMSKLayout.unfold){ try { NMSKLayout.unfold("#ss-panel"); } catch (e){} }
+    return panelShown();
+  }
+  function closePanel(){ panClosed = true; panAsked = false; ui(); return true; }
+  function buildPanel(){
+    if (pan || typeof document === "undefined" || !document.body || typeof document.querySelector !== "function") return null;
+    var d = document.createElement("section");
+    if (!d || typeof d.querySelector !== "function" || typeof d.insertBefore !== "function") return null;
+    d.id = "ss-panel"; d.className = "ssp"; d.hidden = true; d.setAttribute("role", "region"); d.setAttribute("aria-label", "Selection");
+    function B(key, label, title, cls){ var b = document.createElement("button"); b.type = "button"; b.className = "ssp-b" + (cls ? " " + cls : ""); b.textContent = label; b.setAttribute("data-a", key); if (title) b.title = title; panBtns[key] = b; return b; }
+    function row(cls, kids, lab){ var r = document.createElement("div"); r.className = cls; if (lab){ r.setAttribute("role", "group"); r.setAttribute("aria-label", lab); } kids.forEach(function(k){ if (k) r.appendChild(k); }); return r; }
+    var head = document.createElement("div"); head.className = "ssp-head";
+    var t = document.createElement("span"); t.className = "ssp-t"; t.innerHTML = 'Selected <span class="ssp-n" id="ssp-n">0</span>';
+    var x = document.createElement("button"); x.type = "button"; x.className = "ssp-x"; x.id = "ssp-x"; x.textContent = "×"; x.setAttribute("aria-label", "Close this box (the selection stays)"); x.title = "Close this box; the selection stays (Search › Selection opens it again)";
+    head.appendChild(t); head.appendChild(x);
+    var body = document.createElement("div"); body.className = "ssp-body"; body.id = "ssp-body";
+    var empty = document.createElement("p"); empty.className = "ssp-hint"; empty.id = "ssp-empty";
+    empty.textContent = "Nothing is selected. Press Select on a structure's card, Shift/Ctrl-click it, or long-press it.";
+    body.appendChild(empty);
+    if (chipsEl) body.appendChild(chipsEl);                       /* the same chips (and their x / + buttons) the side panel had */
+    var inv0 = B("invert", "Invert", "Invert (key I): the actions below apply to all the OTHER structures instead of the selected. The selection itself does not change; press again to go back.", "ssp-inv");
+    inv0.id = "ssp-inv"; inv0.setAttribute("aria-pressed", "false");
+    var on = document.createElement("span"); on.className = "ssp-on"; on.id = "ssp-on";
+    body.appendChild(row("ssp-row ssp-scope", [inv0, on], "What the actions apply to"));
+    body.appendChild(row("ssp-row ssp-acts ssp-main", [B("only", "Show only"), B("hide", "Hide"), B("fade", "Fade"), B("colour", "Colour", "Colour them (a palette, or any colour)")], "Actions"));
+    panBtns.colour.setAttribute("aria-expanded", "false");
+    colHost = document.createElement("div"); colHost.className = "ssp-col"; colHost.id = "ssp-col"; colHost.hidden = true;
+    try { colBox = colourBox(); colHost.appendChild(colBox); } catch (e){ colBox = null; }
+    body.appendChild(colHost);
+    var more = document.createElement("details"); more.className = "ssp-more"; more.id = "ssp-more";
+    var sm = document.createElement("summary"); sm.textContent = "More"; more.appendChild(sm);
+    more.appendChild(row("ssp-row ssp-acts", [B("hl", "Highlight", "Solid highlight colour (the selected only)"), B("ghost", "Ghost", "Very faint, behind everything, picked last"),
+      B("xray", "X-ray", "Translucent X-ray look (bone stays solid)"), B("label", "Label", "Names on the selected (Labels: Selected)"),E.frame ? B("zoom", "Zoom to", "Turn the view to them") : null], "More actions"));
+    var fr = document.createElement("div"); fr.className = "ssp-row ssp-fa"; fr.setAttribute("role", "group"); fr.setAttribute("aria-label", "How faint Fade is");
+    var fl = document.createElement("span"); fl.className = "ssp-l"; fl.textContent = "Fade strength"; fr.appendChild(fl);
+    [10, 25, 50].forEach(function(v){ var b = B("fa" + v, v + " %", "Faded structures drawn at " + v + " % opacity"); b.setAttribute("data-fa", String(v)); fr.appendChild(b); });
+    more.appendChild(fr);
+    more.appendChild(row("ssp-row ssp-acts", [B("markmode", "Select by tapping", "While on, a tap on the model adds / removes the structure under it"), B("markvis", "Select all shown", "Select every structure that is shown now"),
+      B("showall", "Show everything", "Draw everything normally again; the selection stays")], "Selecting"));
+    ["sel-saved", "sel-share"].forEach(function(i){ var e = $(i); if (e) more.appendChild(e); });     /* saved selections, export / import / link: moved, ids and listeners kept */
+    body.appendChild(more);
+    var cl = B("clear", "Clear selection", "Deselect everything (Esc does the same; Undo brings it back)", "ssp-clear"); cl.id = "ssp-clear";
+    body.appendChild(row("ssp-row ssp-foot", [cl]));
+    if (statusEl) body.appendChild(statusEl);
+    d.appendChild(head); d.appendChild(body);
+    d.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest("button") : null; if (!b || !d.contains(b)) return;
+      if (b === x){ ev.stopPropagation(); closePanel(); return; }
+      var k = b.getAttribute("data-a"); if (!k) return;
+      ev.stopPropagation();
+      if (k === "invert"){ setScope(scope === "oth" ? "sel" : "oth"); return; }
+      if (/^fa\d+$/.test(k)){ step(function(){ setFade(+b.getAttribute("data-fa") / 100); }); return; }
+      act(k);
+    });
+    document.body.appendChild(d);
+    pan = d;
+    return d;
+  }
+  function paintPanel(){
+    if (!pan) return;
+    var n = marks.length, s = typeof document !== "undefined" && document.body ? document.body.classList : null;
+    if (n && !panN) panClosed = false;                     /* a new selection opens the box again */
+    if (!n && panN) panAsked = false;                      /* cleared: the box goes with it */
+    panN = n;
+    var show = !(s && s.contains("mode-on")) && (n ? !panClosed : panAsked);
+    if (pan.hidden === show) pan.hidden = !show;
+    if (!show) return;
+    var o = scope === "oth", on = $("ssp-on"), cnt = $("ssp-n"), em = $("ssp-empty");
+    if (cnt) cnt.textContent = String(n);
+    if (em) em.hidden = n > 0;
+    if (on) on.innerHTML = n ? "Actions apply to: <b>" + (o ? "all the others" : n === 1 ? "the selected one" : "the " + n + " selected") + "</b>" : "";
+    pan.classList.toggle("ssp-oth", o);
+    function pr(k, v, dis, ttl){ var b = panBtns[k]; if (!b) return; b.setAttribute("aria-pressed", String(!!v)); b.disabled = !!dis; if (ttl !== undefined) b.title = ttl; }
+    var g = o ? os : ss, p = onlyState();
+    pr("invert", o, !n);
+    pr("only", n && ss === p[0] && os === p[1], !n, o ? "Show only the others: hide the selected" : "Show only the selected: hide all the others");
+    pr("hide", n && g === "hide", !n, o ? "Hide all the others" : "Hide the selected");
+    pr("fade", n && g === "fade", !n, (o ? "Fade all the others" : "Fade the selected") + " (" + Math.round(fade * 100) + " %)");
+    pr("ghost", n && g === "ghost", !n); pr("xray", n && g === "xray", !n);
+    pr("hl", n && !o && ss === "hl", !n || o, o ? "Highlight applies to the selected only" : "Solid highlight colour on the selected");
+    var L = labCtl(), lm = ""; try { lm = L ? L.settings().mode : ""; } catch (e){}
+    pr("label", lm === "sel", !n || o || !L, o ? "Labels apply to the selected only" : "Names on the selected (Labels: Selected)");
+    pr("zoom", false, !n);
+    pr("markmode", markMode, false); pr("markvis", false, false); pr("showall", false, !n || (ss === "show" && os === "show"));
+    [10, 25, 50].forEach(function(v){ pr("fa" + v, Math.round(fade * 100) === v, false); });
+    pr("colour", colHost && !colHost.hidden, !n && !ucolNext);
+    if (panBtns.colour) panBtns.colour.setAttribute("aria-expanded", String(!!(colHost && !colHost.hidden)));
+    pr("clear", false, !n);
+  }
+  /* a button that opens / focuses the box (the Search sheet's one "Selection" entry) */
+  function panelButton(){
+    var b = document.createElement("button"); b.type = "button"; b.id = "ssp-open"; b.className = "q301-b ssp-open"; b.textContent = "Selection";
+    b.title = "The selected structures: show only, hide, fade, colour, and Invert to act on all the others";
+    b.addEventListener("click", function(ev){ if (ev && ev.stopPropagation) ev.stopPropagation(); openPanel(); });
+    return b;
+  }
+  /* Escape cancels the selection while its box is on screen (the name card, a menu or a dialog take an Escape first) */
+  function onEsc(e){
+    if (e.key !== "Escape" || e.altKey || e.ctrlKey || e.metaKey || !marks.length || !panelShown()) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+    try { if (document.querySelector(".modal.open, [role=dialog][open]")) return; } catch (err){}
+    step(clearMarks);
+    e.preventDefault(); e.stopImmediatePropagation();
+  }
+  try { buildPanel(); } catch (eP){ pan = null; }
+  if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("keydown", onEsc, true);
   /* ---- start: stored sets, then (in this order of priority) a link in the address, the remembered last selection ---- */
   var stored = storeRead();
   if (stored && stored.v === 1){
@@ -697,9 +866,10 @@ function NMSKSelect(E){
     setMode:setMode, setGhost:setGhost, setGroup:setGroup, preset:preset, setFade:setFade, setHl:setHl, setTint:setTint, invert:invert, markVisible:markVisible,
     userHex:userHex, pickHex:pickHex, setUserColour:setUserColour, palette:function(){ return PALETTE.map(function(p){ return p.slice(); }); }, setModeColours:setModeColours, colourState:colourState, colourBox:colourBox,
     snapshot:snapshot, restore:restore, showAll:showAll, scene:scene,
+    scope:function(){ return scope; }, setScope:setScope, act:act, openPanel:openPanel, closePanel:closePanel, panelShown:panelShown, panelButton:panelButton, othersIds:othersIds,   /* Q409 */
     markCategory:markCategory, markIds:markIds, onKey:onKey, clear:clearMarks, reset:resetAll, undo:undo, canUndo:function(){ return undoStack.length > 0; }, save:save, load:load, del:del, exportText:exportText, importText:importText,
     link:function(){ return hashOf(pack()); }, copyLink:copyLink, restored:restored,
-    state:function(){ return {marks:marks.slice(), mode:modeOf(), ghost:ghostOf(), sel:ss, oth:os, fade:fade, hl:hl, inverted:!!inv, left:baseIds(), tint:tintOn, markMode:markMode, storageOK:storageOK, sets:Object.keys(data.sets).sort(), model:MODEL, remember:data.remember}; }
+    state:function(){ return {marks:marks.slice(), mode:modeOf(), ghost:ghostOf(), sel:ss, oth:os, fade:fade, hl:hl, inverted:!!inv, left:baseIds(), tint:tintOn, markMode:markMode, storageOK:storageOK, sets:Object.keys(data.sets).sort(), model:MODEL, remember:data.remember, scope:scope}; }
   };
   try { window.NMSKSelectCtl = api; } catch (e2){}          // Q319: the Search group of the top row mounts the colour control from it
   return api;

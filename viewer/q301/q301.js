@@ -109,13 +109,15 @@ var NMSKQ301 = (function(){
          the selected." The structure search is a field inside the side panel, which is hidden in the Model-only layout, so
          the whole block -- label, field, Q298's result row and the list -- moves into this sheet as one node, and the group
          puts the cursor in the field (`focus`). The colour control comes from the selection controller that owns the marks. */
-      {key:"mark", label:"Search", focus:"#search, #q", title:"Search a structure by any of its names, mark it, colour it, isolate it, and label it", members:[
+      {key:"mark", label:"Search", focus:"#search, #q", title:"Search a structure by any of its names, select it, and label it", members:[
+        /* Q409: the Selection entry first, so a phone's compact sheet shows it above the list */
+        {el:window.NMSKSelectCtl && NMSKSelectCtl.panelButton ? NMSKSelectCtl.panelButton() : null},
         {el:searchBlock()},
-        {el:window.NMSKSelectCtl && NMSKSelectCtl.colourBox ? NMSKSelectCtl.colourBox() : null},
-        {adopt:["t-iso", "t-only", "t-invert", "t-mark"]},
-        {combo:"marktap", adopt:["sel-markmode"]},
-        {adopt:["sel-markcur", "sel-clear", "ss-q-all", "sel-p-isolate", "sel-p-fadeoth", "sel-p-hidesel"]},
-        {combo:"highlight", adopt:["sel-p-hlsel"]},
+        /* Q409, owner: "Too many buttons ... there is no reason to have both options - 'only marked' or 'invert' - and then 'hide mark',
+           'fade others' and so on." The colour box, Mark / Only marked / Invert, Mark by tapping, Clear, Everything, Only marked, Fade
+           others, Hide marked and Highlight all live in ONE selection box now (scope x action, viewer/selection); this sheet keeps one entry
+           that opens it. The isolate-a-region pair (t-iso, box-clear) is a different tool and stays. */
+        {adopt:["t-iso"]},
         {adopt:["box-clear"]},
         /* Q318, owner's choice: Learn folds in here. Labels, the quick view and the legend all say something
            about the structure you have just found, so they belong with finding it. */

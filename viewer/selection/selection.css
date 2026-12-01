@@ -94,3 +94,63 @@ body.ss-marking canvas{cursor:copy!important}
 #sel-clear-bar .ss-cb-x{font-size:17px;line-height:1;font-weight:700}
 #sel-clear-bar .ss-cb-t{font-size:10.5px;line-height:1.1;white-space:nowrap}
 #sel-clear-bar.ss-cb-first{position:sticky;left:0;z-index:3;flex:0 0 auto;margin-right:3px;background:#22303d}
+/* Q409: ONE selection box (#ss-panel, built by selection.js). The side panel's older copies of its controls keep their ids and listeners
+   (tests, links, saved sets) but are not drawn; nor are the bar's Mark / Only marked / Invert pills: the box holds them as scope x action. */
+#t-mark,#t-only,#t-invert{display:none!important}
+#sel-sec .ss-disp,#sel-sec .ss-acts,#sel-sec #ss-det-more,#sel-sec #sel-empty,#sel-sec .ss-keys,#sel-sec #sel-invnote{display:none!important}
+#sel-sec .ss-boxrow{display:flex;align-items:center;gap:6px;margin:4px 0 6px}
+.ssp{position:fixed;z-index:62;right:12px;top:112px;box-sizing:border-box;width:min(300px,30vw);min-width:220px;max-height:calc(100vh - 176px);display:flex;flex-direction:column;
+  border-radius:12px;overflow:hidden;background:rgba(14,18,22,.95);box-shadow:0 2px 18px rgba(0,0,0,.48);color:#E6EDF3;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+.ssp[hidden]{display:none!important}
+body.mode-on .ssp{display:none!important}
+.ssp-head{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);flex:0 0 auto}
+.ssp-t{flex:1 1 auto;font-weight:600;font-size:13px}
+.ssp-n{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:9px;background:#F0B429;color:#1b1b1b;text-align:center;font-size:12px}
+.ssp-x{min-width:34px;min-height:30px;border:0;border-radius:7px;background:rgba(255,255,255,.09);color:#E6EDF3;font-size:17px;line-height:1;cursor:pointer}
+.ssp-body{overflow-y:auto;overflow-x:hidden;padding:7px 8px 8px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ssp-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.ssp-acts>.ssp-b{flex:1 1 22%}
+.ssp .ssp-b,.ssp .q301-b,.ssp button.ss-col-m,.ssp #sel-saved button,.ssp #sel-share button{min-height:34px;padding:4px 8px;border:1px solid rgba(255,255,255,.17);border-radius:8px;
+  background:rgba(255,255,255,.055);color:#E6EDF3;font:500 12px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;min-width:0}
+.ssp .ssp-b:hover:not(:disabled){background:rgba(255,255,255,.13)}
+.ssp .ssp-b[aria-pressed="true"],.ssp .q301-b[aria-pressed="true"]{background:#1E5F7A;border-color:#2E89AC;color:#fff}
+.ssp .ssp-b:disabled{opacity:.42;cursor:not-allowed}
+.ssp .ssp-inv{flex:0 0 auto;font-weight:700;min-width:76px}
+.ssp .ssp-inv[aria-pressed="true"]{background:#F0B429;border-color:#F0B429;color:#1b1b1b}
+.ssp-on{flex:1 1 120px;font-size:12px;opacity:.9}
+.ssp.ssp-oth .ssp-main{outline:1px dashed rgba(240,180,41,.55);outline-offset:2px;border-radius:9px}
+.ssp-clear{flex:1 1 auto;border-color:#F0B429!important;color:#FFE7A8!important}
+.ssp-hint{margin:0;font-size:12px;opacity:.75}
+.ssp-hint[hidden]{display:none}
+.ssp-l{font-size:12px;opacity:.8;margin-right:2px}
+.ssp-more>summary{cursor:pointer;font-weight:600;font-size:12.5px;padding:6px 2px;min-height:24px}
+.ssp-more[open]{display:flex;flex-direction:column;gap:6px}
+.ssp-more textarea,.ssp-more select,.ssp-more input[type=text]{box-sizing:border-box;max-width:100%;min-height:30px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(255,255,255,.07);color:#E6EDF3;font:12px system-ui,sans-serif;padding:4px 6px}
+.ssp-more textarea{width:100%}
+.ssp-more .ss-det{border-top:1px solid rgba(255,255,255,.12);padding-top:4px}
+.ssp-more .ss-det>summary{cursor:pointer;font-size:12px;padding:4px 0}
+.ssp-more .ss-row{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}
+.ssp-more .ss-hint,.ssp #sel-status{margin:2px 0;font-size:11.5px;opacity:.75}
+.ssp #sel-status:empty{display:none}
+.ssp .ss-chips{display:flex;flex-wrap:wrap;gap:4px;max-height:none;overflow:visible}
+.ssp .ss-chips:empty{display:none}
+.ssp .ss-chip{display:inline-flex;align-items:center;max-width:100%;border:1px solid #F0B429;border-radius:15px;background:rgba(240,180,41,.12);padding:0 0 0 9px;min-height:30px}
+.ssp .ss-chip .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px;font-size:12px}
+.ssp .ss-chip button{flex:0 0 auto;width:30px;min-height:30px;border:0;border-radius:0 15px 15px 0;background:transparent;color:#E6EDF3;font-size:16px;line-height:1;cursor:pointer;padding:0}
+.ssp .ss-chip button:hover{background:#F0B429;color:#1b1b1b}
+.ssp .ss-chip.ss-exc{border-style:dashed;border-color:rgba(255,255,255,.4);background:transparent}
+.ssp .ss-chip.ss-all{background:#F0B429;color:#1b1b1b;font-weight:600;padding-right:9px}
+.ssp .ss-col{display:flex;flex-direction:column;gap:5px}
+.ssp .ss-col-h{display:none}
+.ssp .ss-col-mode,.ssp .ss-col-sw{display:flex;flex-wrap:wrap;gap:4px}
+.ssp .ss-col-s{width:28px;height:28px;min-height:28px!important;padding:0!important;border-radius:50%!important}
+.ssp .ss-col-c{width:40px;height:30px;padding:1px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:transparent}
+.ssp .ss-col-note{margin:0;font-size:11.5px;opacity:.75}
+.ssp-col[hidden]{display:none!important}
+@media (pointer:coarse){.ssp .ssp-b{min-height:40px}.ssp .ss-chip,.ssp .ss-chip button{min-height:38px}.ssp .ss-chip button{width:38px}}
+/* phone: a bottom sheet across the width; the figure keeps >= 60 % of the height (the Q406 rule), it scrolls inside */
+@media (max-width:560px){
+  .ssp{left:8px;right:8px;top:auto;bottom:8px;width:auto;min-width:0;max-height:calc(40vh - 66px)}
+  .ssp[data-q406-g]{max-height:var(--q406-mh)!important}
+  .ssp .ss-chip .t{max-width:62vw}
+}

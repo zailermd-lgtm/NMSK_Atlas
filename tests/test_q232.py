@@ -99,7 +99,7 @@ if (scenario === 'states'){
   // keys
   C.reset();
   C.toggle('biceps_r');
-  out.key_i = (() => { const ev = key('i'); return [ev.prevented, ev.stopped, S().inverted]; })(); key('i');
+  out.key_i = (() => { const ev = key('i'); return [ev.prevented, ev.stopped, S().scope === 'oth' && !S().inverted]; })(); key('i');   // Q409: I flips the scope of the actions (Invert), the marks stay
   key('f'); out.key_f = [S().sel, S().oth]; key('f'); out.key_f2 = [S().sel, S().oth];
   key('F', {shiftKey:true}); out.key_sf = [S().sel, S().oth]; key('F', {shiftKey:true});
   key('h'); out.key_h = [S().sel, S().oth]; key('h'); key('H', {shiftKey:true}); out.key_sh = [S().sel, S().oth]; key('H', {shiftKey:true});

@@ -115,3 +115,5 @@ body.qc-on.qc-more #info:not(.hidden){display:block !important}
 .qc-palmenu .qc-pown{padding:6px 10px}
 .qc.qc-compact .qc-sw,.qc.qc-compact .qc-addb{margin:-4px 0}
 @media (max-width:500px){.qc-acts{gap:2px}.qc .qc-addb{padding:0 5px;font-size:11px}}
+/* Q409: the short card -- until More... is pressed it shows the name, its short info, Select and More... only */
+.qc.qc-lean:not(.qc-open) :is(.qc-acts,[data-qc="rel"],[data-qc="zoom"],.mh-card-b){display:none!important}
