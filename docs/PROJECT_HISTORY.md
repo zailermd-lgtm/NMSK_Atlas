@@ -14758,3 +14758,5 @@ the Q378 agent's `q378/v/`, the Q377 agent's `q377/v/`.
   → `smooth_rig_q384.py` → `hand_dofs_q384.py`. Verdicts `$S/v389/` (flaky under load: q382 layout chip/double-tap, q344 phone
   Labels, q347 FHL start-scan; each passes on rerun / fails the same on the live page). **Q386 windows** (resize grip, inner scroll,
   text size global + per box, `viewer/resize`) in the same publish.
+
+- **Q395 published (Base·M v112, Base·F v109):** CT/MRI simulator panes looked blank in X-ray/CT/MRI 3-D render styles — shared CSS rule `:root.q301-film canvas` painted the panes' transparent overlay canvas dark (bug since Q301, not a regression). Fixed to `#stage>canvas`; verifier `scripts/anatomy/q395/verify_ct_mri_panes_q395.py` (`Q395_CTMRI_OK`, pixel-level). Ultrasound panes untested (same rule). Known flake: q393 needle-point check.
