@@ -248,6 +248,9 @@ def main() -> int:
 
             # ---- C. text size, before the reload ----
             ensure_open(pg, "pose"); ensure_open(pg, "labels")
+            # Q406: two boxes on one side lying on each other -- the older one folds to a tab; bring the pose box back from it
+            pg.evaluate("() => { const p = document.getElementById('pose-panel'); if (p && p.classList.contains('q406-fold') && window.NMSKLayout && NMSKLayout.unfold) NMSKLayout.unfold('#pose-panel'); }")
+            pg.wait_for_timeout(800)
             for k in ("pose", "labels"):
                 t = text(pg, k); base[k + "_t"] = t
             hover(pg, "pose")

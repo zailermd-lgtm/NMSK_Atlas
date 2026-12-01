@@ -149,7 +149,7 @@ var NMSKResize = (function(){
     var ph = phone(), lk = m.locked(), live = keys().filter(sizable);
     live.forEach(function(k){
       var e = elOf(k), d = ov[k];
-      var ok = e && !ph && shown(e) && !(e.parentNode && e.parentNode.closest && e.parentNode.closest("[data-nm-hosted]"));
+      var ok = e && !ph && shown(e) && !e.classList.contains("q406-fold") && !(e.parentNode && e.parentNode.closest && e.parentNode.closest("[data-nm-hosted]"));
       if (!ok){ if (d) d.hidden = true; return; }
       d = overlay(k);
       var r = e.getBoundingClientRect();
@@ -180,6 +180,7 @@ var NMSKResize = (function(){
     if (ev.button != null && ev.button !== 0) return;
     var e = elOf(k); if (!e) return;
     var r = e.getBoundingClientRect();
+    try { if (window.NMSKLayout && NMSKLayout.ask) NMSKLayout.ask(e); } catch (e406){}      /* Q406: growing a box is asking for it: it is not folded */
     drag = {k:k, g:g, id:ev.pointerId, x:ev.clientX, y:ev.clientY, w0:r.width, h0:r.height, l0:r.left, t0:r.top, moved:false};
     try { g.setPointerCapture(ev.pointerId); } catch (er){}
     document.documentElement.classList.add("q386-resizing");
@@ -190,7 +191,9 @@ var NMSKResize = (function(){
     var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
     if (!drag.moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
     drag.moved = true;
-    var w = Math.max(MINW, Math.min(vw() - 2 * PADV, drag.w0 + dx)), h = Math.max(MINH, Math.min(vh() - 2 * PADV, drag.h0 + dy));
+    /* Q406: on a desktop a box asked to grow stops at half the width (or its starting width, if wider), so the figure keeps the other half */
+    var wmax = phone() ? vw() - 2 * PADV : Math.min(vw() - 2 * PADV, Math.max(drag.w0, Math.round(vw() * 0.5)));
+    var w = Math.max(MINW, Math.min(wmax, drag.w0 + dx)), h = Math.max(MINH, Math.min(vh() - 2 * PADV, drag.h0 + dy));
     var o = sizes[drag.k] || {};
     sizes[drag.k] = {w:Math.round(w), h:Math.round(h), sx:o.sx || 0, sy:o.sy || 0};
     var e = elOf(drag.k); if (!e) return;

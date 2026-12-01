@@ -185,7 +185,13 @@ var NMSKQ301 = (function(){
         {adopt:"foot"},                                  /* the Z engine's front / side / back / move / spin / reset row */
         {adopt:["t-reset", "t-lay3", "t-layout", "sym-select"]},
         {combo:"spin", adopt:"btn-spin"}
-      ]}
+      ]},
+      /* Q406: Settings on the bar's second row (desktop): it was two taps away (Navigate > Settings, or the circled i). One tap opens the
+         settings tree at the side; a second tap closes it. On a phone the bar has no room: Navigate > Settings, as before. */
+      {key:"settings", label:"Settings", row2:true, title:"All the settings of the page, by topic, with a search of their own", members:[],
+        run:function(){ var L = window.NMSKLayout, p = document.getElementById("q382-panel"); if (!L) return; if (p && !p.hidden && !p.classList.contains("q406-fold")) L.close(); else L.open(); },
+        avail:function(){ return !!window.NMSKLayout && window.innerWidth > 560; },
+        active:function(){ var p = document.getElementById("q382-panel"); return !!(p && !p.hidden); }}
     ].map(function(g){ g.members = g.members.filter(function(m){ return m.el || m.adopt || m.adoptSel || m.label; }); return g; });   /* Q393: adoptSel kept (the scan buttons) */
   }
   var api = {
