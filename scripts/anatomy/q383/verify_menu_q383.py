@@ -35,7 +35,7 @@ CONTROLS = [
     ("preset entrapment", "proto", '[data-preset="entrap"]', None),
     ("preset tendon", "proto", '[data-preset="tendon"]', None),
     ("preset joint", "proto", '[data-preset="joint"]', None),
-    ("A / B compare", "proto", ".mm-primary", None),
+    ("A / B compare", "proto", ".mm-primary", "A/B"),   # Q411: the injection group has a primary button too
     ("CINE play", "cine", ".mm-play", None),
     ("motion types", "cine", ".mm-bar > .mm-tog", "תנועה"),
     ("full screen", "cine", '.mm-bar .mm-tog[aria-label="מסך מלא"]', None),
@@ -110,7 +110,7 @@ def main() -> int:
 
             # ---- B: the screen
             g = pg.evaluate(f"() => {U}.menu.groups()")
-            check(f"{T} B the menu has its seven groups (Q407: + exam) {[x['key'] for x in g]}, only 'image' open", [x["key"] for x in g] == ["image", "exam", "probe", "proto", "cine", "layers", "more"] and [x["key"] for x in g if x["open"]] == ["image"])
+            check(f"{T} B the menu has its eight groups (Q407: + exam, Q411: + inj) {[x['key'] for x in g]}, only 'image' open", [x["key"] for x in g] == ["image", "inj", "exam", "probe", "proto", "cine", "layers", "more"] and [x["key"] for x in g if x["open"]] == ["image"])
             around = pg.evaluate("""() => {
               const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 2 && r.height > 2 && cs.visibility !== 'hidden' && cs.display !== 'none' && r.bottom > 0 && r.top < innerHeight; };
               const top = e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return !!t && (t === e || e.contains(t) || t.contains(e)); };

@@ -1728,6 +1728,7 @@
     }
     var modeArm = false;                                                 // Q272: the US workspace mode keeps "place on skin" armed after every tap
     function onPlaceClick(e) {
+      var NT = G.NMSKClinicalTool; if (NT && NT.armFn && NT.active) return false;   // Q411: a tap the needle tool armed (the scan mode's injection section) is its own
       if (!S.open || (!S.placing && !S.pick3d) || !geo) return false;
       var r = api.ray(e);
       if (S.pick3d) {                                                         // choose the organ to follow
@@ -2172,14 +2173,14 @@
     }
     function clipUi() {
       if (!ui.clip) return;
-      var has = !!clipPath(), on = clip.on;
+      var cpth = clipPath(), has = !!cpth, on = clip.on, forT = cpth && cpth.target_name ? " · " + cpth.target_name : "";   // Q411: which target the path is for
       ui.clip.hidden = !(has || on);
       ui.clipRun.forEach(function (b) { b.hidden = !on; });
       ui.clipShow.textContent = on ? "Re-align" : "Show in scan";
       ui.clipOop.setAttribute("aria-pressed", String(!!clip.oop));
       ui.clipPlay.textContent = clip.playing ? "❚❚" : "▶"; ui.clipPlay.title = clip.playing ? "Pause" : "Play: the tip advances from the entry to the target";
       ui.clipT.value = String(Math.round(clip.t * 1000));
-      ui.clipTxt.textContent = clip.msg || (on ? (clip.oop ? "out of plane" : "in plane") + " · tip " + (clip.len * clip.t).toFixed(1) + " / " + clip.len.toFixed(1) + " mm" : "a planned needle path");
+      ui.clipTxt.textContent = clip.msg || (on ? (clip.oop ? "out of plane" : "in plane") + " · tip " + (clip.len * clip.t).toFixed(1) + " / " + clip.len.toFixed(1) + " mm" + forT : "a planned needle path" + forT);
     }
     function paintNeedle(fr) {
       var lab = fr.labA, nid = AC && AC.needleId;
@@ -3369,6 +3370,7 @@
       ".mm-toast[hidden]{display:none}",
       /* Q344: the hero chip and the badge sit on top of the scan image: an opaque dark plate keeps them readable on the bright image */
       "body.mode-us .mm-chip{background:rgba(14,19,26,.9);color:#fff;direction:rtl}body.mode-us .mm-chip b{color:#fff}",
+      "body.mode-us:has(#us-root .us-clip:not([hidden])) .mm-chip{display:none}",   /* Q411: the needle row is at the top of the image: the probe chip (same facts as the image's own header) gives way */
       "body.mode-us .mm-badge{background:rgba(14,19,26,.92);color:#FFC27A}",
       /* Q344: the three orientation buttons (long / transverse / rotate) each took the full card width and the other two ran off the left edge of the
          screen (a white sliver at x = 0): they share the row */
@@ -3519,9 +3521,11 @@
           if (open) d.open = true;
           ui2.groups[key] = d; return d;
         }
+        ui2.injBox = h("div", {"data-q411": "host"});   // Q411: the injection section (built by the needle tool on entering the mode)
         var card = h("div", {class: "mm-card mi us-menu", id: "us-menu", role: "group", "aria-label": "תפריט הסריקה"}, [
           h("div", {class: "us-menu-h"}, [h("b", {text: "תפריט הסריקה"}), h("span", {text: "הקש על כותרת לפתיחה"})]),
           grp("image", "תמונה: עומק · תדר · הגבר", [ui2.depth, ui2.freq, ui2.gain], true),
+          grp("inj", "הזרקה: נקודת מטרה ומסלול", [ui2.injBox]),
           grp("exam", "בדיקות נפוצות", [ui2.exam, ui2.examAx]),
           grp("probe", "כיוון המתמר", [orRow]),
           grp("proto", "חשד קליני והשוואת צדדים", [ui2.chipsBox, ui2.ab, ui2.note]),
@@ -3567,9 +3571,17 @@
         if (root && !root.classList.contains("ctl-off")) ui.ctlBtn.click();
         modeArm = true; S.placing = true; syncUi();
         c.dock(root, ui2.heroSlot, 81);
+        injEnter(c);                                                     // Q411
         refreshUi();
       }
+      function injEnter(c) {                                             // Q411: the needle tool's injection section, mounted once, entered with the mode
+        var NT = G.NMSKClinicalTool;
+        if (!ui2.inj && NT && NT.scanSection) { try { ui2.inj = NT.scanSection(h, {selectedId: function () { return c.selectedId(); }, btn: "mm-sec", primary: "mm-primary"}); ui2.injBox.appendChild(ui2.inj.el); } catch (e) { console.error("Q411 injection section:", e); } }
+        if (ui2.inj) ui2.inj.enter();
+        if (ui2.groups.inj) ui2.groups.inj.hidden = !ui2.inj;
+      }
       function exit() {
+        if (ui2.inj) { try { ui2.inj.exit(); } catch (e) { console.error(e); } }   // Q411
         if (fs.on) setFs(false); modeCtx = null;                         // Q289
         modeArm = false; S.placing = false;
         if (!prev.open) { setCine(false); setOpen(false); }

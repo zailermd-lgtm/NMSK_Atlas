@@ -1160,7 +1160,9 @@ TP.poseOverlays = function (ids) {
    current (posed) model frame, and the needle's radius. null without a complete plan. */
 TP.scanPath = function () {
   if (!this.entry || !this.target) return null;
-  return {A: this.entry.p.slice(), B: this.target.p.slice(), r_mm: 0.45, target_id: this.target.i != null ? this.recs[this.target.i].id : null, rev: global.__poseRev | 0};
+  var t = this.target, mp = t.mp, lbl = mp ? mpBundleLabel(mp) : null;   // Q411: what the path is for (the clip row says it)
+  return {A: this.entry.p.slice(), B: t.p.slice(), r_mm: 0.45, target_id: t.i != null ? this.recs[t.i].id : null, rev: global.__poseRev | 0,
+          target_name: (t.i != null ? this.name(t.i) : mp ? mp.muscle_name : "") + (mp ? " · " + (lbl ? lbl + " " : "") + (mp.kind === "innervation_zone" ? "innervation zone" : "motor point") : "")};
 };
 /* +1 when the mesh's winding makes its vertex normals point outward (positive
    signed volume), -1 otherwise -- the sign a halo inflates with. */
@@ -2281,7 +2283,7 @@ TP.shortestEntry = function () {
 /* ===================================================================== */
 /* Q268 (2): live distance readout to vessels and nerves ("corridor")      */
 /* ===================================================================== */
-TP.isCorrStruct = function (i) { return !!CORR_CLASSES[this.cls[i]]; };
+TP.isCorrStruct = function (i) { return !!CORR_CLASSES[this.cls[i]] || this.isKept(i); };   // Q411: + the tissues the user marked "on the way"
 /* minimum distance from segment A-B (A == B: a single point) to the surface of every named vessel / nerve mesh whose bounding
    box lies within R mm of the segment (padded slab test), excluding the target's own structure. Exact closest point against
    the page's own triangles (meshSegDist). Returns {items (nearest first), n (meshes measured), ms}. */
@@ -2293,7 +2295,7 @@ TP.corridorFor = function (A, B, skipId, R) {   // R: the radius (default the pa
     var g = self.geom(i); if (!g) return;
     n++;
     var res = meshSegDist(g.pos, g.idx, A, B, R + 1e-6);
-    if (res.d <= R) items.push({i: i, id: r.id, name: self.name(i), cls: self.cls[i], d: res.d});
+    if (res.d <= R) items.push({i: i, id: r.id, name: self.name(i), cls: self.cls[i], d: res.d, keep: self.isKept(i)});
   });
   items.sort(function (x, y) { return x.d - y.d; });
   return {items: items, n: n, ms: performance.now() - t0, min: items.length ? items[0].d : Infinity};
@@ -2335,7 +2337,7 @@ TP.renderCorridor = function () {
   if (this.poseAway()) h += '<p class="ncl-status">Measured on the posed meshes (the pose rig is away from rest). A kinematic preview: the soft tissue is skinned, not simulated.</p>';
   if (!c.items.length) h += '<p class="ncl-status">No vessel or nerve within R = ' + c.R + " mm.</p>";
   else h += '<ol class="corr-list">' + c.items.slice(0, 12).map(function (it) {
-    return '<li class="band-' + self.band(it.d) + '"><span class="dot" style="background:' + CLASSES[it.cls].color + '"></span>' + esc(it.name) +
+    return '<li class="band-' + self.band(it.d) + '"><span class="dot" style="background:' + (CLASSES[it.cls] || {color: KEEP_COL}).color + '"></span>' + esc(it.name) + (it.keep ? ' <span class="ncl-status">(marked on the way)</span>' : "") +
       ' <span class="rng mono">' + it.d.toFixed(1) + " mm</span></li>";
   }).join("") + "</ol>" + (c.items.length > 12 ? '<p class="ncl-status">' + (c.items.length - 12) + " more farther away.</p>" : "");
   h += '<p class="cite">Bands: &lt; ' + c.near + " mm, " + c.near + "&ndash;" + c.far + " mm, &gt; " + c.far + " mm -- display only, set above; no safe / unsafe judgement is made or implied.</p>";
@@ -2426,7 +2428,7 @@ TP.suggest = function () {
   /* Q381: a suggestion never crosses bone. The nearest-skin direction is the shortest straight path to the skin that is unobstructed
      AND bone-free (the region's bone grid); every cone candidate is bone-free on the grid and confirmed by the exact test (boneCheck).
      No such direction: said plainly -- with the shortest bone-free length when only the needle is too short. */
-  var T = this.target.p, reach = this.len, reg = this.region(T, reach), dirs = fibonacciSphere(600), best = null, k, nSkin = 0, nFree = 0;
+  var T = this.target.p, reach = this.len, reg = this.region(T, reach), dirs = fibonacciSphere(600), best = null, k, nSkin = 0, nFree = 0, bestK = null, kl = this.keepInit().list.length;
   for (k = 0; k < 600; k++) {
     var u0 = [dirs[3 * k], dirs[3 * k + 1], dirs[3 * k + 2]], e0 = this.entryFor(reg, T, u0, reach);
     if (!e0.ok || e0.obstructed) continue;
@@ -2434,7 +2436,10 @@ TP.suggest = function () {
     if (!this.boneFreeRay(reg, T, u0, e0.L)) continue;
     nFree++;
     if (!best || e0.L < best.L) best = {u: u0, L: e0.L};
+    if (kl && (!bestK || e0.L < bestK.L) && this.keepFree(e0.E, T)) bestK = {u: u0, L: e0.L};   // Q411: the shortest straight path clear of the marked tissues too
   }
+  this.sugg.kAxis = kl ? (bestK ? (best && bestK.u !== best.u ? "moved" : "same") : "none") : null;   // Q411
+  if (bestK) best = bestK;
   this.sugg.nSkin = nSkin; this.sugg.nFree = nFree; this.sugg.none = null; this.sugg.longer = null;
   if (!best) {
     this.sugg.none = nSkin ? "bone" : "skin";
@@ -2453,16 +2458,19 @@ TP.suggest = function () {
     this.renderSuggestions(); return null;
   }
   var tgtId = this.target.i != null ? this.recs[this.target.i].id : null, cands = [], t0 = performance.now();
+  this.sugg.kx = {n: 0, by: {}};   // Q411: candidates dropped because they cross / touch a tissue marked "on the way"
   coneDirs(best.u, SUGG_HALF_DEG * Math.PI / 180, SUGG_N).forEach(function (u) {
     var en = self.entryFor(reg, T, u, reach); if (!en.ok || en.obstructed) return;
     if (!self.boneFreeRay(reg, T, u, en.L) || self.boneCheck(en.E, T).blocked) return;
     var m = self.corridorFor(en.E, T, tgtId);
-    cands.push({u: u, E: en.E, L: en.L, entryI: en.entryI, minD: m.min, nearest: m.items[0] || null, n: m.n});
+    if (self.keepCrossed(m)) return;   // Q411
+    cands.push({u: u, E: en.E, L: en.L, entryI: en.entryI, minD: m.min, nearest: m.items[0] || null, n: m.n, kNear: self.keepNearest(m)});
   });
   var ranked = rankCandidates(cands, SUGG_TIE_MM), far = this.corr.far;
   var good = ranked.filter(function (c) { return c.minD > far; });
   this.sugg.cands = ranked; this.sugg.shown = good.slice(0, SUGG_SHOW); this.sugg.ms = performance.now() - t0; this.sugg.sampled = cands.length;
   this.sugg.msg = good.length ? "" : "None of the " + cands.length + " sampled candidates clears the far display threshold (" + far + " mm): none shown.";
+  if (this.sugg.kx.n) this.sugg.msg = this.keepMsg(cands.length, good.length);   // Q411
   this.drawSuggestions(); this.renderSuggestions(); this.api.redraw();
   return this.sugg.shown;
 };
@@ -2484,7 +2492,7 @@ TP.renderSuggestions = function () {
     s.shown.map(function (c, k) {
       return '<li><button type="button" data-sg="' + k + '">Use</button> ' + c.L.toFixed(0) + " mm, clearance " +
         (isFinite(c.minD) ? c.minD.toFixed(1) + " mm" + (c.nearest ? ' <span class="ncl-status">(' + esc(c.nearest.name) + ")</span>" : "") : "&gt; R (nothing within " + self.corr.R + " mm)") + "</li>";
-    }).join("") + '</ol><p class="cite">A simple sampling heuristic on the model\'s skin and decimated meshes, not an optimiser and not a recommendation.</p>';
+    }).join("") + "</ol>" + (s.kx && s.kx.n ? '<p class="ncl-status">' + esc(s.msg) + "</p>" : "") + '<p class="cite">A simple sampling heuristic on the model\'s skin and decimated meshes, not an optimiser and not a recommendation.</p>';
   out.querySelectorAll("[data-sg]").forEach(function (b) { b.onclick = function () { self.adoptSuggestion(self.sugg.shown[+b.dataset.sg]); }; });
   this.notify();
 };
@@ -2503,6 +2511,99 @@ TP.adoptSuggestion = function (c) {
   if (this.mode === "dir") this.setMode("tfirst", true);
   this.clearSuggestions(); this.renderSuggestions();
   this.update();
+};
+
+/* ===================================================================== */
+/* Q411: "tissues on the way" -- the user's own keep-clear set. Owner: "an automatic option of tissue selection: so that additional
+   tissues that may be on the way can be marked, and then the system offers an injection path". A marked structure joins the
+   vessels / nerves of the distance readout (isCorrStruct -> corridorFor: the same exact segment-to-mesh measurement on the
+   current, posed meshes), suggest() ranks by the clearance INCLUDING it, and a candidate whose straight path crosses or touches
+   it (<= TOUCH_MM, measured) is dropped and counted -- never silently. The suggestion's axis is the shortest bone-free straight
+   path that is also clear of the marked tissues, when one exists. Nothing is placed for the user.                              */
+/* ===================================================================== */
+var KEEP_COL = "#8E6AD8";
+var KEEP_NEAR_MM = 20, KEEP_NEAR_MAX = 12;               // chips: structures whose surface lies within 20 mm of the tip (measured), nearest first
+var KEEP_SKIP_RE = /^skin(_|$)|(^|_)fat(_|$)|subcutane|adipose/;
+TP.keepInit = function () { if (!this.keep) this.keep = {set: {}, list: [], rev: 0}; return this.keep; };
+TP.isKept = function (i) { var k = this.keep; return !!(k && k.set[i] === 1); };
+TP.keepKind = function (i, lang) {
+  var r = this.recs[i], c = this.cls[i], id = r ? r.id : "", cat = r ? r.cat : "";
+  var k = c === "artery" || c === "vein" || c === "nerve" || c === "bone" || c === "lung" ? c
+    : this.isCapsuleT(i) ? "capsule" : this.isSacT(i) ? "bursa"
+    : cat === "insertion" || cat === "tendon" || /tendon/.test(id) ? "tendon" : cat === "ligament" ? "ligament" : cat === "cartilage" ? "cartilage"
+    : cat === "joint" ? "joint" : cat === "muscle" ? "muscle" : /fascia|aponeuro|retinacul/.test(id) ? "fascia" : c === "organ" ? "organ" : (cat || "structure");
+  var he = {artery: "עורק", vein: "וריד", nerve: "עצב", bone: "עצם", lung: "ריאה / צדר", capsule: "קופסית מפרק", bursa: "בורסה / נדן", tendon: "גיד", ligament: "רצועה",
+            cartilage: "סחוס", joint: "מפרק", muscle: "שריר", fascia: "פאסיה", organ: "איבר", structure: "מבנה", lymph: "לימפה", fat: "שומן", skin: "עור", viscera: "איבר"};
+  return lang === "he" ? (he[k] || k) : k;
+};
+TP.keepMark = function (i, on) {
+  var k = this.keepInit(); if (i == null || !this.recs[i]) return false;
+  if (this.target && this.target.i === i) return false;              // the target's own structure is never "on the way" (corridorFor excludes it)
+  on = on == null ? !this.isKept(i) : !!on;
+  if (on === this.isKept(i)) return on;
+  if (on) { k.set[i] = 1; k.list.push(i); } else { delete k.set[i]; k.list = k.list.filter(function (x) { return x !== i; }); }
+  this.keepChanged();
+  return on;
+};
+TP.keepClear = function () { var k = this.keepInit(); if (!k.list.length) return; k.set = {}; k.list = []; this.keepChanged(); };
+TP.keepChanged = function () {
+  var k = this.keepInit(), again = !!(this.target && (this.sugg.cands.length || this.sugg.msg));
+  k.rev++;
+  if (again) this.suggest(); else { this.clearSuggestions(); this.renderSuggestions(); }
+  this.scheduleCorridor();
+  this.notify(); this.api.redraw();
+};
+TP.keepFree = function (A, B) {                       // the straight segment A-B stays farther than TOUCH_MM from every marked tissue (measured)
+  var self = this;
+  return this.keepInit().list.every(function (i) {
+    var r = self.recs[i]; if (!boxHitsSegment(r.bmin, r.bmax, A, B, TOUCH_MM + 0.05)) return true;
+    var g = self.geom(i); return !g || meshSegDist(g.pos, g.idx, A, B, TOUCH_MM + 1e-6).d > TOUCH_MM;
+  });
+};
+TP.keepCrossed = function (m) {                       // inside suggest(): the candidate's own corridor measurement says it crosses / touches a marked tissue
+  var kx = this.sugg.kx, hit = null;
+  if (!kx || !this.keepInit().list.length) return false;
+  m.items.forEach(function (it) { if (!hit && it.keep && it.d <= TOUCH_MM) hit = it; });
+  if (!hit) return false;
+  kx.n++; kx.by[hit.name] = (kx.by[hit.name] || 0) + 1;
+  return true;
+};
+TP.keepNearest = function (m) { for (var k = 0; k < m.items.length; k++) if (m.items[k].keep) return m.items[k]; return null; };
+TP.keepHolding = function () {                       // marked tissues the tip itself lies in or on (every path crosses them)
+  var self = this, T = this.target ? this.target.p : null; if (!T) return [];
+  return this.keepInit().list.filter(function (i) {
+    var r = self.recs[i]; if (!boxHitsSegment(r.bmin, r.bmax, T, T, TOUCH_MM + 0.05)) return false;
+    var g = self.geom(i); return !!g && (meshSegDist(g.pos, g.idx, T, T, TOUCH_MM + 1e-6).d <= TOUCH_MM || self.insideMesh(i, T));
+  }).map(function (i) { return self.name(i); });
+};
+TP.keepMsg = function (nC, nGood) {
+  var kx = this.sugg.kx, names = Object.keys(kx.by), inside = this.keepHolding();
+  var s = kx.n + " of " + (kx.n + nC) + " bone-free candidates cross or touch (within " + TOUCH_MM + " mm) a tissue marked on the way (" + names.join("; ") + ") and were dropped";
+  if (inside.length) s += "; the tip itself lies in " + inside.join("; ") + ", so every path crosses it";
+  if (!nC) s += ": no candidate. Unmark a tissue, or choose another target.";
+  else if (!nGood) s += ". None of the other " + nC + " clears the far display threshold (" + this.corr.far + " mm): none shown.";
+  else s += ".";
+  return s;
+};
+/* chips: what lies around the tip (measured: surface within KEEP_NEAR_MM), nearest first. Vessels / nerves are offered too: they are
+   always measured, but marking one makes crossing it a reason to drop a candidate (unmarked they only rank it low) */
+TP.keepNear = function (R, max) {
+  var self = this, T = this.target ? this.target.p : null; if (!T) return [];
+  R = R || KEEP_NEAR_MM; max = max || KEEP_NEAR_MAX;
+  var ti = this.target.i, out = [];
+  this.recs.forEach(function (r, i) {
+    if (i === ti || KEEP_SKIP_RE.test(r.id) || r.cat === "skin" || r.cat === "fat" || !boxHitsSegment(r.bmin, r.bmax, T, T, R)) return;
+    var g = self.geom(i); if (!g) return;
+    var d = meshSegDist(g.pos, g.idx, T, T, R + 1e-6).d; if (d <= R) out.push({i: i, id: r.id, name: self.name(i), d: d, kind: self.keepKind(i)});
+  });
+  out.sort(function (a, b) { return a.d - b.d; });
+  return out.slice(0, max);
+};
+/* what a straight path passes through, entry -> tip, measured on every modelled structure (not only the shown ones): ordered names */
+TP.pathTissues = function (A, B) {
+  var self = this, all = this.recs.map(function (r) { return r.i; }), rows = this.crossings(A, B, all, this.target ? this.target.i : null), seen = {}, out = [];
+  rows.forEach(function (c) { if (seen[c.i]) return; seen[c.i] = 1; out.push({i: c.i, id: c.id, name: c.name, from: c.from, kind: self.skinIdx().indexOf(c.i) >= 0 ? "skin" : self.keepKind(c.i), keep: self.isKept(c.i)}); });
+  return out;
 };
 
 /* ===================================================================== */
@@ -3742,6 +3843,12 @@ TP.q381 = function () {
 /* Q273: the tool's own suggestion messages (English, shown in its own panel) rendered in Hebrew inside the mode's step card */
 function heMsg(m) {
   var r;
+  if ((r = /^(\d+) of (\d+) bone-free candidates cross or touch \(within ([\d.]+) mm\) a tissue marked on the way \((.*)\) and were dropped/.exec(m))) {   // Q411
+    var rIn = /; the tip itself lies in (.*), so every path crosses it/.exec(m), rN = /None of the other (\d+) clears the far display threshold \((\d+(?:\.\d+)?) mm\)/.exec(m);
+    return r[1] + " מתוך " + r[2] + " המועמדים ללא עצם חוצים או נוגעים (עד " + r[3] + " מ\"מ) ברקמה שסומנה בדרך (" + r[4] + ") והוסרו" +
+      (rIn ? "; הקצה עצמו נמצא ב-" + rIn[1] + ", ולכן כל מסלול חוצה אותה" : "") +
+      (/: no candidate\./.test(m) ? ": אין מועמד. בטלו סימון רקמה או בחרו מטרה אחרת." : rN ? ". אף אחד מ-" + rN[1] + " האחרים לא עובר את סף התצוגה הרחוק (" + rN[2] + " מ\"מ): לא מוצגים." : ".");
+  }
   if (/^Set a target first/.test(m)) return "בחרו מטרה תחילה.";
   if ((r = /^No straight path to this tip is free of bone within the (\d+(?:\.\d+)?) mm needle length \((\d+) of/.exec(m))) {
     var r2 = /Shortest bone-free straight path: (\d+) mm/.exec(m);
@@ -4327,6 +4434,7 @@ function injectionMode(tool, api) {
       suggest();
     }});
     ui.cands = h("div", {class: "mc-list"});
+    ui.keepW = keepWidget(tool, h, {btn: "mc-sec", arm: function (fn, hint) { arm("keep", function (hit) { disarm(); fn(hit); }, hint); }, refresh: function () { refresh(); }});   // Q411: tissues on the way
     ui.mobRow = h("div", {class: "mc-row mc-mob"}, [
       h("button", {type: "button", class: "mc-sec", text: "סמן ידנית", onclick: manualEntry}),
       (ui.mobHalo = h("button", {type: "button", class: "mc-sec", text: "הילה", "aria-pressed": "true", onclick: toggleHalo})),
@@ -4342,7 +4450,7 @@ function injectionMode(tool, api) {
     ui.saved = h("div", {class: "mc-list"});
     ui.savedClear = h("button", {type: "button", class: "mc-sec", text: "נקה את כל הנקודות השמורות", onclick: clearSaved});
     buildPlan();   // Q367
-    c.main.appendChild(h("div", {class: "mc mc-right mi"}, [h("div", {class: "mc-handle"}), ui.plan, ui.step1, ui.step1Btn, ui.zoneTitle, ui.zone, ui.guide, ui.step2, ui.primary, ui.manual, ui.hint, ui.longBtn, ui.cands, ui.mobRow, ui.step3, ui.report, ui.scanBtn, ui.addPoint, ui.savedTitle, ui.saved, ui.savedClear]));
+    c.main.appendChild(h("div", {class: "mc mc-right mi"}, [h("div", {class: "mc-handle"}), ui.plan, ui.step1, ui.step1Btn, ui.zoneTitle, ui.zone, ui.guide, ui.step2, ui.keepW.el, ui.primary, ui.manual, ui.hint, ui.longBtn, ui.cands, ui.mobRow, ui.step3, ui.report, ui.scanBtn, ui.addPoint, ui.savedTitle, ui.saved, ui.savedClear]));
     /* left: the distance card */
     ui.rows = h("div", {class: "mc-list"});
     ui.near = h("input", {type: "number", min: "0", max: "100", step: "0.5", "aria-label": "סף קרוב (מ\"מ)"}); ui.far = h("input", {type: "number", min: "0", max: "200", step: "0.5", "aria-label": "סף רחוק (מ\"מ)"});
@@ -4405,6 +4513,7 @@ function injectionMode(tool, api) {
     ui.guide.innerHTML = ""; ui.guide.hidden = !gv;
     if (gv) ui.guide.appendChild(guideDom(tool, gv, "he", {btn: "mc-sec", phone: ctx.isPhone(), refresh: refresh}));
     ui.step2.classList.toggle("off", !hasT); ui.primary.disabled = !hasT; ui.manual.disabled = !hasT;
+    ui.keepW.el.hidden = !hasT; if (hasT) ui.keepW.refresh();   // Q411
     ui.step3.classList.toggle("off", !(hasT && hasE));
     var hint = "";
     if (!r) hint = "בחר שריר או גיד: הכל מלבד המטרה וכלי-הדם / העצבים הסמוכים יועם.";
@@ -4418,7 +4527,7 @@ function injectionMode(tool, api) {
     ui.longBtn.hidden = !lng; if (lng) ui.longBtn.textContent = "הארכת המחט ל-" + lng + ' מ"מ והצעה מחדש';
     ui.cands.innerHTML = "";
     tool.sugg.shown.forEach(function (cd, k) {
-      ui.cands.appendChild(h("div", {class: "mc-cand"}, [h("b", {text: (k + 1) + "."}), h("span", {text: fmt(cd.L) + " מ\"מ · מרווח " + fmt(cd.minD) + " מ\"מ"}),
+      ui.cands.appendChild(h("div", {class: "mc-cand"}, [h("b", {text: (k + 1) + "."}), h("span", {text: fmt(cd.L) + " מ\"מ · מרווח " + fmt(cd.minD) + " מ\"מ" + (cd.kNear ? " · מסומן: " + cd.kNear.name + " " + fmt(cd.kNear.d) + " מ\"מ" : "")}),   // Q411
         h("button", {type: "button", text: "השתמש", onclick: function () { tool.adoptSuggestion(cd); ui.manualHint = false; refresh(); }})]));
     });
     var rep = hasT && hasE ? tool.report() : null, blocked = tool.isBlocked();   // Q381: a path through bone is not a path -- not played, not saved
@@ -4447,7 +4556,7 @@ function injectionMode(tool, api) {
     else ui.dhint.textContent = hasE ? "מהמסלול (כניסה ← מטרה)" : "מנקודת המטרה";
     c.items.slice().sort(function (a, b) { return a.d - b.d; }).slice(0, 8).forEach(function (it) {
       var cl = tool.sizeLabel(it.i, "he");   // Q367: the size class (the Safety panel's) next to the name
-      ui.rows.appendChild(h("div", {class: "mc-drow band-" + tool.band(it.d)}, [h("div", {class: "bar"}), h("div", {class: "nm"}, [it.name, cl ? h("span", {class: "q367-cl", text: cl}) : null]), h("div", {class: "mm", text: fmt(it.d)}), h("div", {class: "un", text: "מ\"מ"})]));
+      ui.rows.appendChild(h("div", {class: "mc-drow band-" + tool.band(it.d)}, [h("div", {class: "bar"}), h("div", {class: "nm"}, [it.name, cl ? h("span", {class: "q367-cl", text: cl}) : null, it.keep ? h("span", {class: "q367-cl", text: "מסומן · " + tool.keepKind(it.i, "he")}) : null]), h("div", {class: "mm", text: fmt(it.d)}), h("div", {class: "un", text: "מ\"מ"})]));
     });
     if (tool.poseAway && tool.poseAway()) ui.dhint.textContent += " · נמדד על המודל בתנוחה הנוכחית";
     /* Q381: what the path passes through without being blocked -- ligaments, membranes, capsules, fibrocartilage (listed; no rule) */
@@ -4506,6 +4615,224 @@ function injectionMode(tool, api) {
   }
   return {title: "תכנון הזרקה", short: "הזרקה", build: build, enter: enter, exit: exit, reset: reset};
 }
+
+/* ---------- Q411: "tissues on the way" (one widget, used by the planning mode's step card and by the scan mode's injection
+   section) and the scan mode's injection section itself. Owner, 2026-12-03: "in the scan mode I did not find the option to choose
+   the injection point of a neuromuscular injection" + "an automatic option: mark additional tissues that may be on the way, and the
+   system offers an injection path". Nothing here measures anything of its own: the tip comes from planPick() / the muscle's own
+   motor points (clinical_motor_points.json, with their badge), the clearances from corridorFor(), the candidates from suggest(),
+   the tissues crossed from crossings(); the scan shows the adopted path through the existing injection clip (Q325). ---------- */
+var Q411_CSS = ".q411-w{display:flex;flex-direction:column;gap:6px;min-width:0}" +
+  ".q411-h{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;color:#20242B}.q411-h .q411-n{font-weight:400;color:#4A5361;font-size:12px}" +
+  ".q411-h button{margin-inline-start:auto}" +
+  ".q411-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}" +
+  ".q411-chips button{height:auto!important;min-height:34px;padding:3px 10px!important;border-radius:999px;font-size:12.5px!important;line-height:1.25;text-align:start;white-space:normal;max-width:100%;overflow-wrap:anywhere}" +
+  ".q411-chips button[aria-pressed=true]{background:#8E6AD8!important;border-color:#8E6AD8!important;color:#fff!important}" +
+  ".q411-chips .q411-mp[aria-pressed=true]{background:#2B6CB0!important;border-color:#2B6CB0!important}" +
+  ".q411-tag{font-size:11px;opacity:.85;font-weight:400}" +
+  ".q411-hint{margin:0;font-size:12px;color:#4A5361;line-height:1.35}.q411-warn{margin:0;font-size:12.5px;color:#5A3E00;background:#FFF1CC;border-radius:8px;padding:4px 8px}" +
+  ".q411-q{width:100%;box-sizing:border-box;height:38px;border:1px solid #CBD5E0;border-radius:10px;padding:0 10px;font:inherit;font-size:13.5px}" +
+  ".q411-res{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow-y:auto}.q411-res:empty{display:none}" +
+  ".q411-res button{text-align:start;height:auto!important;min-height:34px;white-space:normal}" +
+  ".q411-cand{border:1px solid #E4E1D8;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#20242B}" +
+  ".q411-cand[data-on=true]{border-color:#2B6CB0;box-shadow:0 0 0 1px #2B6CB0 inset}" +
+  ".q411-cand .q411-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.q411-cand .q411-row button{margin-inline-start:auto;width:auto!important;flex:0 0 auto!important;height:34px!important;min-height:34px;padding:0 12px!important}" +
+  ".q411-via{color:#4A5361;font-size:12px;overflow-wrap:anywhere}" +
+  ".q411-sec{font-weight:700;font-size:13px;color:#20242B;margin-top:4px}" +
+  "body.mode-us #needle-panel,body.mode-us .ncl-tip{display:none!important}";
+function q411Css() { if (!document.getElementById("q411-css")) { var st = document.createElement("style"); st.id = "q411-css"; st.textContent = Q411_CSS; document.head.appendChild(st); } }
+function q411Bdi(h, s) { return h("bdi", {dir: "ltr", text: s}); }
+/* o: {btn: class of a secondary button, arm(fn, hint): arm one tap in the model, refresh(): the host's refresh} -> {el, refresh} */
+function keepWidget(tool, h, o) {
+  q411Css();
+  var w = {}, nearKey = null, nearList = [];
+  w.n = h("span", {class: "q411-n", text: ""});
+  w.clear = h("button", {type: "button", class: o.btn, text: "נקה", title: "ביטול כל הסימונים", "data-q411": "keep-clear", onclick: function () { tool.keepClear(); o.refresh(); }});
+  w.kept = h("div", {class: "q411-chips", "data-q411": "kept"});
+  w.q = h("input", {type: "search", class: "q411-q", placeholder: "חפש רקמה לסימון (גיד, רצועה, עצב…)", "aria-label": "חפש רקמה לסימון בדרך", "data-q411": "keep-q", oninput: function () { renderRes(); }});
+  w.res = h("div", {class: "q411-res"});
+  w.tap = h("button", {type: "button", class: o.btn, text: "הקש על רקמה במודל", "data-q411": "keep-tap", onclick: function () {
+    o.arm(function (hit) { if (hit && hit.i != null && hit.i >= 0) tool.keepMark(hit.i, true); o.refresh(); }, "הקישו על הרקמה במודל: היא תסומן כרקמה שהמסלול צריך להתרחק ממנה.");
+  }});
+  w.nearT = h("p", {class: "q411-hint", text: ""});
+  w.near = h("div", {class: "q411-chips", "data-q411": "near"});
+  w.el = h("div", {class: "q411-w", "data-q411": "keep"}, [
+    h("div", {class: "q411-h"}, [h("span", {text: "רקמות בדרך"}), w.n, w.clear]),
+    h("p", {class: "q411-hint", text: "סמנו רקמות שהמסלול צריך לעקוף. כלי-דם ועצבים נמדדים תמיד; רקמה מסומנת נמדדת גם היא, ומסלול שחוצה או נוגע בה נפסל."}),
+    w.kept, w.nearT, w.near, w.q, w.res, w.tap]);
+  function chip(i, extra, pressed, fn, key) {
+    var r = tool.recs[i];
+    return h("button", {type: "button", class: o.btn, "aria-pressed": String(!!pressed), "data-q411-keep": r.id, "data-q411-k": key, title: pressed ? "בטל סימון" : "סמן כרקמה בדרך", onclick: fn},
+      [q411Bdi(h, r.name), h("span", {class: "q411-tag", text: " · " + tool.keepKind(i, "he") + (extra || "") + (pressed ? " ✕" : "")})]);
+  }
+  function renderRes() {
+    var q = w.q.value.trim().toLowerCase(); w.res.innerHTML = ""; if (q.length < 2) return;
+    var ti = tool.target ? tool.target.i : null;
+    tool.recs.filter(function (r) { return r.i !== ti && r.cat !== "skin" && !KEEP_SKIP_RE.test(r.id) && (r.name + " " + r.id).toLowerCase().indexOf(q) >= 0; }).slice(0, 12).forEach(function (r) {
+      w.res.appendChild(h("button", {type: "button", class: o.btn, "data-q411-res": r.id, onclick: function () { tool.keepMark(r.i, true); w.q.value = ""; w.res.innerHTML = ""; o.refresh(); }},
+        [q411Bdi(h, r.name), h("span", {class: "q411-tag", text: " · " + tool.keepKind(r.i, "he") + (tool.isKept(r.i) ? " · מסומן" : "")})]));
+    });
+    if (!w.res.firstChild) w.res.appendChild(h("p", {class: "q411-hint", text: "אין התאמה."}));
+  }
+  return {el: w.el, refresh: function () {
+    var L = tool.keepInit().list;
+    w.n.textContent = L.length ? "(" + L.length + " מסומנות)" : ""; w.clear.hidden = !L.length;
+    w.kept.innerHTML = ""; w.kept.hidden = !L.length;
+    L.forEach(function (i) { w.kept.appendChild(chip(i, "", true, function () { tool.keepMark(i, false); o.refresh(); }, "kept")); });
+    var T = tool.target, key = T ? T.p.map(function (x) { return x.toFixed(2); }).join(",") + "|" + T.i + "|" + tool.poseKey() : null;
+    if (key !== nearKey) { nearKey = key; nearList = T ? tool.keepNear() : []; }
+    w.near.innerHTML = "";
+    var nl = nearList.filter(function (x) { return !tool.isKept(x.i); });
+    w.nearT.hidden = w.near.hidden = !T;
+    w.nearT.textContent = !T ? "" : nl.length ? "ליד המטרה (מרחק פני השטח מהקצה, נמדד):" : "אין רקמה נוספת בטווח " + KEEP_NEAR_MM + " מ\"מ מהקצה.";
+    nl.forEach(function (x) { w.near.appendChild(chip(x.i, " · " + x.d.toFixed(1) + " מ\"מ", false, function () { tool.keepMark(x.i, true); o.refresh(); }, "near")); });
+  }};
+}
+/* the scan mode's injection section (Hebrew, as the scan menu around it). host: {selectedId(), btn, primary} -> {el, refresh, enter, exit} */
+function scanInjection(tool, api, h, host) {
+  q411Css();
+  var sec = tool.q411sec = {list: [], key: null, armed: "", wasActive: null, picked: false, hook: false, busy: false, msg: ""}, ui = {};
+  function U() { return global.NMSKUltrasound || null; }
+  function arm(fn, hint) {
+    if (!tool.active) tool.toggle(true);
+    tool.armFn = function (hit) { disarm(); fn(hit); }; tool.armSkip = null; tool.armSkin = false; sec.armed = hint; refresh();
+  }
+  function disarm() { if (sec.armed) { tool.armFn = null; tool.armSkip = null; tool.armSkin = false; sec.armed = ""; } }
+  function pick(i) {
+    disarm(); sec.list = []; sec.msg = ""; sec.picked = true;
+    tool.planPick(i);                       // the needle tool's own preset: its motor points (NMJ), its neighbours marked, the rest faded
+    ui.q.value = ""; ui.res.innerHTML = "";
+    refresh();
+  }
+  function useMp(p) { disarm(); sec.list = []; sec.msg = ""; tool.useMotorPoint(p); if (tool.target) { tool.target.kind = "mp"; tool.pl.kind = "mp"; } refresh(); }
+  function ensureTarget() {                 // the primary action on a muscle without a chosen point: its first documented point, else its inside centre (said in the button)
+    if (tool.target) return true;
+    var z = tool.plan.zone, i = tool.plan.i;
+    if (z && z.mps.length) { useMp(z.mps[0]); return !!tool.target; }
+    if (i != null) { tool.plCentre(i); return !!tool.target; }
+    return false;
+  }
+  function run(reuse) {                     // suggest() with the marked set; the section keeps its own copy of the list (adopting clears the tool's)
+    sec.msg = ""; if (!(reuse && (tool.sugg.cands.length || tool.sugg.msg))) tool.suggest();   // reuse: keepChanged() has just run it again
+    var s = tool.sugg, shown = s.shown || [];
+    sec.below = !shown.length && s.cands.length > 0;
+    sec.list = (shown.length ? shown : s.cands.slice(0, 3)).map(function (c) {
+      return {c: c, via: tool.pathTissues(c.E, tool.target.p)};
+    });
+    sec.key = tool.poseKey(); sec.tmsg = s.msg; sec.longer = s.longer; sec.on = -1; sec.kxn = s.kx ? s.kx.n : 0;
+    return sec.list;
+  }
+  function adopt(k) {
+    var it = sec.list[k]; if (!it) return;
+    tool.adoptSuggestion(it.c); sec.on = k;
+    var u = U(); if (u && u.needleClip) u.needleClip.show({}).then(function () { refresh(); }); refresh();
+  }
+  function best() { disarm(); if (!ensureTarget()) { sec.msg = "בחרו שריר או נקודת מטרה תחילה."; refresh(); return; } run(); if (sec.list.length) adopt(0); else refresh(); }
+  function suggestOnly() { disarm(); if (!tool.target) { sec.msg = "בחרו נקודת מטרה תחילה."; refresh(); return; } run(); refresh(); }
+  function mpLabel(p, k, n) { var l = mpBundleLabel(p); return (l ? l : "נקודה " + (k + 1) + "/" + n) + " · " + (p.kind === "innervation_zone" ? "אזור עצבוב" : "נקודה מוטורית"); }
+  ui.q = h("input", {type: "search", class: "q411-q", placeholder: "חפש שריר להזרקה…", "aria-label": "חפש שריר להזרקה", "data-q411": "target-q", oninput: function () { renderRes(); }});
+  ui.res = h("div", {class: "q411-res", "data-q411": "target-res"});
+  ui.useSel = h("button", {type: "button", class: host.btn, "data-q411": "use-sel", onclick: function () { var r = selRec(); if (r) pick(r.i); }});
+  ui.free = h("button", {type: "button", class: host.btn, text: "נקודה חופשית: הקש במודל", "data-q411": "free", onclick: function () {
+    arm(function (hit) { if (hit) { sec.list = []; tool.plTipSet({p: hit.p, i: hit.i}, "free"); } refresh(); }, "הקישו על נקודה במודל (או על פני החתך): שם יהיה קצה המחט.");
+  }});
+  ui.tgt = h("p", {class: "q411-hint", "data-q411": "target", text: ""});
+  ui.mps = h("div", {class: "q411-chips", "data-q411": "mps"});
+  ui.badge = h("p", {class: "q411-hint", "data-q411": "badge", text: ""});
+  ui.keep = keepWidget(tool, h, {btn: host.btn, arm: arm, refresh: function () { if (sec.list.length && tool.target) run(true); refresh(); }});   // a list on show is measured again with the new set
+  ui.best = h("button", {type: "button", class: host.primary, "data-q411": "best", onclick: best});
+  ui.sugg = h("button", {type: "button", class: host.btn, text: "הצע מסלולים (ללא הצבה)", "data-q411": "suggest", onclick: suggestOnly});
+  ui.longer = h("button", {type: "button", class: host.btn, hidden: true, "data-q411": "longer", onclick: function () {
+    var L = sec.longer; if (!(L > 0)) return; tool.len = clamp(Math.ceil((L + 2) / 5) * 5, 5, 200);
+    ["ncl-len", "ncl-lenn"].forEach(function (id) { var e2 = tool.$(id); if (e2) e2.value = tool.len; }); suggestOnly();
+  }});
+  ui.msg = h("p", {class: "q411-warn", hidden: true, "data-q411": "msg"});
+  ui.arm = h("p", {class: "q411-warn", hidden: true, "data-q411": "armed"});
+  ui.cands = h("div", {class: "q411-w", "data-q411": "cands"});
+  ui.el = h("div", {class: "q411-w", "data-q411": "scan-inj"}, [
+    h("div", {class: "q411-sec", text: "1 · מטרה"}), ui.q, ui.res, ui.useSel, ui.tgt, ui.mps, ui.badge, ui.free, ui.arm,
+    h("div", {class: "q411-sec", text: "2 · רקמות בדרך"}), ui.keep.el,
+    h("div", {class: "q411-sec", text: "3 · מסלול"}), ui.best, ui.sugg, ui.longer, ui.msg, ui.cands,
+    h("p", {class: "q411-hint", text: "כלי תכנון ולימוד, לא הנחיה קלינית: מרחקים שנמדדו על משי המודל (בתנוחה הנוכחית). שום נקודה אינה מוצבת בלי הקשה שלכם."})]);
+  function selRec() { var sid = host.selectedId ? host.selectedId() : null; return sid ? tool.recs.filter(function (r) { return r.id === sid && PLAN_CATS[r.cat]; })[0] || null : null; }
+  function renderRes() {
+    var q = ui.q.value.trim().toLowerCase(); ui.res.innerHTML = ""; if (q.length < 2) return;
+    var hits = tool.recs.filter(function (r) { return PLAN_CATS[r.cat] && (r.name + " " + r.id).toLowerCase().indexOf(q) >= 0; }).slice(0, 14);
+    hits.forEach(function (r) {
+      var n = tool.planMotorPoints(r).length;
+      ui.res.appendChild(h("button", {type: "button", class: host.btn, "data-q411-target": r.id, onclick: function () { pick(r.i); }},
+        [q411Bdi(h, r.name + (sideWord(r.side) ? " (" + sideWord(r.side) + ")" : "")), h("span", {class: "q411-tag", text: n ? " · " + n + " נק' מוטוריות" : " · אין נק' מוטורית"})]));
+    });
+    if (!hits.length) ui.res.appendChild(h("p", {class: "q411-hint", text: "אין שריר או גיד מתאים."}));
+  }
+  function fmt(d) { return (Math.round(d * 10) / 10).toFixed(1); }
+  function refresh() {
+    var T = tool.target, pi = tool.plan.i, pr = pi != null ? tool.recs[pi] : null, z = pr ? tool.plan.zone : null;
+    var sr = selRec(); ui.useSel.hidden = !sr || (pr && sr.i === pr.i);
+    if (sr) { ui.useSel.innerHTML = ""; ui.useSel.appendChild(document.createTextNode("השתמש במבנה הנבחר: ")); ui.useSel.appendChild(q411Bdi(h, sr.name)); }
+    ui.tgt.innerHTML = "";
+    if (pr) { ui.tgt.appendChild(document.createTextNode("שריר: ")); ui.tgt.appendChild(q411Bdi(h, pr.name + (sideWord(pr.side) ? " (" + sideWord(pr.side) + ")" : ""))); }
+    if (T) {
+      ui.tgt.appendChild(document.createTextNode((pr ? " · " : "") + "קצה: " + (T.mp ? "נקודה מוטורית" : T.kind === "centre" ? "מרכז השריר" : T.kind === "free" ? "נקודה חופשית" : "נקודה")));
+      if (T.i != null && (!pr || T.i !== pr.i)) { ui.tgt.appendChild(document.createTextNode(" ב-")); ui.tgt.appendChild(q411Bdi(h, tool.name(T.i))); }
+    }
+    if (!pr && !T) ui.tgt.textContent = "בחרו שריר (חיפוש או המבנה הנבחר), או נקודה חופשית במודל.";
+    ui.mps.innerHTML = ""; ui.badge.textContent = "";
+    if (z) {
+      if (z.mps.length) z.mps.forEach(function (p, k) {
+        var on = !!(T && T.mp === p);
+        ui.mps.appendChild(h("button", {type: "button", class: host.btn + " q411-mp", "aria-pressed": String(on), "data-q411-mp": String(k), title: p.badge || "", onclick: function () { useMp(p); }},
+          [h("span", {text: mpLabel(p, k, z.mps.length)}), h("span", {class: "q411-tag", text: /^rule-based/i.test(p.badge || "") ? " · מבוסס-כלל" : ""})]));
+      }); else ui.mps.appendChild(h("p", {class: "q411-hint", text: "אין נתוני נקודה מוטורית לשריר זה: המסלול יכוון למרכז השריר, או הקישו על נקודה חופשית."}));
+      var sp = T && T.mp ? T.mp : null;
+      if (sp) ui.badge.textContent = (sp.badge || "") + (sp.nerve ? " · עצב: " + sp.nerve : "") + ((sp.source || {}).citation ? " · " + sp.source.citation : "");
+    }
+    ui.arm.hidden = !sec.armed; ui.arm.textContent = sec.armed;
+    ui.keep.refresh();
+    var bl = T ? "" : z && z.mps.length ? " (" + mpLabel(z.mps[0], 0, z.mps.length) + ")" : pr ? " (מרכז השריר)" : "";
+    ui.best.textContent = "המסלול הטוב ביותר ← הצג בסריקה" + bl;
+    ui.best.disabled = !T && !pr; ui.sugg.disabled = !T;
+    var kx = tool.sugg.kx && sec.list.length ? sec.kxn : 0;
+    var m = sec.msg || (sec.list.length && sec.below ? "אף מועמד לא עובר את סף התצוגה הרחוק (" + tool.corr.far + " מ\"מ): מוצגים " + sec.list.length + " הטובים ביותר שנמדדו, בצבע לפי המרחק." +
+      (kx ? " " + kx + " מועמדים שחצו או נגעו ברקמה מסומנת הוסרו." : "") : (sec.tmsg ? heMsg(sec.tmsg) : ""));   // the planning card's "none shown" does not apply here: the list is shown
+    ui.msg.hidden = !m; ui.msg.textContent = m;
+    var lng = !sec.list.length && sec.longer > tool.len ? clamp(Math.ceil((sec.longer + 2) / 5) * 5, 5, 200) : 0;
+    ui.longer.hidden = !lng; if (lng) ui.longer.textContent = "הארכת המחט ל-" + lng + ' מ"מ והצעה מחדש';
+    ui.cands.innerHTML = "";
+    if (sec.list.length && sec.key !== tool.poseKey()) ui.cands.appendChild(h("p", {class: "q411-warn", text: "נמדד לפני שינוי התנוחה: הציעו שוב למדידה על התנוחה הנוכחית."}));
+    sec.list.forEach(function (it, k) {
+      var c = it.c, nn = c.nearest, kn = c.kNear, band = isFinite(c.minD) ? tool.band(c.minD) : "f";
+      var via = it.via.map(function (x) { return x.name + (x.keep ? " [מסומן]" : ""); });
+      ui.cands.appendChild(h("div", {class: "q411-cand mc-drow band-" + band, "data-on": String(sec.on === k), "data-q411-cand": String(k)}, [
+        h("div", {class: "q411-row"}, [h("b", {text: (k + 1) + "."}), h("span", {text: "עומק " + fmt(c.L) + " מ\"מ · מרווח " + (isFinite(c.minD) ? fmt(c.minD) + " מ\"מ" : "> " + tool.corr.R + " מ\"מ")}),
+          h("button", {type: "button", class: host.btn, text: sec.on === k ? "מוצג" : "הצג בסריקה", onclick: function () { adopt(k); }})]),
+        h("div", {class: "q411-via"}, [document.createTextNode("כניסה: "), q411Bdi(h, c.entryI != null ? tool.name(c.entryI) : "עור")].concat(
+          nn ? [document.createTextNode(" · הקרוב: "), q411Bdi(h, nn.name), document.createTextNode(" " + fmt(nn.d) + " מ\"מ")] : [document.createTextNode(" · אין מבנה נמדד ברדיוס " + tool.corr.R + " מ\"מ")]).concat(
+          kn && kn !== nn ? [document.createTextNode(" · מסומן: "), q411Bdi(h, kn.name), document.createTextNode(" " + fmt(kn.d) + " מ\"מ")] : [])),
+        h("div", {class: "q411-via"}, [document.createTextNode("דרך: "), q411Bdi(h, via.length ? via.join(" › ") : "—")])]));
+    });
+  }
+  return {el: ui.el, refresh: refresh,
+    enter: function () { sec.wasActive = tool.active; if (!sec.hook) { tool.hooks.push(refresh); sec.hook = true; } refresh(); },
+    exit: function () {
+      disarm(); var k = tool.hooks.indexOf(refresh); if (k >= 0) tool.hooks.splice(k, 1); sec.hook = false;
+      if (sec.picked) { tool.planRelease(); sec.picked = false; }
+      if (!sec.wasActive && tool.active) tool.toggle(false);
+      sec.list = []; sec.msg = "";
+    },
+    state: function () { return sec; }};
+}
+TP.scanSection = function (h, host) { return scanInjection(this, this.api, h, host); };   // Q411: built by the scan mode's menu (clinical/ultrasound_tool.js)
+TP.q411 = function () {   // test / harness view
+  var self = this, T = this.target;
+  return {keep: this.keepInit().list.map(function (i) { return self.recs[i].id; }), target: T ? {p: T.p.slice(), i: T.i, id: T.i != null ? this.recs[T.i].id : null, mp: T.mp ? T.mp.id : null, kind: T.kind || null} : null,
+    entry: this.entry ? this.entry.p.slice() : null, plan: this.plan.i != null ? this.recs[this.plan.i].id : null, mps: this.plan.zone ? this.plan.zone.mps.map(function (p) { return {id: p.id, pos: p.pos.slice(), badge: p.badge || null}; }) : [],
+    sugg: {msg: this.sugg.msg, kx: this.sugg.kx ? {n: this.sugg.kx.n, by: this.sugg.kx.by} : null, kAxis: this.sugg.kAxis || null, n: this.sugg.cands.length,
+           cands: this.sugg.cands.map(function (c) { return {E: c.E.slice(), L: c.L, minD: c.minD, nearest: c.nearest ? c.nearest.id : null, kNear: c.kNear ? {id: c.kNear.id, d: c.kNear.d} : null}; })},
+    listed: this.q411sec ? this.q411sec.list.map(function (it) { var c = it.c; return {E: c.E.slice(), L: c.L, minD: c.minD, nearest: c.nearest ? c.nearest.id : null, kNear: c.kNear ? {id: c.kNear.id, d: c.kNear.d} : null,
+                                                                                    via: it.via.map(function (x) { return x.id; })}; }) : [],
+    armed: !!this.armFn, active: this.active};
+};
 
 /* ---------- facade for the host page and for test harnesses ---------- */
 TP.corridor = function () {   // Q268 test / harness hook: the live readout as data
