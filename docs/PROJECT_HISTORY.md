@@ -14760,3 +14760,5 @@ the Q378 agent's `q378/v/`, the Q377 agent's `q377/v/`.
   text size global + per box, `viewer/resize`) in the same publish.
 
 - **Q395 published (Base·M v112, Base·F v109):** CT/MRI simulator panes looked blank in X-ray/CT/MRI 3-D render styles — shared CSS rule `:root.q301-film canvas` painted the panes' transparent overlay canvas dark (bug since Q301, not a regression). Fixed to `#stage>canvas`; verifier `scripts/anatomy/q395/verify_ct_mri_panes_q395.py` (`Q395_CTMRI_OK`, pixel-level). Ultrasound panes untested (same rule). Known flake: q393 needle-point check.
+
+- **Q379 DONE (live Base·F v108):** axilla join + chest walls applied; remaining chest items (sternal crease, lower-edge band, inner axilla sheet, deltoid corner pair, right axillary fold) need a re-fit: `docs/Q379_chest_borders.md`.
