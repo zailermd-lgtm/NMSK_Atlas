@@ -329,6 +329,11 @@ def run_size(pl, d: Path, w: int, h: int, tag: str):
     T = f"[{tag} {w}]"
     try:
         wait_ready(pg)
+        # Q409: the card now opens short (Select + More...; Hide / Fade / Show only off). The checks below were written for the long card, so
+        # they run with the long-card preferences stored; the short default itself is checked first.
+        check(f"{T} Q409 default is the short card (lean, no Hide / Fade / Show only on it)", pg.evaluate("() => { const p = NMSKQuick.prefs(); return p.lean !== false && !p.show.hide && !p.show.fade && !p.show.only; }"))
+        pg.evaluate("() => localStorage.setItem('nmsk.q321.prefs', JSON.stringify({lean: false, show: {hide: true, fade: true, only: true, zoom: true, more: true}}))")
+        pg.reload(); wait_ready(pg)
         check(f"{T} card module, engine adaptor and the box mover present", pg.evaluate("() => !!(window.NMSKQuick && window.NMSKQuickCard && window.NMSKMove && NMSKMove.menu)"))
         check(f"{T} defaults: {pg.evaluate('() => NMSKQuick.prefs()')}", pg.evaluate("() => { const p = NMSKQuick.prefs(); return p.pos === 'tl' && p.lead === 'auto' && p.chips === 'card'; }"))
         # ---- 1. a click opens the card, docked top-left, clear of the chrome, the same place on the next click
