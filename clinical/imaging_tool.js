@@ -1095,15 +1095,15 @@
       "body.nmsk-img #img-root{display:flex}",
       /* Q405: the split screen opens at 40 % of the width so the figure keeps >= 60 % (Q393 rule); the divider still drags */
       "body.nmsk-img.img-side #img-root{top:0;right:0;bottom:0;width:var(--img-w,40vw);border-left:1px solid var(--line)}",
-      "body.nmsk-img.img-stack #img-root{left:0;right:0;bottom:0;height:var(--img-h,62vh);border-top:1px solid var(--line)}",
+      "body.nmsk-img.img-stack #img-root{left:0;right:0;bottom:0;height:var(--img-h,40vh);border-top:1px solid var(--line)}",
       "body.nmsk-img.img-tab #img-root{inset:0}",
       "body.nmsk-img.img-tab.img-t3d #img-root{display:none}",
       "body.nmsk-img.img-side #app{width:calc(100vw - var(--img-w,40vw))!important;grid-template-columns:minmax(0,1fr)!important;overflow:hidden}",
       "body.nmsk-img.img-side #app aside,body.nmsk-img.img-side #app #inspector,body.nmsk-img.img-stack #app:not(.phone) aside,body.nmsk-img.img-stack #app:not(.phone) #inspector{display:none!important}",
       "body.nmsk-img.img-stack #app:not(.phone){grid-template-columns:minmax(0,1fr)!important}",
-      "body.nmsk-img.img-stack #app{height:calc(100vh - var(--img-h,62vh))!important;min-height:0}",
+      "body.nmsk-img.img-stack #app{height:calc(100vh - var(--img-h,40vh))!important;min-height:0}",
       "body.nmsk-img.img-side.img-z #view{width:calc(100vw - var(--img-w,40vw))!important;right:auto!important}",
-      "body.nmsk-img.img-stack.img-z #view{height:calc(100vh - var(--img-h,62vh))!important;bottom:auto!important}",
+      "body.nmsk-img.img-stack.img-z #view{height:calc(100vh - var(--img-h,40vh))!important;bottom:auto!important}",
       "body.nmsk-img.img-side.img-z #topright{right:calc(var(--img-w,40vw) + .9rem)!important}",
       "body.nmsk-img.img-side.img-z #cut-panel{right:calc(var(--img-w,40vw) + 12px)!important}",
       "@media (max-width:1300px){body.nmsk-img.img-side.img-z #topright{top:calc(2.7rem + var(--safe-t,0px))!important}}",
@@ -1173,7 +1173,8 @@
     function chooseLayout() {
       var w = window.innerWidth, h = window.innerHeight;
       if (S.lay !== "auto") return S.lay;
-      if (Math.min(w, h) < 520) return "tab";
+      /* Q410: never full screen by default -- a phone gets the pane beside (sideways) or under (upright) the figure, which keeps its
+         window; full screen ("tab") stays one tap away on the layout button, and the same button brings the figure back */
       return w >= h ? "side" : "stack";
     }
     function applyLayout() {
@@ -1196,7 +1197,7 @@
       root = el("div", {id: "img-root", role: "region", "aria-label": "Imaging: simulated CT and MRI"});
       var head = el("div", {class: "img-head"}, [
         el("b", {text: "Imaging"}), el("span", {class: "img-badge", text: "Simulated from meshes – not a scan"}), el("span", {class: "img-sp"}),
-        (ui.layBtn = el("button", {type: "button", title: "Layout: auto / side by side / stacked / tabs", onclick: cycleLayout, text: "◫"})),
+        (ui.layBtn = el("button", {type: "button", title: "Layout: auto / side by side / stacked / full screen (tabs; tap again to come back)", onclick: cycleLayout, text: "◫"})),
         (ui.ctlBtn = el("button", {type: "button", id: "img-ctlbtn", title: "Show / hide the controls (more room for the image)", "aria-pressed": "true", onclick: function () { var off = root.classList.toggle("ctl-off"); ui.ctlBtn.setAttribute("aria-pressed", String(!off)); setTimeout(function () { Object.keys(views).forEach(function (k) { if (views[k].labels.length) annotate(views[k]); }); }, 50); }, text: "Controls"})),
         el("button", {type: "button", title: "Assumptions, sources and limits of the simulation", onclick: function () { ui.info.classList.toggle("show"); }, text: "Info"}),
         el("button", {type: "button", title: "Save the active view as PNG (with the badge)", onclick: savePng, text: "PNG"}),
@@ -1251,8 +1252,8 @@
       div.addEventListener("pointerdown", function (e) {
         div.setPointerCapture(e.pointerId); div.classList.add("drag");
         var mv = function (ev) {
-          if (document.body.classList.contains("img-side")) document.documentElement.style.setProperty("--img-w", Math.max(300, Math.min(window.innerWidth - 280, window.innerWidth - ev.clientX)) + "px");
-          else document.documentElement.style.setProperty("--img-h", Math.max(220, Math.min(window.innerHeight - 200, window.innerHeight - ev.clientY)) + "px");
+          if (document.body.classList.contains("img-side")) document.documentElement.style.setProperty("--img-w", Math.max(Math.min(300, window.innerWidth * 0.4), Math.min(window.innerWidth * 0.4, window.innerWidth - ev.clientX)) + "px");
+          else document.documentElement.style.setProperty("--img-h", Math.max(Math.min(220, window.innerHeight * 0.4), Math.min(window.innerHeight * 0.4, window.innerHeight - ev.clientY)) + "px");
           clearTimeout(timers.rs); timers.rs = setTimeout(function () { fireResize(); Object.keys(views).forEach(function (k) { if (views[k].labels.length) annotate(views[k]); }); }, 60);
         };
         var up = function () { div.classList.remove("drag"); div.removeEventListener("pointermove", mv); div.removeEventListener("pointerup", up); };
@@ -1669,7 +1670,7 @@
     function openContinue() {
       if (!T) { renderInfo(); setStatus(tableErr ? "tissue table missing: " + tableErr : "loading"); return; }
       build2(); renderInfo();
-      if (!S.layoutTouched) { var small = Math.min(window.innerWidth, window.innerHeight) < 520 || window.innerHeight < 700; S.layout = small ? "single" : "mpr"; S.res = small ? 320 : 320; S.layoutTouched = true; root.classList.toggle("ctl-off", window.innerHeight < 500 && chooseLayout() === "tab"); ui.ctlBtn.setAttribute("aria-pressed", String(!root.classList.contains("ctl-off"))); }
+      if (!S.layoutTouched) { var small = Math.min(window.innerWidth, window.innerHeight) < 520 || window.innerHeight < 700; S.layout = small ? "single" : "mpr"; S.res = small ? 320 : 320; S.layoutTouched = true; root.classList.toggle("ctl-off", Math.min(window.innerWidth, window.innerHeight) < 520); ui.ctlBtn.setAttribute("aria-pressed", String(!root.classList.contains("ctl-off"))); }
       applyLayout(); syncAll();
       setStatus("Preparing geometry ...");
       buildGeometry(function (m) { setStatus(m); }).then(function () {

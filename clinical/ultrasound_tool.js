@@ -2509,15 +2509,15 @@
       "body.nmsk-us #us-root{display:flex}",
       /* Q405: the split screen opens at 40 % of the width so the figure keeps >= 60 % (Q393 rule); the divider still drags */
       "body.nmsk-us.us-side #us-root{top:0;right:0;bottom:0;width:var(--us-w,40vw);border-left:1px solid var(--line)}",
-      "body.nmsk-us.us-stack #us-root{left:0;right:0;bottom:0;height:var(--us-h,62vh);border-top:1px solid var(--line)}",
+      "body.nmsk-us.us-stack #us-root{left:0;right:0;bottom:0;height:var(--us-h,40vh);border-top:1px solid var(--line)}",
       "body.nmsk-us.us-tab #us-root{inset:0}",
       "body.nmsk-us.us-tab.us-t3d #us-root{display:none}",
       "body.nmsk-us.us-side #app{width:calc(100vw - var(--us-w,40vw))!important;grid-template-columns:minmax(0,1fr)!important;overflow:hidden}",
       "body.nmsk-us.us-side #app aside,body.nmsk-us.us-side #app #inspector,body.nmsk-us.us-stack #app:not(.phone) aside,body.nmsk-us.us-stack #app:not(.phone) #inspector{display:none!important}",
       "body.nmsk-us.us-stack #app:not(.phone){grid-template-columns:minmax(0,1fr)!important}",
-      "body.nmsk-us.us-stack #app{height:calc(100vh - var(--us-h,62vh))!important;min-height:0}",
+      "body.nmsk-us.us-stack #app{height:calc(100vh - var(--us-h,40vh))!important;min-height:0}",
       "body.nmsk-us.us-side.us-z #view{width:calc(100vw - var(--us-w,40vw))!important;right:auto!important}",
-      "body.nmsk-us.us-stack.us-z #view{height:calc(100vh - var(--us-h,62vh))!important;bottom:auto!important}",
+      "body.nmsk-us.us-stack.us-z #view{height:calc(100vh - var(--us-h,40vh))!important;bottom:auto!important}",
       "body.nmsk-us.us-side.us-z #topright{right:calc(var(--us-w,40vw) + .9rem)!important}",
       "body.nmsk-us.us-side.us-z #cut-panel{right:calc(var(--us-w,40vw) + 12px)!important}",
       "@media (max-width:1300px){body.nmsk-us.us-side.us-z #topright{top:calc(2.7rem + var(--safe-t,0px))!important}}",
@@ -2662,7 +2662,8 @@
     function chooseLayout() {
       var w = window.innerWidth, h = window.innerHeight;
       if (S.lay !== "auto") return S.lay;
-      if (Math.min(w, h) < 520) return "tab";
+      /* Q410: never full screen by default -- a phone gets the pane beside (sideways) or under (upright) the figure, which keeps its
+         window; full screen ("tab") stays one tap away on the layout button, and the same button brings the figure back */
       return w >= h ? "side" : "stack";
     }
     function fireResize() { firing = true; try { window.dispatchEvent(new Event("resize")); } catch (e) {} firing = false; }
@@ -2685,7 +2686,7 @@
       root = el("div", {id: "us-root", role: "region", "aria-label": "Ultrasound: simulated B-mode", "data-nmsk-move": "the scan panel"});   /* Q344: opts in to the shared drag grip + menu (viewer/q305) */
       var head = el("div", {class: "us-head"}, [
         el("b", {text: "Ultrasound"}), el("span", {class: "us-badge", text: BADGE}), el("span", {class: "us-sp"}),
-        (ui.layBtn = el("button", {type: "button", title: "Layout: auto / side by side / stacked / tabs", onclick: cycleLayout, text: "◫"})),
+        (ui.layBtn = el("button", {type: "button", title: "Layout: auto / side by side / stacked / full screen (tabs; tap again to come back)", onclick: cycleLayout, text: "◫"})),
         (ui.ctlBtn = el("button", {type: "button", id: "us-ctlbtn", title: "Show / hide the controls (more room for the images)", "aria-pressed": "true", onclick: function () { var off = root.classList.toggle("ctl-off"); ui.ctlBtn.setAttribute("aria-pressed", String(!off)); setTimeout(relayoutViews, 50); }, text: "Controls"})),
         el("button", {type: "button", title: "Assumptions, acoustic table, sources and limits of the simulation", onclick: function () { ui.info.classList.toggle("show"); }, text: "Info"}),
         el("button", {type: "button", title: "Save the selected image as PNG (with the badge)", onclick: savePng, text: "PNG"}),
@@ -2747,8 +2748,8 @@
       div.addEventListener("pointerdown", function (e) {
         div.setPointerCapture(e.pointerId); div.classList.add("drag");
         var mv = function (ev) {
-          if (document.body.classList.contains("us-side")) document.documentElement.style.setProperty("--us-w", Math.max(300, Math.min(window.innerWidth - 280, window.innerWidth - ev.clientX)) + "px");
-          else document.documentElement.style.setProperty("--us-h", Math.max(220, Math.min(window.innerHeight - 200, window.innerHeight - ev.clientY)) + "px");
+          if (document.body.classList.contains("us-side")) document.documentElement.style.setProperty("--us-w", Math.max(Math.min(300, window.innerWidth * 0.4), Math.min(window.innerWidth * 0.4, window.innerWidth - ev.clientX)) + "px");
+          else document.documentElement.style.setProperty("--us-h", Math.max(Math.min(220, window.innerHeight * 0.4), Math.min(window.innerHeight * 0.4, window.innerHeight - ev.clientY)) + "px");
           clearTimeout(timers.rs); timers.rs = setTimeout(function () { fireResize(); relayoutViews(); }, 60);
         };
         var up = function () { div.classList.remove("drag"); div.removeEventListener("pointermove", mv); div.removeEventListener("pointerup", up); };
@@ -3330,7 +3331,7 @@
           renderInfo();
           if (loadErr || !AC) { setStatus("Ultrasound unavailable: " + (loadErr || "table missing")); return; }
           if (AC.missing.length) console.warn("ultrasound: classes without acoustic row:", AC.missing);
-          if (!S.initDone) { S.initDone = true; S.focusCm = S.depthCm * 0.5; var small = Math.min(window.innerWidth, window.innerHeight) < 520; if (small) S.sec = "probe"; if (window.innerHeight < 500 && chooseLayout() === "tab") { root.classList.add("ctl-off"); ui.ctlBtn.setAttribute("aria-pressed", "false"); } var pp = US.probes[S.probe]; S.freq = pp.freq_default; S.depthCm = pp.depth_default_cm; S.focusCm = S.depthCm * 0.5; }
+          if (!S.initDone) { S.initDone = true; S.focusCm = S.depthCm * 0.5; var small = Math.min(window.innerWidth, window.innerHeight) < 520; if (small) S.sec = "probe"; if (Math.min(window.innerWidth, window.innerHeight) < 520) { root.classList.add("ctl-off"); ui.ctlBtn.setAttribute("aria-pressed", "false"); } var pp = US.probes[S.probe]; S.freq = pp.freq_default; S.depthCm = pp.depth_default_cm; S.focusCm = S.depthCm * 0.5; }
           syncUi(); applyLayout(); refresh(true);
         });
       } else {

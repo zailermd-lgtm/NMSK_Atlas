@@ -93,3 +93,8 @@ html body.nmsk-img.img-side.img-z #cut-panel,html body.nmsk-us.us-side.us-z #cut
 body #q8-float{max-width:calc(100vw - 16px) !important;overflow-x:auto !important;box-sizing:border-box}
 /* Q406: on a desktop window under 1300 px the name card keeps to about a third of the width (it was 530 px of 1100: 48 %) */
 @media (min-width:561px) and (max-width:1300px) and (min-height:501px){body .qc{max-width:max(34vw,360px) !important}}
+/* Q410: the figure window (layout.js figureWindow / guard). A box grown with "More room" keeps its asked-for height on a tablet held
+   upright as well (the phone rule above is for <= 560 px); the guard's own caps are inline and need no rule here */
+@media (min-width:561px) and (max-width:900px) and (orientation:portrait){
+  body :is(#q301-sheet,#pose-panel,#lab-panel,#lab-legend,#q382-panel,#q301-info,#cut-panel,#xsp-panel,#ref-root,#ss-panel)[data-q406-g]{max-height:var(--q406-mh) !important;transition:none !important}
+}

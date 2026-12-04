@@ -113,6 +113,14 @@ var NMSKMove = (function(){
     var oy = (r.height > vh() - 2 * PAD) ? 0 : Math.max(lo.y, Math.min(hi.y, dy));
     if (b.axis === "y") ox = 0;
     if (b.axis === "x") oy = 0;
+    /* Q410: a dragged box may go anywhere except into the figure window (NMSKLayout): it stops at the window's edge. The control bar and
+       the "what is hidden" bar are the page's own thin bars and keep their free drag. Saved positions pass through here on load too. */
+    var LY = window.NMSKLayout;
+    if (LY && LY.keepOut && b.key !== "control" && b.key !== "hidden"){
+      var k = LY.keepOut(e, r, ox, oy);
+      ox = (r.width > vw() - 2 * PAD) ? ox : Math.max(lo.x, Math.min(hi.x, k[0]));
+      oy = (r.height > vh() - 2 * PAD) ? oy : Math.max(lo.y, Math.min(hi.y, k[1]));
+    }
     return [ox, oy];
   }
   function base(b){                                   /* the box's rectangle with no offset of ours */
@@ -165,7 +173,12 @@ var NMSKMove = (function(){
     var e = el(b); if (!e) return;
     var o;
     if (b.use && !b.use()) o = [0, 0];                 /* Q335: a box whose own mode ignores the offset keeps it stored */
-    else if (phone() && b.slot) o = slotOff(b);
+    else if (phone() && b.slot){
+      o = slotOff(b);
+      /* Q410: a phone slot above the band (top / middle) would lie on the figure window: the box goes down into the band */
+      var LY = window.NMSKLayout, r0 = (LY && LY.keepOut && b.key !== "control" && b.key !== "hidden") ? base(b) : null;
+      if (r0) o = LY.keepOut(e, r0, o[0], o[1]);
+    }
     else o = clamped(b, b.dx || 0, b.dy || 0);
     b._ax = o[0]; b._ay = o[1];
     setOff(e, o[0], o[1]);

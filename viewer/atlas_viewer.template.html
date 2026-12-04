@@ -4530,7 +4530,8 @@ var NMSKGroups = (function(){
     var r = anchor.getBoundingClientRect();
     /* Q393: while the canvas is laid over the free part of the screen (NMSKLayout), the bar keeps its place over the WHOLE screen:
        following the narrowed canvas it moved under and away from the boxes that are placed against it */
-    if (anchor.hasAttribute && anchor.hasAttribute("data-q393")) r = {left:0, top:r.top, width:window.innerWidth, height:window.innerHeight - r.top};
+    /* Q410: ... and at the top of the screen: the canvas now starts below the bar (the figure window), it must not carry the bar down */
+    if (anchor.hasAttribute && anchor.hasAttribute("data-q393")) r = {left:0, top:0, width:window.innerWidth, height:window.innerHeight};
     if (!(r.width > 40 && r.height > 40)) return;
     var w = Math.max(220, Math.min(r.width - 16, 760));
     bar.style.width = w + "px";
@@ -4551,7 +4552,9 @@ var NMSKGroups = (function(){
       /* Q344: a sheet never sits on the figure. Desktop: it opens beside the model (the wider free margin) and scrolls inside;
          where no margin is wide enough it overlaps, but at most about a third of the model's box. Phone: capped at 36 % of the
          screen, the list scrolls inside. */
-      var vw = window.innerWidth, vh = window.innerHeight, phone = vw <= 460, mb = null;
+      var vw = window.innerWidth, vh = window.innerHeight, mb = null;
+      /* Q410: an upright tablet shows its sheets under the figure too (NMSKLayout.sheetMode), within the band under the figure window */
+      var phone = vw <= 460 || !!(window.NMSKLayout && NMSKLayout.sheetMode && NMSKLayout.sheetMode());
       try { mb = window.NMSKQuick && NMSKQuick.box && NMSKQuick.box(); } catch (e0){}
       var topPx = top + (bar.offsetHeight || 0) + 4;
       /* Q393, owner: "the main part of the screen must always be the figure". Phone: a bottom sheet, at most 45 % of the height, the
@@ -4560,7 +4563,7 @@ var NMSKGroups = (function(){
       var Lq = window.NMSKLayout;
       if (phone){
         sheet.style.top = "auto"; sheet.style.bottom = "6px"; sheet.style.left = "4px"; sheet.style.width = (vw - 8) + "px";
-        sheet.style.maxHeight = Math.round(vh * 0.45 - 8) + "px";
+        sheet.style.maxHeight = Math.round(vw <= 460 ? vh * 0.45 - 8 : vh * 0.4 - 14) + "px";
       } else if (Lq && Lq.fit && Lq.state && Lq.state().fit){
         var rr = 0;
         ["#lab-panel", "#pose-panel", "#q382-panel", "#needle-panel", "#lab-legend"].forEach(function(s){
@@ -7032,6 +7035,14 @@ var NMSKMove = (function(){
     var oy = (r.height > vh() - 2 * PAD) ? 0 : Math.max(lo.y, Math.min(hi.y, dy));
     if (b.axis === "y") ox = 0;
     if (b.axis === "x") oy = 0;
+    /* Q410: a dragged box may go anywhere except into the figure window (NMSKLayout): it stops at the window's edge. The control bar and
+       the "what is hidden" bar are the page's own thin bars and keep their free drag. Saved positions pass through here on load too. */
+    var LY = window.NMSKLayout;
+    if (LY && LY.keepOut && b.key !== "control" && b.key !== "hidden"){
+      var k = LY.keepOut(e, r, ox, oy);
+      ox = (r.width > vw() - 2 * PAD) ? ox : Math.max(lo.x, Math.min(hi.x, k[0]));
+      oy = (r.height > vh() - 2 * PAD) ? oy : Math.max(lo.y, Math.min(hi.y, k[1]));
+    }
     return [ox, oy];
   }
   function base(b){                                   /* the box's rectangle with no offset of ours */
@@ -7084,7 +7095,12 @@ var NMSKMove = (function(){
     var e = el(b); if (!e) return;
     var o;
     if (b.use && !b.use()) o = [0, 0];                 /* Q335: a box whose own mode ignores the offset keeps it stored */
-    else if (phone() && b.slot) o = slotOff(b);
+    else if (phone() && b.slot){
+      o = slotOff(b);
+      /* Q410: a phone slot above the band (top / middle) would lie on the figure window: the box goes down into the band */
+      var LY = window.NMSKLayout, r0 = (LY && LY.keepOut && b.key !== "control" && b.key !== "hidden") ? base(b) : null;
+      if (r0) o = LY.keepOut(e, r0, o[0], o[1]);
+    }
     else o = clamped(b, b.dx || 0, b.dy || 0);
     b._ax = o[0]; b._ay = o[1];
     setOff(e, o[0], o[1]);
@@ -7876,6 +7892,11 @@ html body.nmsk-img.img-side.img-z #cut-panel,html body.nmsk-us.us-side.us-z #cut
 body #q8-float{max-width:calc(100vw - 16px) !important;overflow-x:auto !important;box-sizing:border-box}
 /* Q406: on a desktop window under 1300 px the name card keeps to about a third of the width (it was 530 px of 1100: 48 %) */
 @media (min-width:561px) and (max-width:1300px) and (min-height:501px){body .qc{max-width:max(34vw,360px) !important}}
+/* Q410: the figure window (layout.js figureWindow / guard). A box grown with "More room" keeps its asked-for height on a tablet held
+   upright as well (the phone rule above is for <= 560 px); the guard's own caps are inline and need no rule here */
+@media (min-width:561px) and (max-width:900px) and (orientation:portrait){
+  body :is(#q301-sheet,#pose-panel,#lab-panel,#lab-legend,#q382-panel,#q301-info,#cut-panel,#xsp-panel,#ref-root,#ss-panel)[data-q406-g]{max-height:var(--q406-mh) !important;transition:none !important}
+}
 </style>
 <script>
 /* Q382: what the owner asked for after testing the live page --
@@ -8187,48 +8208,315 @@ var NMSKLayout = (function(){
   function fitOn(){ if (fitPref == null){ try { fitPref = localStorage.getItem(FIT_KEY) !== "0"; } catch (e){ fitPref = true; } } return fitPref; }
   function fitSet(on){ fitPref = !!on; try { localStorage.setItem(FIT_KEY, on ? "1" : "0"); } catch (e){} fitNow(); }
   function fitSoon(){ clearTimeout(fitT); fitT = setTimeout(fitNow, 60); }
-  function room(){
-    var vw = window.innerWidth, vh = window.innerHeight, phone = vw <= 560, L = 0, R = 0, T = 0, B = 0, who = [];
-    ROOM.forEach(function(sel){
-      var e = document.querySelector(sel); if (!shownEl(e)) return;
-      var r = e.getBoundingClientRect(); if (r.width < 40 || r.height < 40 || r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) return;
+  function room(except){
+    var vw = window.innerWidth, vh = window.innerHeight, phone = sheetMode(), L = 0, R = 0, T = topInset(), B = 0, who = [];
+    /* Q410: a box the figure-window guard sent to a margin (data-q410-room) takes its side's room like a docked box, whatever its height */
+    var list = ROOM.map(function(s){ return document.querySelector(s); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-q410-room]"), function(e){ if (list.indexOf(e) < 0) list.push(e); });
+    list.forEach(function(e){
+      if (!e || e === except || !shownEl(e) || e.classList.contains("q406-fold")) return;
+      var sel = "#" + (e.id || e.className), r = e.getBoundingClientRect(); if (r.width < 40 || r.height < 30 || r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) return;
       if (phone){
-        if (r.width < vw * 0.6) return;                            /* a small box at a side does not take the figure's height */
+        if (r.width < vw * 0.6 && !e.getAttribute("data-q410-room")) return;   /* a small box at a side does not take the figure's height (unless the guard put it in the band) */
         if ((r.top + r.bottom) / 2 > vh * 0.5){ B = Math.max(B, vh - r.top + 4); who.push(sel + ":b"); }
-        /* a box at the top of a phone (the measure bar under the control bar) is left alone: moving the canvas down would carry the
-           control bar (anchored to it) down over that box */
         return;
       }
-      if (r.height < vh * 0.18) return;                          /* a short bar along an edge does not take the figure's room */
+      var gr = e.getAttribute("data-q410-room");
+      if (gr === "b"){ B = Math.max(B, vh - r.top + 4); who.push(sel + ":b"); return; }   /* Q410: a strip along the bottom edge, docked there */
+      if (!gr && r.height < vh * 0.18) return;                   /* a short bar along an edge does not take the figure's room */
       var c = (r.left + r.right) / 2;
-      if (r.left < vw * 0.3 && r.right > vw * 0.7) return;        /* a panel across the middle: nothing to push aside */
-      if (c < vw / 2){ L = Math.max(L, r.right + 6); who.push(sel + ":l"); } else { R = Math.max(R, vw - r.left + 6); who.push(sel + ":r"); }
+      if (!gr && r.left < vw * 0.3 && r.right > vw * 0.7) return; /* a panel across the middle: nothing to push aside */
+      if (gr ? gr === "l" : c < vw / 2){ L = Math.max(L, r.right + 6); who.push(sel + ":l"); } else { R = Math.max(R, vw - r.left + 6); who.push(sel + ":r"); }
     });
     if (L + R > vw * 0.6){ var k = vw * 0.6 / (L + R); L *= k; R *= k; }      /* only past an explicit request (Q406): the dock budget folds boxes at 40 % */
-    if (T + B > vh * 0.62){ var k2 = vh * 0.62 / (T + B); T *= k2; B *= k2; }
+    else if (L + R > vw * 0.4 && L + R <= vw * 0.4 + 12){ var k3 = vw * 0.4 / (L + R); L *= k3; R *= k3; }   /* Q410: the boxes' 6 px gaps never take the figure window under 60 % */
+    /* Q410: the top inset (the control bar) is exact; a bottom sheet leaves the figure at least a fifth of the height (the "More room"
+       handle is the only way past 40 %, and it is an explicit tap) */
+    B = Math.max(0, Math.min(B, vh - T - vh * 0.2, phone ? vh - sheetLine(T) + 4 : vh));
     return {l:Math.round(L), r:Math.round(R), t:Math.round(T), b:Math.round(B), who:who, vw:vw, vh:vh};
+  }
+  /* Q410: a narrow screen held upright (a phone, or a tablet in portrait) shows its boxes as bottom sheets under the figure */
+  function sheetMode(){ var vw = window.innerWidth, vh = window.innerHeight; return vw <= 560 || (vw <= 900 && vh > vw * 1.1); }
+  /* Q410: the bottom of the bars that stay at the top of the screen (the control bar, the measure bar): the figure window starts below */
+  function topInset(){
+    var vh = window.innerHeight, T = 0;
+    ["#q301-bar", "#ms-bar"].forEach(function(s){
+      var e = document.querySelector(s); if (!shownEl(e)) return;
+      var r = e.getBoundingClientRect(); if (r.width > 40 && r.top < vh * 0.25 && r.bottom < vh * 0.45) T = Math.max(T, r.bottom + 4);
+    });
+    return Math.round(T);
   }
   var PROPS = ["left", "top", "width", "height", "right", "bottom"];
   function fitNow(){
     var cv = document.getElementById("view"), b = document.body; if (!cv || !b) return null;
     try { dock(); } catch (e406){}
-    /* the Model-only layout, or Split while no image pane is docked (the image panes size the canvas themselves); never in a workspace mode */
-    var can = fitOn() && cv.tagName === "CANVAS" && !b.classList.contains("mode-on") && !b.classList.contains("nmsk-us") && !b.classList.contains("nmsk-img") &&
-      (b.classList.contains("lay-model") || b.classList.contains("lay-split"));
-    var rm = can ? room() : null, any = !!(rm && (rm.l || rm.r || rm.t || rm.b));
+    /* the Model-only layout, or Split; never in a workspace mode. Q410: with an image pane docked (CT / MRI or the scan, side by side or
+       stacked) the canvas is the part the pane leaves, below the control bar; a pane shown full screen (its own "tabs" layout) is left alone */
+    var pane = imgPane(), vw = window.innerWidth, vh = window.innerHeight;
+    var can = fitOn() && cv.tagName === "CANVAS" && !b.classList.contains("mode-on") && pane !== "full" &&
+      (pane || b.classList.contains("lay-model") || b.classList.contains("lay-split"));
+    var rm = can ? room() : null, any = !!(rm && (rm.l || rm.r || rm.t || rm.b || pane));
     lastRoom = rm;
     if (!any){
+      lastRect = null;
+      if (paneFit){ paneFit = false; PROPS.forEach(function(p){ cv.style.removeProperty(p); }); cv.removeAttribute("data-q393"); applied = false; engineResize(); }
       if (applied){
         applied = false; cv.removeAttribute("data-q393");
         tween(cv, [0, 0, window.innerWidth, window.innerHeight], function(){ if (!applied){ PROPS.forEach(function(p){ cv.style.removeProperty(p); }); engineResize(); } });
       }
+      try { guard(); } catch (e410){}
       return rm;
     }
-    var sig = [rm.l, rm.r, rm.t, rm.b, rm.vw, rm.vh].join(",");
-    if (applied && cv.getAttribute("data-q393") === sig) return rm;
+    var to = [rm.l, rm.t, rm.vw - rm.l - rm.r, rm.vh - rm.t - rm.b];
+    if (pane){
+      var P = pane.getBoundingClientRect();
+      if (P.top > vh * 0.25) to[3] = Math.min(to[3], P.top - to[1]); else to[2] = Math.min(to[2], P.left - to[0]);
+    }
+    lastRect = {l:to[0], t:to[1], r:to[0] + to[2], b:to[1] + to[3]};
+    var sig = to.concat([rm.vw, rm.vh, pane ? 1 : 0]).map(Math.round).join(",");
+    if (applied && cv.getAttribute("data-q393") === sig){ try { guard(); } catch (e410b){} return rm; }
     applied = true; cv.setAttribute("data-q393", sig);
-    tween(cv, [rm.l, rm.t, rm.vw - rm.l - rm.r, rm.vh - rm.t - rm.b]);      /* Q406: gradually, not in one jump */
+    if (pane){
+      /* the image tools size the canvas with !important rules: ours are set the same way, at once (the pane itself just appeared) */
+      paneFit = true; if (tw){ cancelAnimationFrame(tw); tw = 0; cv.style.removeProperty("transform"); }
+      ["left", "top", "width", "height"].forEach(function(p, i){ cv.style.setProperty(p, Math.round(to[i]) + "px", "important"); });
+      cv.style.setProperty("right", "auto", "important"); cv.style.setProperty("bottom", "auto", "important"); engineResize();
+    } else {
+      if (paneFit){ paneFit = false; PROPS.forEach(function(p){ cv.style.removeProperty(p); }); }
+      tween(cv, to);      /* Q406: gradually, not in one jump */
+    }
+    try { guard(); } catch (e410c){}
     return rm;
+  }
+  var lastRect = null, paneFit = false;
+  /* ---- Q410, owner (2026-12-03): "it is enough that I open ONE menu and it covers more than half of the screen ... define an area in which
+     the figure is seen, and it will certainly not be covered by menus. If needed the screen will scroll, the window will scroll, but the
+     figure can always be seen." The FIGURE WINDOW is that area:
+       - wide screens (desktop, tablet held sideways, phone held sideways): the part of the canvas below the control bar, narrowed to the
+         middle of the free canvas but never under 60 % of the screen's width (the margins at its sides take the small boxes);
+       - narrow upright screens (phone, tablet in portrait): the band from under the control bar down to 60 % of the height (the boxes are
+         bottom sheets under it); the "More room" handle lowers that line only while its box is open, on an explicit tap.
+     It is published as CSS custom properties on <html> (--q410-fw-l/-t/-r/-b and --q410-band, the height left under it) and enforced by
+     guard(): after every open / close / resize, any visible box, menu, popup, toast or pane that reaches into the window is moved into
+     the margin (wide: to the side its middle is on; where the side margin is too narrow the box becomes a docked box and the canvas moves
+     aside -- data-q410-room; narrow: into the band under the window) and capped to it, its content scrolling inside. Boxes the user dragged
+     are clamped by NMSKMove through keepOut(). Workspace modes (mode-on) lay themselves out and are not touched. */
+  var ALLOW = /^(view|q301-bar|q406-tabs|q406-grow|qi-corner|q339-orient|img-root|us-root|img-tab3d|us-tab3d|boot|lab-layer|mode-switch|us-hdl)$/;      /* mode-switch: the workspace chooser shown before the page starts; us-hdl: the
+     probe's rotate / tilt pad, a handle drawn beside the probe tip on the model (like the pose rings), not a menu */
+  var GUARD = ["#q301-sheet", ".qc", "#q8-float", "#qc-palmenu", "#qc-addmenu", "#qc-relmenu", "#nm-menu", "#ss-panel", "#hist-msg", "#nmsk-clinical-toast", "#q303-note", "#abbr-pop"];
+  var fwNow = null, TOAST = /^(hist-msg|nmsk-clinical-toast|q303-note)$/;      /* notices that go by themselves: moved, never docked (no glide for them) */
+  function figureWindow(){
+    var vw = window.innerWidth, vh = window.innerHeight, b = document.body;
+    if (b.classList.contains("mode-on") || imgPane() === "full") return null;
+    var c = freeRect(), T = Math.max(c.t, topInset()), fw;
+    if (sheetMode()){
+      var g = growLine();
+      /* the free canvas below the bar, never ending above the guaranteed line (60 % of the height, or a grown sheet's top) */
+      fw = {l:0, t:T, r:vw, b:Math.round(Math.max(sheetLine(T), fitOn() ? Math.min(c.b, vh) : 0))};
+    } else {
+      var w = c.r - c.l, gx = Math.max(0, (w - vw * 0.6) / 2);
+      fw = {l:Math.round(c.l + gx), t:T, r:Math.round(c.r - gx), b:Math.round(c.b - 4)};
+    }
+    return fw;
+  }
+  /* the free canvas as it is about to be (worked out now from the boxes on the screen, not the last fit: a box that just opened counts) */
+  function freeRect(){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    if (!fitOn()) return {l:0, t:topInset(), r:vw, b:vh};
+    var rm = room(), c = {l:rm.l, t:rm.t, r:vw - rm.r, b:vh - rm.b}, pane = imgPane();
+    if (pane && pane !== "full"){ var P = pane.getBoundingClientRect(); if (P.top > vh * 0.25) c.b = Math.min(c.b, P.top); else c.r = Math.min(c.r, P.left); }
+    return c;
+  }
+  /* narrow upright screens: the line the bottom band starts at -- 60 % of the height, or a grown sheet's top (the figure keeping >= 20 %) */
+  function sheetLine(T){ var g = growLine(), vh = window.innerHeight; return Math.round(g != null ? Math.max(g, (T || 0) + vh * 0.2) : vh * 0.6); }
+  /* where the guard puts a box it moves into the band: on a phone 60 % of the height UNDER the bar is left free (Q406's phone rule) */
+  function placeLine(T){ var vh = window.innerHeight, L = sheetLine(T); return window.innerWidth <= 560 && growLine() == null ? Math.round(Math.max(L, (T || 0) - 4 + vh * 0.6)) : L; }
+  /* the top of a grown bottom sheet ("More room"), or null */
+  function growLine(){
+    var g = document.querySelector("[data-q406-g]"); if (!g || !openEl(g) || g.classList.contains("q406-fold")) return null;
+    return Math.round(g.getBoundingClientRect().top - 4);
+  }
+  function publish(fw){
+    var s = document.documentElement.style, vh = window.innerHeight;
+    if (!fw){ ["l", "t", "r", "b"].forEach(function(k){ s.removeProperty("--q410-fw-" + k); }); s.removeProperty("--q410-band"); return; }
+    s.setProperty("--q410-fw-l", fw.l + "px"); s.setProperty("--q410-fw-t", fw.t + "px"); s.setProperty("--q410-fw-r", fw.r + "px"); s.setProperty("--q410-fw-b", fw.b + "px");
+    s.setProperty("--q410-band", Math.max(120, vh - fw.b - 12) + "px");
+  }
+  function hits(r, fw, m){ m = m || 4; return Math.min(r.right, fw.r) - Math.max(r.left, fw.l) > m && Math.min(r.bottom, fw.b) - Math.max(r.top, fw.t) > m; }
+  function opaque(e, s){
+    var bg = s.backgroundColor || "", m = bg.match(/rgba?\(([^)]+)\)/), a = 0;
+    if (m){ var p = m[1].split(","); a = p.length > 3 ? +p[3] : 1; } else if (/^color\(/.test(bg)) a = 1;
+    return a >= 0.3 || (s.backdropFilter && s.backdropFilter !== "none");
+  }
+  /* what the guard looks at: the known boxes, plus any other fixed box laid straight on the page (a dialog, toast or popup added later) */
+  function guarded(){
+    var out = [], seen = [];
+    function add(e){ if (e && seen.indexOf(e) < 0){ seen.push(e); out.push(e); } }
+    FOLD.forEach(function(f){ add(document.querySelector(f[0])); });
+    GUARD.forEach(function(s){ add(document.querySelector(s)); });
+    Array.prototype.forEach.call(document.body.children, function(e){
+      if (seen.indexOf(e) >= 0 || ALLOW.test(e.id || "") || e.tagName === "CANVAS" || e.tagName === "SCRIPT" || e.tagName === "STYLE") return;
+      if (e.querySelector && (e.querySelector("#sa-all") || e.querySelector("canvas") || e.classList.contains("q3-ch"))) return;   /* the thin "what is hidden" bar; panes that draw */
+      var s = getComputedStyle(e); if (s.position !== "fixed" && s.position !== "absolute") return;
+      if (!opaque(e, s)) return;
+      add(e);
+    });
+    return out;
+  }
+  var SETP = ["left", "right", "top", "bottom", "max-height", "max-width", "overflow-y", "overflow-x"];
+  function unset(e){
+    if (!e.hasAttribute("data-q410")) return;
+    SETP.forEach(function(p){ if (e.style.getPropertyPriority(p) === "important") e.style.removeProperty(p); });
+    e.removeAttribute("data-q410"); e.removeAttribute("data-q410-room"); e.__q410p = [];
+  }
+  function setI(e, p, v){ e.style.setProperty(p, v, "important"); e.setAttribute("data-q410", "1"); if (!e.__q410p) e.__q410p = []; if (e.__q410p.indexOf(p) < 0) e.__q410p.push(p); }
+  function visibleBox(e){
+    if (!e || e.hidden || !e.isConnected) return false;
+    var s = getComputedStyle(e); if (s.display === "none" || s.visibility === "hidden" || +s.opacity < 0.05) return false;
+    var r = e.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+    return r.width >= 24 && r.height >= 20 && r.right > 0 && r.bottom > 0 && r.left < vw && r.top < vh;
+  }
+  function userSized(e){
+    var R = window.NMSKResize, M = window.NMSKMove; if (!R || !R.size || !M || !M.keys || !M.box) return false;
+    try { return M.keys().some(function(k){ var b = M.box(k); if (!b || !R.size(k)) return false; var x = typeof b.el === "function" ? b.el() : document.getElementById(b.el); return x === e; }); } catch (err){ return false; }
+  }
+  function dragged(e){ return !!(e.style.translate && e.style.translate !== "none" && e.style.translate !== "0px"); }
+  var guarding = false, fitAfter = false, inRefit = false, lastGuard = {moved:[], room:[], over:[]}, mo = null, moT = 0;
+  function guard(){
+    if (guarding) return lastGuard; guarding = true;
+    try {
+      var fw = figureWindow(); fwNow = fw; publish(fw);
+      /* what a box must stay out of: the window; on a narrow upright screen only down to the guaranteed line (a sheet already under it stays) */
+      var hw = fw && sheetMode() ? {l:fw.l, t:fw.t, r:fw.r, b:Math.min(fw.b, sheetLine(fw.t))} : fw;
+      var moved = [], roomed = [], over = [], fresh = false;
+      var list = guarded(), vw = window.innerWidth, vh = window.innerHeight, sheet = sheetMode();
+      list.forEach(function(e){
+        if (!visibleBox(e)){
+          /* closed (not merely folded to a tab or parked off the screen): our settings go with it */
+          if (e && e.hasAttribute && e.hasAttribute("data-q410") && (!e.isConnected || e.hidden || getComputedStyle(e).display === "none")) unset(e);
+          return;
+        }
+        if (!fw){ unset(e); return; }
+        /* docked by us: stays docked until it closes or the window changes -- unless its own code has placed it again (a style.top / left
+           written by the box's own code replaces ours), then it is worked out again */
+        if (e.getAttribute("data-q410-room")){
+          var rs = e.getBoundingClientRect(), mine = (e.__q410p || []).every(function(p){ return e.style.getPropertyPriority(p) === "important"; });
+          if (mine && !hits(rs, hw) && rs.bottom <= vh + 1 && rs.left >= -1 && rs.right <= vw + 1){ roomed.push("#" + (e.id || e.className)); return; }
+          e.removeAttribute("data-q410-room");
+        }
+        if (dragged(e)) return;                                       /* NMSKMove clamps a dragged box itself (keepOut) */
+        /* wide screens: the docked boxes are Q406's (the 40 % budget, folding, the canvas moving aside), and a box the user sized with its
+           grip (Q386) is an explicit request -- the guard leaves both alone */
+        if (!sheet && (FOLD.some(function(f){ return !f[3] && document.querySelector(f[0]) === e; }) || userSized(e))){ unset(e); return; }
+        if (e.hasAttribute("data-q406-g")){ unset(e); return; }      /* grown on purpose ("More room"): the window gives way while it is open */
+        /* measure where the page itself puts the box: our own settings off for the measurement (same task, nothing is painted between) */
+        var had = e.hasAttribute("data-q410"), keep = {};
+        if (had){ SETP.forEach(function(p){ if (e.style.getPropertyPriority(p) === "important"){ keep[p] = e.style.getPropertyValue(p); e.style.removeProperty(p); } }); }
+        e.__q410p = [];
+        var r = e.getBoundingClientRect();
+        if (!hits(r, hw)){
+          if (had){ e.removeAttribute("data-q410"); e.removeAttribute("data-q410-room"); }
+          /* narrow upright screens: a box already under the line but over the canvas (a small box in a bottom corner) makes the canvas end
+             above it, so the figure is not drawn under it */
+          if (sheet && hits(r, fw) && r.top >= hw.b - 2){ e.setAttribute("data-q410", "1"); e.setAttribute("data-q410-room", "b"); e.__q410p = []; fitAfter = true; }
+          return;
+        }
+        var cs = getComputedStyle(e), id = "#" + (e.id || e.className);
+        if (sheet){
+          /* into the band under the window, capped to it, scrolling inside */
+          var line = placeLine(fw.t), band = Math.max(120, vh - line - 12), h = Math.min(r.height, band), top = Math.max(line + 4, vh - 8 - h);
+          setI(e, "max-height", band + "px"); setI(e, "overflow-y", "auto");
+          if (r.width > vw - 8){ setI(e, "max-width", (vw - 16) + "px"); }
+          var t0 = parseFloat(cs.top); if (!isFinite(t0)) t0 = r.top;
+          setI(e, "top", Math.round(t0 + (top - r.top)) + "px"); setI(e, "bottom", "auto");
+          /* its height can change once it no longer hangs from both edges: measured again, it ends 8 px above the bottom */
+          var r3 = e.getBoundingClientRect();
+          if (r3.bottom > vh - 8) setI(e, "top", Math.round(t0 + (top - r.top) + Math.max(line + 4 - r3.top, vh - 8 - r3.bottom)) + "px");
+          /* and inside the screen's width (a place worked out for another window size can leave it past the edge) */
+          var r4 = e.getBoundingClientRect();
+          if (r4.left < 8 || r4.right > vw - 8){ var lx = parseFloat(cs.left); if (!isFinite(lx)) lx = r4.left;
+            setI(e, "left", Math.round(lx + (Math.max(8, Math.min(vw - 8 - r4.width, r4.left)) - r4.left)) + "px"); setI(e, "right", "auto"); }
+          e.setAttribute("data-q410-room", "b"); fresh = true; moved.push(id);
+        } else {
+          /* to the side its middle is on; if that margin is too narrow, it becomes a docked box (the canvas moves aside, data-q410-room) */
+          if (!TOAST.test(e.id || "") && r.height < vh * 0.18 && (r.top + r.bottom) / 2 > vh * 0.75 && r.top - fw.t > vh * 0.45){
+            /* a strip along the bottom edge (a notice, the expansion strip): it stays where it is and the figure window ends above it */
+            e.setAttribute("data-q410", "1"); e.setAttribute("data-q410-room", "b"); e.__q410p = []; roomed.push(id); fresh = true; moved.push(id);
+            return;
+          }
+          var mL = fw.l - 12, mR = vw - fw.r - 12, w = r.width, l0 = parseFloat(cs.left); if (!isFinite(l0)) l0 = r.left;
+          var left = (r.left + r.right) / 2 < (fw.l + fw.r) / 2, x;
+          if (w > (left ? mL : mR) && w <= (left ? mR : mL)) left = !left;        /* it fits the other margin only: it goes there */
+          else if (w <= mL && w <= mR){
+            /* it fits either margin: the one where it lies over fewer of the boxes already there (a strip must not cover a panel's corner) */
+            var cov = function(x0){ var a = 0; list.forEach(function(o){ if (o === e || !visibleBox(o)) return; var q = o.getBoundingClientRect();
+              var ww = Math.min(x0 + w, q.right) - Math.max(x0, q.left), hh = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); if (ww > 0 && hh > 0) a += ww * hh; }); return a; };
+            var cl = cov(Math.max(8, fw.l - 4 - w)), cr = cov(Math.min(vw - 8 - w, fw.r + 4));
+            if (cl !== cr) left = cl < cr;
+          }
+          var marg = left ? mL : mR;
+          if (w <= marg) x = left ? Math.max(8, fw.l - 4 - w) : Math.min(vw - 8 - w, fw.r + 4);
+          else if (r.height < vh * 0.18){
+            /* a notice or a short menu too wide for either margin: narrowed to the wider margin, its text wraps */
+            left = mL >= mR; marg = Math.max(120, left ? mL : mR);
+            setI(e, "max-width", Math.round(marg) + "px"); x = left ? 8 : vw - 8 - Math.min(w, marg);
+          } else {
+            /* no margin at all (the free canvas is at its 60 % floor's edge or a narrow window): a docked box -- the canvas moves aside */
+            x = left ? 8 : vw - 8 - Math.min(w, vw * 0.4 - 14);
+            if (w > vw * 0.4 - 14) setI(e, "max-width", Math.round(vw * 0.4 - 14) + "px");
+            e.setAttribute("data-q410-room", left ? "l" : "r"); roomed.push(id); fresh = true;
+          }
+          setI(e, "left", Math.round(l0 + (x - r.left)) + "px"); setI(e, "right", "auto");
+          /* in its margin it does not lie over another box there if a free height exists (bottom first, then upwards) */
+          if (!e.getAttribute("data-q410-room") && r.height < vh * 0.5){
+            var rr6 = e.getBoundingClientRect(), others = list.filter(function(o){ return o !== e && visibleBox(o) && !o.contains(e) && !e.contains(o); }).map(function(o){ return o.getBoundingClientRect(); });
+            var over6 = function(y){ return others.some(function(q){ return Math.min(rr6.right, q.right) - Math.max(rr6.left, q.left) > 2 && Math.min(y + rr6.height, q.bottom) - Math.max(y, q.top) > 2; }); };
+            if (over6(rr6.top)){
+              for (var y6 = vh - 8 - rr6.height; y6 >= fw.t; y6 -= 16){ if (!over6(y6)){ var t6 = parseFloat(cs.top); if (!isFinite(t6)) t6 = r.top; setI(e, "top", Math.round(t6 + (y6 - rr6.top)) + "px"); setI(e, "bottom", "auto"); break; } }
+            }
+          }
+          /* a box that cannot shrink to its margin (content of a fixed width) is still kept on the screen */
+          var r5 = e.getBoundingClientRect();
+          if (r5.right > vw - 4 || r5.left < 4) setI(e, "left", Math.round(l0 + (x - r.left) + (r5.right > vw - 4 ? vw - 8 - r5.right : 8 - r5.left)) + "px");
+          var top2 = Math.max(r.top, 8), mh = vh - 8 - top2;
+          if (r.bottom > vh - 4){ setI(e, "max-height", Math.max(120, mh) + "px"); setI(e, "overflow-y", "auto"); }
+          moved.push(id);
+        }
+        var r2 = e.getBoundingClientRect(); if (hits(r2, hw, 6) && !e.getAttribute("data-q410-room")) over.push(id);
+      });
+      lastGuard = {fw:fw, moved:moved, room:roomed, over:over, sheet:sheet};
+      /* a guarded box that its own code re-places later (a resize, a new open) is checked again at once, not at the next poll */
+      if (window.MutationObserver){
+        if (!mo) mo = new MutationObserver(function(){ if (!guarding && !moT) moT = requestAnimationFrame(function(){ moT = 0; guard(); }); });
+        list.forEach(function(e){ if (e && !e.__q410mo){ e.__q410mo = true; mo.observe(e, {attributes:true, attributeFilter:["style", "class", "hidden"]}); } });
+        mo.takeRecords();                                   /* our own changes of this pass are not a new event */
+      }
+      if (fresh) fitAfter = true;      /* a box newly docked by us: the canvas makes room for it (just below, once this pass is over) */
+    } finally { guarding = false; }
+    if (fitAfter){ fitAfter = false; if (!inRefit){ inRefit = true; try { fitNow(); } catch (eF){} inRefit = false; } else fitSoon(); }
+    return lastGuard;
+  }
+  /* for NMSKMove: where a box the user dragged may go -- the offset is changed only as much as keeps it out of the figure window */
+  function keepOut(e, r, dx, dy){
+    var fw = fwNow || figureWindow(); if (!fw || !r) return [dx, dy];
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var q = {left:r.left + dx, right:r.right + dx, top:r.top + dy, bottom:r.bottom + dy};
+    if (!hits(q, fw)) return [dx, dy];
+    if (sheetMode()) return [dx, dy + (Math.max(fw.b + 4, vh - 8 - r.height) - q.top)];      /* down into the band under the window */
+    var w = r.width, toL = q.right - (fw.l - 4), toR = (fw.r + 4) - q.left;   /* how far it must travel to clear the window either way */
+    var canL = fw.l - 4 - w >= 8, canR = fw.r + 4 + w <= vw - 8;
+    if (canL && (!canR || toL <= toR)) return [dx - toL, dy];
+    if (canR) return [dx + toR, dy];
+    return [(q.left + q.right) / 2 < vw / 2 ? 8 - r.left : vw - 8 - r.right, dy];   /* too wide for a margin: against the nearer edge */
+  }
+  /* Q410: the docked image pane, if any: null, the pane element (side by side / stacked), or "full" (it covers the screen: its tabs layout) */
+  function imgPane(){
+    var b = document.body; if (!b.classList.contains("nmsk-img") && !b.classList.contains("nmsk-us")) return null;
+    var e = null; ["#img-root", "#us-root"].forEach(function(s){ var x = document.querySelector(s); if (!e && openEl(x)) e = x; });
+    if (!e) return null;
+    var r = e.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+    if (r.width > vw * 0.9 && r.height > vh * 0.9) return "full";
+    return e;
   }
   /* the engine is told directly: a window "resize" event would also make every box re-place and re-size itself (Q386 / Q305) */
   function engineResize(){
@@ -8238,6 +8526,10 @@ var NMSKLayout = (function(){
   }
   function fitStart(){
     setInterval(fitNow, 400);
+    /* Q410: a new window size or orientation re-flows everything: our placements are dropped and worked out again */
+    var reflow = function(){ guarded().forEach(function(e){ if (e && e.hasAttribute && e.hasAttribute("data-q410")) unset(e); }); fitSoon(); };
+    window.addEventListener("resize", function(){ if (!paneFit || !applied) reflow(); else setTimeout(reflow, 80); });
+    window.addEventListener("orientationchange", reflow);
     document.addEventListener("click", function(){ setTimeout(fitNow, 80); setTimeout(fitNow, 400); }, true);
   }
   /* ---- Q393, owner: "the imaging simulations too need less explanatory text, and their options under clear headings, collapsed and
@@ -8299,9 +8591,9 @@ var NMSKLayout = (function(){
      The canvas moves into the free part gradually (about a third of a second, eased), not in one jump. */
   var FOLD = [["#pose-panel", "Pose", "qg-pose btn-pose"], ["#lab-panel", "Labels", "qg-labels t-labels"], ["#lab-legend", "Abbreviations", "lab-legend-btn"],
     ["#q382-panel", "Settings", "q382-settings q382-gear qg-settings"], ["#needle-panel", "Needle", "t-needle"], ["#cut-panel", "Cut", "t-cut"],
-    ["#q301-info", "Info", ""], ["#xsp-panel", "Slices", "t-slices"], ["#ref-root", "Reference image", ""], ["#info", "Structure", ""], ["#ss-panel", "Selection", ""]];
+    ["#q301-info", "Info", ""], ["#xsp-panel", "Slices", "t-slices"], ["#ref-root", "Reference image", ""], ["#info", "Structure", ""], ["#ss-panel", "Selection", ""], [".qc", "Name card", "", "sheet"]];   /* Q410: the name card takes its turn with the other boxes on narrow screens (phone, upright tablet, sideways phone) */
   var SPLIT = ["#img-root", "#us-root"], BUDGET = 0.4;
-  var opened = {}, folded = {}, asked = {}, byHand = {}, hadSplit = false, pressed = {}, tabs = null, dockSig = "", sheetAt = 0;
+  var qcLast = "", opened = {}, folded = {}, asked = {}, byHand = {}, hadSplit = false, pressed = {}, tabs = null, dockSig = "", sheetAt = 0;
   function openEl(e){ if (!e || e.hidden) return false; var s = getComputedStyle(e); return s.display !== "none" && e.getClientRects().length > 0; }
   function sideOf(r, vw, vh){
     if (r.width < 40 || r.height < vh * 0.18 || r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) return null;
@@ -8316,18 +8608,25 @@ var NMSKLayout = (function(){
   function dock(){
     var vw = window.innerWidth, vh = window.innerHeight, now = Date.now();
     if (document.body.classList.contains("mode-on")){ unfoldAll(); growHandle(); return; }
-    var phone = vw <= 560;
+    var phone = sheetMode();
     var live = [], split = SPLIT.map(function(s){ return document.querySelector(s); }).filter(openEl);
     /* an image pane docking now (the split screen) takes the budget: what was asked for before it gives way; boxes the split screen
        opens by itself (its automatic cut) open folded */
     if (split.length && !hadSplit){ asked = {}; byHand = {}; }
     hadSplit = split.length > 0;
+    /* Q410: the name card showing a new structure is a new request (it was opened again by a tap on the model) */
+    var qcNow = ""; try { qcNow = window.NMSKQuick && NMSKQuick.current ? String(NMSKQuick.current() || "") : ""; } catch (eq){}
+    if (qcNow && qcNow !== qcLast && opened[".qc"]){ delete opened[".qc"]; if (folded[".qc"]){ var qce = document.querySelector(".qc"); if (qce) qce.classList.remove("q406-fold"); delete folded[".qc"]; } }
+    qcLast = qcNow;
     FOLD.forEach(function(f){
       var e = document.querySelector(f[0]);
+      if (f[3] === "sheet" && !phone && !(vw <= 900 && vh <= 500)){     /* the card folds on narrow screens only (upright, or a phone held sideways) */ if (folded[f[0]] && e) e.classList.remove("q406-fold"); delete opened[f[0]]; delete folded[f[0]]; return; }
       if (!openEl(e)){ if (folded[f[0]] && e) e.classList.remove("q406-fold"); delete opened[f[0]]; delete folded[f[0]]; delete asked[f[0]]; delete byHand[f[0]]; return; }
       if (!opened[f[0]]){ opened[f[0]] = (pressed[f[0]] && now - pressed[f[0]] < 5000) ? pressed[f[0]] : now; asked = {}; }   /* opened when its button was pressed */      /* a box opening now is the newest request: a box asked for before gives way */
       live.push({f:f, e:e});
     });
+    /* Q410: a box its own code rebuilt or re-styled while folded (the name card re-renders) is folded again */
+    live.forEach(function(x){ if (folded[x.f[0]] && !x.e.classList.contains("q406-fold")) x.e.classList.add("q406-fold"); });
     /* who stays: the boxes asked for, then (no split pane) the newest one; the others are candidates, oldest first */
     var shownNow = live.filter(function(x){ return !folded[x.f[0]]; });
     var newest = null; live.forEach(function(x){ if (!newest || opened[x.f[0]] > opened[newest.f[0]]) newest = x; });
@@ -8380,7 +8679,7 @@ var NMSKLayout = (function(){
     GROW.forEach(function(sel){
       var e = document.querySelector(sel); if (!e) return;
       if (!openEl(e)){ if (e.hasAttribute("data-q406-g")){ e.removeAttribute("data-q406-g"); e.style.removeProperty("--q406-mh"); } return; }
-      if (vw > 560 || document.body.classList.contains("mode-on") || e.classList.contains("q406-fold")) return;
+      if (!sheetMode() || document.body.classList.contains("mode-on") || e.classList.contains("q406-fold")) return;
       var r = e.getBoundingClientRect(); if (r.width < vw * 0.6 || (r.top + r.bottom) / 2 < vh * 0.5) return;
       if (!top || r.top < top.r.top) top = {e:e, r:r};
     });
@@ -8471,8 +8770,11 @@ var NMSKLayout = (function(){
   function tween(cv, to, done){
     if (tw) cancelAnimationFrame(tw);
     var from = [cv.offsetLeft, cv.offsetTop, cv.offsetWidth, cv.offsetHeight], t0 = 0, D = 320, n = 0, STEPS = 7;
+    /* Q410: a glide that starts while another is under way starts from where the picture IS (the visual rectangle), not from the
+       canvas's unchanged box -- it never jumps back (the top inset makes such restarts more frequent) */
+    var vr = cv.getBoundingClientRect(), v0 = [vr.left, vr.top, vr.width, vr.height];
     try { if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) D = 0; } catch (e){}
-    var dx = (to[0] + to[2] / 2) - (from[0] + from[2] / 2), dy = (to[1] + to[3] / 2) - (from[1] + from[3] / 2), sc = from[3] > 0 ? to[3] / from[3] : 1;
+    var ax = from[0] + from[2] / 2, ay = from[1] + from[3] / 2, vx = v0[0] + v0[2] / 2, vy = v0[1] + v0[3] / 2, tx = to[0] + to[2] / 2, ty = to[1] + to[3] / 2;
     /* a device whose frames came slower than ~8 a second last time cannot show a glide: it gets the new place at once (as before Q406) */
     if (slowFrames && !window.__q406GlideAlways){ setRect(cv, to); engineResize(); if (done) done(); return; }
     var last = 0;
@@ -8484,7 +8786,8 @@ var NMSKLayout = (function(){
       /* the slower of time and frame count: on a slow frame rate it still passes through STEPS positions instead of jumping */
       n++; var k = D ? Math.min(1, (ts - t0) / D, n / STEPS) : 1, q = 1 - Math.pow(1 - k, 3);
       if (k < 1){
-        cv.style.setProperty("transform", "translate(" + (dx * q).toFixed(1) + "px," + (dy * q).toFixed(1) + "px) scale(" + (1 + (sc - 1) * q).toFixed(4) + ")");
+        var cx = vx + (tx - vx) * q, cy = vy + (ty - vy) * q, hh = v0[3] + (to[3] - v0[3]) * q;
+        cv.style.setProperty("transform", "translate(" + (cx - ax).toFixed(1) + "px," + (cy - ay).toFixed(1) + "px) scale(" + (from[3] > 0 ? hh / from[3] : 1).toFixed(4) + ")");
         tw = requestAnimationFrame(step);
       } else {
         tw = 0; setRect(cv, to); cv.style.removeProperty("transform"); cv.style.removeProperty("transform-origin"); engineResize();
@@ -8506,6 +8809,8 @@ var NMSKLayout = (function(){
     registry:function(){ return REG().map(function(r){ return {topic:r.t, label:r.l, on:!!resolve(r)}; }); },
     go:function(i){ var R = REG(); return R[i] ? go(R[i]) : false; },
     fit:function(){ return fitNow(); },
+    /* Q410: the figure window (null in a workspace mode or under a full-screen pane), the guard's last pass, and the drag clamp */
+    figureWindow:function(){ return figureWindow(); }, guard:function(){ return guard(); }, keepOut:keepOut, sheetMode:function(){ return sheetMode(); },
     dock:function(){ dock(); return {folded:Object.keys(folded), opened:opened, asked:Object.keys(asked)}; }, unfold:function(s){ unfold(s); },
     ask:function(el){ FOLD.forEach(function(f){ if (document.querySelector(f[0]) === el){ asked = {}; asked[f[0]] = true; opened[f[0]] = Date.now(); } }); },
     accordion:accordion, terse:terse,

@@ -7,7 +7,8 @@ to open a scroll / large panel, and even then do it gradually and at the side."
      portrait); landscape phones count the width; the figure's centre is not under a box; no horizontal page scroll; no box off-screen
   b  a box grows past its compact size only when asked (desktop: its grip, capped at half the width; phone: the "More room" handle), and
      it grows gradually (sampled during the animation), never over the figure's centre
-  c  closing everything gives the figure the whole screen again
+  c  closing everything gives the figure the whole screen again (Q410: the whole screen BELOW the control bar -- the figure window starts
+     under it, so the bar no longer sits on the figure's head; T = NMSKLayout.figureWindow().t, 0 on a page without Q410)
   d  the canvas moves into the free part gradually (several intermediate sizes sampled, monotonic), not in one jump
   e  text size (Q386) respected: at 130 % the boxes still keep the rule and nothing is cut off
   plus: boxes past the budget fold to tabs at the edge and come back from the tab or their own button; the split screen (CT / MRI) keeps
@@ -135,7 +136,8 @@ def main():
             pg.wait_for_timeout(1200)
             pg.evaluate("() => { window.__q406GlideAlways = true; }")      # this software renderer is slow: keep the glide on to sample it
             m0 = pg.evaluate(MEASURE)
-            say(m0["cv"] == [0, 0, w, h], "nothing open: the canvas is the whole screen %s" % m0["cv"])
+            T = pg.evaluate("() => { try { const f = NMSKLayout.figureWindow && NMSKLayout.figureWindow(); return f ? f.t : 0; } catch (e) { return 0; } }")
+            say(abs(m0["cv"][0]) <= 1 and abs(m0["cv"][1] - T) <= 2 and abs(m0["cv"][2] - w) <= 1 and abs(m0["cv"][3] - h) <= 1, "nothing open: the canvas is the whole screen below the control bar (top %d) %s" % (T, m0["cv"]))
 
             # ------------------------------------------------ d: the canvas moves gradually (desktop: a side box; phone: a bottom sheet)
             pg.evaluate(CLOSE); pg.wait_for_timeout(800)
@@ -157,7 +159,7 @@ def main():
             smp = pg.evaluate(SAMPLE, 8000)
             dims = [s[1] + s[3] / 2 if not phone else s[4] for s in smp]
             mids = sorted(set(x for x in dims if min(dims[0], dims[-1]) < x < max(dims[0], dims[-1])))
-            say(abs(dims[-1] - (w / 2 if not phone else h)) <= 2 and len(mids) >= 3, "c+d: closing it the canvas glides back to the whole screen (%d -> %d, %d steps)" % (dims[0], dims[-1], len(mids)))
+            say(abs(dims[-1] - (w / 2 if not phone else h - T)) <= 2 and len(mids) >= 3, "c+d: closing it the canvas glides back to the whole screen (%d -> %d, %d steps)" % (dims[0], dims[-1], len(mids)))
 
             # ------------------------------------------------ a: every box singly, then the combinations
             for name, steps in SINGLES + COMBOS:
@@ -267,7 +269,10 @@ def main():
             pg.evaluate("() => NMSKResize.setGlobal(100)")
             pg.evaluate(CLOSE); pg.evaluate(SAMPLE, 9000); pg.wait_for_timeout(600)
             m = pg.evaluate(MEASURE)
-            say(m["cv"][0] <= 1 and m["cv"][1] <= 1 and m["cv"][2] >= w - 2 and m["cv"][3] >= h - 2 and not m["tabs"], "c: all closed: the canvas is the whole screen again, no tabs left %s %s %s" % (m["cv"], m["tabs"], pg.evaluate("() => JSON.stringify(NMSKLayout.state().room)")))
+            # Q410: the expansion strip (#q8-float) stays while a structure is still selected; the figure window then ends above it
+            rm = pg.evaluate("() => { try { return NMSKLayout.state().room; } catch (e) { return null; } }") or {}
+            strip = rm.get("b", 0) if (rm.get("who") or []) and all(x.startswith("#q8-float") for x in rm.get("who") or []) else 0
+            say(m["cv"][0] <= 1 and m["cv"][1] <= T + 2 and m["cv"][2] >= w - 2 and m["cv"][3] >= h - 2 - strip and not m["tabs"], "c: all closed: the canvas is the whole screen again (below the bar%s), no tabs left %s %s %s" % (", above the expansion strip" if strip else "", m["cv"], m["tabs"], rm))
             say(not Q.V.ERRS, "no page errors %s" % Q.V.ERRS[:3])
         finally:
             b.close(); srv.terminate()

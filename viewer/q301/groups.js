@@ -232,7 +232,8 @@ var NMSKGroups = (function(){
     var r = anchor.getBoundingClientRect();
     /* Q393: while the canvas is laid over the free part of the screen (NMSKLayout), the bar keeps its place over the WHOLE screen:
        following the narrowed canvas it moved under and away from the boxes that are placed against it */
-    if (anchor.hasAttribute && anchor.hasAttribute("data-q393")) r = {left:0, top:r.top, width:window.innerWidth, height:window.innerHeight - r.top};
+    /* Q410: ... and at the top of the screen: the canvas now starts below the bar (the figure window), it must not carry the bar down */
+    if (anchor.hasAttribute && anchor.hasAttribute("data-q393")) r = {left:0, top:0, width:window.innerWidth, height:window.innerHeight};
     if (!(r.width > 40 && r.height > 40)) return;
     var w = Math.max(220, Math.min(r.width - 16, 760));
     bar.style.width = w + "px";
@@ -253,7 +254,9 @@ var NMSKGroups = (function(){
       /* Q344: a sheet never sits on the figure. Desktop: it opens beside the model (the wider free margin) and scrolls inside;
          where no margin is wide enough it overlaps, but at most about a third of the model's box. Phone: capped at 36 % of the
          screen, the list scrolls inside. */
-      var vw = window.innerWidth, vh = window.innerHeight, phone = vw <= 460, mb = null;
+      var vw = window.innerWidth, vh = window.innerHeight, mb = null;
+      /* Q410: an upright tablet shows its sheets under the figure too (NMSKLayout.sheetMode), within the band under the figure window */
+      var phone = vw <= 460 || !!(window.NMSKLayout && NMSKLayout.sheetMode && NMSKLayout.sheetMode());
       try { mb = window.NMSKQuick && NMSKQuick.box && NMSKQuick.box(); } catch (e0){}
       var topPx = top + (bar.offsetHeight || 0) + 4;
       /* Q393, owner: "the main part of the screen must always be the figure". Phone: a bottom sheet, at most 45 % of the height, the
@@ -262,7 +265,7 @@ var NMSKGroups = (function(){
       var Lq = window.NMSKLayout;
       if (phone){
         sheet.style.top = "auto"; sheet.style.bottom = "6px"; sheet.style.left = "4px"; sheet.style.width = (vw - 8) + "px";
-        sheet.style.maxHeight = Math.round(vh * 0.45 - 8) + "px";
+        sheet.style.maxHeight = Math.round(vw <= 460 ? vh * 0.45 - 8 : vh * 0.4 - 14) + "px";
       } else if (Lq && Lq.fit && Lq.state && Lq.state().fit){
         var rr = 0;
         ["#lab-panel", "#pose-panel", "#q382-panel", "#needle-panel", "#lab-legend"].forEach(function(s){

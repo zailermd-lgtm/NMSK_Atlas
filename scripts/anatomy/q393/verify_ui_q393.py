@@ -168,7 +168,9 @@ def main():
                         say(abs((bc - fc) - (bc0 - w / 2)) <= 0.08 * rm["free"] + 4, "%s: the figure moves into the free part (offset from its centre %d px, was %d px from the screen's)" % (name, bc - fc, bc0 - w / 2))
             pg.evaluate(CLOSE_ALL); pg.wait_for_timeout(700)
             r1 = pg.evaluate(ROOM)
-            say(r1["cv"]["l"] <= 1 and r1["cv"]["r"] >= w - 1 and r1["cv"]["t"] <= 1, "all closed: the canvas is the whole screen again  %s" % json.dumps(r1["cv"]))
+            # Q410: the canvas starts below the control bar (the figure window); T = NMSKLayout.figureWindow().t, 0 on a page without Q410
+            T = pg.evaluate("() => { try { const f = NMSKLayout.figureWindow && NMSKLayout.figureWindow(); return f ? f.t : 0; } catch (e) { return 0; } }")
+            say(r1["cv"]["l"] <= 1 and r1["cv"]["r"] >= w - 1 and r1["cv"]["t"] <= T + 2, "all closed: the canvas is the whole screen again (below the control bar, top %d)  %s" % (T, json.dumps(r1["cv"])))
             # Search + Labels together (the owner's case)
             pg.click("#qg-mark"); pg.wait_for_timeout(600); pg.click("#qg-labels"); pg.wait_for_timeout(1200)
             pg.click("#qg-mark") if pg.evaluate("() => NMSKGroups.isOpen() !== 'mark'") else None
