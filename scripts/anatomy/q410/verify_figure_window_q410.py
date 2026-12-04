@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "q321"))
 import verify_quickcard_q321 as Q
 from playwright.sync_api import sync_playwright
 
-ALLOW = r"^#(us-hdl|q301-bar|q406-tabs|q406-grow|qi-corner|q339-orient|q3-ch|nm-hidden|sa-bar|img-tab3d|us-tab3d)$"
+ALLOW = r"^#(abbr-pop|us-hdl|q301-bar|q406-tabs|q406-grow|qi-corner|q339-orient|q3-ch|nm-hidden|sa-bar|img-tab3d|us-tab3d)$"
 MEASURE = r"""(allow) => { const vw = innerWidth, vh = innerHeight, AL = new RegExp(allow);
   const cv = document.getElementById('view'), out = [];
   const W = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT, {acceptNode: e => (e.tagName === 'svg' || e.tagName === 'CANVAS' || e.id === 'lab-layer' || e.id === 'boot' || e.hidden || e.tagName === 'UL' || e.tagName === 'OL' || e.tagName === 'SELECT' || e.getClientRects().length === 0) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});

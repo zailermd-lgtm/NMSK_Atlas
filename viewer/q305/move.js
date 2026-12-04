@@ -115,8 +115,11 @@ var NMSKMove = (function(){
     if (b.axis === "x") oy = 0;
     /* Q410: a dragged box may go anywhere except into the figure window (NMSKLayout): it stops at the window's edge. The control bar and
        the "what is hidden" bar are the page's own thin bars and keep their free drag. Saved positions pass through here on load too. */
-    var LY = window.NMSKLayout;
-    if (LY && LY.keepOut && b.key !== "control" && b.key !== "hidden"){
+    var LY = window.NMSKLayout, RZ = window.NMSKResize;
+    /* Q412: a box the user is sizing (or sized) with its grip keeps its top-left corner: Q386 holds it there with this offset, and that
+       explicit request is not pushed out of the window */
+    var sized = !!(RZ && RZ.size && RZ.size(b.key));
+    if (LY && LY.keepOut && b.key !== "control" && b.key !== "hidden" && !sized){
       var k = LY.keepOut(e, r, ox, oy);
       ox = (r.width > vw() - 2 * PAD) ? ox : Math.max(lo.x, Math.min(hi.x, k[0]));
       oy = (r.height > vh() - 2 * PAD) ? oy : Math.max(lo.y, Math.min(hi.y, k[1]));

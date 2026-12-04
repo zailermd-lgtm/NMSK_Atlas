@@ -207,6 +207,21 @@ def click_model(pg, x, y):
     return (r[0], r[1]) if r else (x, y)
 
 
+def margin_cap(pg, c):
+    """Q410: a box wider than the side margin of the figure window is narrowed to that margin (its row wraps); width = the margin."""
+    fw = pg.evaluate("() => { try { return NMSKLayout.figureWindow && NMSKLayout.figureWindow(); } catch (e) { return null; } }")
+    if not fw or c is None:
+        return False
+    vw = pg.evaluate("() => innerWidth")
+    return c["w"] <= max(fw["l"] - 12, vw - fw["r"] - 12) + 2
+
+
+def stopped(pg, c):
+    """Q410: a box dragged towards the middle stops at the figure window's edge (NMSKMove keepOut) -- that counts as moved as asked."""
+    fw = pg.evaluate("() => { try { return NMSKLayout.figureWindow && NMSKLayout.figureWindow(); } catch (e) { return null; } }")
+    return bool(fw) and c is not None and (c["r"] <= fw["l"] + 6 or c["l"] >= fw["r"] - 6)
+
+
 def wait_ready(pg):
     pg.wait_for_function("window.NMSKQuick && window.NMSKHistory && NMSKHistory.active() && window.NMSKQ305 && NMSKQ305.ready()", timeout=60000)
     pg.wait_for_timeout(1500)
@@ -347,7 +362,11 @@ def run_size(pl, d: Path, w: int, h: int, tag: str):
         full = pg.evaluate("() => getComputedStyle(document.getElementById('info')).display")
         check(f"{T} the full card is not what opens first (#info display={full})", full == "none")
         cr = canvas_rect(pg); obs = fixed_obstacles(pg); card = {k: c[k] for k in "ltrb"}
-        check(f"{T} docked top-left: ({card['l']:.0f},{card['t']:.0f}) in the upper-left of the view", card["l"] <= cr["l"] + 260 and card["t"] <= cr["t"] + h * 0.4 and card["l"] >= 0 and card["t"] >= 0 and card["r"] <= w)
+        # Q410: on a narrow upright screen (phone) the card sits at the top-left of the band UNDER the figure window, not over the figure
+        fw = pg.evaluate("() => { try { return NMSKLayout.figureWindow && NMSKLayout.figureWindow(); } catch (e) { return null; } }")
+        band = bool(fw) and not desk and pg.evaluate("() => { try { return NMSKLayout.sheetMode(); } catch (e) { return false; } }")
+        check(f"{T} docked top-left: ({card['l']:.0f},{card['t']:.0f}) in the upper-left of the view" + (" (Q410: of the band under the figure window)" if band else ""),
+              card["l"] <= cr["l"] + 260 and card["l"] >= 0 and card["r"] <= w and (card["t"] >= fw["b"] - 2 and card["b"] <= h + 1 if band else card["t"] <= cr["t"] + h * 0.4 and card["t"] >= 0))
         hits = [o["id"] for o in obs if overlap(card, o)]
         check(f"{T} card clear of the fixed controls ({len(obs)} measured){' ' + str(hits) if hits else ''}", not hits)
         ld = lead(pg)
@@ -356,7 +375,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str):
         check(f"{T} width {c['w']:.0f}px = content ({content:.0f}px incl. padding, {c['rows']} row(s), no overflow)",
               # Q368: with the name sized to its text (.qc-t no longer stretches) nameW is the name's own width, so a card whose
               # buttons wrap is judged by the second clause alone: it is at the screen cap BECAUSE its row wraps
-              not c["overflow"] and ((c["rows"] == 1 and c["w"] <= max(content, c["nameW"] + 90 + c["actsW"]) + 14) or (c["rows"] > 1 and c["w"] >= w - 40)))
+              not c["overflow"] and ((c["rows"] == 1 and c["w"] <= max(content, c["nameW"] + 90 + c["actsW"]) + 14) or (c["rows"] > 1 and (c["w"] >= w - 40 or margin_cap(pg, c)))))
         found2 = scan(pg, r"^(?!" + re.escape(c["name"]) + r"$)", grid=11)
         if found2:
             c2 = found2[2]
@@ -428,7 +447,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str):
             pad = 68 + 8 + 2 + 14     # the strip's own padding (room for its grip and ⋮) and border
             # one row: as wide as that row; wrapped (a phone, the chips need it): no wider than the view allows
             check(f"{T} bottom strip width {fb['w']:.0f} = its row {f2['content']:.0f} + padding ({f2['rows']} row(s)), not a full-width row",
-                  (fb["w"] <= f2["content"] + pad + 4 if f2["rows"] == 1 else (not desk and fb["w"] <= w - 14))
+                  (fb["w"] <= f2["content"] + pad + 4 if f2["rows"] == 1 else ((not desk or margin_cap(pg, fb)) and fb["w"] <= w - 14))
                   and (fb["w"] < w * 0.7 if desk else fb["w"] <= w - 14) and fb["b"] >= h - 90 - (60 if not desk else 0))
             bad = contrast_fail(pg, "#q8-float .q8-b")
             check(f"{T} strip chips readable in every state (contrast){' ' + str(bad[:3]) if bad else ''}", not bad)
@@ -526,7 +545,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str):
             drag_el(pg, "#nm-g-qcard", 40 if desk or not far else far[0], 30 if desk or not far else far[1]); a2 = card_info(pg)   # phone: towards the furthest slot (a 30 px pull snaps back to the nearest one)
             check(f"{T} expanded window is still draggable by its grip ({after and round(after['l'])},{after and round(after['t'])})->({a2 and round(a2['l'])},{a2 and round(a2['t'])})"
                   + ("" if desk else " (phone: snaps to a slot)" + ("" if room else "; no slot further than 10 px for a window this tall")),
-                  a2 is not None and a2["open"] and ((abs(a2["l"] - after["l"] - 40) < 3 and abs(a2["t"] - after["t"] - 30) < 3) if desk
+                  a2 is not None and a2["open"] and ((abs(a2["t"] - after["t"] - 30) < 3 and (abs(a2["l"] - after["l"] - 40) < 3 or stopped(pg, a2))) if desk
                                                      else (not room or abs(a2["l"] - after["l"]) + abs(a2["t"] - after["t"]) > 10)))
             press("Less"); pg.wait_for_timeout(200)
             l2 = card_info(pg); det2 = pg.evaluate("() => !!document.getElementById('info').closest('.qc')")
@@ -570,7 +589,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str):
             drag_el(pg, "#nm-g-qcard", 60, 45 if desk else 160); c1 = card_info(pg)
             p1 = pg.evaluate("() => NMSKQuick.prefs().pos")
             check(f"{T} drag by the grip moves it ({c0['l']:.0f},{c0['t']:.0f})->({c1 and round(c1['l'])},{c1 and round(c1['t'])}) and the mode becomes '{p1}'",
-                  c1 is not None and p1 == "drag" and ((abs(c1["l"] - c0["l"] - 60) < 3 and abs(c1["t"] - c0["t"] - 45) < 3) if desk
+                  c1 is not None and p1 == "drag" and ((abs(c1["t"] - c0["t"] - 45) < 3 and (abs(c1["l"] - c0["l"] - 60) < 3 or stopped(pg, c1))) if desk
                                                        else abs(c1["l"] - c0["l"]) + abs(c1["t"] - c0["t"]) > 10))
             setp(pg, "pos", "tl"); c2 = card_info(pg)
             check(f"{T} 'Top-left' puts it back in the corner, the dragged place kept", c2 is not None and abs(c2["l"] - c0["l"]) < 1.5 and abs(c2["t"] - c0["t"]) < 1.5)
