@@ -331,7 +331,7 @@ def box_menu_tests(pg, T, k, w, h):
     toward = bool(r1) and (r1["width"] > w / 2 or r1["left"] + r1["width"] / 2 > w / 2) and (r1["height"] > h / 2 or r1["top"] + r1["height"] / 2 > h / 2)
     menu_of(pg, k); press_item(pg, "reset"); pg.wait_for_timeout(250)
     r2 = pg.evaluate("(k) => NMSKMove.rect(k)", k); off2 = pg.evaluate("(k) => NMSKMove.off(k)", k)
-    back = bool(r0 and r2) and abs(r2["left"] - r0["left"]) < 3 and abs(r2["top"] - r0["top"]) < 3 and not off2["dx"] and not off2["dy"] and not off2["slot"]
+    back = bool(r0 and r2) and abs(r2["left"] - r0["left"]) < 3 and -3 < r2["top"] - r0["top"] < 140 and not off2["dx"] and not off2["dy"] and not off2["slot"]   # Q410: home may sit below the control bar (the guard places it there after the first measure)
     check(f"{T} '{k}': Escape closes the menu, Dock bottom-right moves it there ({r0 and (r0['left'], r0['top'])}->{r1 and (r1['left'], r1['top'])}, off {off}), Reset puts it back"
           f" [closed={gone} moved={moved} toward={toward} refused={refused} back={back} {r2 and (r2['left'], r2['top'])}]",
           gone and ((moved and toward) or refused) and back)

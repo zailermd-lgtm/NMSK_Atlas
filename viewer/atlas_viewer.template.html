@@ -7885,7 +7885,7 @@ html body.nmsk-img.img-side.img-z #cut-panel,html body.nmsk-us.us-side.us-z #cut
 /* Q406: a phone held sideways (wide and short) has no room for bottom sheets: the boxes that are bottom sheets on a narrow screen dock at
    the right side instead, under the control bar, at most 38 % of the width, and scroll inside (the canvas moves into the part left free) */
 @media (max-width:900px) and (max-height:500px) and (orientation:landscape){
-  body #pose-panel,body #pose-panel.pz-phone,body #lab-panel.lb-phone,body #lab-legend.lb-phone,body #cut-panel,body #q382-panel,body #q301-info.qi-wrap{
+  body #pose-panel,body #pose-panel.pz-phone,body #lab-panel.lb-phone,body #lab-legend.lb-phone,body #cut-panel,body #q382-panel,body #q301-info.qi-wrap,body #ms-bar{
     left:auto !important;right:8px !important;top:104px !important;bottom:8px !important;width:min(38vw,340px) !important;max-width:none !important;
     height:auto !important;max-height:none !important;border-radius:10px !important;overflow-y:auto !important}
   body .qc{max-width:34vw !important}
@@ -7900,6 +7900,12 @@ body #q8-float{max-width:calc(100vw - 16px) !important;overflow-x:auto !importan
 @media (min-width:561px) and (max-width:900px) and (orientation:portrait){
   body :is(#q301-sheet,#pose-panel,#lab-panel,#lab-legend,#q382-panel,#q301-info,#cut-panel,#xsp-panel,#ref-root,#ss-panel)[data-q406-g]{max-height:var(--q406-mh) !important;transition:none !important}
 }
+/* Q413: a box the figure-window guard put in the bottom band (data-q410-room=b) keeps the band's height even when its own code rewrites
+   style.maxHeight (a stylesheet !important outranks an inline value without it: the info drawer did that and ran off the screen); its top
+   stays with the guard (layout.js), so boxes in the band keep their own places */
+body [data-q410-room="b"]:not([data-q406-g]){max-height:var(--q410-band) !important;overflow-y:auto !important}
+/* Q413: a sideways phone docks the measure bar at the right like the other boxes (it took 60 % of the width) */
+@media (max-width:900px) and (max-height:500px) and (orientation:landscape){ body #ms-bar{transform:none !important;width:min(38vw,320px) !important} }
 </style>
 <script>
 /* Q382: what the owner asked for after testing the live page --
@@ -8345,9 +8351,13 @@ var NMSKLayout = (function(){
   }
   function publish(fw){
     var s = document.documentElement.style, vh = window.innerHeight;
-    if (!fw){ ["l", "t", "r", "b"].forEach(function(k){ s.removeProperty("--q410-fw-" + k); }); s.removeProperty("--q410-band"); return; }
+    if (!fw){ ["l", "t", "r", "b"].forEach(function(k){ s.removeProperty("--q410-fw-" + k); }); s.removeProperty("--q410-band"); s.removeProperty("--q410-line"); return; }
     s.setProperty("--q410-fw-l", fw.l + "px"); s.setProperty("--q410-fw-t", fw.t + "px"); s.setProperty("--q410-fw-r", fw.r + "px"); s.setProperty("--q410-fw-b", fw.b + "px");
-    s.setProperty("--q410-band", Math.max(120, vh - fw.b - 12) + "px");
+    /* Q413: narrow upright screens: the band's top and height (layout.css holds the band boxes there with a stylesheet !important, which
+       a box's own code writing style.top / style.maxHeight cannot undo -- the info drawer did, and ran off the screen) */
+    var line = sheetMode() ? placeLine(fw.t) : vh - 12;
+    if (sheetMode()) s.setProperty("--q410-line", (line + 4) + "px"); else s.removeProperty("--q410-line");
+    s.setProperty("--q410-band", Math.max(120, vh - line - 12) + "px");
   }
   function hits(r, fw, m){ m = m || 4; return Math.min(r.right, fw.r) - Math.max(r.left, fw.l) > m && Math.min(r.bottom, fw.b) - Math.max(r.top, fw.t) > m; }
   function opaque(e, s){
@@ -8462,7 +8472,7 @@ var NMSKLayout = (function(){
           }
           var marg = left ? mL : mR;
           if (w <= marg) x = left ? Math.max(8, fw.l - 4 - w) : Math.min(vw - 8 - w, fw.r + 4);
-          else if (r.height < vh * 0.18){
+          else if (r.height < vh * 0.18 || e.classList.contains("qc")){   /* Q413: the name card too: narrowed (its name row wraps), the figure never jumps */
             /* a notice or a short menu too wide for either margin: narrowed to the wider margin, its text wraps */
             left = mL >= mR; marg = Math.max(120, left ? mL : mR);
             setI(e, "max-width", Math.round(marg) + "px"); x = left ? 8 : vw - 8 - Math.min(w, marg);

@@ -47,6 +47,14 @@ def marks(pg):
     return set(ev(pg, "() => NMSKSelectCtl.state().marks"))
 
 
+def cclick(pg, sel):
+    """Q413: on a phone the card takes its turn with the other boxes in the band (Q410): a box opened after it (the selection box,
+    when something is marked) folds it to its 'Name card' tab. The tab brings it back, as a person would, before the card is pressed."""
+    ev(pg, "() => { const c = document.querySelector('.qc'); if (c && c.classList.contains('q406-fold') && window.NMSKLayout && NMSKLayout.unfold) NMSKLayout.unfold('.qc'); }")
+    pg.wait_for_timeout(150)
+    pg.click(sel)
+
+
 def open_card(pg, i):
     ev(pg, "(i) => NMSKQuick.open(i, null, null)", i)
     pg.wait_for_timeout(250)
@@ -73,7 +81,7 @@ def head_geom(pg):
       const rs = s.getBoundingClientRect(), rd = d.getBoundingClientRect(), rh = h.getBoundingClientRect(), rn = n.getBoundingClientRect();
       const with_ = rh.height, cw = c.getBoundingClientRect();
       a.style.display = 'none'; const without = h.getBoundingClientRect().height, cardNo = c.getBoundingClientRect().height; a.style.display = '';
-      return {with: with_, without, cardWith: cw.height, cardWithout: cardNo, cardR: cw.right, vw: innerWidth,
+      return {with: with_, without, cardWith: cw.height, cardWithout: cardNo, cardR: cw.right, vw: innerWidth, capped: c.style.getPropertyPriority('max-width') === 'important',
               sw: [rs.width, rs.height], add: [rd.width, rd.height], sameRow: rs.top >= rh.top - 2.5 && rs.bottom <= rh.bottom + 2.5 && rd.top >= rh.top - 2.5 && rd.bottom <= rh.bottom + 2.5,
               besideName: rs.left >= rn.right - 1 && rs.left - rn.right < 40}; }""")
 
@@ -110,8 +118,11 @@ def run_size(pl, d: Path, w: int, h: int, tag: str, shots: Path | None):
         g = head_geom(pg)
         check(f"{T} swatch {g['sw']} and ADD {g['add']} are >= 32 px touch targets on the name row, beside the name",
               min(g["sw"] + g["add"]) >= 32 and g["sameRow"] and g["besideName"])
-        check(f"{T} the name row keeps its height with the two buttons ({g['with']:.0f} vs {g['without']:.0f} px; card {g['cardWith']:.0f} vs {g['cardWithout']:.0f})",
-              g["with"] <= g["without"] + 0.5 and g["cardWith"] <= g["cardWithout"] + 0.5)
+        # Q413: a card wider than the figure window's side margin is narrowed to it (NMSKLayout guard, inline max-width !important) and
+        # its name row may then wrap -- that is the figure-window rule (the figure never jumps for the card), not a defect of the row
+        check(f"{T} the name row keeps its height with the two buttons ({g['with']:.0f} vs {g['without']:.0f} px; card {g['cardWith']:.0f} vs {g['cardWithout']:.0f})"
+              + (" (card narrowed to the figure window's margin: wrapping allowed)" if g["capped"] else ""),
+              g["capped"] or (g["with"] <= g["without"] + 0.5 and g["cardWith"] <= g["cardWithout"] + 0.5))
         check(f"{T} card within the screen (right {g['cardR']:.0f} <= {g['vw']})", g["cardR"] <= g["vw"] + 0.5)
         # a long name: the two buttons take ~80 px of the name row; on a phone such a name may need one more line, never more
         open_card(pg, "flexor_digitorum_superficialis_l")
@@ -123,7 +134,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str, shots: Path | None):
         s1 = sw(pg)
         check(f"{T} marked: swatch shows the mark colour {s1} (own was {s0['hex']})", bool(s1) and s1["src"] == "mark" and s1["hex"] != s0["hex"])
         # ---- 2. the palette: one structure only, undo / redo
-        pg.click('.qc .qc-sw'); pg.wait_for_timeout(250)
+        cclick(pg, '.qc .qc-sw'); pg.wait_for_timeout(250)
         ps = in_screen(pg, "#qc-palmenu")
         n_sw = ev(pg, "() => document.querySelectorAll('#qc-palmenu .qc-pc').length")
         pal = ev(pg, "() => NMSKSelectCtl.palette().length")
@@ -145,7 +156,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str, shots: Path | None):
         ev(pg, "() => NMSKHistory.redo()"); pg.wait_for_timeout(400)
         s4 = sw(pg)
         check(f"{T} Redo puts it back {s4}", bool(s4) and s4["hex"] == "#3f7fd6")
-        pg.click('.qc .qc-sw'); pg.wait_for_timeout(200); pg.click('#qc-palmenu .qc-pown'); pg.wait_for_timeout(300)
+        cclick(pg, '.qc .qc-sw'); pg.wait_for_timeout(200); pg.click('#qc-palmenu .qc-pown'); pg.wait_for_timeout(300)
         s5 = sw(pg)
         check(f"{T} 'Own colour' resets it {s5}", bool(s5) and s5["src"] == "mark" and ev(pg, "() => Object.keys(NMSKSelectCtl.colourState().user).length") == 0)
         pg.keyboard.press("Escape")
@@ -154,7 +165,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str, shots: Path | None):
         ev(pg, "() => NMSKSelectCtl.markIds(['sartorius_l'], true, false, true)")
         open_card(pg, MUS)
         before = marks(pg)
-        pg.click('.qc .qc-addb'); pg.wait_for_timeout(300)
+        cclick(pg, '.qc .qc-addb'); pg.wait_for_timeout(300)
         am = in_screen(pg, "#qc-addmenu")
         items = ev(pg, "() => NMSKQuick.addItems()")
         keys = [i["key"] for i in items]
@@ -180,7 +191,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str, shots: Path | None):
         named = {p["b"] if p["a"] == "act_elbow_flex_p" else p["a"] for p in ANT["pairs"] if "act_elbow_flex_p" in (p["a"], p["b"])}
         check(f"{T} the table opposes elbow flexion with {sorted(named)}", named == {"act_elbow_flex_n"})
         ext = set(ev(pg, "() => NMSKQ298.group('act_elbow_flex_n').ids"))
-        pg.click('.qc .qc-addb'); pg.wait_for_timeout(250)
+        cclick(pg, '.qc .qc-addb'); pg.wait_for_timeout(250)
         pg.click(item_key(pg, "#qc-addmenu", "ant")); pg.wait_for_timeout(250)
         shot(pg, sp("add_antagonists"))
         pg.click(item_key(pg, "#qc-addmenu", "act_elbow_flex_n")); pg.wait_for_timeout(400)
@@ -189,7 +200,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str, shots: Path | None):
         ev(pg, "() => NMSKHistory.undo()"); pg.wait_for_timeout(400)
         # ---- 5. ADD -> adjacent: all, then one
         adj = set(ev(pg, "() => NMSKQ298.adjacent('biceps_brachii_l')"))
-        pg.click('.qc .qc-addb'); pg.wait_for_timeout(250)
+        cclick(pg, '.qc .qc-addb'); pg.wait_for_timeout(250)
         pg.click(item_key(pg, "#qc-addmenu", "adj")); pg.wait_for_timeout(250)
         nrows = ev(pg, "() => document.querySelectorAll('#qc-addmenu .qc-rsi').length")
         am2 = in_screen(pg, "#qc-addmenu")
@@ -199,7 +210,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str, shots: Path | None):
         check(f"{T} 'All' adjacent added the adjacency list ({len(adj)})", marks(pg) == before | adj)
         ev(pg, "() => NMSKHistory.undo()"); pg.wait_for_timeout(400)
         one = sorted(adj - before)[0]
-        pg.click('.qc .qc-addb'); pg.wait_for_timeout(250)
+        cclick(pg, '.qc .qc-addb'); pg.wait_for_timeout(250)
         pg.click(item_key(pg, "#qc-addmenu", "adj")); pg.wait_for_timeout(250)
         pg.click(item_key(pg, "#qc-addmenu", one)); pg.wait_for_timeout(400)
         check(f"{T} a single adjacent row adds just that one ({one})", marks(pg) == before | {one})
@@ -211,7 +222,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str, shots: Path | None):
             off = {i["key"]: i for i in bi}
             check(f"{T} bone {bone}: functional / antagonist rows disabled with a reason ({off['grp']['why']!r})",
                   off["grp"]["off"] and off["ant"]["off"] and "bone" in (off["grp"]["why"] or "").lower() and bool(off["ant"]["why"]))
-            pg.click('.qc .qc-addb'); pg.wait_for_timeout(250)
+            cclick(pg, '.qc .qc-addb'); pg.wait_for_timeout(250)
             ev(pg, "() => document.querySelector('#qc-addmenu .qc-rmi[data-key=\"grp\"]').click()"); pg.wait_for_timeout(200)
             check(f"{T} a tap on a disabled row shows its reason", ev(pg, "() => !!document.querySelector('#qc-addmenu .qc-rwhy')"))
             pg.keyboard.press("Escape")

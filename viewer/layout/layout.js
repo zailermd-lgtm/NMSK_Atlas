@@ -441,9 +441,13 @@ var NMSKLayout = (function(){
   }
   function publish(fw){
     var s = document.documentElement.style, vh = window.innerHeight;
-    if (!fw){ ["l", "t", "r", "b"].forEach(function(k){ s.removeProperty("--q410-fw-" + k); }); s.removeProperty("--q410-band"); return; }
+    if (!fw){ ["l", "t", "r", "b"].forEach(function(k){ s.removeProperty("--q410-fw-" + k); }); s.removeProperty("--q410-band"); s.removeProperty("--q410-line"); return; }
     s.setProperty("--q410-fw-l", fw.l + "px"); s.setProperty("--q410-fw-t", fw.t + "px"); s.setProperty("--q410-fw-r", fw.r + "px"); s.setProperty("--q410-fw-b", fw.b + "px");
-    s.setProperty("--q410-band", Math.max(120, vh - fw.b - 12) + "px");
+    /* Q413: narrow upright screens: the band's top and height (layout.css holds the band boxes there with a stylesheet !important, which
+       a box's own code writing style.top / style.maxHeight cannot undo -- the info drawer did, and ran off the screen) */
+    var line = sheetMode() ? placeLine(fw.t) : vh - 12;
+    if (sheetMode()) s.setProperty("--q410-line", (line + 4) + "px"); else s.removeProperty("--q410-line");
+    s.setProperty("--q410-band", Math.max(120, vh - line - 12) + "px");
   }
   function hits(r, fw, m){ m = m || 4; return Math.min(r.right, fw.r) - Math.max(r.left, fw.l) > m && Math.min(r.bottom, fw.b) - Math.max(r.top, fw.t) > m; }
   function opaque(e, s){
@@ -558,7 +562,7 @@ var NMSKLayout = (function(){
           }
           var marg = left ? mL : mR;
           if (w <= marg) x = left ? Math.max(8, fw.l - 4 - w) : Math.min(vw - 8 - w, fw.r + 4);
-          else if (r.height < vh * 0.18){
+          else if (r.height < vh * 0.18 || e.classList.contains("qc")){   /* Q413: the name card too: narrowed (its name row wraps), the figure never jumps */
             /* a notice or a short menu too wide for either margin: narrowed to the wider margin, its text wraps */
             left = mL >= mR; marg = Math.max(120, left ? mL : mR);
             setI(e, "max-width", Math.round(marg) + "px"); x = left ? 8 : vw - 8 - Math.min(w, marg);
