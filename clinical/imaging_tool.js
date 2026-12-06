@@ -872,19 +872,63 @@
      * ultrasound tool's own cineBtn / fps <select> (1 / 2 / 3 / 5 / 8), now that Q253 made that shared UI row
      * (ultrasound's ui.playBox). Bounces back and forth at the body's own bounding box rather than wrapping or
      * running off; built on top of item 5's drag fix, not before it, per the brief. */
-    var CINE_STEP_MM = 2, cineDir = 1;
+    var CINE_STEP_MM = 2, cineDir = 1, cineStat = {ticks: 0, waits: 0, steps: 0, turns: 0, maxStep: 0};
+    /* Q420, owner: "in CT/MRI, when CINE is on there are jumps". Measured per drawn frame (scripts/anatomy/q420/verify_imaging_q420.py, part B):
+     * (1) the point stepped on the clock whatever the drawing did; a quick frame is 5 sub-slices and when it took longer than 1/fps
+     *     the next tick superseded it, so only PARTIAL slabs (1-3 of 5 sub-slices) were ever drawn and the picture flipped between
+     *     them: the tick now waits until the views it moves have drawn their whole frame (frame lock), and no partial slab is drawn
+     *     during the run;
+     * (2) every tick re-sliced all four views, so the views the plane does not move through starved (1 frame in 14 s) and were
+     *     re-centred on the moving point: only the views whose plane moves are re-sliced, the others keep their framing (pinned,
+     *     like a pan; Centre clears it) and their queued work is dropped at the start, redone at the stop;
+     * (3) with the Cut-plane view active (the default) the point moved off the cut plane but the plane did not, so that view and the
+     *     3-D cut never moved: the page's own cut plane is moved with it (its 0.5 mm slider), from the point projected on it at the start;
+     * (4) the idle refine interleaved full-quality frames with quick ones (320 / 224 px): no refine during the run, one at the stop;
+     * (5) the status line changed length every frame and re-flowed the panes by ~6 px: it holds one line during the run;
+     * (6) at the end of the body a frame stood still: the run now turns in the same tick. */
+    function cineMoves(key, n) {                                            // does view `key`'s plane move when the point moves along n?
+      if (key === S.active) return true;
+      if (key === "cut") return false;                                      // the cut plane moves only when it is the active view
+      var sp = viewSpec(key); return !!sp && Math.abs(dot(sp.n, n)) > 1e-3;
+    }
+    function cineBusy() { return pumping || visibleViews().some(function (k) { var v = views[k]; return v && v.dirty; }); }
+    var cineHeld = [];
+    function cineHold() {                                                   // at the start: work queued for the views that will not move is dropped (redone at the stop)
+      var a = viewSpec(S.active); cineHeld = [];
+      Object.keys(views).forEach(function (k) { var v = views[k]; if (a && !cineMoves(k, a.n) && v.dirty) { v.dirty = false; v.gen = ++genSeq; cineHeld.push(k); } });
+    }
     function cineTick() {
       if (!S.open || !geo || !S.P) { setCine(false); return; }
+      cineStat.ticks++;
+      if (cineBusy()) { cineStat.waits++; return; }                         // frame lock: the last frame is not on the screen yet
       var spec = viewSpec(S.active);
       if (!spec) return;                                                    // e.g. the Cut view with no cut plane set yet -- just wait, don't stop
-      var step = CINE_STEP_MM * cineDir, np = [S.P[0] + spec.n[0] * step, S.P[1] + spec.n[1] * step, S.P[2] + spec.n[2] * step];
       var lo = geo.bodyBox.lo, hi = geo.bodyBox.hi, margin = 15;
-      if (np[0] < lo[0] - margin || np[0] > hi[0] + margin || np[1] < lo[1] - margin || np[1] > hi[1] + margin || np[2] < lo[2] - margin || np[2] > hi[2] + margin) { cineDir = -cineDir; return; }
-      S.P = np; markDirty(null, true);
+      function at(dir) { var st = CINE_STEP_MM * dir; return [S.P[0] + spec.n[0] * st, S.P[1] + spec.n[1] * st, S.P[2] + spec.n[2] * st]; }
+      function out(p) { return p[0] < lo[0] - margin || p[0] > hi[0] + margin || p[1] < lo[1] - margin || p[1] > hi[1] + margin || p[2] < lo[2] - margin || p[2] > hi[2] + margin; }
+      var np = at(cineDir);
+      if (out(np)) { cineDir = -cineDir; cineStat.turns++; np = at(cineDir); if (out(np)) return; }
+      if (S.active === "cut") {
+        if (!movePlaneThrough(np)) { setCine(false); setStatus("Cine stopped: the cut plane could not be moved further."); return; }
+        var c = api.cut(); lastPlaneKey = c ? c.map(function (x) { return x.toFixed(4); }).join(",") : "off";   // our own move: pollCut must not re-mark every view
+      }
+      cineStat.maxStep = Math.max(cineStat.maxStep, Math.hypot(np[0] - S.P[0], np[1] - S.P[1], np[2] - S.P[2]));
+      var keys = Object.keys(views).filter(function (k) { return cineMoves(k, spec.n); });
+      S.P = np; cineStat.steps++;
+      markDirty(keys, true);
+      Object.keys(views).forEach(function (k) { if (keys.indexOf(k) < 0 && views[k].labels.length) annotate(views[k]); });
+    }
+    function cinePin(on) {
+      if (on) {
+        var a = viewSpec(S.active);
+        Object.keys(views).forEach(function (k) { var v = views[k]; if (k !== S.active && !v.CP && S.P && a && !cineMoves(k, a.n)) v.CP = S.P.slice(); });
+      }
     }
     function setCine(on) {
+      var was = S.cine;
       clearInterval(timers.cine); S.cine = !!on;
-      if (S.cine) timers.cine = setInterval(cineTick, 1000 / Math.max(1, S.fps));
+      if (S.cine) { if (!was) { cineStat = {ticks: 0, waits: 0, steps: 0, turns: 0, maxStep: 0}; if (S.active === "cut") movePointToPlane(); cinePin(true); cineHold(); setStatus("Cine: one 2 mm step per drawn frame"); } timers.cine = setInterval(cineTick, 1000 / Math.max(1, S.fps)); }
+      else if (was) { cinePin(false); if (cineHeld.length) markDirty(cineHeld, false); cineHeld = []; refineSoon(); setStatus(); }
       if (ui.cineBtn) ui.cineBtn.setAttribute("aria-pressed", String(S.cine));
     }
     function viewSpec(key) {                                                // plane definition of one view
@@ -929,6 +973,7 @@
     }
     function refineSoon() {                                                 // after the quick pass: the full-resolution / full-slab pass once the input is idle
       clearTimeout(timers.refine);
+      if (S.cine) return;                                                   // Q420: no full-quality frames in between the cine's quick ones (setCine(false) refines)
       timers.refine = setTimeout(function () {
         var any = false;
         visibleViews().forEach(function (k) { var v = views[k]; if (v && v.tierDone === 0 && !v.dirty) { v.dirty = true; v.tier = 1; v.gen = ++genSeq; any = true; } });
@@ -964,7 +1009,7 @@
         return runSlice(R).then(function (r) {
           labels.push(r.lab); fines.push(r.fine || null); if (k === mid) sidMid = r.sid;
           st.nCand = Math.max(st.nCand, r.nCand); st.tris += r.tris; st.parityBad += r.parityBad; st.holes += r.holesFilled || 0; st.rep += r.repairedRows || 0; st.ms += r.ms; k++;
-          if (k === 1 || k === offs.length || tier === 0) { v.labels = labels.slice(); v.fine = fines.slice(); v.ss = ssN; v.sid = sidMid; v.mid = Math.min(mid, labels.length - 1); v.W = W; v.H = H; v.spec = spec; v.offs = offs.slice(0, labels.length); v.px = px; v.cu = cu; v.cv = cv; v.partial = k < offs.length; renderView(v); }
+          if ((k === 1 || k === offs.length || tier === 0) && !(S.cine && k < offs.length)) { v.labels = labels.slice(); v.fine = fines.slice(); v.ss = ssN; v.sid = sidMid; v.mid = Math.min(mid, labels.length - 1); v.W = W; v.H = H; v.spec = spec; v.offs = offs.slice(0, labels.length); v.px = px; v.cu = cu; v.cv = cv; v.partial = k < offs.length; renderView(v); }
           return next();
         });
       }
@@ -1231,6 +1276,8 @@
       ui.read = ui.readout = el("div", {class: "img-read", text: "Move over an image: tissue class, structure, HU / signal, atlas position."});
       var ctl = ui.ctl = el("div", {class: "img-ctl"});
       buildControls(ctl);
+      ui.modelRow = el("div", {class: "img-row img-model", id: "img-model"});    // Q420: how the 3-D model is drawn, docked here while the pane is open
+      ctl.insertBefore(ui.modelRow, ctl.children[1] || null);
       /* Q393, owner: "less explanatory text, and the change options under clear headings, collapsed, opening by topic as needed". Always
          on top: CT / MRI and the contrast (window and level, or the sequence); below, titled sections that open one at a time (the last
          one is remembered); long notes become one line with the rest under "More". The section tabs give way to the headings. */
@@ -1239,6 +1286,7 @@
         if (L393 && L393.accordion) {
           ctl.classList.add("q393-img");
           L393.accordion(ctl, {key: "img", wrap: [
+            {title: "3-D model: Colour / X-ray / CT / MRI", nodes: [ui.modelRow], id: "img-model-sec"},
             {title: "Sequence timing (TR, TE, TI, flip angle)", nodes: [ui.tr && ui.tr.parentNode]},
             {title: "Slab: thickness and projection", nodes: [ui.slabRow]},
             {title: "Views and field of view", nodes: [ui.lay1 && ui.lay1.parentNode, ui.fovRow]},
@@ -1246,6 +1294,7 @@
             {title: "Cine through the slices", nodes: [ui.cineRow]},
             {title: "Noise, blur, crosshair, labels", nodes: [ui.optRow]}]});
           L393.terse(ctl, ".img-status", 110);
+          modelSec();
         }
       } catch (e393) {}
       var div = el("div", {id: "img-div", title: "Drag to resize"});
@@ -1402,6 +1451,7 @@
     }
     function setStatus(t) {
       if (!ui.status) return;
+      if (S.cine && !(t && /^(error|Cine|Imaging unavailable)/.test(t))) return;   // Q420: a status line that changes length every frame re-flowed the panes (2 px .. 6 px jumps)
       if (t) ui.status.textContent = t;
       else {
         var p = perf.last; ui.status.textContent = p ? (p.view + ": " + p.ms + " ms, " + p.sub + " sub-slice" + (p.sub > 1 ? "s" : "") + ", " + p.W + "²" + (p.ss > 1 ? " x" + p.ss + "²" : "") + (p.parityBad ? ", " + p.parityBad + " open-mesh rows repaired" : "") + (p.holes ? ", " + p.holes + " px of small gaps filled with the surrounding tissue" : "")) : "";
@@ -1648,16 +1698,58 @@
     }
 
     /* ---------- open / close ---------- */
+    /* Q420, owner: "if I expanded IMAGING and opened CT/MRI, there is no reason to open 2 different windows at the same time that
+       block a large part of the screen". The pane opened beside an expanded Imaging sheet, two big boxes. Now ONE box: opening the
+       pane closes the open sheet and the sheet's own control -- how the 3-D model is drawn (Colour / X-ray / CT / MRI) -- moves into
+       the pane, under its own collapsed heading, the same element with its id and listeners; closing the pane puts it back and
+       reopens the sheet that was open. A sheet the user opens again while the pane is up takes the control back with it and
+       returns it to the pane when it closes. */
+    var dock = {sheet: null, obs: null};
+    function dockStyles() {                                                 // the model-style box into the pane, if it is not in a visible sheet
+      var rs = document.getElementById("rs-box"), sh = document.getElementById("q301-sheet");
+      if (!rs || !ui.modelRow || rs.parentNode === ui.modelRow) return;
+      if (sh && !sh.hidden && sh.contains(rs)) return;
+      ui.modelRow.appendChild(rs); rs.hidden = false; modelSec();
+    }
+    function modelSec() {                                                    // the heading shows only while it holds something
+      var d = ui.modelRow && ui.modelRow.parentNode, has = !!(ui.modelRow && ui.modelRow.firstChild);
+      if (ui.modelRow) ui.modelRow.hidden = !has;
+      if (d && d.tagName === "DETAILS") d.hidden = !has;
+    }
+    function undockStyles() {
+      var rs = document.getElementById("rs-box"), park = document.getElementById("q301-park");
+      if (rs && ui.modelRow && rs.parentNode === ui.modelRow && park) park.appendChild(rs);
+      modelSec();
+    }
+    function dockOpen() {
+      var Gp = G.NMSKGroups, cur = null;
+      try { cur = Gp && Gp.isOpen ? Gp.isOpen() : null; } catch (e) {}
+      dock.sheet = cur || null;
+      if (cur) { try { Gp.close(); } catch (e2) {} }
+      dockStyles();
+      var sh = document.getElementById("q301-sheet");
+      if (sh && !dock.obs && G.MutationObserver) {
+        dock.obs = new MutationObserver(function () { if (S.open && sh.hidden) dockStyles(); else modelSec(); });
+        dock.obs.observe(sh, {attributes: true, attributeFilter: ["hidden"]});
+      }
+    }
+    function dockClose() {
+      undockStyles();
+      var k = dock.sheet, Gp = G.NMSKGroups; dock.sheet = null;
+      if (k && Gp && Gp.open) setTimeout(function () {                      // not when the pane closed because another split pane took its place
+        try { if (S.open || (G.NMSKUltrasound && G.NMSKUltrasound.isOpen && G.NMSKUltrasound.isOpen())) return; if (!Gp.isOpen()) Gp.open(k); } catch (e) {}
+      }, 0);
+    }
     function setOpen(on) {
       if (on === S.open) return;
       if (on) {
         try { if (G.NMSKUltrasound && G.NMSKUltrasound.isOpen()) G.NMSKUltrasound.close(); } catch (e) {}   // Q228: one split screen at a time
-        build(); S.open = true; S.tab = "image"; applyLayout();
+        build(); S.open = true; S.tab = "image"; dockOpen(); applyLayout();
         if (ui.btn) ui.btn.setAttribute("aria-pressed", "true");
         setStatus("Loading tissue table ...");
         tablePromise.then(function () { if (S.open) openContinue(); });
       } else {
-        S.open = false; clearInterval(polling); polling = null; setCine(false); applyLayout();
+        S.open = false; clearInterval(polling); polling = null; setCine(false); applyLayout(); dockClose();
         if (ui.btn) ui.btn.setAttribute("aria-pressed", "false");
         /* Q393, owner: "a mark in the centre of the screen that does not go away". The cut this tool created for itself (its plane and the
            red "removed" arrow, drawn across the middle of the model) stayed after the tool was closed. It leaves with the tool; a cut the
@@ -1736,6 +1828,7 @@
       },
       idle: function () { return new Promise(function (res) { var t = setInterval(function () { var busy = pumping || Object.keys(views).some(function (k) { var v = views[k]; return v.dirty && visibleViews().indexOf(k) >= 0; }); if (!busy && Date.now() - lastMark > 900) { clearInterval(t); res(true); } }, 100); }); },
       views: function () { return views; },
+      cineStats: function () { return JSON.parse(JSON.stringify(cineStat)); },
       classOf: function (i) { return geo ? C.T.classes[geo.cls[i]].key : null; },
       geo: function () { return geo; }, table: function () { return T; }, C: function () { return C; },
       perf: function () { return perf; }, mapping: mappingReport,

@@ -33,6 +33,20 @@ var NMSKQ301 = (function(){
         "<b>Our convention:</b> <i>d</i>, the path length taken through each crossing &mdash; a surface atlas has no " +
         "thickness along the ray, so the three steps (Soft / Normal / Hard) are a scale we chose, not millimetres we measured. " +
         "This style does not use the extra bone pass: the bone separates by its own attenuation.</p>" +
+        "<p><b>X-ray, Soft tissue: the bone cancelled.</b> The Soft tissue film is a <b>dual-energy subtraction</b> image, a real " +
+        "radiographic technique: a low- and a high-energy exposure combined as ln I<sub>high</sub> &minus; w&middot;ln I<sub>low</sub>, with " +
+        "w = &mu;<sub>bone</sub>(high) / &mu;<sub>bone</sub>(low), which cancels bone and keeps soft tissue, because bone's attenuation falls " +
+        "about 3&times; from 40 to 80 keV and water's only 1.5&times;. The <b>Bone cancelled</b> slider is the share of that cancellation " +
+        "(0 = the ordinary film, 100 % = no bone); it starts at <b>60 %</b>, where cortical bone still reads brighter than muscle but no " +
+        "longer burns out; with it the film's gain (our convention, as the window) went from 2.2 to 1.2, so the trunk's own soft tissue " +
+        "does not burn out either (measured on the whole figure: burnt-out share 28 % before, none after). <b>Data:</b> NIST X-ray mass attenuation coefficients (Hubbell &amp; Seltzer, NIST Standard Reference Database 126; " +
+        "ICRU-44 compositions), &mu;/&rho; in cm&sup2;/g at 40 / 80 keV: water 0.2683 / 0.1837, adipose 0.2396 / 0.1800, skeletal muscle " +
+        "0.2685 / 0.1823, cortical bone (&rho; 1.92) 0.6655 / 0.2229. <b>Our convention:</b> the two exposures are taken as single " +
+        "energies, 40 and 80 keV, standing in for the mean energies of a low- and a high-kV shot (a real beam is a spectrum, so a real " +
+        "cancellation is never this clean, and real subtraction also adds noise and suffers from motion between the shots, which this " +
+        "does not show); this page's attenuation is read as the 80 keV value (NIST cortical bone there is 2.33&times; water, this page's " +
+        "own value 2.30&times;); a class below water follows adipose, one up to 1.13&times; water follows muscle, and one above is a " +
+        "water + cortical-bone mixture with the share that gives its own value. It is <b>not</b> a scan and not two exposures of anyone.</p>" +
         "<p><b>CT</b> paints each structure the grey its own HU gives through a real window, " +
         "grey = (HU &minus; (L &minus; W/2)) / W, clipped: " +
         wins.map(function(w){ return "<b>" + esc(w.label) + "</b> W" + w.width + " / L" + w.level + (w.note ? " (" + esc(w.note) + ")" : ""); }).join("; ") +

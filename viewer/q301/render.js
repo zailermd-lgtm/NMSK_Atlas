@@ -16,7 +16,7 @@
      .mode()  .set(mode)  .step()  .setStep(i)  .toColour()  .steps()  .spec()  .state() */
 var NMSKRenderStyle = (function(){
   "use strict";
-  var E = null, hist = null, T = null, box = null, on = false, mode = "colour", step = {xray:1, ct:0, mri:2}, btns = {}, stepRow = null, stepBtns = [], userContrast = 1.0, userBrightness = 1.0, userInvert = false, cbRow = null, cSl = null, bSl = null, invBtn = null, baseD0 = 1, sampler = null, autoBtn = null, aboutEl = null;
+  var E = null, hist = null, T = null, box = null, on = false, mode = "colour", step = {xray:1, ct:0, mri:2}, btns = {}, stepRow = null, stepBtns = [], boneRow = null, boneSl = null, userContrast = 1.0, userBrightness = 1.0, userInvert = false, cbRow = null, cSl = null, bSl = null, invBtn = null, baseD0 = 1, sampler = null, autoBtn = null, aboutEl = null;
   /* The path length taken through each surface a ray crosses. THIS IS OUR CONVENTION, not a measurement: a surface
      atlas has no thickness along the ray. The three values were CHOSEN BY MEASURING the whole-body projection in a real
      browser (scripts/anatomy/q301/, and the table in docs/research/Q301_controls_and_render_styles.md 3.6): the
@@ -34,7 +34,10 @@ var NMSKRenderStyle = (function(){
      just 2.1x per shell -- which is why every tissue used to read as one fog. Through Combined that separation is 7.2x.
      Bone's lower bound sits between cancellous bone and cartilage, so a bone film keeps the trabecular bone and drops
      the soft tissue to the shader's 0.004 floor. Checked at both engines' exposures (d0 = 0.05 and 0.10). */
-  var XW = [[0.88, 1.12, 2.2], [0.88, 2.30, 8.0], [1.13, 2.30, 18.0]];
+  var XW = [[0.88, 1.12, 1.2], [0.88, 2.30, 8.0], [1.13, 2.30, 18.0]];
+  /* Q420: the Soft tissue gain 2.2 -> 1.2, chosen by measurement with the bone cancellation below (whole figure, front, both Base
+     pages): at 2.2 even with no bone left the trunk's soft tissue alone burnt out (chest 22 %); at 1.2 nothing burns out and the
+     organ outlines (heart, liver, diaphragm, kidneys) read. Still our display convention, like the window itself. */
   var XW_W = ["Soft tissue", "Combined", "Bone"];
   /* Q318, owner: "where it is meant for bone, where for soft tissue, and then what you can see." What every
      source agrees on is that kVp sets the SCALE OF CONTRAST -- low kVp short-scale and high contrast for
@@ -42,7 +45,7 @@ var NMSKRenderStyle = (function(){
      quoted in teaching material disagree with each other, so no number is given here; the comparison is the
      part that is solid. These windows are a display convention on attenuation, not an exposure calculation. */
   var XW_ABOUT = [
-    "Stands in for a long-scale (high-kV) soft-tissue film: low contrast, many greys, so tissues of similar density separate. Such a film is read for swelling and the fat planes, for calcification or ossification in soft tissue, and for gas in it. A plain film misses many radiolucent foreign bodies, wood above all, so a film that shows nothing does not rule one out.",
+    "Stands in for a long-scale (high-kV) soft-tissue film: low contrast, many greys, so tissues of similar density separate. Such a film is read for swelling and the fat planes, for calcification or ossification in soft tissue, and for gas in it. A plain film misses many radiolucent foreign bodies, wood above all, so a film that shows nothing does not rule one out. The bone is partly cancelled, as in a dual-energy soft-tissue film: the slider below sets how much.",
     "The ordinary film: the skeleton and the soft-tissue outline together, with neither given the whole range.",
     "Stands in for a short-scale (low-kV) film: high contrast, few greys, the skeleton against a dark field. Such a film is read for the cortex, the trabeculae, the joint space and a fracture line; the soft tissue is let go."
   ];
@@ -64,8 +67,38 @@ var NMSKRenderStyle = (function(){
     });
   }
   function stepsFor(m){ return m === "xray" ? XW_W : m === "ct" ? CTW_W : m === "mri" ? mrWords() : []; }
+  /* Q420, owner: "in X-RAY the soft-tissue state must be improved: with the existing values the bones still hide too much".
+     Measured cause: the Soft tissue window has no top, so cortical bone (mu/mu_water 2.30) enters it at 13x the weight of
+     muscle and every shell of it is ~73 % opaque -- the skeleton burns out and covers the soft tissue in front of and behind it.
+     Mechanism, a real one: DUAL-ENERGY SUBTRACTION radiography. Two exposures, a low and a high energy, are combined as
+     log(I_high) - w log(I_low) with w = mu_bone(high) / mu_bone(low), which cancels bone and keeps soft tissue (bone's
+     attenuation falls ~3x from 40 to 80 keV through the photoelectric effect, water's only ~1.5x). The Soft tissue step's
+     "Bone" control is the fraction s of that cancellation (0 = the ordinary film, 1 = the full bone-cancelled image).
+     The DATA is NIST's X-ray mass attenuation coefficients (Hubbell & Seltzer, NIST Standard Reference Database 126,
+     ICRU-44 compositions), mu/rho in cm2/g at [40, 80] keV, read from physics.nist.gov/PhysRefData/XrayMassCoef/ComTab/.
+     OUR CONVENTIONS, said on the i card: the two exposures are taken as single energies, 40 and 80 keV (stand-ins for the
+     mean energies of a low- and a high-kV shot; a real spectrum is broad, so a real cancellation is never this clean); the
+     page's own attenuation (1 + v/1000) is read as the value at 80 keV, where NIST cortical bone gives 1.92 * 0.2229 / 0.1837
+     = 2.33 x water against the reference's 2.30; each class takes the energy dependence of its family -- below water:
+     adipose, up to 1.13 x water: skeletal muscle, above (the bone window's own lower bound): a water + cortical-bone mixture
+     with the bone fraction that reproduces its value at 80 keV (two-material basis decomposition). */
+  var XE = {water:[0.2683, 0.1837], adipose:[0.2396, 0.1800], muscle:[0.2685, 0.1823], bone:[0.6655, 0.2229], boneRho:1.92};
+  var BONE_S = 0.6, boneS = BONE_S;     /* the default: chosen by measuring the picture (docs/Q420_imaging.md): bone stays visible, no longer burns out */
+  function deMu(m, s){
+    if (!(s > 0)) return m;
+    var wl = XE.water[0], wh = XE.water[1], wb = XE.bone[1] / XE.bone[0], hiE, loE;
+    if (m >= 1.13){
+      var bh = XE.boneRho * XE.bone[1], bl = XE.boneRho * XE.bone[0], f = (m - 1) / (bh / wh - 1);
+      hiE = (1 - f) * wh + f * bh; loE = (1 - f) * wl + f * bl;
+    } else {
+      var mat = m < 1 ? XE.adipose : XE.muscle, k = m * wh / mat[1];
+      hiE = k * mat[1]; loE = k * mat[0];
+    }
+    return Math.max(0, (hiE - s * wb * loE) / (wh - s * wb * wl));
+  }
   function xrMu(mu){
     var w = XW[step.xray] || XW[1];
+    if (step.xray === 0) mu = deMu(mu, boneS);
     return Math.max(0, (mu - w[0]) / (w[1] - w[0])) * w[2];
   }
   /* Q317: contrast / brightness / invert act on the FINISHED picture, through a filter on the 3-D canvas (q301.css).
@@ -213,6 +246,8 @@ var NMSKRenderStyle = (function(){
       }
     });
     if (cbRow) cbRow.hidden = mode === "colour";
+    if (boneRow) boneRow.hidden = !(mode === "xray" && step.xray === 0);     /* Q420: the bone cancellation belongs to the Soft tissue film only */
+    if (boneSl){ boneSl.rg.value = boneS; boneSl.nm.textContent = Math.round(boneS * 100) + " %"; }
     if (aboutEl){                                     /* on the screen: the project's rule is not to hide a reason in a tooltip */
       var ab = mode === "xray" ? XW_ABOUT[step.xray] : "";
       aboutEl.textContent = ab || "";
@@ -268,6 +303,21 @@ var NMSKRenderStyle = (function(){
       box.appendChild(stepRow);
       aboutEl = document.createElement("p"); aboutEl.className = "rs-about"; aboutEl.id = "rs-about"; aboutEl.hidden = true;
       box.appendChild(aboutEl);
+      /* Q420: one slider, on the Soft tissue film only -- how much of the bone the dual-energy subtraction cancels */
+      boneRow = document.createElement("div"); boneRow.className = "rs-row rs-cb rs-bone"; boneRow.hidden = true;
+      boneSl = (function(){
+        var w = document.createElement("div"); w.className = "rs-sl";
+        var lb = document.createElement("span"); lb.className = "rs-l"; lb.textContent = "Bone cancelled";
+        var rg = document.createElement("input"); rg.type = "range"; rg.min = 0; rg.max = 1; rg.step = 0.05; rg.value = boneS; rg.id = "rs-bone";
+        rg.title = "Dual-energy subtraction: how much of the bone is cancelled out of the soft-tissue film (0 = an ordinary film, 100 % = bone removed)";
+        var nm = document.createElement("span"); nm.className = "rs-v"; nm.textContent = Math.round(boneS * 100) + " %";
+        rg.addEventListener("input", function(){ api.setBone(+rg.value, true); });
+        rg.addEventListener("change", function(){ if (hist && hist.schedule) hist.schedule(); });
+        w.appendChild(lb); w.appendChild(rg); w.appendChild(nm);
+        return {w:w, rg:rg, nm:nm};
+      })();
+      boneRow.appendChild(boneSl.w);
+      box.appendChild(boneRow);
       /* Q317: contrast, brightness, a negative, and the way back to the style's own exposure. Hidden in Colour. */
       cbRow = document.createElement("div"); cbRow.className = "rs-row rs-cb"; cbRow.hidden = true;
       function mkSl(label, mn, mx, stp, val, fn){
@@ -301,9 +351,9 @@ var NMSKRenderStyle = (function(){
       box.appendChild(cbRow);
       if (opt.toolbar) opt.toolbar.appendChild(box); else document.body.appendChild(box);
       if (hist && hist.register){
-        hist.register("renderstyle", {get:function(){ return {m:mode, s:JSON.parse(JSON.stringify(step)), c:userContrast, b:userBrightness, i:userInvert}; },
-          set:function(v){ if (!v) return; step = v.s || step; setAdj(v.c != null ? v.c : 1.0, v.b != null ? v.b : 1.0, !!v.i); set(v.m || "colour", true); setStep(step[mode] == null ? 1 : step[mode], true); },
-          reset:function(){ setAdj(1.0, 1.0, false); api.toColour(true); }});
+        hist.register("renderstyle", {get:function(){ return {m:mode, s:JSON.parse(JSON.stringify(step)), c:userContrast, b:userBrightness, i:userInvert, bs:boneS}; },
+          set:function(v){ if (!v) return; step = v.s || step; boneS = v.bs != null ? v.bs : BONE_S; setAdj(v.c != null ? v.c : 1.0, v.b != null ? v.b : 1.0, !!v.i); set(v.m || "colour", true); setStep(step[mode] == null ? 1 : step[mode], true); },
+          reset:function(){ boneS = BONE_S; setAdj(1.0, 1.0, false); api.toColour(true); }});
       }
       if (opt.showall && opt.showall.add) opt.showall.add(api.source());
       on = true; ui();
@@ -324,11 +374,18 @@ var NMSKRenderStyle = (function(){
     /* Q317: back to the style's own exposure -- neutral contrast and brightness, no negative, and the mode's default step */
     resetAdj:function(){
       setAdj(1.0, 1.0, false);
+      if (boneS !== BONE_S){ boneS = BONE_S; if (mode === "xray") push(); }
       if (mode !== "colour") setStep(mode === "xray" ? 1 : mode === "ct" ? 0 : 2, false);
       if (hist && hist.schedule) hist.schedule();
       return api;
     },
     auto:autoAdjust,
+    /* Q420: the Soft tissue film's bone cancellation (0..1), and what a class's attenuation becomes in the current X-ray step */
+    bone:function(){ return boneS; },
+    setBone:function(v, quiet){ var n = Math.max(0, Math.min(1, +v || 0)); if (n === boneS){ ui(); return false; } boneS = n; if (mode === "xray") push(); ui(); if (!quiet && hist && hist.schedule) hist.schedule(); return true; },
+    boneSteps:function(){ return [0, 0.3, 0.6, 0.8, 1]; },
+    muFor:function(cls){ return T && T.ready() ? xrMu(T.mu(cls)) : null; },
+    deMu:deMu,
     state:function(){ return {on:on, mode:mode, step:step[mode] == null ? 0 : step[mode], stepWord:stepsFor(mode)[step[mode]] || null, tissue:!!(T && T.ready()), contrast:userContrast, brightness:userBrightness, invert:userInvert, canAuto:!!sampler}; }
   };
   return api;
