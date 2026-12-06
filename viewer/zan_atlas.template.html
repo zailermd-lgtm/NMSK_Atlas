@@ -8503,6 +8503,7 @@ var NMSKLayout = (function(){
     return r.width >= 24 && r.height >= 20 && r.right > 0 && r.bottom > 0 && r.left < vw && r.top < vh;
   }
   function userSized(e){
+    if (e.classList && e.classList.contains("q386-s")) return true;      /* Q414: Q386 marks a box shown at its user size */
     var R = window.NMSKResize, M = window.NMSKMove; if (!R || !R.size || !M || !M.keys || !M.box) return false;
     try { return M.keys().some(function(k){ var b = M.box(k); if (!b || !R.size(k)) return false; var x = typeof b.el === "function" ? b.el() : document.getElementById(b.el); return x === e; }); } catch (err){ return false; }
   }
@@ -8533,7 +8534,9 @@ var NMSKLayout = (function(){
         if (dragged(e)) return;                                       /* NMSKMove clamps a dragged box itself (keepOut) */
         /* wide screens: a box the user sized with its grip (Q386) is an explicit request -- the guard leaves it alone. (Q412: Q406's
            docked boxes are guarded again -- a box across the middle of a sideways phone, the structure box, were left in the window) */
-        if (!sheet && userSized(e)){ unset(e); return; }
+        /* Q414 (owner's call, option C): on wide screens the name card is left where its own code puts it -- never narrowed, moved or
+           docked: narrowing broke its Q386 grip resize, docking made the figure jump. It sits in its corner beside the figure. */
+        if (!sheet && (userSized(e) || e.classList.contains("qc"))){ unset(e); return; }
         if (e.hasAttribute("data-q406-g")){ unset(e); return; }      /* grown on purpose ("More room"): the window gives way while it is open */
         /* measure where the page itself puts the box: our own settings off for the measurement (same task, nothing is painted between) */
         var had = e.hasAttribute("data-q410"), keep = {};
@@ -8581,7 +8584,7 @@ var NMSKLayout = (function(){
           }
           var marg = left ? mL : mR;
           if (w <= marg) x = left ? Math.max(8, fw.l - 4 - w) : Math.min(vw - 8 - w, fw.r + 4);
-          else if (r.height < vh * 0.18 || e.classList.contains("qc")){   /* Q413: the name card too: narrowed (its name row wraps), the figure never jumps */
+          else if (r.height < vh * 0.18){
             /* a notice or a short menu too wide for either margin: narrowed to the wider margin, its text wraps */
             left = mL >= mR; marg = Math.max(120, left ? mL : mR);
             setI(e, "max-width", Math.round(marg) + "px"); x = left ? 8 : vw - 8 - Math.min(w, marg);
@@ -8591,7 +8594,9 @@ var NMSKLayout = (function(){
             if (w > vw * 0.4 - 14) setI(e, "max-width", Math.round(vw * 0.4 - 14) + "px");
             e.setAttribute("data-q410-room", left ? "l" : "r"); roomed.push(id); fresh = true;
           }
-          setI(e, "left", Math.round(l0 + (x - r.left)) + "px"); setI(e, "right", "auto");
+          /* Q414: only where it has to move: a box already at its place (the name card narrowed in its own corner) keeps its own left, so
+             nothing jumps when the guard lets go of it (a grip resize, Q386, holds the corner from the box's own place) */
+          if (Math.abs(x - r.left) > 0.5){ setI(e, "left", Math.round(l0 + (x - r.left)) + "px"); setI(e, "right", "auto"); }
           /* in its margin it does not lie over another box there if a free height exists (bottom first, then upwards) */
           if (!e.getAttribute("data-q410-room") && r.height < vh * 0.5){
             var rr6 = e.getBoundingClientRect(), others = list.filter(function(o){ return o !== e && visibleBox(o) && !o.contains(e) && !e.contains(o); }).map(function(o){ return o.getBoundingClientRect(); });

@@ -38,7 +38,9 @@ MEASURE = r"""(allow) => { const vw = innerWidth, vh = innerHeight, AL = new Reg
     if (a < 0.3 && (s.backdropFilter || 'none') === 'none') continue;
     if (out.some(o => o.el.contains(e) && r.left >= o.l - 2 && r.right <= o.r + 2 && r.top >= o.t - 2 && r.bottom <= o.b + 2)) continue;
     const id = '#' + (e.id || (typeof e.className === 'string' ? e.className.split(' ')[0] : e.tagName));
-    const allow = AL.test(id) || !!e.querySelector('#sa-all') || !!e.closest('#q301-bar');
+    /* Q414 (option C): on wide screens the name card stays in its own corner beside the figure (not governed by the window) */
+    const wide = (() => { try { return !NMSKLayout.sheetMode(); } catch (err) { return false; } })();
+    const allow = AL.test(id) || !!e.querySelector('#sa-all') || !!e.closest('#q301-bar') || (wide && e.classList.contains('qc'));
     const sc = el => { const c = getComputedStyle(el); return /auto|scroll/.test(c.overflowY) && el.scrollHeight > el.clientHeight + 2; };
     const longc = e.scrollHeight > e.clientHeight + 2, scrolls = sc(e) || [...e.querySelectorAll('*')].slice(0, 800).some(sc);
     const hsc = /auto|scroll/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 2;
