@@ -19,13 +19,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 TEMPLATES = [REPO / "viewer" / "atlas_viewer.template.html", REPO / "viewer" / "zan_atlas.template.html"]
 D = REPO / "viewer" / "layout"
-JS = ["layout.js"]
+JS = ["layout.js", "windows.js"]       # Q421: + windows.js (minimize, close keep / discard)
+CSS = ["layout.css", "windows.css"]
 BEGIN, END = "<!-- Q382 html begin -->", "<!-- Q382 html end -->"
 AFTER = "<!-- Q305 html end -->"
 
 
 def fragment() -> str:
-    css = (D / "layout.css").read_text(encoding="utf-8").rstrip("\n")
+    css = "\n".join((D / n).read_text(encoding="utf-8").rstrip("\n") for n in CSS)
     js = "\n".join((D / n).read_text(encoding="utf-8").rstrip("\n") for n in JS)
     return f"<style>\n{css}\n</style>\n<script>\n{js}\n</script>"
 

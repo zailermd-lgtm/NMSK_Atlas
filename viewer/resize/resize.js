@@ -149,7 +149,7 @@ var NMSKResize = (function(){
     var ph = phone(), lk = m.locked(), live = keys().filter(sizable);
     live.forEach(function(k){
       var e = elOf(k), d = ov[k];
-      var ok = e && !ph && shown(e) && !e.classList.contains("q406-fold") && !(e.parentNode && e.parentNode.closest && e.parentNode.closest("[data-nm-hosted]"));
+      var ok = e && !ph && shown(e) && !e.classList.contains("q406-fold") && !e.classList.contains("nm-min") && !(e.parentNode && e.parentNode.closest && e.parentNode.closest("[data-nm-hosted]"));
       if (!ok){ if (d) d.hidden = true; return; }
       d = overlay(k);
       var r = e.getBoundingClientRect();

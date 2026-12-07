@@ -1,0 +1,23 @@
+/* Q421: minimize / restore button, a minimized window (title row only), the keep-or-discard question on close (see windows.js) */
+html body .nm-mx{display:none !important}
+html body .nm-min{height:auto !important;min-height:0 !important;max-height:none !important;overflow:hidden !important}
+html body .nm-min-p{bottom:auto !important}
+html body .nm-min-pb{top:auto !important}
+html body .nm-min-c{min-width:180px !important;min-height:34px !important;padding:0 !important}
+.nm-wt{display:none}
+.nm-min-c > .nm-wt{display:block;padding:8px 10px 8px 92px;font:600 12.5px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap}
+.nm-min .nm-head,.nm-min .mc-title{cursor:pointer}
+.nm-wb{position:absolute;z-index:6;width:24px;height:26px;padding:0;box-sizing:border-box;border:1px solid rgba(127,127,127,.35);border-radius:7px;
+  background:rgba(40,46,54,.72);color:#E6EDF3;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  font:700 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;opacity:.85}
+.nm-wb.nm-inline{position:static;flex:0 0 auto;background:rgba(127,127,127,.12);color:inherit}
+.nm-wb:hover,.nm-wb:focus-visible{opacity:1;background:rgba(56,66,78,.92);color:#fff}
+.nm-wb[aria-pressed="true"]{border-color:#4FA3C7}
+@media (pointer:coarse){.nm-wb{width:34px;height:34px}}
+.q382-ph > b{flex:1 1 auto}
+.nm-wq{position:fixed;z-index:2147483000;max-width:min(300px,calc(100vw - 16px));box-sizing:border-box;padding:10px;border-radius:12px;background:#fff;color:#20242B;
+  border:1px solid #C9CED6;box-shadow:0 10px 28px rgba(32,36,43,.25);display:flex;flex-direction:column;gap:6px;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+.nm-wq p{margin:0 0 2px;font-weight:600}
+.nm-wq button{min-height:34px;padding:4px 10px;border-radius:8px;border:1px solid #C9CED6;background:#F3F4F6;color:#20242B;font:inherit;text-align:right;cursor:pointer}
+.nm-wq button[data-a="discard"]{border-color:#C26A3A;background:#FFF4EC}
+.nm-wq button:hover,.nm-wq button:focus-visible{background:#E8F1F6}

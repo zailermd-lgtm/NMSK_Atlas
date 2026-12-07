@@ -314,10 +314,12 @@ var NMSKLayout = (function(){
     Array.prototype.forEach.call(document.querySelectorAll("[data-q410-room]"), function(e){ if (list.indexOf(e) < 0) list.push(e); });
     list.forEach(function(e){
       if (!e || e === except || !shownEl(e) || e.classList.contains("q406-fold")) return;
-      var sel = "#" + (e.id || e.className), r = e.getBoundingClientRect(); if (r.width < 40 || r.height < 30 || r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) return;
+      var sel = "#" + (e.id || e.className), r = heldRect(e); if (r.width < 40 || r.height < 30 || r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) return;
       if (phone){
         if (r.width < vw * 0.6 && !e.getAttribute("data-q410-room")) return;   /* a small box at a side does not take the figure's height (unless the guard put it in the band) */
-        if ((r.top + r.bottom) / 2 > vh * 0.5){ B = Math.max(B, vh - r.top + 4); who.push(sel + ":b"); }
+        /* Q421: any sheet open makes the canvas end at the band's line, whatever the sheet's own height -- the figure has ONE place with
+           a sheet open (it no longer takes a different size and height for each sheet, 497..629 px measured on a 390x844 phone) */
+        if ((r.top + r.bottom) / 2 > vh * 0.5){ B = Math.max(B, vh - Math.min(r.top, sheetLine(T)) + 4); who.push(sel + ":b"); }
         return;
       }
       var gr = e.getAttribute("data-q410-room");
@@ -333,6 +335,11 @@ var NMSKLayout = (function(){
        handle is the only way past 40 %, and it is an explicit tap) */
     B = Math.max(0, Math.min(B, vh - T - vh * 0.2, phone ? vh - sheetLine(T) + 4 : vh));
     return {l:Math.round(L), r:Math.round(R), t:Math.round(T), b:Math.round(B), who:who, vw:vw, vh:vh};
+  }
+  /* Q421: a minimized window keeps the room (and the side budget, Q406) it held at its side, so minimizing never moves the figure */
+  function heldRect(e){
+    var W = window.NMSKWin, h = W && W.held ? W.held(e) : null;
+    return h ? {left:h.l, top:h.t, right:h.l + h.w, bottom:h.t + h.h, width:h.w, height:h.h} : e.getBoundingClientRect();
   }
   /* Q410: a narrow screen held upright (a phone, or a tablet in portrait) shows its boxes as bottom sheets under the figure */
   function sheetMode(){ var vw = window.innerWidth, vh = window.innerHeight; return vw <= 560 || (vw <= 900 && vh > vw * 1.1); }
@@ -372,7 +379,7 @@ var NMSKLayout = (function(){
     }
     var to = [rm.l, rm.t, rm.vw - rm.l - rm.r, rm.vh - rm.t - rm.b];
     if (pane){
-      var P = pane.getBoundingClientRect();
+      var P = heldRect(pane);                  /* Q421: a minimized pane keeps its place: the canvas does not grow under it */
       if (P.top > vh * 0.25) to[3] = Math.min(to[3], P.top - to[1]); else to[2] = Math.min(to[2], P.left - to[0]);
     }
     lastRect = {l:to[0], t:to[1], r:to[0] + to[2], b:to[1] + to[3]};
@@ -427,7 +434,7 @@ var NMSKLayout = (function(){
     var vw = window.innerWidth, vh = window.innerHeight;
     if (!fitOn()) return {l:0, t:topInset(), r:vw, b:vh};
     var rm = room(), c = {l:rm.l, t:rm.t, r:vw - rm.r, b:vh - rm.b}, pane = imgPane();
-    if (pane && pane !== "full"){ var P = pane.getBoundingClientRect(); if (P.top > vh * 0.25) c.b = Math.min(c.b, P.top); else c.r = Math.min(c.r, P.left); }
+    if (pane && pane !== "full"){ var P = heldRect(pane); if (P.top > vh * 0.25) c.b = Math.min(c.b, P.top); else c.r = Math.min(c.r, P.left); }
     return c;
   }
   /* narrow upright screens: the line the bottom band starts at -- 60 % of the height, or a grown sheet's top (the figure keeping >= 20 %) */
@@ -728,7 +735,7 @@ var NMSKLayout = (function(){
   }
   function used(list, vw, vh){
     var L = 0, R = 0;
-    list.forEach(function(e){ var x = sideOf(e.getBoundingClientRect(), vw, vh); if (!x) return; if (x.s === "l") L = Math.max(L, x.w); else R = Math.max(R, x.w); });
+    list.forEach(function(e){ var x = sideOf(heldRect(e), vw, vh); if (!x) return; if (x.s === "l") L = Math.max(L, x.w); else R = Math.max(R, x.w); });
     return L + R;
   }
   function dock(){
