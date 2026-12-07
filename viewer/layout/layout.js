@@ -621,8 +621,14 @@ var NMSKLayout = (function(){
     var fw = fwNow || figureWindow(); if (!fw || !r) return [dx, dy];
     var vw = window.innerWidth, vh = window.innerHeight;
     var q = {left:r.left + dx, right:r.right + dx, top:r.top + dy, bottom:r.bottom + dy};
+    if (sheetMode()){
+      /* Q416: down into the band under the guaranteed line (not under the canvas: with the band empty the canvas reaches the screen's
+         bottom, and the box was pushed past it), and never past the screen's bottom */
+      var L4 = placeLine(fw.t) + 4, hw = {l:fw.l, t:fw.t, r:fw.r, b:Math.min(fw.b, sheetLine(fw.t))};
+      if (!hits(q, hw)) return [dx, dy];
+      return [dx, dy + (Math.max(L4, Math.min(q.top, vh - 8 - r.height)) - q.top)];
+    }
     if (!hits(q, fw)) return [dx, dy];
-    if (sheetMode()) return [dx, dy + (Math.max(fw.b + 4, vh - 8 - r.height) - q.top)];      /* down into the band under the window */
     var w = r.width, toL = q.right - (fw.l - 4), toR = (fw.r + 4) - q.left;   /* how far it must travel to clear the window either way */
     var canL = fw.l - 4 - w >= 8, canR = fw.r + 4 + w <= vw - 8;
     if (canL && (!canR || toL <= toR)) return [dx - toL, dy];

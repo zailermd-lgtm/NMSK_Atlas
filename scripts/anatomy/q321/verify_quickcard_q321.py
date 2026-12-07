@@ -219,7 +219,10 @@ def margin_cap(pg, c):
 def stopped(pg, c):
     """Q410: a box dragged towards the middle stops at the figure window's edge (NMSKMove keepOut) -- that counts as moved as asked."""
     fw = pg.evaluate("() => { try { return NMSKLayout.figureWindow && NMSKLayout.figureWindow(); } catch (e) { return null; } }")
-    return bool(fw) and c is not None and (c["r"] <= fw["l"] + 6 or c["l"] >= fw["r"] - 6)
+    vw = pg.evaluate("() => innerWidth")
+    # Q416: a box wider than the side margin (the name card, left to its own size on wide screens, Q414 option C) is held against the
+    # nearer screen edge by keepOut instead -- that is the same stop
+    return bool(fw) and c is not None and (c["r"] <= fw["l"] + 6 or c["l"] >= fw["r"] - 6 or c["l"] <= 14 or c["r"] >= vw - 14)
 
 
 def wait_ready(pg):
@@ -463,6 +466,11 @@ def run_size(pl, d: Path, w: int, h: int, tag: str):
         pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
         check(f"{T} Escape closes the card", card_info(pg) is None)
         ox, oy = click_model(pg, ox, oy)
+        if card_info(pg) is None and not desk:
+            # Q416: on a phone the canvas gets its full height back when the card in the band closes (Q410), so the figure is drawn
+            # larger and the old point may now be empty -- the structure is found again on the model, as a person would
+            r = scan(pg, r".", None, grid=10)
+            if r: ox, oy = r[0], r[1]
         check(f"{T} a second click on the same structure opens it again", card_info(pg) is not None)
         pg.mouse.click(6, h // 2 if not desk else h - 6); pg.wait_for_timeout(300)
         check(f"{T} a click on empty space closes it", card_info(pg) is None)
