@@ -599,7 +599,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str):
             check(f"{T} drag by the grip moves it ({c0['l']:.0f},{c0['t']:.0f})->({c1 and round(c1['l'])},{c1 and round(c1['t'])}) and the mode becomes '{p1}'",
                   c1 is not None and p1 == "drag" and ((abs(c1["t"] - c0["t"] - 45) < 3 and (abs(c1["l"] - c0["l"] - 60) < 3 or stopped(pg, c1))) if desk
                                                        else abs(c1["l"] - c0["l"]) + abs(c1["t"] - c0["t"]) > 10))
-            setp(pg, "pos", "tl"); c2 = card_info(pg)
+            setp(pg, "pos", "tl"); pg.wait_for_timeout(0 if desk else 900); c2 = card_info(pg)   # Q410: on a phone the band guard settles the card after the switch
             check(f"{T} 'Top-left' puts it back in the corner, the dragged place kept", c2 is not None and abs(c2["l"] - c0["l"]) < (1.5 if desk else 24) and abs(c2["t"] - c0["t"]) < (1.5 if desk else 24))   # Q410: on a phone the corner is the band's, the guard settles it within a few px
             setp(pg, "pos", "drag"); c3 = card_info(pg)
             check(f"{T} 'Where I dragged it' brings it back to the dragged place", c3 is not None and abs(c3["l"] - c1["l"]) < 1.5 and abs(c3["t"] - c1["t"]) < 1.5)
