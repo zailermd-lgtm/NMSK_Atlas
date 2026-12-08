@@ -24,6 +24,15 @@ function NMSKSelect(E){
      by, so bone and cartilage stop fading well before the rest does. The floor only ever RAISES a class's opacity, so a
      fade is still a fade: soft tissue goes where the user set it. */
   var FADE_FLOOR = {bone:0.55, cartilage:0.40};
+  /* Q430, owner (2026-12-08): "It should be possible to control the level of the FADE." The fade level was one slider in the old
+     side panel (not drawn since Q409) and three taps under More; the floor above was fixed. Now ONE fade box (fadeBox(), mounted in the
+     selection box and in the workspace modes that fade the rest) sets both: the fade level, and how far bone may fade. boneFloor is the
+     user's bone floor; cartilage keeps Q300's ratio to it (0.40 / 0.55), so the defaults are exactly Q300's and 0 lets everything fade
+     alike. Both travel with the page-wide undo (snapshot), saved views, the remembered selection and the browser preferences. */
+  var FADE0 = 0.15, FLOOR0 = FADE_FLOOR.bone, FLOOR_RATIO = FADE_FLOOR.cartilage / FADE_FLOOR.bone, boneFloor = FLOOR0;
+  var FADE_TAPS = [5, 15, 30, 50], FLOOR_TAPS = [0, 30, 55], fboxes = [], fbP = null, fbDrag = false;
+  function floorOf(cls){ return cls === "bone" ? boneFloor : cls === "cartilage" ? Math.round(boneFloor * FLOOR_RATIO * 1000) / 1000 : 0; }
+  function clamp01(v){ v = +v; return v === v ? Math.max(0, Math.min(1, v)) : null; }
   var undoStack = [], UNDO_MAX = 20;                                           // Q262: a short-depth undo over pack()-shaped snapshots (ids, mode, ghost, ss/os, fade, hl, inv) -- a convenience, not a full command stack
   var STATES = {show:1, fade:1, hide:1, ghost:1, xray:1, hl:1};
   var data = {v:1, model:MODEL, sets:{}, last:null, remember:true};
@@ -76,14 +85,14 @@ function NMSKSelect(E){
   /* the stored / exported / linked form: when inverted only the ids that were LEFT OUT are kept ("inverse of these"), so the set is small and is re-evaluated
      against whatever is eligible when it is loaded; the older fields (mode, ghost) stay for Q227 readers */
   function pack(){
-    var p = {ids:baseIds(), mode:modeOf(), ghost:ghostOf(), ss:ss, os:os, fade:Math.round(fade * 100) / 100, hl:hl};
+    var p = {ids:baseIds(), mode:modeOf(), ghost:ghostOf(), ss:ss, os:os, fade:Math.round(fade * 100) / 100, hl:hl, flo:Math.round(boneFloor * 100) / 100};
     if (inv) p.inv = true;
     return p;
   }
   function persistLast(){
     data.remember = !remEl || !!remEl.checked;
     data.last = data.remember ? pack() : null;
-    data.tint = tintOn;
+    data.tint = tintOn; data.fade = Math.round(fade * 100) / 100; data.flo = Math.round(boneFloor * 100) / 100;     // Q430: the fade level and the bone floor are preferences, kept with or without a selection
     storeWrite();
   }
   /* ---- the selection itself: two groups, "selected" (marked) and "others", each with its own display state ---- */
@@ -157,6 +166,7 @@ function NMSKSelect(E){
     if (all){ all.disabled = !n; all.setAttribute("aria-pressed", String(ss === "show" && os === "show")); }
     var ft = document.querySelectorAll("#ss-fadetaps [data-fa]");
     for (var fi = 0; fi < ft.length; fi++) ft[fi].setAttribute("aria-pressed", String(Math.round(fade * 100) === +ft[fi].getAttribute("data-fa")));
+    syncFadeBoxes();
     scene();
     if (document.body && document.body.classList) document.body.classList.toggle("ss-marking", markMode);
     paintPanel();
@@ -175,7 +185,7 @@ function NMSKSelect(E){
     beginChange(); ss = os = "show"; ghostPref = false; say("Everything drawn normally (the marks stay)."); changed();
   }
   /* Q294: the full state for the page-wide undo / redo (NMSKHistory) */
-  function snapshot(){ return {marks:marks.slice(), inv:inv ? baseIds() : null, ss:ss, os:os, fade:Math.round(fade * 1000) / 1000, hl:hl, tint:tintOn, ghost:ghostPref, markMode:markMode, ucol:JSON.parse(JSON.stringify(ucol)), ucolNext:ucolNext}; }
+  function snapshot(){ return {marks:marks.slice(), inv:inv ? baseIds() : null, ss:ss, os:os, fade:Math.round(fade * 1000) / 1000, flo:Math.round(boneFloor * 1000) / 1000, hl:hl, tint:tintOn, ghost:ghostPref, markMode:markMode, ucol:JSON.parse(JSON.stringify(ucol)), ucolNext:ucolNext}; }
   function restore(o){
     if (!o) return;
     marks = []; set = {};
@@ -184,7 +194,7 @@ function NMSKSelect(E){
     ss = STATES[o.ss] ? o.ss : "show"; os = STATES[o.os] && o.os !== "hl" ? o.os : "show";
     ucol = {}; if (o.ucol) Object.keys(o.ucol).forEach(function(k){ if (has(k) && UCOL_RE.test(o.ucol[k])) ucol[k] = o.ucol[k]; });
     ucolNext = UCOL_RE.test(o.ucolNext || "") ? o.ucolNext : null;
-    if (typeof o.fade === "number") fade = o.fade; if (typeof o.hl === "string") hl = o.hl; tintOn = o.tint !== false; ghostPref = !!o.ghost; markMode = !!o.markMode;
+    if (typeof o.fade === "number") fade = o.fade; if (typeof o.flo === "number" && clamp01(o.flo) !== null) boneFloor = clamp01(o.flo); if (typeof o.hl === "string") hl = o.hl; tintOn = o.tint !== false; ghostPref = !!o.ghost; markMode = !!o.markMode;
     if (modeOf() === "only" && E.reveal) E.reveal(marks);
     changed();
   }
@@ -280,6 +290,13 @@ function NMSKSelect(E){
   function setFade(v, quiet){
     v = Math.max(0, Math.min(1, +v)); if (!(v === v)) return;
     fade = v; if (!quiet) say("Fade opacity " + Math.round(v * 100) + " %" + (v <= 0.005 ? " (faded structures are not drawn)." : "."));
+    changed();
+  }
+  /* Q430: how far bone (and, at Q300's ratio, cartilage) may fade. 0 = no floor: everything fades to the fade level. */
+  function setFloor(v, quiet){
+    v = clamp01(v); if (v === null) return;
+    boneFloor = Math.round(v * 1000) / 1000;
+    if (!quiet) say(boneFloor > 0 ? "When faded, bone stays at least " + Math.round(boneFloor * 100) + " % (cartilage " + Math.round(floorOf("cartilage") * 100) + " %)." : "Bone and cartilage now fade like everything else (no floor).");
     changed();
   }
   function setHl(c){ if (/^#[0-9a-f]{6}$/i.test(c)){ hl = c.toLowerCase(); changed(); } }
@@ -453,6 +470,7 @@ function NMSKSelect(E){
       ghostPref = false;
     }
     if (typeof p.fade === "number" && p.fade >= 0 && p.fade <= 1) fade = p.fade;
+    if (typeof p.flo === "number" && p.flo >= 0 && p.flo <= 1) boneFloor = p.flo;
     if (typeof p.hl === "string" && /^#[0-9a-f]{6}$/i.test(p.hl)) hl = p.hl.toLowerCase();
     fixStates();
     if (modeOf() === "only" && E.reveal) E.reveal(marks);
@@ -500,9 +518,10 @@ function NMSKSelect(E){
     if (ioEl) ioEl.value = t;
     return t;
   }
-  function hashOf(p){      // #nmsksel=model~mode~ghost~ids[~selState.othState.fade%.inverse.highlight] (the last field is new in Q232; older links have four)
-    return "#nmsksel=" + [encodeURIComponent(MODEL), p.mode, p.ghost ? 1 : 0, p.ids.map(encodeURIComponent).join(","),
-      [p.ss || "show", p.os || "show", Math.round((p.fade == null ? 0.15 : p.fade) * 100), p.inv ? 1 : 0, String(p.hl || "#ffb000").replace("#", "")].join(".")].join("~");
+  function hashOf(p){      // #nmsksel=model~mode~ghost~ids[~selState.othState.fade%.inverse.highlight[.boneFloor%]] (the 5th field is new in Q232; the bone floor, Q430, only when it is not the default)
+    var q = [p.ss || "show", p.os || "show", Math.round((p.fade == null ? 0.15 : p.fade) * 100), p.inv ? 1 : 0, String(p.hl || "#ffb000").replace("#", "")];
+    if (typeof p.flo === "number" && Math.round(p.flo * 100) !== Math.round(FLOOR0 * 100)) q.push(Math.round(p.flo * 100));
+    return "#nmsksel=" + [encodeURIComponent(MODEL), p.mode, p.ghost ? 1 : 0, p.ids.map(encodeURIComponent).join(","), q.join(".")].join("~");
   }
   function parseHash(h){
     var m = /nmsksel=([^&]*)/.exec(h || ""); if (!m) return null;
@@ -512,7 +531,7 @@ function NMSKSelect(E){
     var pk = {ids:ids, mode:f[1], ghost:f[2] === "1"};
     if (f[4]){
       var q = f[4].split(".");
-      if (q.length >= 4){ pk.ss = q[0]; pk.os = q[1]; pk.fade = Math.max(0, Math.min(100, parseFloat(q[2]))) / 100; pk.inv = q[3] === "1"; if (q[4]) pk.hl = "#" + q[4]; }
+      if (q.length >= 4){ pk.ss = q[0]; pk.os = q[1]; pk.fade = Math.max(0, Math.min(100, parseFloat(q[2]))) / 100; pk.inv = q[3] === "1"; if (q[4]) pk.hl = "#" + q[4]; if (q[5] && isFinite(parseFloat(q[5]))) pk.flo = Math.max(0, Math.min(100, parseFloat(q[5]))) / 100; }
     }
     return {model:model, pack:pk};
   }
@@ -539,6 +558,7 @@ function NMSKSelect(E){
       var one = {ids:ids, mode:s.mode === "only" || s.mode === "hide" ? s.mode : "all", ghost:!!s.ghost};
       if (stOK(s.ss, false)) one.ss = s.ss; if (stOK(s.os, true)) one.os = s.os;
       if (typeof s.fade === "number" && s.fade >= 0 && s.fade <= 1) one.fade = s.fade;
+      if (typeof s.flo === "number" && s.flo >= 0 && s.flo <= 1) one.flo = s.flo;
       if (typeof s.hl === "string" && /^#[0-9a-f]{6}$/i.test(s.hl)) one.hl = s.hl.toLowerCase();
       if (s.inv) one.inv = true;
       data.sets[nm] = one; added++;
@@ -679,7 +699,66 @@ function NMSKSelect(E){
      all the others -- the marks themselves never change), ONE row of actions, the rare ones under More, and Clear selection. "Only marked",
      "Fade others", "Hide marked" ... are scope x action here and nowhere else. Every action is one undo step. The older controls of the side
      panel (#sel-sec) keep their ids and listeners (tests, links, saved sets), they are no longer drawn there. ---- */
-  var pan = null, panAsked = false, panClosed = false, panN = 0, panBtns = {}, colHost = null, colBox = null;
+  var pan = null, panAsked = false, panClosed = false, panN = 0, panBtns = {}, colHost = null, colBox = null, fbMore = null, fbAnchor = null;
+  /* ---- Q430: the fade box -- the fade level (live value, slider, one-tap levels) and the bone floor (Q300's reason in its note). Every
+     instance shows the same two numbers; each tap is one undo step, a slider drag is one step (the page-wide history commits on its
+     "change"). opt {fading:true} = shown only while a group is faded (the workspace modes' cards), labels:{...} = the mode's language. ---- */
+  var FB_EN = {title:"Fade level", sl:"Opacity of faded structures, %", floor:"Keep bone at least", fsl:"Lowest opacity of faded bone, %", cart:"cartilage",
+    off:"off: bone fades too", nd:"not drawn", def:"default",
+    note:"Bone and cartilage stop fading at this level so the skeleton you orient by stays visible (at one flat 15 % it could hardly be seen); cartilage keeps 40/55 of the bone value. 0 % lets everything fade alike. A fade of 0 % hides the faded structures."};
+  function fbBtn(attr, v, isDef, L, title){
+    return '<button type="button" class="ssfb-t" ' + attr + '="' + v + '" aria-pressed="false" title="' + esc(title + (isDef ? " (" + L.def + ")" : "")) + '">' + v + " %</button>";
+  }
+  function fadeBox(opt){
+    opt = opt || {};
+    if (typeof document === "undefined" || !document.createElement) return null;
+    var L = {}; Object.keys(FB_EN).forEach(function(k){ L[k] = (opt.labels && opt.labels[k]) || FB_EN[k]; });
+    var d = document.createElement("div");
+    d.className = "ssfb" + (opt.cls ? " " + opt.cls : ""); d.setAttribute("role", "group"); d.setAttribute("aria-label", L.title);
+    d.innerHTML = '<div class="ssfb-r"><span class="ssfb-l">' + esc(L.title) + '</span><output class="ssfb-v" data-fb="v"></output></div>' +
+      '<input type="range" class="ssfb-s" data-fb="fade" min="0" max="100" step="1" aria-label="' + esc(L.sl) + '">' +
+      '<div class="ssfb-r ssfb-taps">' + FADE_TAPS.map(function(v){ return fbBtn("data-fa", v, v === Math.round(FADE0 * 100), L, L.sl + ": " + v); }).join("") + "</div>" +
+      '<details class="ssfb-fl"><summary class="ssfb-r"><span class="ssfb-l">' + esc(L.floor) + '</span><output class="ssfb-v" data-fb="fv"></output></summary>' +
+      '<input type="range" class="ssfb-s" data-fb="floor" min="0" max="100" step="1" aria-label="' + esc(L.fsl) + '">' +
+      '<div class="ssfb-r ssfb-taps">' + FLOOR_TAPS.map(function(v){ return fbBtn("data-fl", v, v === Math.round(FLOOR0 * 100), L, L.fsl + ": " + v); }).join("") + "</div>" +
+      '<p class="ssfb-n">' + esc(L.note) + "</p></details>";
+    d._fb = {L:L, fading:!!opt.fading};
+    d.addEventListener("input", function(ev){
+      var t = ev.target, k = t && t.getAttribute ? t.getAttribute("data-fb") : null; if (k !== "fade" && k !== "floor") return;
+      if (!fbDrag){ fbDrag = true; beginChange(); }
+      if (k === "fade") setFade(parseFloat(t.value) / 100, true); else setFloor(parseFloat(t.value) / 100, true);
+    });
+    d.addEventListener("change", function(ev){
+      var t = ev.target, k = t && t.getAttribute ? t.getAttribute("data-fb") : null; if (k !== "fade" && k !== "floor") return;
+      fbDrag = false;
+      if (k === "fade") setFade(parseFloat(t.value) / 100); else setFloor(parseFloat(t.value) / 100);
+    });
+    d.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest("button") : null; if (!b || !d.contains(b)) return;
+      var fa = b.getAttribute("data-fa"), fl = b.getAttribute("data-fl"); if (fa == null && fl == null) return;
+      ev.stopPropagation();
+      step(function(){ beginChange(); if (fa != null) setFade(+fa / 100); else setFloor(+fl / 100); });
+    });
+    if (fboxes.length > 12) fboxes = fboxes.filter(function(b){ return b === fbP || b.isConnected !== false; });
+    fboxes.push(d); syncBox(d);
+    return d;
+  }
+  function fading(){ return marks.length > 0 && (ss === "fade" || os === "fade"); }
+  function syncBox(b){
+    var L = b._fb.L, fp = Math.round(fade * 100), lp = Math.round(boneFloor * 100), cp = Math.round(floorOf("cartilage") * 100);
+    var q = function(s){ return b.querySelector(s); }, sf = q('[data-fb="fade"]'), sl = q('[data-fb="floor"]'), v = q('[data-fb="v"]'), fv = q('[data-fb="fv"]');
+    if (sf && +sf.value !== fp) sf.value = String(fp);
+    if (sl && +sl.value !== lp) sl.value = String(lp);
+    if (v) v.textContent = fp + " %" + (fp === 0 ? " (" + L.nd + ")" : "");
+    if (fv) fv.textContent = lp ? lp + " % \u00b7 " + L.cart + " " + cp + " %" : L.off;
+    var t = b.querySelectorAll(".ssfb-t");
+    for (var i = 0; i < t.length; i++){
+      var a = t[i].getAttribute("data-fa"), l = t[i].getAttribute("data-fl");
+      t[i].setAttribute("aria-pressed", String(a != null ? +a === fp : +l === lp));
+    }
+    if (b._fb.fading){ var hid = !fading(); if (b.hidden !== hid) b.hidden = hid; }
+  }
+  function syncFadeBoxes(){ fboxes.forEach(function(b){ try { syncBox(b); } catch (e){} }); }
   function step(f){
     var H = histOn(); if (H && H.commit){ try { H.commit(); } catch (e1){} }
     var r = f();
@@ -760,11 +839,11 @@ function NMSKSelect(E){
     var sm = document.createElement("summary"); sm.textContent = "More"; more.appendChild(sm);
     more.appendChild(row("ssp-row ssp-acts", [B("hl", "Highlight", "Solid highlight colour (the selected only)"), B("ghost", "Ghost", "Very faint, behind everything, picked last"),
       B("xray", "X-ray", "Translucent X-ray look (bone stays solid)"), B("label", "Label", "Names on the selected (Labels: Selected)"),E.frame ? B("zoom", "Zoom to", "Turn the view to them") : null], "More actions"));
-    var fr = document.createElement("div"); fr.className = "ssp-row ssp-fa"; fr.setAttribute("role", "group"); fr.setAttribute("aria-label", "How faint Fade is");
-    var fl = document.createElement("span"); fl.className = "ssp-l"; fl.textContent = "Fade strength"; fr.appendChild(fl);
-    [10, 25, 50].forEach(function(v){ var b = B("fa" + v, v + " %", "Faded structures drawn at " + v + " % opacity"); b.setAttribute("data-fa", String(v)); fr.appendChild(b); });
-    more.appendChild(fr);
-    more.appendChild(row("ssp-row ssp-acts", [B("markmode", "Select by tapping", "While on, a tap on the model adds / removes the structure under it"), B("markvis", "Select all shown", "Select every structure that is shown now"),
+    /* Q430: the fade box sits here under More, and moves up under the actions while a group is faded (paintPanel) */
+    try { fbP = fadeBox({cls:"ssp-fb"}); } catch (eF){ fbP = null; }
+    if (fbP){ fbP.id = "ssp-fade"; more.appendChild(fbP); }
+    fbMore = more;
+    more.appendChild(fbAnchor = row("ssp-row ssp-acts", [B("markmode", "Select by tapping", "While on, a tap on the model adds / removes the structure under it"), B("markvis", "Select all shown", "Select every structure that is shown now"),
       B("showall", "Show everything", "Draw everything normally again; the selection stays")], "Selecting"));
     ["sel-saved", "sel-share"].forEach(function(i){ var e = $(i); if (e) more.appendChild(e); });     /* saved selections, export / import / link: moved, ids and listeners kept */
     body.appendChild(more);
@@ -778,7 +857,6 @@ function NMSKSelect(E){
       var k = b.getAttribute("data-a"); if (!k) return;
       ev.stopPropagation();
       if (k === "invert"){ setScope(scope === "oth" ? "sel" : "oth"); return; }
-      if (/^fa\d+$/.test(k)){ step(function(){ setFade(+b.getAttribute("data-fa") / 100); }); return; }
       act(k);
     });
     document.body.appendChild(d);
@@ -811,7 +889,10 @@ function NMSKSelect(E){
     pr("label", lm === "sel", !n || o || !L, o ? "Labels apply to the selected only" : "Names on the selected (Labels: Selected)");
     pr("zoom", false, !n);
     pr("markmode", markMode, false); pr("markvis", false, false); pr("showall", false, !n || (ss === "show" && os === "show"));
-    [10, 25, 50].forEach(function(v){ pr("fa" + v, Math.round(fade * 100) === v, false); });
+    if (fbP && fbMore){                                    /* Q430: the fade level is at hand while something is faded, else under More */
+      if (fading()){ if (fbP.parentNode !== fbMore.parentNode) fbMore.parentNode.insertBefore(fbP, fbMore); }
+      else if (fbP.parentNode !== fbMore) fbMore.insertBefore(fbP, fbAnchor);
+    }
     pr("colour", colHost && !colHost.hidden, !n && !ucolNext);
     if (panBtns.colour) panBtns.colour.setAttribute("aria-expanded", String(!!(colHost && !colHost.hidden)));
     pr("clear", false, !n);
@@ -843,6 +924,8 @@ function NMSKSelect(E){
   }
   if (remEl) remEl.checked = data.remember;
   if (stored && stored.tint === false) tintOn = false;
+  if (stored && typeof stored.fade === "number" && stored.fade >= 0 && stored.fade <= 1) fade = stored.fade;      // Q430: the preferences
+  if (stored && typeof stored.flo === "number" && stored.flo >= 0 && stored.flo <= 1) boneFloor = stored.flo;
   layout(); fillCats(); listSets(); renderChips(); ui();
   if (E.stats && typeof setInterval !== "undefined") setInterval(function(){ if (sec && sec.offsetParent !== null) scene(); }, 1500);   // Q294: layers / card hide change the scene too
   var restored = "";
@@ -854,8 +937,9 @@ function NMSKSelect(E){
   if (restored){ say(restored); changed(); } else storeNote();
   var api = {
     rule:rule, look:stateOf, isMarked:function(id){ return set[id] === 1; }, tinted:tinted, ghosting:ghosting, translucent:translucent, active:activeState,
-    fadeAlpha:function(cls){ return Math.max(fade, (cls && FADE_FLOOR[cls]) || 0); },   // Q300: cls = the tissue class, so bone keeps a floor
-    fadeFloor:function(){ return JSON.parse(JSON.stringify(FADE_FLOOR)); }, hlHex:hlHex, markButton:function(id){
+    fadeAlpha:function(cls){ return Math.max(fade, cls ? floorOf(cls) : 0); },   // Q300: cls = the tissue class, so bone keeps a floor (Q430: the user's)
+    fadeFloor:function(){ return {bone:floorOf("bone"), cartilage:floorOf("cartilage")}; }, fadeFloorDefault:function(){ return JSON.parse(JSON.stringify(FADE_FLOOR)); },
+    setFloor:setFloor, fadeBox:fadeBox, fading:fading, hlHex:hlHex, markButton:function(id){
       var b = document.createElement("button");
       b.type = "button"; b.className = "ss-mk"; b.textContent = "✓"; b.setAttribute("data-id", id);
       b.setAttribute("aria-pressed", String(set[id] === 1)); b.setAttribute("aria-label", "Mark " + name(id)); b.title = "Mark / unmark for the selection";
@@ -869,7 +953,7 @@ function NMSKSelect(E){
     scope:function(){ return scope; }, setScope:setScope, act:act, openPanel:openPanel, closePanel:closePanel, panelShown:panelShown, panelButton:panelButton, othersIds:othersIds,   /* Q409 */
     markCategory:markCategory, markIds:markIds, onKey:onKey, clear:clearMarks, reset:resetAll, undo:undo, canUndo:function(){ return undoStack.length > 0; }, save:save, load:load, del:del, exportText:exportText, importText:importText,
     link:function(){ return hashOf(pack()); }, copyLink:copyLink, restored:restored,
-    state:function(){ return {marks:marks.slice(), mode:modeOf(), ghost:ghostOf(), sel:ss, oth:os, fade:fade, hl:hl, inverted:!!inv, left:baseIds(), tint:tintOn, markMode:markMode, storageOK:storageOK, sets:Object.keys(data.sets).sort(), model:MODEL, remember:data.remember, scope:scope}; }
+    state:function(){ return {marks:marks.slice(), mode:modeOf(), ghost:ghostOf(), sel:ss, oth:os, fade:fade, floor:boneFloor, hl:hl, inverted:!!inv, left:baseIds(), tint:tintOn, markMode:markMode, storageOK:storageOK, sets:Object.keys(data.sets).sort(), model:MODEL, remember:data.remember, scope:scope}; }
   };
   try { window.NMSKSelectCtl = api; } catch (e2){}          // Q319: the Search group of the top row mounts the colour control from it
   return api;

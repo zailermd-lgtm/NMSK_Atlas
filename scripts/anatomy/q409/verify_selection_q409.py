@@ -24,7 +24,7 @@ import verify_quickcard_q321 as Q
 from playwright.sync_api import sync_playwright
 
 CARD_LIMIT = 6          # buttons visible on the name card right after a click (Select, More..., grip, menu, close + 1 spare)
-BOX_LIMIT = 12          # buttons visible in the selection box with 3 marks, More closed (x, 3 chips, Invert, 4 actions, More, Clear)
+BOX_LIMIT = 16   # Q421: + the window controls (drag handle, minimise, close)          # buttons visible in the selection box with 3 marks, More closed (x, 3 chips, Invert, 4 actions, More, Clear)
 VISIBLE = """(root, all) => { const R = root ? document.querySelector(root) : document; if (!R) return [];
   return [...R.querySelectorAll('button, input[type=color], select, summary')].filter(e => { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
     const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none') return false;

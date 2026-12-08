@@ -3956,6 +3956,19 @@ function injectionMode(tool, api) {
     partsOn = !partsOn; var r = targetRec(); if (r && parts.select) parts.select(r.id);
     parts.setMode(partsOn ? "sel" : "off"); if (parts.dirty) parts.dirty(); refresh();
   }
+  /* Q430 (owner: "it should be possible to control the level of the FADE"): the planning look fades everything but the target and its
+     vessel / nerve neighbours through the selection controller, so its fade level and bone floor are the controller's -- the same box as
+     the selection box, shown on this card only while the rest is faded. Nothing of its own: undo, saved views and preferences are the
+     controller's. */
+  function planFadeBox() {
+    var sel = api.selection ? api.selection() : null;
+    if (!sel || !sel.fadeBox) return null;
+    try {
+      return sel.fadeBox({fading: true, cls: "q430-fb", labels: {title: "רמת ההעמה", sl: "אטימות המבנים המועמים, %", floor: "עצם לפחות", fsl: "האטימות הנמוכה ביותר של עצם מועמת, %",
+        cart: "סחוס", off: "כבוי: גם העצם מועמת", nd: "לא מוצגים", def: "ברירת מחדל",
+        note: "עצם וסחוס מפסיקים להתעמעם ברמה זו, כדי שהשלד שלפיו מתמצאים יישאר נראה (בהעמה אחידה של 15 % כמעט לא נראה); הסחוס שומר על 40/55 מערך העצם. 0 % = הכול מתעמעם באותה מידה. העמה של 0 % מסתירה את המבנים המועמים."}});
+    } catch (e) { return null; }
+  }
   function toggleSkin() { if (!skinCat) return; api.setCategoryOn(skinCat, !api.categoryOn(skinCat)); refresh(); }
   /* Q381 (owner: "a quick switch: skin shown / transparency / as defined in anatomy mode -- to think about where exactly the skin
      site is"). Three looks of the skin layer, beside the on / off pill:
@@ -4454,7 +4467,8 @@ function injectionMode(tool, api) {
     ui.saved = h("div", {class: "mc-list"});
     ui.savedClear = h("button", {type: "button", class: "mc-sec", text: "נקה את כל הנקודות השמורות", onclick: clearSaved});
     buildPlan();   // Q367
-    c.main.appendChild(h("div", {class: "mc mc-right mi"}, [h("div", {class: "mc-handle"}), ui.plan, ui.step1, ui.step1Btn, ui.q431.el, ui.zoneTitle, ui.zone, ui.guide, ui.step2, ui.keepW.el, ui.primary, ui.manual, ui.hint, ui.longBtn, ui.cands, ui.q422.fb, ui.q422.split, ui.mobRow, ui.step3, ui.report, ui.scanBtn, ui.addPoint, ui.savedTitle, ui.saved, ui.savedClear]));
+    ui.fadeBox = planFadeBox();   // Q430
+    c.main.appendChild(h("div", {class: "mc mc-right mi"}, [h("div", {class: "mc-handle"}), ui.plan, ui.step1, ui.step1Btn, ui.q431.el, ui.zoneTitle, ui.zone, ui.guide, ui.step2, ui.keepW.el, ui.fadeBox, ui.primary, ui.manual, ui.hint, ui.longBtn, ui.cands, ui.q422.fb, ui.q422.split, ui.mobRow, ui.step3, ui.report, ui.scanBtn, ui.addPoint, ui.savedTitle, ui.saved, ui.savedClear]));
     /* left: the distance card */
     ui.rows = h("div", {class: "mc-list"});
     ui.near = h("input", {type: "number", min: "0", max: "100", step: "0.5", "aria-label": "סף קרוב (מ\"מ)"}); ui.far = h("input", {type: "number", min: "0", max: "200", step: "0.5", "aria-label": "סף רחוק (מ\"מ)"});

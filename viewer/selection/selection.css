@@ -154,3 +154,20 @@ body.mode-on .ssp{display:none!important}
   .ssp[data-q406-g]{max-height:var(--q406-mh)!important}
   .ssp .ss-chip .t{max-width:62vw}
 }
+/* Q430: the fade box (selection box + the workspace modes' cards): it takes the colours of the card it sits in */
+.ssfb{display:flex;flex-direction:column;gap:4px;padding:6px 7px;border:1px solid rgba(127,127,127,.35);border-radius:9px;color:inherit;font-size:12px;min-width:0;max-width:100%;box-sizing:border-box}
+.ssfb[hidden]{display:none!important}
+.ssfb-r{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+.ssfb-l{font-weight:600;flex:1 1 auto;min-width:0}
+.ssfb-v{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.ssfb-s{width:100%;min-width:0;margin:0;height:24px;accent-color:#2E89AC}
+.ssfb .ssfb-t{flex:1 1 0;min-width:0;min-height:30px;padding:2px 4px;border:1px solid rgba(127,127,127,.45);border-radius:7px;background:transparent;color:inherit;font:500 12px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
+.ssfb .ssfb-t[aria-pressed="true"]{background:#1E5F7A;border-color:#2E89AC;color:#fff}
+.ssfb-n{margin:0;font-size:11px;line-height:1.3;opacity:.75}
+@media (pointer:coarse){.ssfb .ssfb-t{min-height:38px}.ssfb-s{height:34px}}
+.ssfb-fl{display:flex;flex-direction:column;gap:4px}
+.ssfb-fl>summary{cursor:pointer;list-style:none;min-height:24px}
+.ssfb-fl>summary::-webkit-details-marker{display:none}
+.ssfb-fl>summary::before{content:"\25B8";font-size:11px;opacity:.7}
+.ssfb-fl[open]>summary::before{content:"\25BE"}
+.ssfb-fl:not([open])>:not(summary){display:none}

@@ -335,6 +335,9 @@ var NMSKInnervation = (function(){
     var panel = c.el("section", {class:"inn-card inn-panel", "aria-live":"polite"});
     side.appendChild(ctl); side.appendChild(panel); fill.appendChild(stage); fill.appendChild(side); c.main.appendChild(fill);
     ui = {fill:fill, slot:slot, side:side, ctl:ctl, panel:panel, legend:ctl.querySelector(".inn-legend"), rule:ctl.querySelector(".inn-rule")};
+    /* Q430: the rest is faded through the selection controller, so its fade box (level + bone floor) sits on this card while it is */
+    var c0 = sel(), fb = null; try { fb = c0 && c0.fadeBox ? c0.fadeBox({fading:true, cls:"inn-fb"}) : null; } catch (eF){ fb = null; }
+    if (fb) ctl.appendChild(fb);
     ctl.addEventListener("click", function(e){
       var b = e.target.closest("button"); if (!b) return;
       if (b.hasAttribute("data-by")) setBy(b.getAttribute("data-by"));
