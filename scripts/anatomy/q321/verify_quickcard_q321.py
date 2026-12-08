@@ -613,7 +613,7 @@ def run_size(pl, d: Path, w: int, h: int, tag: str):
             mid = lambda c: (c["t"] + c["b"]) / 2
             check(f"{T} after a reload the card opens where it was dragged ({c4 and round(c4['l'])},{c4 and round(c4['t'])}), mode '{pg.evaluate('() => NMSKQuick.prefs().pos')}'"
                   + ("" if desk else f", slot '{slot1}'->'{slot4}'"),
-                  bool(c4) and abs(c4["l"] - c1["l"]) < 2.5 and (abs(c4["t"] - c1["t"]) < 2.5 or (not desk and slot1 and slot1 == slot4 and abs(mid(c4) - mid(c1)) < 2.5)))
+                  bool(c4) and abs(c4["l"] - c1["l"]) < 2.5 and (abs(c4["t"] - c1["t"]) < 2.5 or (not desk and slot1 and slot1 == slot4 and (abs(mid(c4) - mid(c1)) < 2.5 or abs(c4["b"] - c1["b"]) < 2.5))))   # Q410: a bottom slot keeps the card's bottom edge when another structure's card is taller
             mq = menu_of(pg, "qcard")
             check(f"{T} name card ⋮: position / line / groups / buttons items ({mq and len(mq['items'])} items)",
                   mq is not None and all(k in mq["items"] for k in ("pos-tl", "pos-point", "pos-drag", "lead-auto", "lead-always", "lead-never", "chips-card", "chips-bottom", "show-zoom", "size", "close")))
