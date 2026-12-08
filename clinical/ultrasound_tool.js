@@ -3688,6 +3688,14 @@
       },
       skinAt: function (x, y) { var r = api.ray({clientX: x, clientY: y}), h = r && LIB.skinHit(geo, r.o, LIB.unit(r.d), cutKeep()); return h ? h.point : null; },
       handles: function () { placeHandles(); var h = document.getElementById("us-hdl"), tip = probeTip(), grip = probeGrip(); return {shown: !!h && !h.hidden, tip: tip, grip: grip, tilt: S.mTilt, dir: S.mTiltDir, rot: S.rot, dragging: drag.on, moves: drag.moved}; },
+      /* Q431: the local fibre direction of muscle sid at point p (atlas mm, the current pose): the same archFrame / fibreAt the image and the
+         3-D fibre lines use; null without architecture data for that muscle (the caller then says it uses the mesh's long axis) */
+      fibreDir: function (sid, p) {
+        if (!geo || sid == null || sid < 0 || sid >= geo.n || classOf(sid) !== "muscle") return null;
+        var ar = archOf(sid); if (!ar) return null;
+        var f = LIB.fibreAt(ar, p[0], p[1], p[2]).slice();
+        return {f: LIB.unit(f), t: ar.row ? ar.row.t || null : null, deg: Math.round(ar.p / DEG * 10) / 10, bundle: ar.bundle || null, key: ar.key || null};
+      },
       bundles: function (re) {
         var rx = new RegExp(re, "i"), out = [], i;
         for (i = 0; i < geo.n; i++) {

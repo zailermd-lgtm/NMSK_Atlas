@@ -3998,7 +3998,8 @@ function injectionMode(tool, api) {
   /* ---------- Q367: the plan panel (the tip and the skin entry, in any order), the marker legend and the Safety card ---------- */
   var KIND_HE = {centre: "מרכז המבנה", free: "נקודה בהקשה", origin: "אחיזה פרוקסימלית (origin)", insertion: "אחיזה דיסטלית (insertion)", nmj: "צומת עצב-שריר",
                  mp: "צומת עצב-שריר · נקודה מוטורית", iz: "צומת עצב-שריר · רצועת IZ", plane: "מישור (plane block)", peri: "פרינוירלי (ליד העצב)",
-                 cavity: "בתוך הבורסה / הנדן", intra: "תוך-מפרקי (מרווח המפרק)"};
+                 cavity: "בתוך הבורסה / הנדן", intra: "תוך-מפרקי (מרווח המפרק)",
+                 belly: "בטן השריר", mtj: "צומת שריר-גיד", tendon: "גיד"};   // Q431
   var MISSING_HE = {origin: "אחיזה פרוקסימלית (origin)", insertion: "אחיזה דיסטלית (insertion)", nmj: "צומת עצב-שריר", intra: "מרווח מפרק"};
   var offersOf = {};
   function mkChip(kind) { return h("span", {class: "q367-mk q367-mk-" + kind, "aria-hidden": "true"}); }
@@ -4437,6 +4438,7 @@ function injectionMode(tool, api) {
     ui.cands = h("div", {class: "mc-list"});
     ui.q422 = q422Widget(tool, h, {btn: "mc-sec", primary: "mc-primary", arm: function (fn, hint) { arm("q422", function (hit) { disarm(); fn(hit); }, hint); }, refresh: function () { refresh(); }, show: function () {}});   // Q422
     ui.keepW = keepWidget(tool, h, {btn: "mc-sec", arm: function (fn, hint) { arm("keep", function (hit) { disarm(); fn(hit); }, hint); }, refresh: function () { refresh(); }});   // Q411: tissues on the way
+    ui.q431 = q431Widget(tool, h, {btn: "mc-sec", primary: "mc-primary", refresh: function () { refresh(); }, show: function () {}});   // Q431: where in the muscle + 3 approaches
     ui.mobRow = h("div", {class: "mc-row mc-mob"}, [
       h("button", {type: "button", class: "mc-sec", text: "סמן ידנית", onclick: manualEntry}),
       (ui.mobHalo = h("button", {type: "button", class: "mc-sec", text: "הילה", "aria-pressed": "true", onclick: toggleHalo})),
@@ -4452,7 +4454,7 @@ function injectionMode(tool, api) {
     ui.saved = h("div", {class: "mc-list"});
     ui.savedClear = h("button", {type: "button", class: "mc-sec", text: "נקה את כל הנקודות השמורות", onclick: clearSaved});
     buildPlan();   // Q367
-    c.main.appendChild(h("div", {class: "mc mc-right mi"}, [h("div", {class: "mc-handle"}), ui.plan, ui.step1, ui.step1Btn, ui.zoneTitle, ui.zone, ui.guide, ui.step2, ui.keepW.el, ui.primary, ui.manual, ui.hint, ui.longBtn, ui.cands, ui.q422.fb, ui.q422.split, ui.mobRow, ui.step3, ui.report, ui.scanBtn, ui.addPoint, ui.savedTitle, ui.saved, ui.savedClear]));
+    c.main.appendChild(h("div", {class: "mc mc-right mi"}, [h("div", {class: "mc-handle"}), ui.plan, ui.step1, ui.step1Btn, ui.q431.el, ui.zoneTitle, ui.zone, ui.guide, ui.step2, ui.keepW.el, ui.primary, ui.manual, ui.hint, ui.longBtn, ui.cands, ui.q422.fb, ui.q422.split, ui.mobRow, ui.step3, ui.report, ui.scanBtn, ui.addPoint, ui.savedTitle, ui.saved, ui.savedClear]));
     /* left: the distance card */
     ui.rows = h("div", {class: "mc-list"});
     ui.near = h("input", {type: "number", min: "0", max: "100", step: "0.5", "aria-label": "סף קרוב (מ\"מ)"}); ui.far = h("input", {type: "number", min: "0", max: "200", step: "0.5", "aria-label": "סף רחוק (מ\"מ)"});
@@ -4517,6 +4519,7 @@ function injectionMode(tool, api) {
     ui.step2.classList.toggle("off", !hasT); ui.primary.disabled = !hasT; ui.manual.disabled = !hasT;
     ui.keepW.el.hidden = !hasT; if (hasT) ui.keepW.refresh();   // Q411
     ui.q422.split.hidden = !hasT && !tool.q422Init().inj.length; ui.q422.refresh();   // Q422
+    ui.q431.refresh();   // Q431
     ui.step3.classList.toggle("off", !(hasT && hasE));
     var hint = "";
     if (!r) hint = "בחר שריר או גיד: הכל מלבד המטרה וכלי-הדם / העצבים הסמוכים יועם.";
@@ -4755,8 +4758,10 @@ function scanInjection(tool, api, h, host) {
   ui.cands = h("div", {class: "q411-w", "data-q411": "cands"});
   ui.q422 = q422Widget(tool, h, {btn: host.btn, primary: host.primary, arm: arm, refresh: function () { refresh(); },   // Q422: the fallback + the plan of injections
     show: function () { var u = U(); if (u && u.needleClip) u.needleClip.show({}).then(function () { refresh(); }); }});
+  ui.q431 = q431Widget(tool, h, {btn: host.btn, primary: host.primary, scan: true, refresh: function () { sec.list = []; refresh(); },   // Q431: where in the muscle + 3 approaches
+    show: function () { var u = U(); if (u && u.needleClip) u.needleClip.show({}).then(function () { refresh(); }); }});
   ui.el = h("div", {class: "q411-w", "data-q411": "scan-inj"}, [
-    h("div", {class: "q411-sec", text: "1 · מטרה"}), ui.q, ui.res, ui.useSel, ui.tgt, ui.mps, ui.badge, ui.free, ui.arm,
+    h("div", {class: "q411-sec", text: "1 · מטרה"}), ui.q, ui.res, ui.useSel, ui.tgt, ui.q431.el, ui.mps, ui.badge, ui.free, ui.arm,
     h("div", {class: "q411-sec", text: "2 · רקמות בדרך"}), ui.keep.el,
     h("div", {class: "q411-sec", text: "3 · מסלול"}), ui.best, ui.sugg, ui.longer, ui.msg, ui.cands, ui.q422.fb,
     h("div", {class: "q411-sec", text: "4 · הזרקות"}), ui.q422.split,
@@ -4780,7 +4785,7 @@ function scanInjection(tool, api, h, host) {
     ui.tgt.innerHTML = "";
     if (pr) { ui.tgt.appendChild(document.createTextNode("שריר: ")); ui.tgt.appendChild(q411Bdi(h, pr.name + (sideWord(pr.side) ? " (" + sideWord(pr.side) + ")" : ""))); }
     if (T) {
-      ui.tgt.appendChild(document.createTextNode((pr ? " · " : "") + "קצה: " + (T.mp ? "נקודה מוטורית" : T.kind === "centre" ? "מרכז השריר" : T.kind === "free" ? "נקודה חופשית" : "נקודה")));
+      ui.tgt.appendChild(document.createTextNode((pr ? " · " : "") + "קצה: " + (T.q431 ? Q431_SITES.filter(function (x) { return x.k === T.q431.k; })[0].he : T.mp ? "נקודה מוטורית" : T.kind === "centre" ? "מרכז השריר" : T.kind === "free" ? "נקודה חופשית" : "נקודה")));
       if (T.i != null && (!pr || T.i !== pr.i)) { ui.tgt.appendChild(document.createTextNode(" ב-")); ui.tgt.appendChild(q411Bdi(h, tool.name(T.i))); }
     }
     if (!pr && !T) ui.tgt.textContent = "בחרו שריר (חיפוש או המבנה הנבחר), או נקודה חופשית במודל.";
@@ -4819,6 +4824,7 @@ function scanInjection(tool, api, h, host) {
         h("div", {class: "q411-via"}, [document.createTextNode("דרך: "), q411Bdi(h, via.length ? via.join(" › ") : "—")])]));
     });
     ui.q422.refresh();   // Q422
+    ui.q431.refresh();   // Q431
   }
   return {el: ui.el, refresh: refresh,
     enter: function () { sec.wasActive = tool.active; if (!sec.hook) { tool.hooks.push(refresh); sec.hook = true; } refresh(); },
@@ -5391,6 +5397,340 @@ function q422Widget(tool, h, o) {
       later("fb", function () { tool.q422Fallback(); });
     },
     fallbackNow: function () { if (tool.target) later("fb", function () { tool.q422Fallback(); }); }};
+}
+
+/* ---------- Q431: injection by MUSCLE only -- WHERE in the muscle, then up to 3 approaches by the user's preference. Owner, 2026-12-08:
+   "it should also be possible to define only a MUSCLE for the injection; then ask the user WHERE in the muscle [origin, neuromuscular
+   junction (motor endplate zone), belly, musculotendinous junction, tendon, insertion] and recommend up to 3 preferred approach options
+   [the user chooses a preference: comfort of access, safety of access, short needle, injection ALONG the fibres]".
+   (1) the six sites come from clinical_muscle_sites.json (scripts/anatomy/q431/build_muscle_sites_q431.py: the page's own attachment
+       data, motor-point / innervation-zone data, and its meshes measured; a site that cannot be located says why and is greyed).
+   (2) the approaches are the Q422 planner's own (q422Approaches: bone-free, exact corridor distances, marked tissues, tiers) plus
+       bone-free directions within Q431_CONE deg of the local fibre direction, measured the same way, then ranked by the checked
+       preferences (Q431 scoring: our convention, on the info card). Three are offered, entries >= Q422_SAME_MM apart and directions
+       >= Q431_DIFF_DEG apart. Nothing is called safe.
+   (3) the choice (muscle, site, point, preferences, the approach on show) is a page-history provider ("site_q431"). ---------- */
+var Q431_SITES = [{k: "origin", he: "מקור", en: "origin"}, {k: "nmj", he: "צומת עצב-שריר (אזור לוחית מוטורית)", en: "neuromuscular junction"},
+                  {k: "belly", he: "בטן השריר", en: "belly"}, {k: "mtj", he: "צומת שריר-גיד", en: "musculotendinous junction"},
+                  {k: "tendon", he: "גיד", en: "tendon"}, {k: "insertion", he: "אחיזה (insertion)", en: "insertion"}];
+var Q431_PREFS = [{k: "comfort", he: "נוחות גישה"}, {k: "safety", he: "בטיחות גישה"}, {k: "short", he: "מחט קצרה"}, {k: "fibres", he: "לאורך הסיבים"}];
+var Q431_CONE = 24, Q431_FIB_OK = 20, Q431_DIFF_DEG = 15, Q431_SHOW = 3;   // convention: cone sampled around the fibres; "along the fibres" = within 20 deg; offered approaches differ by >= 15 deg
+var Q431_ANG_LO = 30, Q431_ANG_HI = 60;   // convention: the comfortable needle-to-skin angle band (deg) of the comfort score
+var Q431_LAB_HE = {"origin side": "צד המקור", "insertion side": "צד האחיזה", "upper end": "קצה עליון", "lower end": "קצה תחתון", "thickest cross-section": "החתך העבה ביותר",
+                   "separate tendon mesh": "משי גיד נפרד", "junction with the tendon mesh": "המפגש עם משי הגיד", "motor point": "נקודה מוטורית", "innervation zone": "אזור עצבוב"};
+TIP_IN_KINDS.belly = 1; TIP_IN_KINDS.mtj = 1; TIP_IN_KINDS.tendon = 1;
+TP.q431Init = function () {
+  if (this.q431) return this.q431;
+  var q = this.q431 = {data: null, st: "", sel: null, prefs: {safety: true}, res: null, on: -1, busy: false, open: null}, self = this;
+  if (global.NMSKHistory && global.NMSKHistory.register) {
+    try { global.NMSKHistory.register("site_q431", {get: function () { return self.q431Get(); }, set: function (v) { self.q431Set(v); }, reset: function () { self.q431Set(null); }}); } catch (eH) {}
+  }
+  if (global.NMSKInfo && global.NMSKInfo.add) {
+    try { global.NMSKInfo.add({key: "q431", title: "Where in the muscle: what is measured, what is our convention", order: 76, build: function () { return q431InfoHtml(self); }}); } catch (eI) {}
+  }
+  return q;
+};
+TP.q431Load = function () {
+  var q = this.q431Init(), self = this;
+  if (q.st) return q.p || Promise.resolve(q.data);
+  q.st = "loading";
+  q.p = (typeof fetch === "function" ? fetch("clinical_muscle_sites.json", {cache: "no-cache"}).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null))
+    .then(function (d) { q.doc = d && d.schema === "nmsk.muscle_sites.v1" ? d : null; q.st = "done"; self.notify(); return q.doc; });
+  return q.p;
+};
+TP.q431View0 = function () {   // this body's table (the viewer key comes with clinical_risk.json)
+  var q = this.q431Init(); return q.doc && q.doc.viewers ? q.doc.viewers[this.viewerKey] || null : null;
+};
+function q431InfoHtml(tool) {
+  var v = tool.q431View0(), c = v ? v.coverage : null, n = v ? v.n : 0;
+  return "<p><b>Where in the muscle.</b> Six sites per muscle mesh, from <code>clinical_muscle_sites.json</code> (scripts/anatomy/q431/build_muscle_sites_q431.py). " +
+    "<b>Origin / insertion</b>: the page's own attachment data (parts_data.json: structure_parts.json placed on this body, rule-based, with its error bound). " +
+    "<b>Neuromuscular junction</b>: the documented motor points and the placed innervation-zone bands (their citations). " +
+    "<b>Belly</b>: MEASURED -- the largest cross-section perpendicular to the mesh's principal axis, its innermost point. " +
+    "<b>Musculotendinous junction / tendon</b>: a separate tendon mesh touching the muscle (measured), or a placed MTJ part, or OUR CONVENTION on the mesh's " +
+    "thickness profile (diameter below half the belly's for at least 15 mm to the end; not on meshes shorter than 3x their width): the viewing meshes do not separate " +
+    "tendon tissue from muscle. A site that cannot be located says why and is greyed." + (c ? " Coverage on this body (" + n + " muscle meshes): " +
+    Q431_SITES.map(function (s) { return s.en + " " + c[s.k]; }).join(", ") + "." : "") + "</p>" +
+    "<p><b>Approaches</b>: the needle planner's own bone-free paths (exact bone test; distances to vessels, nerves, pleura / lung, organs and to the tissues you marked), " +
+    "plus bone-free directions within " + Q431_CONE + "&deg; of the local fibre direction (the cited architecture where the scan tool has it, else the mesh's long axis). " +
+    "<b>Our convention</b> for the ranking: the tier first (within the needle and clear of marked tissues), then the mean of the checked preferences' costs, each scaled " +
+    "0-1 over the measured candidates -- short needle: length; safety: 0.7 x (smallest clearance to a vessel / nerve / pleura / marked tissue, capped at the corridor radius) + " +
+    "0.3 x tissues crossed; comfort: 0.4 x length + 0.3 x tissues crossed + 0.3 x the needle-to-skin angle's distance from " + Q431_ANG_LO + "-" + Q431_ANG_HI + "&deg;; " +
+    "along the fibres: the angle between the needle and the fibres (within " + Q431_FIB_OK + "&deg; counts as along). Three are offered, at least " + Q422_SAME_MM +
+    " mm and " + Q431_DIFF_DEG + "&deg; apart. Planning and teaching aid, not clinical guidance.</p>";
+}
+/* the six sites of muscle i: [{k, he, pts: [{p (rest), lab, src, ...}], why}] -- null when the table has no row for this mesh */
+TP.q431Sites = function (i) {
+  var v = this.q431View0(), r = this.recs[i]; if (!v || !r) return null;
+  var e = v.muscles[r.id]; if (!e) return null;
+  return Q431_SITES.map(function (s) { var x = e.sites[s.k] || {pts: [], why: "not in the table"}; return {k: s.k, he: s.he, en: s.en, pts: x.pts || [], why: x.why || "", note: x.note || ""}; });
+};
+TP.q431Idx = function (id, p) { return id ? this.q422Idx(id, p) : null; };
+/* the tip at site k, point j of muscle i (a rest point ridden to the pose on its structure); an attachment that lies in a bone is put on
+   the bone's surface 1 mm out (said: the attachment is ON the bone) */
+TP.q431Use = function (i, k, j) {
+  var S = this.q431Sites(i); if (!S) return null;
+  var s = S.filter(function (x) { return x.k === k; })[0], pt = s && s.pts[j || 0]; if (!pt) return null;
+  var host = pt.mesh ? this.q431Idx(pt.mesh, pt.p) : i, ride = host != null ? host : i, w = this.plRest(pt.p, ride); if (!w) return null;
+  var p = w.p, moved = 0, self = this;
+  if (k === "origin" || k === "insertion") {
+    this.blockers().some(function (j2) {
+      var b = self.recs[j2]; if (!(p[0] >= b.bmin[0] - 1 && p[1] >= b.bmin[1] - 1 && p[2] >= b.bmin[2] - 1 && p[0] <= b.bmax[0] + 1 && p[1] <= b.bmax[1] + 1 && p[2] <= b.bmax[2] + 1)) return false;
+      if (!self.insideMesh(j2, p)) return false;
+      var g = self.geom(j2), cm = closestOnMesh(g.pos, g.idx, p), d = norm(sub(cm.q, p)); var np = addS(cm.q, d, 1.0); moved = dist(np, p); p = np; return true;
+    });
+  }
+  var mp = null; if (pt.mp) this.mp.points.some(function (x) { if (x.id === pt.mp) { mp = x; return true; } return false; });
+  var kind = k === "nmj" ? (pt.iz ? "iz" : "mp") : k;
+  var ex = {q431: {m: this.recs[i].id, k: k, j: j || 0, moved: moved, lab: pt.lab}};
+  if (mp) ex.mp = mp;
+  this.plTipSet({p: p, i: ride}, kind, ex);
+  var q = this.q431Init(); q.sel = {i: i, k: k, j: j || 0}; q.res = null; q.on = -1;
+  return this.target;
+};
+/* the local fibre direction at T in muscle i: the scan tool's own architecture frame (cited pennation, rule-based layout) when it has one,
+   else the mesh's principal axis (a line of action, no architecture data) */
+TP.q431Fibre = function (i, T) {
+  var U = global.NMSKUltrasound, r = this.recs[i];
+  if (U && U.fibreDir && U.geo) {
+    try {
+      var g = U.geo(), sid = null;
+      if (g && g.recs) { if (g.recs[i] && g.recs[i].id === r.id) sid = i; else for (var k = 0; k < g.recs.length; k++) if (g.recs[k] && g.recs[k].id === r.id) { sid = k; break; } }
+      var o = sid != null ? U.fibreDir(sid, T) : null;
+      if (o && o.f) return {f: norm(o.f), src: "arch", t: o.t || null, deg: o.deg, bundle: o.bundle || null};
+    } catch (eU) {}
+  }
+  var sh = this.q422Shape(i); return sh ? {f: sh.e1, src: "axis"} : null;
+};
+/* every candidate for tip T (muscle i): the Q422 approaches, plus bone-free directions in a cone around +-fibre, all measured alike */
+TP.q431Cands = function (T, i, fib) {
+  var self = this, skipId = this.target && this.target.i != null && this.target.i >= 0 ? this.recs[this.target.i].id : this.recs[i].id, t0 = performance.now();
+  var A = this.q422Approaches(T, {nEval: 40, show: 40, skipId: skipId, via: false}), list = A.list.slice(), nCone = 0;
+  if (fib && !A.none) {
+    var reg = this.region(T, Q422_MAXL), B = perpBasis(fib.f);
+    [1, -1].forEach(function (sg) {
+      var ax = mul(fib.f, sg), dirs = [ax];
+      [[8, 6], [16, 8], [Q431_CONE, 10]].forEach(function (rg) { for (var q = 0; q < rg[1]; q++) { var th = rg[0] * Math.PI / 180, ph = 2 * Math.PI * q / rg[1];
+        dirs.push(norm(add(mul(ax, Math.cos(th)), add(mul(B[0], Math.sin(th) * Math.cos(ph)), mul(B[1], Math.sin(th) * Math.sin(ph)))))); } });
+      dirs.forEach(function (u) {
+        var en = self.entryFor(reg, T, u, Q422_MAXL); if (!en.ok || en.obstructed || !self.boneFreeRay(reg, T, u, en.L)) return;
+        if (list.some(function (b) { return dist(en.E, b.E) < 3; })) return;
+        var a = self.q422Measure(en.E, T, skipId, self.q422SkinAngle(reg, T, u, en.L)); if (a.blocked) { A.nBone++; return; }
+        a.u = u; a.entryI = en.entryI; a.cone = true; list.push(a); nCone++;
+      });
+    });
+  }
+  var skin = this.skinIdx();   // tissues crossed: neither the skin nor the target tissue itself
+  list.forEach(function (a) {
+    var u = a.u || norm(sub(a.E, T));
+    a.fib = fib ? Math.acos(Math.min(1, Math.abs(dot(u, fib.f)))) * 180 / Math.PI : null;
+    a.via = self.pathTissues(a.E, T).filter(function (x) { return skin.indexOf(x.i) < 0 && x.id !== skipId; }).map(function (x) { return {id: x.id, name: x.name, keep: x.keep}; });
+    a.nX = a.via.length;
+    a.clear = Math.min(a.dV, a.kNear ? a.kNear.d : Infinity);
+  });
+  return {A: A, list: list, nCone: nCone, ms: performance.now() - t0};
+};
+/* the scoring (our convention, see q431InfoHtml): cost per checked preference, scaled 0-1 over the pool; tier first */
+function q431Rank(list, prefs, R) {
+  function span(f) { var lo = Infinity, hi = -Infinity; list.forEach(function (a) { var v = f(a); if (v < lo) lo = v; if (v > hi) hi = v; }); return function (a) { return hi - lo > 1e-9 ? (f(a) - lo) / (hi - lo) : 0; }; }
+  var cL = span(function (a) { return a.L; }), cX = span(function (a) { return a.nX; }), cC = span(function (a) { return -Math.min(isFinite(a.clear) ? a.clear : R, R); });
+  var cA = function (a) { if (a.ang == null) return 0.5; return a.ang < Q431_ANG_LO ? Math.min(1, (Q431_ANG_LO - a.ang) / 30) : a.ang > Q431_ANG_HI ? Math.min(1, (a.ang - Q431_ANG_HI) / 30) : 0; };
+  var cF = function (a) { return a.fib == null ? 1 : a.fib / 90; };
+  var on = Q431_PREFS.filter(function (p) { return prefs[p.k]; }).map(function (p) { return p.k; }); if (!on.length) on = ["safety"];
+  list.forEach(function (a) {
+    var c = {short: cL(a), safety: 0.7 * cC(a) + 0.3 * cX(a), comfort: 0.4 * cL(a) + 0.3 * cX(a) + 0.3 * cA(a), fibres: cF(a)};
+    a.cost = c; a.score = on.reduce(function (s, k) { return s + c[k]; }, 0) / on.length;
+  });
+  return list.slice().sort(function (x, y) { return x.tier !== y.tier ? x.tier - y.tier : x.score - y.score || x.L - y.L; });
+}
+TP.q431Pick = function (ranked) {
+  var out = [];
+  ranked.forEach(function (a) {
+    if (out.length >= Q431_SHOW) return;
+    var u = norm(sub(a.E, a.T));
+    if (out.some(function (b) { return dist(a.E, b.E) < Q422_SAME_MM || Math.acos(Math.min(1, dot(u, norm(sub(b.E, b.T))))) * 180 / Math.PI < Q431_DIFF_DEG; })) return;
+    out.push(a);
+  });
+  return out;
+};
+/* measure (once per tip / marked set / needle / pose) and rank (every preference change) */
+TP.q431Plan = function (force) {
+  var q = this.q431Init(), t = this.target, s = q.sel; if (!t || !s) return null;
+  var key = [t.p.join(","), this.poseKey(), this.keepInit().rev, this.len].join("|");
+  if (force || !q.res || q.res.key !== key) {
+    var fib = this.q431Fibre(s.i, t.p), C = this.q431Cands(t.p, s.i, fib);
+    q.res = {key: key, T: t.p.slice(), fib: fib, A: C.A, list: C.list, nCone: C.nCone, ms: C.ms, why: this.q422Why(C.A)};
+  }
+  var R = this.corr.R || 20;
+  q.res.ranked = q431Rank(q.res.list, q.prefs, R);
+  q.res.top = this.q431Pick(q.res.ranked);
+  /* the smallest fibre angle in the best tier present (what the ranking can offer first), and over every tier */
+  var t0 = Math.min.apply(null, q.res.list.map(function (a) { return a.tier; }).concat([9]));
+  var fs = q.res.list.filter(function (a) { return a.fib != null && a.tier === t0; }).map(function (a) { return a.fib; });
+  var fa = q.res.list.filter(function (a) { return a.fib != null && a.fib <= Q431_FIB_OK; }).sort(function (x, y) { return x.tier - y.tier || x.fib - y.fib; })[0];
+  q.res.fibBest = fs.length ? Math.min.apply(null, fs) : null;
+  q.res.fibOther = fa && fa.tier !== t0 ? {fib: fa.fib, tier: fa.tier} : null;
+  q.on = -1;
+  return q.res;
+};
+TP.q431Show = function (k) {
+  var q = this.q431Init(), a = q.res && q.res.top ? q.res.top[k] : null; if (!a) return false;
+  this.q422Adopt(a, null); q.on = k; this.q431Commit(); this.notify(); return true;
+};
+TP.q431SetPrefs = function (p) {
+  var q = this.q431Init(); Object.keys(p).forEach(function (k) { q.prefs[k] = !!p[k]; });
+  if (q.res) this.q431Plan(false);
+  this.q431Commit(); this.notify();
+  return q.prefs;
+};
+TP.q431Commit = function () { this.q422Commit(); };
+TP.q431Get = function () {
+  var q = this.q431; if (!q || !q.sel) return null;
+  var a = q.res && q.on >= 0 && q.res.top ? q.res.top[q.on] : null;
+  return {m: this.recs[q.sel.i].id, k: q.sel.k, j: q.sel.j, prefs: JSON.parse(JSON.stringify(q.prefs)), on: q.on, E: a ? a.E.map(function (x) { return +x.toFixed(3); }) : null, ei: a ? a.entryI : null};
+};
+TP.q431Set = function (v) {
+  var q = this.q431Init();
+  if (!v) { q.sel = null; q.res = null; q.on = -1; q.prefs = {safety: true}; this.notify(); return; }
+  q.prefs = v.prefs || {safety: true};
+  var i = this.q431Idx(v.m); if (i == null) { q.sel = null; this.notify(); return; }
+  var same = q.sel && q.sel.i === i && q.sel.k === v.k && q.sel.j === v.j && this.target && this.target.q431;
+  if (!same) this.q431Use(i, v.k, v.j);
+  if (v.E) { this.entry = {p: v.E.slice(), i: v.ei != null ? v.ei : null, n: null}; this.update(); }
+  if (q.res && v.on >= 0) q.on = v.on; else if (!v.E) q.on = -1;
+  this.notify();
+};
+TP.q431View = function () {   // test / harness view
+  var q = this.q431Init(), self = this, i = this.plan.i;
+  function A(a) { return {E: a.E.slice(), T: a.T.slice(), L: a.L, tier: a.tier, ang: a.ang, clear: isFinite(a.clear) ? a.clear : null, fib: a.fib, nX: a.nX, via: a.via.map(function (x) { return x.id; }),
+                          blocked: !!a.blocked, bone: a.bone, cone: !!a.cone, score: a.score, cost: a.cost, kx: a.kx.map(function (x) { return x.id; })}; }
+  var S = i != null ? this.q431Sites(i) : null;
+  return {st: q.st, loaded: !!this.q431View0(), viewer: this.viewerKey, coverage: this.q431View0() ? this.q431View0().coverage : null, plan: i != null ? this.recs[i].id : null,
+    sites: S ? S.map(function (s) { return {k: s.k, n: s.pts.length, why: s.why, pts: s.pts.map(function (p) { return {p: p.p, lab: p.lab, src: p.src, mesh: p.mesh || null}; })}; }) : null,
+    sel: q.sel ? {m: this.recs[q.sel.i].id, k: q.sel.k, j: q.sel.j} : null, prefs: JSON.parse(JSON.stringify(q.prefs)), on: q.on,
+    target: this.target ? {p: this.target.p.slice(), i: this.target.i, id: this.target.i != null && this.target.i >= 0 ? this.recs[this.target.i].id : null, kind: this.target.kind, q431: this.target.q431 || null} : null,
+    entry: this.entry ? this.entry.p.slice() : null,
+    res: q.res ? {fib: q.res.fib ? {f: q.res.fib.f, src: q.res.fib.src} : null, n: q.res.list.length, nCone: q.res.nCone, ms: q.res.ms, none: q.res.A.none || null, why: q.res.why.slice(), fibBest: q.res.fibBest,
+                  top: (q.res.top || []).map(A), all: q.res.list.map(A)} : null, open: q.open};
+};
+
+var Q431_CSS = ".q431{border:1px solid #9CC3D5;border-radius:10px;padding:4px 8px;background:#F3FAFD}.q431[hidden]{display:none}" +
+  ".q431>summary{font-weight:700;font-size:13px;cursor:pointer;min-height:34px;display:flex;align-items:center;gap:6px;color:#0B3A52}" +
+  ".q431-sites{display:flex;flex-wrap:wrap;gap:5px}.q431-sites button{width:auto!important;flex:0 1 auto!important;height:auto!important;min-height:34px;padding:2px 9px!important;white-space:normal;text-align:start}" +
+  ".q431-sites button[aria-disabled=true]{opacity:.48;filter:grayscale(1);cursor:not-allowed}.q431-sites button[aria-pressed=true]{outline:2px solid #0E7C86;font-weight:700}" +
+  ".q431-no{font-size:11.5px;color:#5B6470;margin:1px 0;line-height:1.35;overflow-wrap:anywhere}.q431-no b{color:#3A424D}" +
+  ".q431-prefs{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px}.q431-prefs label{display:inline-flex;align-items:center;gap:4px;min-height:30px;cursor:pointer}" +
+  ".q431-num{font-size:12px;color:#20242B;line-height:1.4;overflow-wrap:anywhere}.q431-src{font-size:11px;color:#5B6470;overflow-wrap:anywhere}";
+function q431Widget(tool, h, o) {
+  if (!document.getElementById("q431-css")) { var st = document.createElement("style"); st.id = "q431-css"; st.textContent = Q431_CSS; document.head.appendChild(st); }
+  q411Css();
+  var q = tool.q431Init(), w = {}, lastM = null;
+  tool.q431Load();
+  function fmt(d) { return fmt1(d); }
+  function bdi(s) { return q411Bdi(h, s); }
+  function btn(text, fn, a) { var b = h("button", {type: "button", class: o.btn, text: text, onclick: fn}); if (a) Object.keys(a).forEach(function (k) { b.setAttribute(k, a[k]); }); return b; }
+  function muscle() { var i = tool.plan.i; return i != null && tool.recs[i] && tool.recs[i].cat === "muscle" ? i : null; }
+  function later(fn) { q.busy = true; render(); setTimeout(function () { try { fn(); } catch (e) { console.error("Q431:", e); } q.busy = false; render(); o.refresh(); }, 30); }
+  function labHe(p) { var l = Q431_LAB_HE[p.lab]; return l ? l + (p.mesh ? ": " + tool.name(tool.q431Idx(p.mesh, p.p)) : "") : p.lab; }
+  function srcHe(k, p) {
+    if (k === "belly") return "נמדד: החתך הרוחבי הגדול ביותר לאורך ציר המשי, הנקודה הפנימית ביותר שלו" + (p.thk ? " (עובי " + fmt(p.thk) + " מ\"מ)" : "");
+    if (k === "origin" || k === "insertion") return "נתוני האחיזה של האטלס, מוצבים על גוף זה (מבוסס-כלל" + (p.eb != null ? ", ±" + Math.round(p.eb) + " מ\"מ" : "") + ")";
+    if (k === "nmj") return (p.iz ? "רצועת IZ מוצבת (מבוסס-כלל): " : "נקודה מתועדת: ") + (p.src || "");
+    if (p.src === "mesh profile") return "המוסכמה שלנו (פרופיל העובי של המשי): " + (p.conv || "");
+    if (p.part) return "חלק MTJ מוצב בנתוני האטלס (מבוסס-כלל)";
+    return "נמדד: " + (p.src || "");
+  }
+  function whyHe(s) {
+    var w0 = s.why || "", he = /not elongated/.test(w0) ? "המשי אינו מוארך: אין פרופיל עובי לאורך ציר אחד" : /stays above/.test(w0) ? "העובי לא יורד מתחת למחצית הבטן עד הקצה" :
+      /below the .* rule|no tendon resolved/.test(w0) ? "המקטע הדק בקצה קצר מדי (פחות מ-15 מ\"מ): לא זוהה גיד" : /recorded but not placed/.test(w0) ? "מתועד בנתוני האטלס אך אינו מוצב על גוף זה" :
+      /no attachment record|no origin part|no insertion part/.test(w0) ? "אין רשומת אחיזה לשריר זה בנתוני האטלס" : /no documented motor point/.test(w0) ? "אין נקודה מוטורית או אזור עצבוב מתועדים לשריר זה" : "לא אותר מנתונים אמיתיים";
+    return he;
+  }
+  w.sum = h("summary", {"data-q431": "sum", text: "איפה בשריר?"});
+  w.head = h("p", {class: "q411-hint", "data-q431": "head"});
+  w.sites = h("div", {class: "q431-sites", "data-q431": "sites", role: "group", "aria-label": "איפה בשריר"});
+  w.no = h("div", {"data-q431": "no"});
+  w.pts = h("div", {class: "q411-chips", "data-q431": "pts"});
+  w.src = h("p", {class: "q431-src", "data-q431": "src"});
+  w.prefs = h("div", {class: "q431-prefs", "data-q431": "prefs", role: "group", "aria-label": "העדפת גישה"});
+  w.cb = {};
+  Q431_PREFS.forEach(function (p) {
+    var c = h("input", {type: "checkbox", "data-q431-pref": p.k, onchange: function () { var o2 = {}; o2[p.k] = c.checked; tool.q431SetPrefs(o2); render(); o.refresh(); }});
+    w.cb[p.k] = c; w.prefs.appendChild(h("label", {}, [c, document.createTextNode(p.he)]));
+  });
+  w.run = btn("הצע 3 גישות", function () { if (!tool.target || !q.sel) return; later(function () { tool.q431Plan(true); }); }, {"data-q431": "run"});
+  w.out = h("div", {class: "q411-w", "data-q431": "out"});
+  w.rule = h("p", {class: "q422-rule", "data-q431": "rule", text: "מבוסס-כלל, המוסכמה שלנו: לפי השכבה (בתוך המחט ונקי מרקמות מסומנות) ואז ממוצע העלויות של ההעדפות המסומנות, כל אחת בסולם 0-1 על המועמדים שנמדדו. " +
+    "קצרה: אורך · בטיחות: 0.7 מרווח מכלי-דם/עצב/צדר/מסומן + 0.3 מספר רקמות · נוחות: 0.4 אורך + 0.3 רקמות + 0.3 מרחק זווית העור מ-" + Q431_ANG_LO + "–" + Q431_ANG_HI + "° · לאורך הסיבים: הזווית לסיבים (עד " + Q431_FIB_OK + "° נחשב לאורך). " +
+    "שלוש גישות במרחק ≥ " + Q422_SAME_MM + " מ\"מ ו-≥ " + Q431_DIFF_DEG + "° זו מזו. אף גישה אינה מוצגת כבטוחה."});
+  w.el = h("details", {class: "q431", "data-q431": "w"}, [w.sum, h("div", {class: "q411-w"}, [w.head, w.sites, w.pts, w.src, w.no,
+    h("div", {class: "q411-sec", text: "העדפה (אפשר לשלב)"}), w.prefs, w.run, w.out, w.rule])]);
+  w.el.addEventListener("toggle", function () { q.open = w.el.open; });
+  function renderOut() {
+    var R = q.res; w.out.innerHTML = "";
+    if (q.busy) { w.out.appendChild(h("p", {class: "q411-hint", text: "מודד גישות (ללא עצם, עד " + Q422_MAXL + " מ\"מ, כולל כיוונים לאורך הסיבים)…"})); return; }
+    if (!R || !tool.target || !q.sel || dist(R.T, tool.target.p) > 1e-6) return;
+    var fb = R.fib ? (R.fib.src === "arch" ? "כיוון הסיבים: ארכיטקטורה מצוטטת (פריסה מבוססת-כלל במשי)" : "כיוון הסיבים: הציר הארוך של המשי (אין נתוני ארכיטקטורה זמינים)") : "אין כיוון סיבים";
+    w.out.appendChild(h("p", {class: "q431-src", "data-q431": "fibsrc", text: fb + " · נמדדו " + R.list.length + " מועמדים (" + R.nCone + " בקונוס " + Q431_CONE + "° סביב הסיבים)."}));
+    R.why.forEach(function (s) { w.out.appendChild(h("p", {class: "q411-warn", text: s})); });
+    if (q.prefs.fibres && R.fibBest != null && R.fibBest > Q431_FIB_OK) w.out.appendChild(h("p", {class: "q411-warn", "data-q431": "nofib", text: "אין מסלול ללא עצם בטווח " + Q431_FIB_OK + "° מכיוון הסיבים (עד " + Q422_MAXL + " מ\"מ) בשכבה הטובה ביותר: הקרוב ביותר " + Math.round(R.fibBest) + "°." +
+      (R.fibOther ? " מסלול לאורך הסיבים (" + Math.round(R.fibOther.fib) + "°) קיים רק בשכבה: " + Q422_TIER_HE[R.fibOther.tier] + "." : "")}));
+    if (!R.top.length) { w.out.appendChild(h("p", {class: "q411-warn", text: "אין מסלול ישר ללא עצם לנקודה הזו."})); return; }
+    R.top.forEach(function (a, k) {
+      var on = q.on === k && tool.entry && dist(tool.entry.p, a.E) < 1e-6;
+      var nn = a.nv ? a.nv.name + " " + fmt(a.nv.d) + " מ\"מ" : "אין ברדיוס " + tool.corr.R + " מ\"מ";
+      w.out.appendChild(h("div", {class: "q411-cand mc-drow band-" + (isFinite(a.dV) ? tool.band(a.dV) : "f"), "data-q431-appr": String(k), "data-on": String(!!on)}, [
+        h("div", {class: "q411-row"}, [h("b", {text: (k + 1) + "."}), h("span", {class: "q422-tier", "data-tier": String(a.tier), text: Q422_TIER_HE[a.tier]}),
+          btn(on ? "מוצג" : (o.scan ? "הצג בסריקה" : "הצג"), function () { tool.q431Show(k); o.show(); o.refresh(); }, {"data-q431-use": String(k)})]),
+        h("div", {class: "q431-num", "data-q431": "num", text: "אורך " + fmt(a.L) + " מ\"מ · זווית לעור " + (a.ang != null ? Math.round(a.ang) + "°" : "—") +
+          " · מרווח מינ' " + (isFinite(a.clear) ? fmt(a.clear) + " מ\"מ" : "> " + tool.corr.R + " מ\"מ") + " · זווית לסיבים " + (a.fib != null ? Math.round(a.fib) + "°" : "—") + " · חוצה " + a.nX + " רקמות"}),
+        h("div", {class: "q411-via"}, [document.createTextNode("הקרוב: "), bdi(nn)].concat(a.kNear ? [document.createTextNode(" · מסומן: "), bdi(a.kNear.name + " " + fmt(a.kNear.d) + " מ\"מ")] : [])),
+        h("div", {class: "q411-via"}, [document.createTextNode("דרך: "), bdi(a.via.map(function (x) { return x.name + (x.keep ? " [מסומן]" : ""); }).join(" › ") || "—")]),
+        h("div", {class: "q431-src", text: "ציון " + a.score.toFixed(2) + " (" + Q431_PREFS.filter(function (p) { return q.prefs[p.k]; }).map(function (p) { return p.he + " " + a.cost[p.k].toFixed(2); }).join(" · ") + ")"})]));
+    });
+  }
+  function render() {
+    var i = muscle(), v = tool.q431View0();
+    w.el.hidden = i == null;
+    if (i == null) return;
+    if (lastM !== i) {   // a muscle newly chosen without a point (or with the default centre): the chooser opens
+      lastM = i; var t0 = tool.target; if (!t0 || t0.kind === "centre" || (t0.i === i && !t0.q431 && !t0.mp)) w.el.open = true;
+      if (q.sel && q.sel.i !== i) { q.sel = null; q.res = null; q.on = -1; }
+    }
+    q.open = w.el.open;
+    var S = tool.q431Sites(i), sel = q.sel && q.sel.i === i ? q.sel : null;
+    w.sum.textContent = "איפה בשריר?" + (sel ? " · " + Q431_SITES.filter(function (s) { return s.k === sel.k; })[0].he : "");
+    w.head.innerHTML = ""; w.sites.innerHTML = ""; w.no.innerHTML = ""; w.pts.innerHTML = ""; w.src.textContent = "";
+    Q431_PREFS.forEach(function (p) { w.cb[p.k].checked = !!q.prefs[p.k]; });
+    if (q.st !== "done") { w.head.textContent = "טוען את טבלת האתרים…"; renderOut(); return; }
+    if (!v) { w.head.textContent = "אין טבלת אתרים לגוף זה (clinical_muscle_sites.json)."; return; }
+    if (!S) { w.head.appendChild(document.createTextNode("אין לשריר זה שורה בטבלת האתרים: ")); w.head.appendChild(bdi(tool.recs[i].id)); return; }
+    w.head.appendChild(document.createTextNode("בחרו היכן בשריר תהיה ההזרקה (")); w.head.appendChild(bdi(tool.name(i))); w.head.appendChild(document.createTextNode("):"));
+    S.forEach(function (s) {
+      var ok = s.pts.length > 0, on = !!(sel && sel.k === s.k);
+      var b = h("button", {type: "button", class: o.btn, "data-q431-site": s.k, "aria-pressed": String(on), "aria-disabled": String(!ok), title: ok ? s.en : whyHe(s) + " — " + s.why,
+        onclick: function () { if (!ok) return; tool.q431Use(i, s.k, 0); tool.q431Commit(); later(function () { tool.q431Plan(true); }); }},
+        [document.createTextNode(s.he + (s.pts.length > 1 ? " (" + s.pts.length + ")" : ""))]);
+      w.sites.appendChild(b);
+      if (!ok) w.no.appendChild(h("p", {class: "q431-no", "data-q431-no": s.k}, [h("b", {text: s.he + ": "}), document.createTextNode(whyHe(s) + " — "), bdi(s.why)]));
+    });
+    if (sel) {
+      var s = S.filter(function (x) { return x.k === sel.k; })[0];
+      if (s && s.pts.length > 1) s.pts.forEach(function (p, j) {
+        w.pts.appendChild(h("button", {type: "button", class: o.btn, "aria-pressed": String(j === sel.j), "data-q431-pt": String(j), onclick: function () { tool.q431Use(i, sel.k, j); tool.q431Commit(); later(function () { tool.q431Plan(true); }); }},
+          [bdi(labHe(p))]));
+      });
+      var p0 = s ? s.pts[sel.j] : null;
+      if (p0) {
+        w.src.appendChild(document.createTextNode((s.pts.length > 1 ? "" : labHe(p0) + " · ") + srcHe(sel.k, p0)));
+        var t = tool.target; if (t && t.q431 && t.q431.moved > 0.05) w.src.appendChild(document.createTextNode(" · האחיזה נמצאת על העצם: הקצה הוצב על פני העצם, " + fmt(t.q431.moved) + " מ\"מ מהנקודה המוצבת."));
+        if (s.note) { w.src.appendChild(document.createTextNode(" · ")); w.src.appendChild(bdi(s.note)); }
+      }
+    }
+    w.run.disabled = !(sel && tool.target && tool.target.q431);
+    renderOut();
+  }
+  return {el: w.el, refresh: render};
 }
 
 /* ---------- facade for the host page and for test harnesses ---------- */

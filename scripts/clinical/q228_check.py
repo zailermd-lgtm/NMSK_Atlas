@@ -198,7 +198,7 @@ def run(root, rel, kind, outp, three, viewports, shots=False, scenes=None, do_in
                 pg.set_default_timeout(600000)
                 pg.on("pageerror", lambda e: errs.append("pageerror:" + str(e)))
                 opt404 = []                                   # optional sibling files a page may legitimately lack (Z male fitted / female base have no needle files)
-                OPTIONAL = ("clinical_needle_tool.js", "clinical_risk.json", "clinical_motor_points.json")
+                OPTIONAL = ("clinical_needle_tool.js", "clinical_risk.json", "clinical_motor_points.json", "clinical_muscle_sites.json")
                 def on_console(m):
                     if m.type != "error" or "GPU stall" in m.text:
                         return

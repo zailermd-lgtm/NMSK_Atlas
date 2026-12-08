@@ -22,6 +22,7 @@ dropped out of the chain between Q264 and Q268. This script runs the whole chain
     scripts/zanatomy/patch_manifest_cards_q354.py    name-card rules on the manifest (Base pages only, Q354; also run once before make_abbrevs)
     scripts/zanatomy/patch_manifest_relabel_q362.py  display-name corrections of 2 Z gut meshes (Base pages only, Q362; committed data)
     clinical/data/motor_points.json                  -> clinical_motor_points.json   (Base pages only, Q331)
+    clinical/data/muscle_sites_q431.json             -> clinical_muscle_sites.json   (Base pages only, Q431; private, committed, no recompute)
     scripts/clinical/build_injection_guide_q347.py   clinical_injection_guide.json   (Base pages only, Q347; private)
     scripts/clinical/build_vessel_calibre_q367.py    clinical_vessel_calibre.json    (Base pages only, Q367; private; measured on the page's meshes)
     scripts/anatomy/q364/colours_q364.py --inject    per-structure colours block nmsk-colours (Base pages only, Q364; committed data)
@@ -146,6 +147,10 @@ def build(p: str, src_root: Path, out: Path):
         # Q331: the private motor-point layer is committed data (clinical/data/motor_points.json, one file for every body);
         # the cut regen copies the OLD sibling verbatim, so a page would never get a body added later (Base·F had none).
         shutil.copyfile(REPO / "clinical/data/motor_points.json", dst / "clinical_motor_points.json")
+    if p in ("base_m", "base_f"):
+        # Q431: "where in the muscle" -- six sites per muscle mesh (committed private table, built by
+        # scripts/anatomy/q431/build_muscle_sites_q431.py from the page's own data and meshes; no recompute here)
+        shutil.copyfile(REPO / "clinical/data/muscle_sites_q431.json", dst / "clinical_muscle_sites.json")
     if p in ("base_m", "base_f"):   # Q347: the private injection guide (committed private data + committed mapping tables, no recompute)
         run(["python3", "scripts/clinical/build_injection_guide_q347.py", p, str(dst)])
     if p in ("base_m", "base_f"):   # Q367: the Safety panel's vessel size classes -- tube diameter of every artery / vein on the page's own meshes (private)
