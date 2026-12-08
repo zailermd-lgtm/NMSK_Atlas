@@ -1805,6 +1805,47 @@
     }
     addButton();
     /* ---------- debug / test API ---------- */
+    /* Q432: the memory library's provider ("imaging", viewer/library/library.js): the CT / MRI pane's settings while it is open, put back
+       through this tool's own set(); the text lists them, the image is the active view as "save image" draws it. */
+    function q432Get() {
+      if (!S.open) return null;
+      return JSON.parse(JSON.stringify({modality: S.modality, ctWin: S.ctWin, seq: S.seq, sp: S.sp, thick: S.thick, slab: S.slab, layout: S.layout, active: S.active, P: S.P,
+        fov: S.fov, res: S.res, noise: S.noise, blur: S.blur, bias: S.bias, obl: S.obl, lay: S.lay}));
+    }
+    function q432Set(v) {
+      if (!v) { if (S.open) setOpen(false); return null; }
+      if (!S.open) setOpen(true);
+      return tablePromise.then(function () {
+        var I = G.NMSKImaging;
+        I.set({modality: v.modality}); if (v.modality === "mr") I.set({seq: v.seq}); else I.set({ctWindow: v.ctWin});
+        if (v.sp) I.set({seqParams: v.sp});
+        I.set({thick: v.thick}); I.set({slab: v.slab}); I.set({layout: v.layout}); I.set({active: v.active}); I.set({fov: v.fov}); I.set({res: v.res});
+        I.set({noise: v.noise}); I.set({blur: v.blur}); I.set({bias: v.bias}); if (v.obl) I.set({oblique: v.obl}); if (v.lay) I.set({lay: v.lay});
+        if (v.P) I.set({P: v.P});
+        return true;
+      });
+    }
+    function q432Summary(v) {
+      if (!v) return [];
+      var mr = v.modality === "mr";
+      return ["== הדמיה / CT / MRI simulation settings ==",
+        "שיטה / Modality: " + (mr ? "MRI, sequence " + v.seq + (v.sp && v.sp.TR != null ? " (TR " + v.sp.TR + " ms, TE " + v.sp.TE + " ms)" : "") : "CT, window " + v.ctWin + " (W " + S.ctW + " / L " + S.ctL + ")") +
+          " · עובי פרוסה / Slice thickness: " + v.thick + " mm (" + v.slab + ") · פריסה / Layout: " + v.layout + " · active view: " + v.active,
+        "מיקום / Plane point: [" + (v.P || []).map(function (x) { return (+x).toFixed(1); }).join(", ") + "] mm · FOV: " + JSON.stringify(v.fov) + " mm · resolution " + v.res + " px",
+        "A simulation computed from the atlas surfaces and this page's private tissue table; not a patient image. The page's own info panel says which numbers are measured and which are its convention."];
+    }
+    function q432Images() {
+      var v = views[S.active]; if (!S.open || !v || !v.img || !v.labels || !v.labels.length) return [];
+      try {
+        var r = v.wrap.getBoundingClientRect(), sz = Math.max(256, Math.round(Math.min(r.width, r.height) * (window.devicePixelRatio || 1))), out = document.createElement("canvas"); out.width = out.height = sz;
+        out.getContext("2d").drawImage(v.img, 0, 0, sz, sz);
+        return [{name: "imaging", canvas: out}];
+      } catch (e) { return []; }
+    }
+    try {
+      var q432P = {order: 61, get: q432Get, set: q432Set, summary: q432Summary, images: q432Images};
+      if (G.NMSKLibrary && G.NMSKLibrary.register) G.NMSKLibrary.register("imaging", q432P); else (G.NMSKLibraryQ = G.NMSKLibraryQ || []).push(["imaging", q432P]);
+    } catch (eL) {}
     G.NMSKImaging = {
       version: VERSION,
       open: function () { setOpen(true); }, close: function () { setOpen(false); },

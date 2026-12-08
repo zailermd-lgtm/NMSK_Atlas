@@ -113,6 +113,15 @@ var NMSKInfo = (function(){
     close:function(){ return setOpen(false); }, toggle:function(){ return setOpen(!open); },
     isOpen:function(){ return open; }, refresh:function(){ built = false; if (open) render(); },
     sections:function(){ return sorted().map(function(s){ return s.key; }); },
+    /* Q432: one section as plain text (the memory library's text file quotes the page's own convention text, never a copy of it) */
+    text:function(key){
+      var s = S.filter(function(q){ return q.key === key; })[0], h = "", d;
+      if (!s) return "";
+      if (s.el) return String(s.el.textContent || "").replace(/\s+/g, " ").trim();
+      try { h = s.build ? s.build() : (s.html || ""); } catch (e){ return ""; }
+      d = document.createElement("div"); d.innerHTML = String(h).replace(/<\/(p|li|h\d)>/g, "</$1>\n");
+      return (s.title ? s.title + "\n" : "") + String(d.textContent || "").replace(/[ \t]+/g, " ").replace(/\n\s*/g, "\n").trim();
+    },
     state:function(){ return {on:on, open:open, sections:api.sections(), adopted:S.filter(function(s){ return !!s.el; }).length}; }
   };
   return api;

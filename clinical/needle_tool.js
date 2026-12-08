@@ -5747,6 +5747,129 @@ function q431Widget(tool, h, o) {
   return {el: w.el, refresh: render};
 }
 
+/* ---------- Q432: the memory library's provider (viewer/library/library.js) ----------
+   The page history already carries the Q422 split plans (inj_q422), the Q431 site (site_q431) and the plan's skin look (inj_skin); what
+   it leaves out -- the working needle itself (entry, tip, mode, length, pivot, aim), the saved points (Q276), the planning target, the
+   tissues marked "on the way" (Q411) and the readout's distances -- is this provider. A library item saves it, restores it exactly, and
+   its text file reports the numbers this tool measured (nothing new is computed here: report(), the corridor readout, q422 / q431). */
+function q432Pt(tool, pt) {
+  if (!pt) return null;
+  var o = {p: pt.p.slice(), id: pt.i != null && pt.i >= 0 && tool.recs[pt.i] ? tool.recs[pt.i].id : null};
+  if (pt.n) o.n = pt.n.slice();
+  if (pt.kind) o.kind = pt.kind;
+  if (pt.mp) o.mp = pt.mp.id || null;
+  if (pt.computed) o.computed = true;
+  return o;
+}
+TP.q432Pt = function (o) {
+  if (!o) return null;
+  var i = o.id ? this.q422Idx(o.id, o.p) : null, pt = {p: o.p.slice(), i: i, n: o.n ? o.n.slice() : null};
+  if (o.kind) pt.kind = o.kind;
+  if (o.computed) pt.computed = true;
+  if (o.mp) { var m = this.mp.points.filter(function (q) { return q.id === o.mp; })[0]; if (m) pt.mp = m; }
+  return pt;
+};
+TP.q432Get = function () {
+  var self = this, k = this.keepInit();
+  var o = {active: !!this.active, mode: this.mode, len: this.len, pivot: this.pivot, dir: this.mode === "dir" ? {src: this.dir.src, tilt: this.dir.tilt, az: this.dir.az, view: this.dir.view ? this.dir.view.slice() : null} : null,   // the aim is an input only in the direction mode (otherwise the placed points set it)
+    entry: q432Pt(this, this.entry), target: q432Pt(this, this.target),
+    saved: this.savedPts.map(function (it) { return {entry: q432Pt(self, it.entry), target: q432Pt(self, it.target)}; }),
+    plan: this.plan.i != null && this.recs[this.plan.i] ? this.recs[this.plan.i].id : null,
+    keep: k.list.map(function (i) { return self.recs[i].id; }), corr: {near: this.corr.near, far: this.corr.far, R: this.corr.R}};
+  if (!o.entry && !o.target && !o.saved.length && !o.plan && !o.keep.length && !o.active) return null;
+  return o;
+};
+TP.q432Set = function (v) {
+  var self = this;
+  if (!v) { if (this.entry || this.target) this.clear(); if (this.savedPts.length) this.clearSavedPoints(); if (this.keep && this.keep.list.length) this.keepClear(); return; }
+  if (v.active && !this.active) this.toggle(true);
+  if (v.corr) this.setCorr(v.corr);
+  if (v.plan) { var pi = this.q422Idx(v.plan); if (pi != null && this.plan.i !== pi) this.planPick(pi); } else if (this.plan.i != null) this.planRelease();
+  var kp = this.keepInit(), want = (v.keep || []).map(function (id) { return self.q422Idx(id); }).filter(function (i) { return i != null; });
+  if (want.join(",") !== kp.list.join(",")) { kp.set = {}; kp.list = []; want.forEach(function (i) { kp.set[i] = 1; kp.list.push(i); }); this.keepChanged(); }
+  this.len = v.len || this.len; this.pivot = v.pivot || this.pivot;
+  if (v.dir) { this.dir.src = v.dir.src; this.dir.tilt = v.dir.tilt; this.dir.az = v.dir.az; this.dir.view = v.dir.view ? v.dir.view.slice() : null; }
+  if (v.mode && v.mode !== this.mode) this.setMode(v.mode, true);
+  /* the saved points: each is put back as the working pair and recorded again (its readout is measured on the body as it is now) */
+  if (this.savedPts.length) this.clearSavedPoints();
+  (v.saved || []).forEach(function (s) { self.entry = self.q432Pt(s.entry); self.target = self.q432Pt(s.target); if (self.target) self.addSavedPoint(); });
+  this.entry = this.q432Pt(v.entry); this.target = this.q432Pt(v.target);
+  this.update();
+  this.syncAimUI();
+};
+TP.q432Summary = function (v) {
+  var L = [], self = this, f1 = function (x) { return x == null || !isFinite(x) ? "—" : (+x).toFixed(1); };
+  if (!v && !(this.q422 && this.q422.inj.length) && !(this.q431 && this.q431.sel)) return L;
+  L.push("== תכנון מחט / Needle plan (the needle tool's own measurements) ==");
+  if (this.corr.timer) { clearTimeout(this.corr.timer); this.corr.timer = 0; this.computeCorridor(); }
+  if (v && v.plan) L.push("מטרת התכנון / Planning target: " + this.name(this.q422Idx(v.plan)) + " [" + v.plan + "]");
+  var r = this.report();
+  if (r) {
+    L.push("כניסה / Entry: [" + r.entry.map(f1).join(", ") + "] mm" + (r.entry_id ? " on " + r.entry_id : "") + " · קצה / Tip: [" + r.target.map(f1).join(", ") + "] mm" + (r.target_name ? " in " + r.target_name : ""));
+    L.push("אורך המסלול / Path length (entry to tip): " + f1(r.length_mm) + " mm · אורך המחט / Needle length: " + f1(r.needle_mm) + " mm (exposed " + f1(r.exposed_mm) + " mm)");
+    if (r.aim) L.push("זווית / Angle: tilt " + f1(r.aim.tilt) + "° from the entry's surface normal, azimuth " + f1(r.aim.az) + "° from the body's superior direction in that plane (this tool's aim frame); pivot: " + r.pivot);
+    if (r.skin) L.push("עומק מתחת לעור / Depth below the skin: " + (r.skin.depth == null ? "—" : f1(r.skin.depth) + " mm") + " (" + r.skin.how + ")");
+    if (r.motor_point) L.push("נקודה מוטורית / Motor point: " + r.motor_point);
+    L.push("רקמות לאורך המסלול / Tissues crossed (" + r.crossings.length + ", visible structures, from the entry): " + (r.crossings.length ? r.crossings.map(function (c) { return c.name + " " + f1(c.from_mm) + "–" + f1(c.to_mm) + " mm"; }).join("; ") : "—"));
+    if (r.tip_in.length) L.push("הקצה בתוך / Tip inside: " + r.tip_in.join(", "));
+    if (this.isBlocked && this.isBlocked()) L.push("חסימה / Blocked: the straight path meets bone (Q381 test)");
+  } else if (this.target) L.push("קצה / Tip: [" + this.target.p.map(f1).join(", ") + "] mm (no entry placed)");
+  var c = this.corr;
+  if (c.items && c.items.length) {
+    L.push("מרווחים / Clearances (segment to mesh surface, measured; vessels / nerves" + (this.keep && this.keep.list.length ? " + the tissues marked on the way" : "") + " within R = " + c.R + " mm): " +
+      c.items.slice(0, 12).map(function (x) { return x.name + " " + f1(x.d) + " mm"; }).join("; ") + (c.items.length > 12 ? " … (" + c.items.length + ")" : ""));
+    L.push("  bands (display thresholds, this tool's convention): near < " + c.near + " mm, far > " + c.far + " mm");
+  }
+  if (this.keep && this.keep.list.length) L.push("סומנו בדרך / Marked on the way (Q411): " + this.keep.list.map(function (i) { return self.name(i); }).join(", "));
+  if (this.savedPts.length) {
+    L.push("נקודות שמורות / Saved points (" + this.savedPts.length + "):");
+    this.savedPts.forEach(function (it, k) { L.push("  " + (k + 1) + ". " + (it.targetName || "") + " · " + f1(it.L) + " mm" + (it.corr.items.length ? " · nearest " + it.corr.items[0].name + " " + f1(it.corr.items[0].d) + " mm" : "")); });
+  }
+  var q = this.q422;
+  if (q && q.inj.length) {
+    L.push("הזרקות מפוצלות / Split injections (Q422, " + q.inj.length + "):");
+    q.inj.forEach(function (it, k) {
+      var a = it.a;
+      L.push("  " + (k + 1) + ". " + (it.lab || it.tk) + (it.ti ? " in " + it.ti : "") + " · tip [" + it.tp.map(f1).join(", ") + "] mm" +
+        (a ? " · entry [" + a.ep.map(f1).join(", ") + "] mm · length " + f1(a.L) + " mm · tier " + a.tier + (a.dV != null ? " · nearest vessel/nerve " + f1(a.dV) + " mm" + (a.nv ? " (" + a.nv + ")" : "") : "") +
+             (a.ang != null ? " · angle " + f1(a.ang) + "°" : "") + (a.kx && a.kx.length ? " · crosses marked: " + a.kx.join(", ") : "") : " · no approach"));
+    });
+  }
+  var s = this.q431;
+  if (s && s.sel) {
+    var a1 = s.res && s.on >= 0 && s.res.top ? s.res.top[s.on] : null;
+    L.push("אתר בשריר / Site in the muscle (Q431): " + this.name(s.sel.i) + " · " + s.sel.k + " #" + (s.sel.j + 1) + " (the sites table: placed parts / motor points / measured sections; profile rules are labelled OUR CONVENTION there)");
+    if (a1) L.push("  approach " + (s.on + 1) + ": length " + f1(a1.L) + " mm · angle to the fibres " + f1(a1.fib) + "° · clearance " + f1(a1.clear) + " mm · tier " + a1.tier);
+  }
+  L.push("Halo margins and bands are planning heuristics, not validated safety distances. Planning / education aid only.");
+  return L;
+};
+TP.q432Geometry = function () {
+  var out = [], self = this;
+  if (this.entry && this.target) out.push({name: "needle path (entry to tip)", color: "#56B4E9", segs: [[this.entry.p, this.target.p]], r: 0.6, note: "the planned straight path, not anatomy"});
+  if (this.entry) out.push({name: "entry point", color: "#F2C230", points: [this.entry.p], pr: 2.2});
+  if (this.target) out.push({name: "tip point", color: "#56B4E9", points: [this.target.p], pr: 2.2});
+  this.savedPts.forEach(function (it) {
+    out.push({name: "saved point " + it.id, color: "#8FA9C4", segs: it.entry ? [[it.entry.p, it.target.p]] : [], points: [it.target.p], r: 0.45, pr: 1.8});
+  });
+  var q = this.q422;
+  if (q) q.inj.forEach(function (it) { out.push({name: "split injection " + it.id + (it.lab ? " " + it.lab : ""), color: Q422_COL, segs: it.a ? [[it.a.ep, it.tp]] : [], points: [it.tp], r: 0.45, pr: 1.8}); });
+  return out;
+};
+TP.q432Focus = function () {
+  var out = [], self = this;
+  [this.entry, this.target].forEach(function (p) { if (p && p.i != null && p.i >= 0) out.push(p.i); });
+  if (this.plan.i != null) out.push(this.plan.i);
+  if (this.keep) this.keep.list.forEach(function (i) { out.push(i); });
+  var r = this.entry && this.target ? this.report() : null;
+  if (r) r.crossings.forEach(function (c) { var i = self.q422Idx(c.id, null); if (i != null) out.push(i); });
+  return out;
+};
+function q432Register(name, p) {
+  if (global.NMSKLibrary && global.NMSKLibrary.register) global.NMSKLibrary.register(name, p);
+  else (global.NMSKLibraryQ = global.NMSKLibraryQ || []).push([name, p]);
+}
+
 /* ---------- facade for the host page and for test harnesses ---------- */
 TP.corridor = function () {   // Q268 test / harness hook: the live readout as data
   var c = this.corr;
@@ -5776,6 +5899,8 @@ global.NMSKClinical = {
   attach: function (api) {
     var tool = new Tool(api);
     global.NMSKClinicalTool = tool;
+    try { q432Register("needle", {order: 40, get: function () { return tool.q432Get(); }, set: function (v) { tool.q432Set(v); }, summary: function (v) { return tool.q432Summary(v); },
+      geometry: function () { return tool.q432Geometry(); }, focus: function () { return tool.q432Focus(); }}); } catch (eL) {}   // Q432
     if (global.NMSKModes && global.NMSKModes.register) { try { global.NMSKModes.register("inj", injectionMode(tool, api)); } catch (eM) { console.error("injection mode failed to register:", eM); } }   // Q272
     global.NeedlePath = {        // compatible with the pre-Q188 in-template tool's harness API
       toggle: function (on) { tool.toggle(on); }, clear: function () { tool.clear(); },

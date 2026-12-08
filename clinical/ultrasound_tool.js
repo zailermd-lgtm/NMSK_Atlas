@@ -3597,6 +3597,55 @@
       return {title: "US אבחנתי", short: "US", build: build, enter: enter, exit: exit, refresh: refreshUi, reset: resetMode};
     }
     if (G.NMSKModes && G.NMSKModes.register) { try { G.NMSKModes.register("us", usMode()); } catch (eM) { console.error("US mode failed to register:", eM); } }
+    /* Q432: the memory library's provider (viewer/library/library.js; this public-side name is "scan"). Saved while the tool is open:
+       the transducer's seat and every image setting; restored by opening the tool and setting them back once its table has loaded (the
+       first load resets frequency / depth to the probe's defaults, so the values go in after it). The text lists the settings; the image
+       is the active frame as the "save image" button draws it. */
+    var Q432K = ["mode", "probe", "widths", "freq", "depthCm", "gain", "tgc", "focusCm", "dr", "rot", "tilt", "mTilt", "mTiltDir", "n", "spacing", "byTotal", "total",
+      "centered", "sign", "P", "N", "skinStruct", "sel", "lay", "ab", "P2", "N2", "skinStruct2", "speckle", "textures", "reverb", "noise", "thickness", "fibres3d"];
+    function q432Get() {
+      if (!S.open) return null;
+      var o = {}; Q432K.forEach(function (k) { var v = S[k]; o[k] = v == null ? null : JSON.parse(JSON.stringify(v)); }); return o;
+    }
+    function q432Set(v) {
+      if (!v) { if (S.open) setOpen(false); return null; }
+      if (!S.open) setOpen(true);
+      return loadTable().then(function () {
+        return new Promise(function (res) { var t0 = Date.now(), t = setInterval(function () { if (S.initDone || Date.now() - t0 > 15000) { clearInterval(t); res(); } }, 50); });
+      }).then(function () {
+        var p = {}; Q432K.forEach(function (k) { if (k in v && k !== "P" && k !== "N" && k !== "P2" && k !== "N2") p[k] = v[k]; });
+        G.NMSKUltrasound.set(p);
+        S.P = v.P ? v.P.slice() : null; S.N = v.N ? v.N.slice() : null; S.P2 = v.P2 ? v.P2.slice() : null; S.N2 = v.N2 ? v.N2.slice() : null;
+        S.skinStruct = v.skinStruct; S.skinStruct2 = v.skinStruct2; axisCache.__follow = null;
+        if (ui.modeBtn1) syncUi(); refresh(true); try { placeHandles(); } catch (e) {}
+        return true;
+      });
+    }
+    function q432Summary(v) {
+      if (!v) return [];
+      var f1 = function (x) { return x == null || !isFinite(x) ? "—" : (+x).toFixed(1); };
+      return ["== סריקה מדומה / Scan simulation (ultrasound) settings ==",
+        "מתמר / Probe: " + v.probe + " (" + (v.widths && v.widths[v.probe]) + " mm footprint) · תדר / Frequency: " + v.freq + " MHz · עומק / Depth: " + v.depthCm + " cm · מוקד / Focus: " + f1(v.focusCm) + " cm",
+        "הגבר / Gain: " + v.gain + " dB · TGC: " + v.tgc + " · טווח דינמי / Dynamic range: " + v.dr + " dB · מצב / Mode: " + v.mode + " · סיבוב / Rotation: " + v.rot + "° · הטיה / Tilt: " + v.tilt + "°",
+        "מיקום המתמר / Probe seat: [" + (v.P || []).map(f1).join(", ") + "] mm, normal [" + (v.N || []).map(function (x) { return (+x).toFixed(3); }).join(", ") + "]" + (v.ab ? " · B: [" + (v.P2 || []).map(f1).join(", ") + "] mm" : ""),
+        "The image is a simulation computed from the atlas surfaces and this page's private tissue table (" + VERSION + "); not a patient image."];
+    }
+    function q432Images() {
+      var v = views[S.sel] || views[0], fr = frames[S.sel] || frames[0];
+      if (!S.open || !v || !v.img || !fr || !fr.sim) return [];
+      try {
+        var r = v.wrap.getBoundingClientRect(), sc = window.devicePixelRatio || 1, out = document.createElement("canvas");
+        out.width = Math.max(256, Math.round(r.width * sc)); out.height = Math.max(256, Math.round(r.height * sc));
+        var c2 = out.getContext("2d"); c2.fillStyle = "#000"; c2.fillRect(0, 0, out.width, out.height);
+        if (v.box) c2.drawImage(v.img, v.box.x * sc, v.box.y * sc, v.box.w * sc, v.box.h * sc); else c2.drawImage(v.img, 0, 0, out.width, out.height);
+        if (v.ann) c2.drawImage(v.ann, 0, 0, out.width, out.height);
+        return [{name: "scan", canvas: out}];
+      } catch (e) { return []; }
+    }
+    try {
+      var q432P = {order: 60, get: q432Get, set: q432Set, summary: q432Summary, images: q432Images};
+      if (G.NMSKLibrary && G.NMSKLibrary.register) G.NMSKLibrary.register("scan", q432P); else (G.NMSKLibraryQ = G.NMSKLibraryQ || []).push(["scan", q432P]);
+    } catch (eL) {}
     G.NMSKUltrasound = {
       version: VERSION,
       open: function () { setOpen(true); }, close: function () { setOpen(false); }, isOpen: function () { return S.open; },
