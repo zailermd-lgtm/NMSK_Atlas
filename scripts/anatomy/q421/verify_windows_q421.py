@@ -92,6 +92,15 @@ def main():
                 if only and name not in only: continue
                 closeall(); f0 = pg.evaluate(FIG)
                 run(steps)
+                # the handles come from two slow polls (NMSKMove 600 ms, NMSKWin 300 ms); on a loaded machine a window that just opened (and
+                # re-sized the canvas, e.g. the measure bar's top inset) can be read before both have run: wait for them, up to 8 s
+                t0 = pg.evaluate("() => performance.now()")
+                try:
+                    pg.wait_for_function("() => NMSKWin.state().wins.filter(w => w.present).every(w => (w.grip || w.head || w.pane) && w.minBtn)", timeout=8000)
+                except Exception:
+                    pass
+                waited = pg.evaluate("(t) => Math.round(performance.now() - t)", t0)
+                if waited > 300: print("     (handles settled after %d ms more)" % waited)
                 st = pg.evaluate("() => NMSKWin.state()")
                 pres = [x for x in st["wins"] if x["present"]]
                 if not pres:
