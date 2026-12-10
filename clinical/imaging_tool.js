@@ -1694,7 +1694,7 @@
       var r = v.wrap.getBoundingClientRect(), s = Math.round(Math.min(r.width, r.height) * (window.devicePixelRatio || 1)), out = document.createElement("canvas"); out.width = out.height = Math.max(256, s);
       var c = out.getContext("2d"); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(v.img, 0, 0, out.width, out.height);
       var a = v.ann, box = v.box; if (a && box) c.drawImage(a, box.x * (a.width / parseFloat(a.style.width)), box.y * (a.height / parseFloat(a.style.height)), box.s * (a.width / parseFloat(a.style.width)), box.s * (a.height / parseFloat(a.style.height)), 0, 0, out.width, out.height);
-      out.toBlob(function (b) { var u = URL.createObjectURL(b), l = document.createElement("a"); l.href = u; l.download = "simulated_" + S.modality + "_" + v.key + ".png"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000); });
+      out.toBlob(function (b) { var nm = "simulated_" + S.modality + "_" + v.key + ".png"; if (window.NMSKSave) { window.NMSKSave(b, nm); return; } var u = URL.createObjectURL(b), l = document.createElement("a"); l.href = u; l.download = nm; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000); });
     }
 
     /* ---------- open / close ---------- */

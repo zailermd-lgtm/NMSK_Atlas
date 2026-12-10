@@ -3253,7 +3253,7 @@
       var r = v.wrap.getBoundingClientRect(), s = window.devicePixelRatio || 1, out = document.createElement("canvas"); out.width = Math.max(256, Math.round(r.width * s)); out.height = Math.max(256, Math.round(r.height * s));
       var c = out.getContext("2d"); c.fillStyle = "#000"; c.fillRect(0, 0, out.width, out.height); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
       c.drawImage(v.img, v.box.x * s, v.box.y * s, v.box.w * s, v.box.h * s); c.drawImage(v.ann, 0, 0, out.width, out.height);
-      out.toBlob(function (b) { var u = URL.createObjectURL(b), l = document.createElement("a"); l.href = u; l.download = "simulated_ultrasound_" + S.mode + "_" + (S.sel + 1) + ".png"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000); });
+      out.toBlob(function (b) { var nm = "simulated_ultrasound_" + S.mode + "_" + (S.sel + 1) + ".png"; if (window.NMSKSave) { window.NMSKSave(b, nm); return; } var u = URL.createObjectURL(b), l = document.createElement("a"); l.href = u; l.download = nm; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000); });
     }
 
     /* ---------- info panel ---------- */
@@ -3451,6 +3451,7 @@
           if (v.ann) c2.drawImage(v.ann, 0, 0, out.width, out.height);
           out.toBlob(function (b) {
             if (!b) { toast("\u05D4\u05E9\u05DE\u05D9\u05E8\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4"); return; }
+            if (window.NMSKSave) { window.NMSKSave(b, "nmsk-us-simulation-" + (S.sel + 1) + ".png"); return; }   /* Q433: the viewer's own save path */
             var u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = "nmsk-us-simulation-" + (S.sel + 1) + ".png"; document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(u); }, 3000);
             /* a sandboxed frame without allow-downloads drops the click silently (no event reaches the page): say so instead of nothing */

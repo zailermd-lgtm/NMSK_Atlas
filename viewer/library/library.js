@@ -449,7 +449,21 @@ var NMSKLibrary = (function(){
     return F;
   }
   function slug(s){ return String(s || "item").replace(/[\\/:*?"<>|\s]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "item"; }
+  function viaViewer(blob, name){                           /* Q433: the artifact viewer grants no plain download links; its `downloads` capability saves the file after the viewer confirms */
+    try {
+      var c = window.claude;
+      if (c && c.use) return c.use("downloads").then(function(d){
+        if (!d) return false;
+        return d.save({filename:name, data:blob}).then(function(){ say("הקובץ " + name + " נשמר."); return true; },
+          function(e){ if (e && e.code === "declined"){ say("השמירה בוטלה."); return true; } return false; });
+      }, function(){ return false; });
+    } catch (e){}
+    return Promise.resolve(false);
+  }
   function download(blob, name){
+    viaViewer(blob, name).then(function(done){ if (!done) linkDownload(blob, name); });
+  }
+  function linkDownload(blob, name){
     try {
       var u = URL.createObjectURL(blob), a = el("a", {href:u, download:name}); document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(u); }, 4000);
@@ -457,6 +471,7 @@ var NMSKLibrary = (function(){
       say(emb ? "הקובץ " + name + " הוכן. אם ההורדה לא התחילה, התצוגה הזו חוסמת הורדות: פתחו את העמוד בלשונית נפרדת." : "הקובץ " + name + " הורד.");
     } catch (e){ say("ההורדה נכשלה: " + (e && e.message), true); }
   }
+  window.NMSKSave = function(blob, name){ return viaViewer(blob, name).then(function(done){ if (!done) linkDownload(blob, name); }); };   /* Q433: one save path for every file the page generates */
   var pending = null;                                      /* a built item that the store would not take: export is offered */
   function save(meta){
     if (!on) return Promise.reject(new Error("library not started"));
