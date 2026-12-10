@@ -214,7 +214,7 @@ def test_invert_respects_eligibility_and_toggles_back():
 
 def test_group_states_fade_alpha_presets_helpers_and_keys():
     o = run("states")
-    assert o["init"] == ["show", "show", 0.15, "#ffb000"]
+    assert o["init"] == ["show", "show", 0.15, "#59ccf5"]       # Q441: the selection colour starts light blue (was amber #ffb000)
     assert o["look0"] == ["", ""]
     assert o["fade_look"] == ["", "fade"] and o["fade_alpha"] == 0.15 and o["translucent"] is True
     assert o["fade40"] == 0.4
@@ -222,7 +222,7 @@ def test_group_states_fade_alpha_presets_helpers_and_keys():
     assert o["fade_clamped"] == 1
     assert o["toggle_off"] == "show"
     assert o["hl_look"] == ["hl", ""]
-    assert o["tinted_hl"] is False and o["hl_hex"] == 0xFFB000 and o["hl_hex2"] == 0x00FF80 and o["hl_hex3"] == 0x00FF80
+    assert o["tinted_hl"] is False and o["hl_hex"] == 0x59CCF5 and o["hl_hex2"] == 0x00FF80 and o["hl_hex3"] == 0x00FF80
     assert o["oth_hl"] == "show"
     assert o["xg"] == ["xray", "ghost"] and o["ghosting"] is True and o["rule_xg"] == ["", "ghost"]
     assert o["tinted_show"] == [True, False] and o["tinted_off"] is False
@@ -274,7 +274,7 @@ def test_link_round_trip_old_links_and_paste():
     o = run("link")
     assert o["link"].startswith("#nmsksel=own%3Avhm~") and o["link"].count("~") == 4
     assert o["from_link"] == ["biceps_l", "femur_r", "liver", "sartorius_r"]
-    assert o["from_link_state"] == [True, "hl", "xray", 0.55, "#ffb000", ["biceps_r", "femur_l"]]
+    assert o["from_link_state"] == [True, "hl", "xray", 0.55, "#59ccf5", ["biceps_r", "femur_l"]]   # Q441: default selection colour
     assert o["old_link"] == [["femur_r", "skin"], "show", "ghost", "only", False]
     assert o["paste"] is True and o["pasted"] == [4, True]
 

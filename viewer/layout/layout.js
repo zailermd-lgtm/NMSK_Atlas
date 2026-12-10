@@ -768,8 +768,13 @@ var NMSKLayout = (function(){
     var keep = function(x){ if (x.f[0] === "#ss-panel" && sheetAt && sheetAt > opened[x.f[0]] && !asked[x.f[0]]) return false;
       return asked[x.f[0]] || (x === newest && (!split.length || byHand[x.f[0]])); };
     /* a folded box comes back by itself when there is room for it again */
+    /* Q441: "room" counts the open group sheet, as the folding below does (others()), and on a phone only a box that would be kept comes
+       back. Before, a box folded FOR the sheet (the selection box once Search opens over a selection) was unfolded here and folded again
+       a few lines below on every pass (2.5 times a second: 25-27 class flips in 5 s measured), each flip waking the figure-window guard. */
+    var sheetEls = ["#q301-sheet"].map(function(s){ return document.querySelector(s); }).filter(shownEl);
     live.filter(function(x){ return folded[x.f[0]]; }).sort(function(a, b){ return opened[b.f[0]] - opened[a.f[0]]; }).forEach(function(x){
-      var trial = split.concat(shownNow.map(function(y){ return y.e; })).concat([x.e]), a = x.e.getBoundingClientRect();
+      var k = keep(x); if (phone && !k) return;
+      var trial = split.concat(shownNow.map(function(y){ return y.e; })).concat(k ? [] : sheetEls).concat([x.e]), a = x.e.getBoundingClientRect();
       /* ... and only where it would not lie under another box (geometry is the same folded or not: folding only hides it) */
       var clear = !shownNow.some(function(y){ var c = y.e.getBoundingClientRect(), w = Math.min(a.right, c.right) - Math.max(a.left, c.left), h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
         return w > 0 && h > 0 && w * h > 0.3 * Math.min(a.width * a.height, c.width * c.height); });

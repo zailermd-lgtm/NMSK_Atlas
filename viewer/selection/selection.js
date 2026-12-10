@@ -17,7 +17,14 @@ function NMSKSelect(E){
   var MODEL = String(E.modelId()), KEY = "nmsk.sel.v1:" + MODEL, LP_MS = 520, MARKLIMIT = 400;
   var marks = [], set = {}, ss = "show", os = "show", ghostPref = false, markMode = false, storageOK = true, suppress = false;
   var scope = "sel";                                                            // Q409: what the selection box's actions apply to: "sel" the marked, "oth" all the others (never changes the marks)
-  var fade = 0.15, hl = "#ffb000", tintOn = true, inv = null;                   // Q232: fade opacity 0..1, highlight colour, amber tint of marked structures, inv = {id:1} ids left out by Invert (null = not inverted)
+  var fade = 0.15, hl = "#59ccf5", tintOn = true, inv = null;                   // Q232: fade opacity 0..1, highlight colour, tint of marked structures, inv = {id:1} ids left out by Invert (null = not inverted)
+  /* Q441, owner (2026-12-10): "By DEFAULT, selecting an organ gives it a light-blue colour ... the marking/colour button must always be painted in
+     the CURRENT selected colour". hl is now THE selection colour: the tint of the marked (it was a fixed amber), the solid Highlight, the
+     single-click tint (Q390) and the colour button's own fill all use it. Default #59ccf5 = the light blue Q390 already gave a click (our
+     convention: it reads on skin, muscle and bone). It travels like the other selection values (undo snapshot, saved sets, link, preferences).
+     orig = this selection is shown in the tissues' ORIGINAL colours (the answer "original colours, the rest transparent" to the question asked
+     when a second structure is selected); askQ = that question is waiting in the selection box. Both belong to the current selection. */
+  var HL0 = "#59ccf5", HL_RE = /^#[0-9a-f]{6}$/i, orig = false, askQ = false, askedSel = false, lastN = 0, quietAsk = false, RECENT_MAX = 8;
   /* Q300: a floor on the fade, per tissue class. Until now ONE flat number faded every class, so in the fade view the
      skeleton went to 0.15 exactly like the skin and the owner could not see it ("the skeleton should appear better than
      now that it can not be seen almost at all"). Every product in the Q300 benchmark keeps bone as the layer you orient
@@ -87,12 +94,14 @@ function NMSKSelect(E){
   function pack(){
     var p = {ids:baseIds(), mode:modeOf(), ghost:ghostOf(), ss:ss, os:os, fade:Math.round(fade * 100) / 100, hl:hl, flo:Math.round(boneFloor * 100) / 100};
     if (inv) p.inv = true;
+    if (orig) p.orig = true;                                                    // Q441
     return p;
   }
   function persistLast(){
     data.remember = !remEl || !!remEl.checked;
     data.last = data.remember ? pack() : null;
     data.tint = tintOn; data.fade = Math.round(fade * 100) / 100; data.flo = Math.round(boneFloor * 100) / 100;     // Q430: the fade level and the bone floor are preferences, kept with or without a selection
+    data.hl = hl;                                                                                                    // Q441: and the selection colour
     storeWrite();
   }
   /* ---- the selection itself: two groups, "selected" (marked) and "others", each with its own display state ---- */
@@ -106,12 +115,12 @@ function NMSKSelect(E){
   function ghosting(){ return marks.length > 0 && (ss === "ghost" || os === "ghost"); }
   function translucent(){ return marks.length > 0 && [ss, os].some(function(s){ return s === "fade" || s === "ghost" || s === "xray"; }); }
   function activeState(){ return marks.length > 0 || ss !== "show" || os !== "show" || ghostPref; }
-  function tinted(id){ return tintOn && !inv && ss === "show" && set[id] === 1 && !colOf(id); }          // no amber tint while inverted: the marked set is the whole rest of the body
+  function tinted(id){ return tintOn && !orig && !inv && ss === "show" && set[id] === 1 && !colOf(id); }          // no amber tint while inverted: the marked set is the whole rest of the body
   function hlHex(){ return parseInt(hl.slice(1), 16); }
   function fixStates(){
     if (!STATES[ss]) ss = "show";
     if (!STATES[os] || os === "hl") os = "show";
-    if (!marks.length){ ss = os = "show"; ghostPref = false; inv = null; }
+    if (!marks.length){ ss = os = "show"; ghostPref = false; inv = null; orig = false; }
   }
   function syncButtons(){
     var l = document.querySelectorAll(".ss-mk[data-id]");
@@ -185,7 +194,7 @@ function NMSKSelect(E){
     beginChange(); ss = os = "show"; ghostPref = false; say("Everything drawn normally (the marks stay)."); changed();
   }
   /* Q294: the full state for the page-wide undo / redo (NMSKHistory) */
-  function snapshot(){ return {marks:marks.slice(), inv:inv ? baseIds() : null, ss:ss, os:os, fade:Math.round(fade * 1000) / 1000, flo:Math.round(boneFloor * 1000) / 1000, hl:hl, tint:tintOn, ghost:ghostPref, markMode:markMode, ucol:JSON.parse(JSON.stringify(ucol)), ucolNext:ucolNext}; }
+  function snapshot(){ return {marks:marks.slice(), inv:inv ? baseIds() : null, ss:ss, os:os, fade:Math.round(fade * 1000) / 1000, flo:Math.round(boneFloor * 1000) / 1000, hl:hl, tint:tintOn, ghost:ghostPref, markMode:markMode, ucol:JSON.parse(JSON.stringify(ucol)), ucolNext:ucolNext, orig:orig, ask:askQ}; }
   function restore(o){
     if (!o) return;
     marks = []; set = {};
@@ -195,12 +204,47 @@ function NMSKSelect(E){
     ucol = {}; if (o.ucol) Object.keys(o.ucol).forEach(function(k){ if (has(k) && UCOL_RE.test(o.ucol[k])) ucol[k] = o.ucol[k]; });
     ucolNext = UCOL_RE.test(o.ucolNext || "") ? o.ucolNext : null;
     if (typeof o.fade === "number") fade = o.fade; if (typeof o.flo === "number" && clamp01(o.flo) !== null) boneFloor = clamp01(o.flo); if (typeof o.hl === "string") hl = o.hl; tintOn = o.tint !== false; ghostPref = !!o.ghost; markMode = !!o.markMode;
+    orig = !!o.orig && marks.length > 0; askQ = !!o.ask && marks.length > 1; askedSel = marks.length > 1;     /* Q441: an Undo / Redo never asks again; it puts the question back as it was */
     if (modeOf() === "only" && E.reveal) E.reveal(marks);
-    changed();
+    quietAsk = true; try { changed(); } finally { quietAsk = false; }
   }
   function changed(){
-    fixStates(); renderChips(); syncButtons(); ui(); persistLast(); E.refresh();
+    multiCheck(); fixStates(); renderChips(); syncButtons(); ui(); persistLast(); E.refresh();
   }
+  /* ---- Q441: the question asked ONCE per selection, when a second structure is selected (marks going from 0 / 1 to 2 or more): keep the
+     selection colour, or show the selected in their ORIGINAL colours with the rest strongly transparent (the Q430 fade: os = "fade" at the
+     user's fade level, bone keeping its floor). data.multi = "ask" (default) | "keep" | "orig" ("don't ask again": that answer is applied
+     at once, in the same undo step as the marking); data.mlast = the last answer (offered first). Not inside a workspace mode (it owns its
+     own look), not while inverted (the marked set is then the whole rest of the body), not for a loaded / restored selection. ---- */
+  function inMode(){ return typeof document !== "undefined" && document.body && document.body.classList && document.body.classList.contains("mode-on"); }
+  function multiPref(){ return data.multi === "keep" || data.multi === "orig" ? data.multi : "ask"; }
+  function applyMulti(m){
+    if (m === "orig"){ orig = true; ss = "show"; if (os === "show") os = "fade"; }
+    else { orig = false; if (os === "fade" && lastAuto) os = "show"; }
+    lastAuto = m === "orig";
+  }
+  var lastAuto = false;
+  function multiCheck(){
+    var n = marks.length;
+    if (!n){ orig = false; askQ = false; askedSel = false; lastAuto = false; }
+    else if (n >= 2 && lastN < 2 && !inv && !quietAsk && !askedSel && !inMode()){
+      askedSel = true;
+      var m = multiPref();
+      if (m === "ask") askQ = true; else applyMulti(m);
+    }
+    if (n < 2 || inv) askQ = false;
+    lastN = n;
+  }
+  function answerMulti(m, never){
+    if (m !== "keep" && m !== "orig") return false;
+    return step(function(){
+      beginChange();
+      applyMulti(m); askQ = false; data.mlast = m; if (never) data.multi = m;
+      say(m === "orig" ? "The selected are shown in their own colours; the rest is faded to " + Math.round(fade * 100) + " %." : "The selected keep the selection colour " + hl + ".");
+      changed(); return true;
+    });
+  }
+  function setMultiPref(m){ data.multi = m === "keep" || m === "orig" ? m : "ask"; persistLast(); ui(); return data.multi; }
   /* Q262: a short-depth undo. Each state-changing action pushes a snapshot of the state it is ABOUT to replace (the same
      ids/mode/ghost/ss/os/fade/hl/inv shape pack() already produces); Undo pops the last one and re-applies it via applyPack,
      the same path Load/Import already use. Deliberately lightweight (a bounded stack, not a full command pattern): good enough
@@ -300,10 +344,23 @@ function NMSKSelect(E){
     changed();
   }
   function setHl(c){ if (/^#[0-9a-f]{6}$/i.test(c)){ hl = c.toLowerCase(); changed(); } }
+  /* Q441: the selection colour from the picker: one undo step, remembered among the recent colours, and a colour chosen brings the colour
+     back to a selection shown in its original colours */
+  function recentList(){ return (Array.isArray(data.recent) ? data.recent : []).filter(function(c){ return HL_RE.test(c); }).slice(0, RECENT_MAX); }
+  function setSelColour(c){
+    c = String(c || "").toLowerCase(); if (!HL_RE.test(c)) return false;
+    return step(function(){
+      beginChange();
+      hl = c; if (orig){ orig = false; if (os === "fade" && lastAuto) os = "show"; lastAuto = false; }
+      data.recent = [c].concat(recentList().filter(function(x){ return x !== c; })).slice(0, RECENT_MAX);
+      say("Selection colour " + c + ".");
+      changed(); return true;
+    });
+  }
   function setTint(v){ tintOn = !!v; changed(); }
   /* Q319: the colour of the selected. scope "all" = every structure marked NOW (the rest keep theirs); scope "next" = the colour that
      structures marked AFTER this point receive, those already marked are left alone. hex = null puts back the structure's own colour. */
-  function pickHex(){ return ucolNext ? parseInt(ucolNext.slice(1), 16) : null; }      // Q390: the tint a single click gives the picked structure (the "From now on" colour, else the engine default)
+  function pickHex(){ return ucolNext ? parseInt(ucolNext.slice(1), 16) : hlHex(); }      // Q390: the tint a single click gives the picked structure (the "From now on" colour, else -- Q441 -- the selection colour)
   function userHex(id){ var c = colOf(id); return c ? parseInt(c.slice(1), 16) : null; }
   function setModeColours(map){
     var m = null;
@@ -338,7 +395,7 @@ function NMSKSelect(E){
     var mode = "all", box = document.createElement("div");
     box.className = "ss-col"; box.id = "ss-col";
     function b(txt, cls, title){ var e = document.createElement("button"); e.type = "button"; e.className = cls + " q301-b"; e.textContent = txt; if (title) e.title = title; return e; }
-    var h = document.createElement("p"); h.className = "ss-col-h"; h.textContent = "Colour of the selected"; box.appendChild(h);
+    var h = document.createElement("p"); h.className = "ss-col-h"; h.textContent = "צבע קבוע לכל מבנה (Own colour per structure)"; h.setAttribute("dir", "auto"); box.appendChild(h);
     var mrow = document.createElement("div"); mrow.className = "ss-col-mode"; mrow.setAttribute("role", "group"); mrow.setAttribute("aria-label", "Which structures get the colour");
     var bAll = b("All selected", "ss-col-m", "Recolour every structure that is marked now"), bNext = b("From now on", "ss-col-m", "Structures marked after this point get the colour; the ones already marked keep theirs");
     bAll.id = "ss-col-all"; bNext.id = "ss-col-next"; bAll.setAttribute("data-m", "all"); bNext.setAttribute("data-m", "next");
@@ -414,7 +471,7 @@ function NMSKSelect(E){
      fresh group pick); quiet = skip the status line (the caller reports its own, more specific message). Returns how many marked. */
   function markIds(ids, on, replace, quiet){
     beginChange();
-    if (replace){ marks = []; set = {}; ss = os = "show"; ghostPref = false; inv = null; }
+    if (replace){ marks = []; set = {}; ss = os = "show"; ghostPref = false; inv = null; orig = false; askQ = false; askedSel = false; lastN = 0; }
     var list = (ids || []).filter(has), n = 0;
     list.forEach(function(id){ if (mark(id, on === undefined ? true : on)) n++; });
     if (n && E.reveal && modeOf() === "only") E.reveal(list);
@@ -472,6 +529,7 @@ function NMSKSelect(E){
     if (typeof p.fade === "number" && p.fade >= 0 && p.fade <= 1) fade = p.fade;
     if (typeof p.flo === "number" && p.flo >= 0 && p.flo <= 1) boneFloor = p.flo;
     if (typeof p.hl === "string" && /^#[0-9a-f]{6}$/i.test(p.hl)) hl = p.hl.toLowerCase();
+    orig = !!p.orig && marks.length > 0; askQ = false; askedSel = true; lastN = marks.length;     /* Q441: a loaded selection is not asked about */
     fixStates();
     if (modeOf() === "only" && E.reveal) E.reveal(marks);
     return dropped;
@@ -519,8 +577,9 @@ function NMSKSelect(E){
     return t;
   }
   function hashOf(p){      // #nmsksel=model~mode~ghost~ids[~selState.othState.fade%.inverse.highlight[.boneFloor%]] (the 5th field is new in Q232; the bone floor, Q430, only when it is not the default)
-    var q = [p.ss || "show", p.os || "show", Math.round((p.fade == null ? 0.15 : p.fade) * 100), p.inv ? 1 : 0, String(p.hl || "#ffb000").replace("#", "")];
-    if (typeof p.flo === "number" && Math.round(p.flo * 100) !== Math.round(FLOOR0 * 100)) q.push(Math.round(p.flo * 100));
+    var q = [p.ss || "show", p.os || "show", Math.round((p.fade == null ? 0.15 : p.fade) * 100), p.inv ? 1 : 0, String(p.hl || HL0).replace("#", "")];
+    if ((typeof p.flo === "number" && Math.round(p.flo * 100) !== Math.round(FLOOR0 * 100)) || p.orig) q.push(Math.round((typeof p.flo === "number" ? p.flo : FLOOR0) * 100));
+    if (p.orig) q.push("o");                                                    // Q441: shown in the original colours
     return "#nmsksel=" + [encodeURIComponent(MODEL), p.mode, p.ghost ? 1 : 0, p.ids.map(encodeURIComponent).join(","), q.join(".")].join("~");
   }
   function parseHash(h){
@@ -531,7 +590,7 @@ function NMSKSelect(E){
     var pk = {ids:ids, mode:f[1], ghost:f[2] === "1"};
     if (f[4]){
       var q = f[4].split(".");
-      if (q.length >= 4){ pk.ss = q[0]; pk.os = q[1]; pk.fade = Math.max(0, Math.min(100, parseFloat(q[2]))) / 100; pk.inv = q[3] === "1"; if (q[4]) pk.hl = "#" + q[4]; if (q[5] && isFinite(parseFloat(q[5]))) pk.flo = Math.max(0, Math.min(100, parseFloat(q[5]))) / 100; }
+      if (q.length >= 4){ pk.ss = q[0]; pk.os = q[1]; pk.fade = Math.max(0, Math.min(100, parseFloat(q[2]))) / 100; pk.inv = q[3] === "1"; if (q[4]) pk.hl = "#" + q[4]; if (q[5] && isFinite(parseFloat(q[5]))) pk.flo = Math.max(0, Math.min(100, parseFloat(q[5]))) / 100; if (q[6] === "o") pk.orig = true; }
     }
     return {model:model, pack:pk};
   }
@@ -771,7 +830,7 @@ function NMSKSelect(E){
   function labCtl(){ return (typeof window !== "undefined" && window.__labCtl && window.__labCtl.setMode) ? window.__labCtl : null; }
   function onlyState(){ return scope === "oth" ? ["hide", "show"] : ["show", "hide"]; }
   function act(k){
-    if (k === "colour"){ if (colHost){ colHost.hidden = !colHost.hidden; if (panBtns.colour) panBtns.colour.setAttribute("aria-expanded", String(!colHost.hidden)); } return true; }
+    if (k === "colour"){ if (colHost){ colHost.hidden = !colHost.hidden; if (panBtns.colour) panBtns.colour.setAttribute("aria-expanded", String(!colHost.hidden)); if (!colHost.hidden) paintPicker(true); } return true; }
     if (k === "markmode"){ markMode = !markMode; say(markMode ? "Click or tap structures on the model to mark / unmark them." : "Mark by clicking is off."); ui(); return true; }
     if (k === "zoom"){
       var zi = scope === "oth" ? othersIds() : marks.slice();
@@ -810,6 +869,87 @@ function NMSKSelect(E){
     return panelShown();
   }
   function closePanel(){ panClosed = true; panAsked = false; ui(); return true; }
+  /* ---- Q441: the selection colour picker (opened by the colour button, which is painted in that colour): the colours already on the
+     screen (the tissue-class colours the engine draws now, plus the colours given to structures), the recent colours (the last 8, kept
+     in the preferences), the Q319 palette, any colour (the native colour input), and the answer to the multi-selection question. ---- */
+  function screenCols(){
+    var out = [], seen = {};
+    function add(lbl, h){ h = String(h || "").toLowerCase(); if (!HL_RE.test(h) || seen[h]) return; seen[h] = 1; out.push([lbl, h]); }
+    try { if (E.screenCols) (E.screenCols() || []).forEach(function(c){ add(c[0], c[1]); }); } catch (e){}
+    Object.keys(ucol).forEach(function(k){ add(name(k), ucol[k]); });
+    return out.slice(0, 16);
+  }
+  function lum(h){ var v = parseInt(String(h).slice(1), 16); return (0.299 * ((v >> 16) & 255) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255; }
+  var pick = null, pickSig = "";
+  function swatches(list){
+    return list.map(function(c){ return '<button type="button" class="ssk-s" data-c="' + c[1] + '" style="background:' + c[1] + '" title="' + esc(c[0] + " " + c[1]) + '" aria-label="' + esc(c[0] + " " + c[1]) + '" aria-pressed="false"></button>'; }).join("");
+  }
+  var MULTI_HE = {ask:"לשאול", keep:"להשאיר את הצבע", orig:"צבעים מקוריים"};
+  function pickerBox(){
+    var d = document.createElement("div"); d.className = "ssk"; d.id = "ssk"; d.setAttribute("dir", "rtl"); d.setAttribute("role", "group"); d.setAttribute("aria-label", "Selection colour");
+    d.innerHTML = '<div class="ssk-h"><span class="ssk-cur" aria-hidden="true"></span><b>צבע הבחירה</b><code class="ssk-hex" dir="ltr"></code>' +
+      '<button type="button" class="ssk-def" data-c="' + HL0 + '" title="Back to the default light blue ' + HL0 + '">תכלת (ברירת מחדל)</button></div>' +
+      '<p class="ssk-l">על המסך</p><div class="ssk-row" data-r="screen"></div>' +
+      '<p class="ssk-l ssk-rl">אחרונים</p><div class="ssk-row" data-r="recent"></div>' +
+      '<p class="ssk-l">לוח צבעים</p><div class="ssk-row" data-r="pal">' + swatches(PALETTE) + "</div>" +
+      '<label class="ssk-cu">צבע אחר <input type="color" id="ssk-custom" aria-label="Any colour for the selection"></label>' +
+      '<p class="ssk-l">כשנבחר יותר ממבנה אחד</p><div class="ssk-row ssk-multi" role="group" aria-label="When more than one structure is selected">' +
+      ["ask", "keep", "orig"].map(function(k){ return '<button type="button" class="ssk-m" data-m="' + k + '" aria-pressed="false">' + MULTI_HE[k] + "</button>"; }).join("") + "</div>";
+    d.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest("button") : null; if (!b || !d.contains(b)) return;
+      ev.stopPropagation();
+      if (b.getAttribute("data-c")) setSelColour(b.getAttribute("data-c"));
+      else if (b.getAttribute("data-m")) setMultiPref(b.getAttribute("data-m"));
+      paintPicker(true);
+    });
+    var cu = d.querySelector("#ssk-custom");
+    cu.addEventListener("change", function(){ setSelColour(cu.value); paintPicker(true); });
+    pick = d; paintPicker(true);
+    return d;
+  }
+  function paintPicker(force){
+    if (!pick) return;
+    var q = function(s){ return pick.querySelector(s); }, sc = screenCols(), rc = recentList().map(function(c){ return ["Recent", c]; });
+    var sig = JSON.stringify([sc, rc]);
+    if (force || sig !== pickSig){
+      pickSig = sig;
+      q('[data-r="screen"]').innerHTML = swatches(sc.length ? sc : PALETTE);
+      q('[data-r="recent"]').innerHTML = swatches(rc);
+      q('[data-r="recent"]').hidden = q(".ssk-rl").hidden = !rc.length;
+    }
+    q(".ssk-cur").style.background = hl; q(".ssk-hex").textContent = hl;
+    var cu = q("#ssk-custom"); if (cu && cu.value !== hl && document.activeElement !== cu) cu.value = hl;
+    var ss = pick.querySelectorAll(".ssk-s,.ssk-def");
+    for (var i = 0; i < ss.length; i++) ss[i].setAttribute("aria-pressed", String(ss[i].getAttribute("data-c") === hl));
+    var mp = multiPref(), ms = pick.querySelectorAll(".ssk-m");
+    for (var j = 0; j < ms.length; j++) ms[j].setAttribute("aria-pressed", String(ms[j].getAttribute("data-m") === mp));
+  }
+  /* the question itself, inline in the selection box (never a dialog over the figure) */
+  var askEl = null;
+  function askBox(){
+    var d = document.createElement("div"); d.className = "ssp-ask"; d.id = "ssp-ask"; d.hidden = true; d.setAttribute("dir", "rtl"); d.setAttribute("role", "group");
+    d.setAttribute("aria-label", "More than one structure is selected: how to show them");
+    d.innerHTML = '<p class="ssp-ask-q">נבחר יותר ממבנה אחד. איך להציג אותם?</p><div class="ssp-row">' +
+      '<button type="button" class="ssp-b ssp-ask-b" data-ask="keep"><span class="ssk-cur" aria-hidden="true"></span> להמשיך בצבע הזה</button>' +
+      '<button type="button" class="ssp-b ssp-ask-b" data-ask="orig">הצבעים המקוריים, והשאר שקוף</button></div>' +
+      '<label class="ssp-ask-n"><input type="checkbox" id="ssp-ask-never"> לא לשאול שוב (אפשר לשנות בכפתור הצבע)</label>';
+    d.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest("button[data-ask]") : null; if (!b) return;
+      ev.stopPropagation();
+      var nv = d.querySelector("#ssp-ask-never");
+      answerMulti(b.getAttribute("data-ask"), !!(nv && nv.checked));
+    });
+    askEl = d; return d;
+  }
+  function paintAsk(n){
+    if (!askEl) return;
+    var show = askQ && n > 1; if (askEl.hidden === show) askEl.hidden = !show;
+    if (!show) return;
+    var c = askEl.querySelector(".ssk-cur"); if (c) c.style.background = hl;
+    var q = askEl.querySelector(".ssp-ask-q"); if (q) q.textContent = "נבחרו " + n + " מבנים. איך להציג אותם?";
+    var bs = askEl.querySelectorAll("[data-ask]");
+    for (var i = 0; i < bs.length; i++){ var last = bs[i].getAttribute("data-ask") === data.mlast; bs[i].classList.toggle("ssp-ask-last", last); bs[i].title = (bs[i].getAttribute("data-ask") === "orig" ? "The selected in their own colours; everything else faded to " + Math.round(fade * 100) + " %" : "Keep the selection colour " + hl) + (last ? " (your last answer)" : ""); }
+  }
   function buildPanel(){
     if (pan || typeof document === "undefined" || !document.body || typeof document.querySelector !== "function") return null;
     var d = document.createElement("section");
@@ -826,6 +966,7 @@ function NMSKSelect(E){
     empty.textContent = "Nothing is selected. Press Select on a structure's card, Shift/Ctrl-click it, or long-press it.";
     body.appendChild(empty);
     if (chipsEl) body.appendChild(chipsEl);                       /* the same chips (and their x / + buttons) the side panel had */
+    try { body.appendChild(askBox()); } catch (eA){ askEl = null; }     /* Q441: the multi-selection question, inline */
     var inv0 = B("invert", "Invert", "Invert (key I): the actions below apply to all the OTHER structures instead of the selected. The selection itself does not change; press again to go back.", "ssp-inv");
     inv0.id = "ssp-inv"; inv0.setAttribute("aria-pressed", "false");
     var on = document.createElement("span"); on.className = "ssp-on"; on.id = "ssp-on";
@@ -833,6 +974,7 @@ function NMSKSelect(E){
     body.appendChild(row("ssp-row ssp-acts ssp-main", [B("only", "Show only"), B("hide", "Hide"), B("fade", "Fade"), B("colour", "Colour", "Colour them (a palette, or any colour)")], "Actions"));
     panBtns.colour.setAttribute("aria-expanded", "false");
     colHost = document.createElement("div"); colHost.className = "ssp-col"; colHost.id = "ssp-col"; colHost.hidden = true;
+    try { colHost.appendChild(pickerBox()); } catch (eK){ pick = null; }     /* Q441: the selection colour first */
     try { colBox = colourBox(); colHost.appendChild(colBox); } catch (e){ colBox = null; }
     body.appendChild(colHost);
     var more = document.createElement("details"); more.className = "ssp-more"; more.id = "ssp-more";
@@ -894,7 +1036,15 @@ function NMSKSelect(E){
       else if (fbP.parentNode !== fbMore) fbMore.insertBefore(fbP, fbAnchor);
     }
     pr("colour", colHost && !colHost.hidden, !n && !ucolNext);
-    if (panBtns.colour) panBtns.colour.setAttribute("aria-expanded", String(!!(colHost && !colHost.hidden)));
+    if (panBtns.colour){
+      var cb = panBtns.colour; cb.setAttribute("aria-expanded", String(!!(colHost && !colHost.hidden)));
+      /* Q441: the colour button is always painted in the current selection colour */
+      cb.style.background = hl; cb.style.borderColor = hl; cb.style.color = lum(hl) > 0.55 ? "#10202a" : "#ffffff"; cb.setAttribute("data-hex", hl);
+      cb.title = "Selection colour " + hl + (orig ? " (now shown in the original colours)" : "") + ": tap to change it";
+    }
+    pan.style.setProperty("--ss-hl", hl);
+    paintAsk(n);
+    if (colHost && !colHost.hidden) paintPicker(false);
     pr("clear", false, !n);
   }
   /* a button that opens / focuses the box (the Search sheet's one "Selection" entry) */
@@ -926,6 +1076,10 @@ function NMSKSelect(E){
   if (stored && stored.tint === false) tintOn = false;
   if (stored && typeof stored.fade === "number" && stored.fade >= 0 && stored.fade <= 1) fade = stored.fade;      // Q430: the preferences
   if (stored && typeof stored.flo === "number" && stored.flo >= 0 && stored.flo <= 1) boneFloor = stored.flo;
+  if (stored && typeof stored.hl === "string" && HL_RE.test(stored.hl)) hl = stored.hl.toLowerCase();             // Q441: the selection colour, the recent colours, the answer to the question
+  if (stored && Array.isArray(stored.recent)) data.recent = stored.recent.filter(function(c){ return typeof c === "string" && HL_RE.test(c); }).slice(0, RECENT_MAX);
+  if (stored && (stored.multi === "keep" || stored.multi === "orig")) data.multi = stored.multi;
+  if (stored && (stored.mlast === "keep" || stored.mlast === "orig")) data.mlast = stored.mlast;
   layout(); fillCats(); listSets(); renderChips(); ui();
   if (E.stats && typeof setInterval !== "undefined") setInterval(function(){ if (sec && sec.offsetParent !== null) scene(); }, 1500);   // Q294: layers / card hide change the scene too
   var restored = "";
@@ -953,7 +1107,9 @@ function NMSKSelect(E){
     scope:function(){ return scope; }, setScope:setScope, act:act, openPanel:openPanel, closePanel:closePanel, panelShown:panelShown, panelButton:panelButton, othersIds:othersIds,   /* Q409 */
     markCategory:markCategory, markIds:markIds, onKey:onKey, clear:clearMarks, reset:resetAll, undo:undo, canUndo:function(){ return undoStack.length > 0; }, save:save, load:load, del:del, exportText:exportText, importText:importText,
     link:function(){ return hashOf(pack()); }, copyLink:copyLink, restored:restored,
-    state:function(){ return {marks:marks.slice(), mode:modeOf(), ghost:ghostOf(), sel:ss, oth:os, fade:fade, floor:boneFloor, hl:hl, inverted:!!inv, left:baseIds(), tint:tintOn, markMode:markMode, storageOK:storageOK, sets:Object.keys(data.sets).sort(), model:MODEL, remember:data.remember, scope:scope}; }
+    state:function(){ return {marks:marks.slice(), mode:modeOf(), ghost:ghostOf(), sel:ss, oth:os, fade:fade, floor:boneFloor, hl:hl, inverted:!!inv, left:baseIds(), tint:tintOn, markMode:markMode, storageOK:storageOK, sets:Object.keys(data.sets).sort(), model:MODEL, remember:data.remember, scope:scope,
+      orig:orig, asking:askQ, multi:multiPref(), mlast:data.mlast || null, recent:recentList()}; },
+    setSelColour:setSelColour, answerMulti:answerMulti, setMultiPref:setMultiPref, selColourDefault:function(){ return HL0; }, screenColours:function(){ return screenCols(); }     /* Q441 */
   };
   try { window.NMSKSelectCtl = api; } catch (e2){}          // Q319: the Search group of the top row mounts the colour control from it
   return api;

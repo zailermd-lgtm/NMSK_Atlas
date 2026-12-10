@@ -243,29 +243,41 @@ var NMSKGroups = (function(){
     var top = Math.round(Math.max(4, r.top + 6));
     bar.style.top = top + "px";
     if (sheet && !sheet.hidden && !sheetDragged){
+      /* Q441, owner (2026-12-10): "after selecting several muscles and bones, I pressed SEARCH, the SEARCH window opened and started to
+         JUMP". This runs every 0.7 s. It used to WRITE a provisional rectangle first (centred under the bar, 55 % high: left 320 /
+         width 542 / max-height 440 px at 1400x800) and then overwrite it with the docked one (left 8 / 420 / 683), reading the layout in
+         between (the model's screen box, the panels' rectangles) -- so every pass laid the sheet out twice, at two places, and each
+         write woke the figure-window guard (Q410) on the next frame. The rectangle is now worked out first and written ONCE, and only
+         the properties that differ are touched: a pass that changes nothing writes nothing. (The max-content measurement below is the
+         one provisional write left: width only, put back in the same statement block, before any other read.) */
+      var S = {};
       /* Q321: a sheet is as wide as what it holds, never wider than the bar (owner: boxes that open must not be
          longer or wider than their buttons and text). max-content gives the width of the widest row unwrapped. */
-      sheet.style.width = "max-content";
-      var sw = Math.max(220, Math.min(w, Math.ceil(sheet.getBoundingClientRect().width) + 2));
-      sheet.style.width = sw + "px";
-      sheet.style.left = bar.style.left;
-      sheet.style.top = (top + (bar.offsetHeight || 0) + 4) + "px";
-      sheet.style.maxHeight = Math.round(Math.max(120, r.height * 0.55)) + "px";
-      /* Q344: a sheet never sits on the figure. Desktop: it opens beside the model (the wider free margin) and scrolls inside;
-         where no margin is wide enough it overlaps, but at most about a third of the model's box. Phone: capped at 36 % of the
-         screen, the list scrolls inside. */
       var vw = window.innerWidth, vh = window.innerHeight, mb = null;
       /* Q410: an upright tablet shows its sheets under the figure too (NMSKLayout.sheetMode), within the band under the figure window */
       var phone = vw <= 460 || !!(window.NMSKLayout && NMSKLayout.sheetMode && NMSKLayout.sheetMode());
-      try { mb = window.NMSKQuick && NMSKQuick.box && NMSKQuick.box(); } catch (e0){}
+      var sw = w;
+      if (!phone){            /* a bottom sheet is as wide as the screen: nothing to measure */
+        var w0 = sheet.style.width;
+        sheet.style.width = "max-content";
+        sw = Math.max(220, Math.min(w, Math.ceil(sheet.getBoundingClientRect().width) + 2));
+        sheet.style.width = w0;
+      }
+      S.width = sw + "px";
+      S.left = bar.style.left;
+      S.top = (top + (bar.offsetHeight || 0) + 4) + "px";
+      S.maxHeight = Math.round(Math.max(120, r.height * 0.55)) + "px";
+      /* Q344: a sheet never sits on the figure. Desktop: it opens beside the model (the wider free margin) and scrolls inside;
+         where no margin is wide enough it overlaps, but at most about a third of the model's box. Phone: capped at 36 % of the
+         screen, the list scrolls inside. */
       var topPx = top + (bar.offsetHeight || 0) + 4;
       /* Q393, owner: "the main part of the screen must always be the figure". Phone: a bottom sheet, at most 45 % of the height, the
          figure above it (NMSKLayout lays the canvas over the free part). Desktop: docked to the left edge and narrow -- at most what
          keeps 60 % of the width free next to the panels already open on the right -- and the figure moves into the free part. */
       var Lq = window.NMSKLayout;
       if (phone){
-        sheet.style.top = "auto"; sheet.style.bottom = "6px"; sheet.style.left = "4px"; sheet.style.width = (vw - 8) + "px";
-        sheet.style.maxHeight = Math.round(vw <= 460 ? vh * 0.45 - 8 : vh * 0.4 - 14) + "px";
+        S.top = "auto"; S.bottom = "6px"; S.left = "4px"; S.width = (vw - 8) + "px";
+        S.maxHeight = Math.round(vw <= 460 ? vh * 0.45 - 8 : vh * 0.4 - 14) + "px";
       } else if (Lq && Lq.fit && Lq.state && Lq.state().fit){
         var rr = 0;
         ["#lab-panel", "#pose-panel", "#q382-panel", "#needle-panel", "#lab-legend"].forEach(function(s){
@@ -273,20 +285,24 @@ var NMSKGroups = (function(){
           var q = e.getBoundingClientRect(); if (q.left > vw / 2) rr = Math.max(rr, vw - q.left + 6);
         });
         var cw = Math.max(260, Math.min(sw, 420, Math.round(vw * 0.4 - rr - 14)));
-        sheet.style.width = cw + "px"; sheet.style.left = "8px"; sheet.style.bottom = "auto";
-        sheet.style.maxHeight = Math.round(Math.max(160, vh - topPx - 12)) + "px";
-      } else if (mb && mb.r > mb.l){
-        var freeL = mb.l - 16, freeR = vw - mb.r - 16, side = freeL >= freeR ? "l" : "r", free = Math.max(freeL, freeR);
-        if (free >= 300){
-          var bw = Math.max(300, Math.min(sw, free));
-          sheet.style.width = bw + "px";
-          sheet.style.left = (side === "l" ? 8 : vw - 8 - bw) + "px";
-          sheet.style.maxHeight = Math.round(Math.max(160, vh - topPx - 12)) + "px";
-        } else {
-          var ov = Math.max(1, Math.min(sw, vw) - Math.max(0, free)), area = Math.max(1, (mb.r - mb.l) * (mb.b - mb.t));
-          sheet.style.maxHeight = Math.round(Math.max(150, Math.min(r.height * 0.55, 0.34 * area / ov))) + "px";
+        S.width = cw + "px"; S.left = "8px"; S.bottom = "auto";
+        S.maxHeight = Math.round(Math.max(160, vh - topPx - 12)) + "px";
+      } else {
+        try { mb = window.NMSKQuick && NMSKQuick.box && NMSKQuick.box(); } catch (e0){}
+        if (mb && mb.r > mb.l){
+          var freeL = mb.l - 16, freeR = vw - mb.r - 16, side = freeL >= freeR ? "l" : "r", free = Math.max(freeL, freeR);
+          if (free >= 300){
+            var bw = Math.max(300, Math.min(sw, free));
+            S.width = bw + "px";
+            S.left = (side === "l" ? 8 : vw - 8 - bw) + "px";
+            S.maxHeight = Math.round(Math.max(160, vh - topPx - 12)) + "px";
+          } else {
+            var ov = Math.max(1, Math.min(sw, vw) - Math.max(0, free)), area = Math.max(1, (mb.r - mb.l) * (mb.b - mb.t));
+            S.maxHeight = Math.round(Math.max(150, Math.min(r.height * 0.55, 0.34 * area / ov))) + "px";
+          }
         }
       }
+      Object.keys(S).forEach(function(k){ if (sheet.style[k] !== S[k]) sheet.style[k] = S[k]; });
     }
     /* Q300's chip bar and Q294's notice are anchored to the BOTTOM, which the bar no longer occupies, so
        there is nothing left for them to clear. The variable stays, at zero, because the stylesheets of both

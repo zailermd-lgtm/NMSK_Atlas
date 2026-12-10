@@ -710,7 +710,7 @@ def test_the_bar_is_the_top_row_and_covers_nothing_that_was_there():
     assert re.search(r"var\s+top\s*=\s*Math\.round\(Math\.max\(4,\s*r\.top", js), \
         "the bar must be placed from the top of the view"
     assert "r.bottom - bar.offsetHeight" not in js, "the bar must no longer hang off the bottom"
-    assert re.search(r"sheet\.style\.top\s*=\s*\(top\s*\+", js), "the sheet must open below the bar"
+    assert re.search(r"(sheet\.style|\bS)\.top\s*=\s*\(top\s*\+", js), "the sheet must open below the bar"      # Q441: the rectangle is worked out in S, written once
 
     # nothing is left at the bottom to clear, and the variable both stylesheets read still exists
     assert "--q301-bar-h" in css, "both engines' stylesheets read the variable, so it must still be published"
