@@ -1227,14 +1227,15 @@
       if (modeCtx) { if (modeRedock) modeRedock(); return; }
       fs.docks.forEach(function (d) { if (d.style == null) d.el.removeAttribute("style"); else d.el.setAttribute("style", d.style); }); fs.docks = []; fireResize();
     }
-    function fsRelayout() { if (!fs.on) return; fs.el.setAttribute("data-lay", fsLayout()); if (!modeCtx) fs.docks.forEach(fsPlace); fireResize(); relayoutViews(); frameFs(); }
+    function fsRelayout() { if (!fs.on) return; fs.el.setAttribute("data-lay", fsLayout()); if (!modeCtx) fs.docks.forEach(fsPlace); fireResize(); relayoutViews(); frameFs(); placeP3(); }
     var fsIdleT = 0;
     function fsWake() { if (!fs.on) return; document.body.classList.remove("fs-idle"); clearTimeout(fsIdleT); fsIdleT = setTimeout(function () { if (fs.on && fs.sheet.hidden) document.body.classList.add("fs-idle"); }, 2600); }
     function syncFsBar() {
       if (!fs.bar) return;
-      var playing = !!(S.cine && contState.active);
+      var playing = !!S.cine;                                                  // Q440: ONE state (S.cine) for every button, whatever the loop is doing this instant
       fs.play.textContent = playing ? "⏸" : "▶";
-      fs.play.setAttribute("aria-label", playing ? "השהיה" : "נגן");
+      fs.play.setAttribute("aria-label", playing ? "השהיה" : "נגן"); fs.play.setAttribute("aria-pressed", String(playing));
+      if (fs.p3) { fs.p3.textContent = playing ? "❚❚ עצירה" : "▶ הפעלה"; fs.p3.setAttribute("aria-pressed", String(playing)); fs.p3.setAttribute("aria-label", playing ? "עצירת ה-CINE" : "הפעלת ה-CINE"); }
       if (mPath) {
         fs.prog.max = String(Math.round(mPath.total));
         fs.prog.value = String(Math.round(contState.pos));
@@ -1268,8 +1269,15 @@
       fs.s3d = el("div", {class: "fs-3d"}); fs.sUs = el("div", {class: "fs-us"});
       fs.x = el("button", {type: "button", class: "fs-x", "aria-label": "יציאה ממסך מלא (Esc)", title: "יציאה (Esc)", text: "✕", onclick: function () { setFs(false); }});
       fs.more = el("button", {type: "button", class: "fs-more", "aria-label": "אפשרויות", "aria-expanded": "false", title: "אפשרויות: סוג תנועה, השמעה, מהירות, טווח", text: "⋯", onclick: function () { fs.sheet.hidden = !fs.sheet.hidden; fs.more.setAttribute("aria-expanded", String(!fs.sheet.hidden)); fsWake(); }});
-      fs.sheet = el("div", {class: "fs-sheet", hidden: true}, [freqStepper({he: true, label: "תדר", where: "fs"}), motionSheet({open: true, inFs: true})]);   // Q291: the frequency too, from the one ⋯ sheet
-      fs.play = el("button", {type: "button", class: "fs-play", "aria-label": "נגן", text: "▶", onclick: function () { if (S.cine) setCine(false); else { S.cineMode = "continuous"; setCine(true); } syncFsBar(); fsWake(); }});
+      fs.sheet = el("div", {class: "fs-sheet", hidden: true}, [freqStepper({he: true, label: "תדר", where: "fs"}), motionSheet({open: true, inFs: true}), tissueSheet({where: "fs"})]);   // Q291: the frequency too, from the one ⋯ sheet; Q440 labels / tissues / pulse
+      fs.play = el("button", {type: "button", class: "fs-play", "aria-label": "נגן", text: "▶", onclick: function () { fsToggle(); }});
+      /* Q440 (owner: "PLAY works in the view with the white background, but to stop it you have to go to the bar under the image"): a
+         labelled play / pause on the 3-D half too, never faded; it, the bar's button, a tap on the image, Space and the scan menu all
+         drive the one S.cine */
+      fs.p3 = el("button", {type: "button", class: "fs-p3", "data-q440": "fs-p3", text: "▶ הפעלה", onclick: function (e) { e.stopPropagation(); fsToggle(); }});
+      fs.lm = el("button", {type: "button", class: "fs-tb", "data-q440": "fs-lm", title: "תוויות בתמונה: ללא / קיצור / שם מלא", text: "Aa", onclick: function () { var o = ["none", "abbr", "full"]; setLblMode(o[(o.indexOf(TX.mode) + 1) % 3]); fsWake(); }});
+      fs.fm = el("button", {type: "button", class: "fs-tb", "data-q440": "fs-fm", "aria-label": "גופן קטן יותר", text: "A−", onclick: function () { setFont(TX.font - 1); fsWake(); }});
+      fs.fp = el("button", {type: "button", class: "fs-tb", "data-q440": "fs-fp", "aria-label": "גופן גדול יותר", text: "A+", onclick: function () { setFont(TX.font + 1); fsWake(); }});
       fs.prog = el("input", {type: "range", class: "fs-prog", min: "0", max: "100", value: "0", step: "1", "aria-label": "מיקום בסריקה"});
       fs.prog.addEventListener("pointerdown", function () { fsScrubWas = S.cine; if (S.cine) setCine(false); });
       fs.prog.addEventListener("input", function () { fsScrub(fs.prog.value); fsWake(); });
@@ -1277,17 +1285,22 @@
       fs.prog.addEventListener("click", function (e) { e.stopPropagation(); });
       fs.time = el("span", {class: "fs-time", text: "0 / 0"});
       var fsEsc = el("button", {type: "button", class: "fs-esc", "aria-label": "יציאה (Esc)", title: "יציאה ממסך מלא", text: "✕", onclick: function () { setFs(false); }});
-      fs.bar = el("div", {class: "fs-bar"}, [fs.play, fs.prog, fs.time, fsEsc]);
+      fs.bar = el("div", {class: "fs-bar"}, [fs.play, fs.prog, fs.time, fs.lm, fs.fm, fs.fp, fsEsc]);
       fs.el = el("div", {id: "us-cinefs", role: "dialog", "aria-label": "CINE מסך מלא", "data-lay": fsLayout()}, [fs.s3d, fs.sUs]);
       ["pointermove", "pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, fsWake, true); });
-      [fs.el, fs.x, fs.more, fs.sheet, fs.bar].forEach(function (x) { document.body.appendChild(x); });
+      [fs.el, fs.x, fs.more, fs.sheet, fs.bar, fs.p3].forEach(function (x) { document.body.appendChild(x); }); syncTx();
       window.addEventListener("resize", function () { if (fs.on && !firing) fsRelayout(); });
-      document.addEventListener("keydown", function (e) {
-        if (!fs.on) return;
-        if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); setFs(false); }
-        else if (e.key === " " || e.key === "Spacebar") { e.preventDefault(); if (S.cine) setCine(false); else { S.cineMode = "continuous"; setCine(true); } syncFsBar(); fsWake(); }
-      });
+      /* Q440: window capture (the page's own Escape handlers -- show-all, quick card -- sit there too; #us-cinefs is an OPEN dialog while
+         on, so show-all leaves the key alone); Space is not taken from a text field */
+      window.addEventListener("keydown", function (e) {
+        if (!fs.on || e.altKey || e.ctrlKey || e.metaKey) return;
+        var tg = e.target && e.target.tagName;
+        if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); e.stopImmediatePropagation(); setFs(false); }
+        else if ((e.key === " " || e.key === "Spacebar") && tg !== "INPUT" && tg !== "TEXTAREA" && tg !== "SELECT") { e.preventDefault(); e.stopImmediatePropagation(); fsToggle(); }
+      }, true);
     }
+    function fsToggle() { if (S.cine) setCine(false); else { S.cineMode = "continuous"; setCine(true); } syncFsBar(); fsWake(); }
+    function placeP3() { if (!fs.p3) return; if (!fs.on) { fs.p3.hidden = true; return; } var r = fs.s3d.getBoundingClientRect(); fs.p3.hidden = false; fs.p3.style.left = Math.round(r.left + r.width / 2) + "px"; fs.p3.style.top = Math.round(r.top + 10) + "px"; }
     /* frame the 3-D half on the part's window (its whole length, or the set window around the probe), looking from the probe's side */
     function frameFs() {
       if (!fs.on || !mPath || !geo) return;
@@ -1310,12 +1323,12 @@
         if (!S.open) setOpen(true);
         buildFs(); fs.on = true; fs.orbit = 0;
         try { var v = api.view(); fs.cam = {t: v.target.slice(), d: dist3(v.eye, v.target)}; } catch (e) { fs.cam = null; }
-        S.tab = "image"; document.body.classList.add("us-fs"); fs.el.hidden = false; fs.el.setAttribute("data-lay", fsLayout());
+        S.tab = "image"; document.body.classList.add("us-fs"); fs.el.hidden = false; fs.el.setAttribute("open", ""); fs.el.setAttribute("data-lay", fsLayout());
         if (S.view !== "single") { S.view = "single"; }
-        fsDockAll(); relayoutViews(); fsWake();
+        fsDockAll(); relayoutViews(); fsWake(); placeP3();
         if (!S.motion) chooseMotion("long"); else if (!S.cine) { S.cineMode = "continuous"; setCine(true); } else frameFs();
       } else {
-        fs.on = false; document.body.classList.remove("us-fs"); document.body.classList.remove("fs-idle"); fs.el.hidden = true; fs.sheet.hidden = true; fs.more.setAttribute("aria-expanded", "false");
+        fs.on = false; document.body.classList.remove("us-fs"); document.body.classList.remove("fs-idle"); fs.el.hidden = true; fs.el.removeAttribute("open"); placeP3(); fs.sheet.hidden = true; fs.more.setAttribute("aria-expanded", "false");
         fsUndockAll();
         if (fs.cam) { try { if (fs.orbit && api.orbit) api.orbit(-fs.orbit); api.focus(fs.cam.t, fs.cam.d); } catch (e) {} }
         applyLayout(); relayoutViews();
@@ -2427,9 +2440,12 @@
       var items = null; try { items = overlayItems(); } catch (e) { console.error("ultrasound overlay:", e); }
       OV_NAMES.forEach(function (nm) { overlay.remove(nm); });
       if (items) items.forEach(function (it) { overlay.set(it[0], [it[1]], it[2]); });
+      var pg = S.open ? pinOverlay() : [], pk = pg.length ? pinGeoKey : "";   // Q440: the pinned tissues, re-uploaded only when the set / pose changed
+      if (pk !== ovPinKey) { overlay.remove("pins"); if (pg.length) overlay.set("pins", pg, {color: 0xff3df2, alpha: 0.42, pass: "xray", lit: true}); ovPinKey = pk; }
       if (api.redraw) api.redraw();
     }
-    function clearOverlay() { if (!overlay) return; OV_NAMES.forEach(function (nm) { overlay.remove(nm); }); if (api.redraw) api.redraw(); }
+    var ovPinKey = "";
+    function clearOverlay() { if (!overlay) return; OV_NAMES.forEach(function (nm) { overlay.remove(nm); }); overlay.remove("pins"); ovPinKey = ""; if (api.redraw) api.redraw(); }
     function makeOverlay(a) {
       if (a.three && a.three.THREE) return ThreeOverlay(a);
       if (a.webgl && a.webgl.gl) { try { return GLOverlay(a); } catch (e) { console.error("ultrasound GL overlay:", e); } }
@@ -2643,11 +2659,38 @@
       "body.us-fs #app>#stage{grid-column:1!important;grid-row:1!important}",
       ".fs-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:2147482002;align-items:center;gap:10px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px)) 16px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font:500 13px Heebo,system-ui,sans-serif;direction:ltr;transition:opacity .45s}",
       "body.us-fs .fs-bar{display:flex}",
-      "body.us-fs.fs-idle .fs-bar{opacity:.22}",
+      "body.us-fs.fs-idle .fs-bar{background:transparent}body.us-fs.fs-idle .fs-bar>*:not(.fs-play){opacity:.25}",   /* Q440: the play / pause never fades */
       ".fs-bar .fs-play{width:36px;height:36px;border-radius:50%;border:none;background:#2979ff;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto;line-height:1;transition:background .15s}",
       ".fs-bar .fs-play:hover{background:#448aff}",
       ".fs-bar .fs-prog{flex:1 1 auto;height:4px;min-width:80px;accent-color:#2979ff;cursor:pointer}",
       ".fs-bar .fs-time{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:70px;text-align:right;font-size:12px;opacity:.9}",
+      /* Q440: labels / tissue display / pins / pulse sheet, the structure card, the pulse chip, the full-screen play pill + label buttons */
+      ".us-tx{display:grid;gap:6px;direction:rtl;font-family:Heebo,system-ui,sans-serif}",
+      ".us-tx .tx-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}",
+      ".us-tx .tx-row>label{font-size:12.5px;opacity:.85;min-width:4.5em}",
+      ".us-tx button{min-height:34px;padding:3px 10px;border-radius:999px;font:600 13px Heebo,system-ui,sans-serif;cursor:pointer}",
+      ".us-tx input[type=range]{flex:1 1 110px;min-width:90px;min-height:28px}",
+      ".us-tx input[type=search],.us-tx select{flex:1 1 160px;min-width:0;min-height:34px;border-radius:8px;padding:2px 8px;font:13px Heebo,system-ui,sans-serif}",
+      ".us-tx output{font-size:12px;opacity:.85;min-width:3.6em}",
+      ".us-tx .tx-sub{font-weight:700;font-size:12.5px;margin-top:4px}",
+      ".us-tx .tx-cls .tx-sw{width:14px;height:14px;border-radius:4px;flex:0 0 auto}.us-tx .tx-cls .tx-nm{flex:1 1 8em;font-size:12.5px;min-width:6em}",
+      ".us-tx .tx-cls button{min-height:30px;padding:2px 9px;font-size:12px}",
+      ".us-tx .tx-res{display:flex;gap:4px;flex-wrap:wrap}.us-tx .tx-res:empty{display:none}",
+      ".us-tx .tx-none{font-size:12px;opacity:.75}",
+      ".us-tx .tx-pin{border-color:#ff3df2!important}",
+      ".us-tx .tx-src summary{cursor:pointer;font-size:12px;font-weight:600}.us-tx .tx-src p{font-size:11.5px;line-height:1.35;margin:4px 0}",
+      ".us-pop{position:absolute;z-index:8;background:rgba(14,19,26,.96);color:#e6edf5;border:1px solid #ff3df2;border-radius:10px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px Heebo,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4)}",
+      ".us-pop[hidden]{display:none}.us-pop b{flex:1 1 100%;font-size:13px}.us-pop .us-pop-k{font-size:11.5px;opacity:.75;flex:1 1 auto}",
+      ".us-pop button{min-height:36px;border-radius:999px;padding:3px 12px;background:#2a1030;border:1px solid #ff3df2;color:#fff;font:600 13px Heebo,system-ui,sans-serif;cursor:pointer}",
+      ".us-pop .us-pop-x{background:transparent;border-color:#4a5868;padding:3px 10px}",
+      ".us-view canvas.us-pc{position:absolute;left:auto;right:30px;top:4px;width:110px;height:32px;pointer-events:none;border-radius:6px;z-index:4}",
+      ".fs-p3{display:none;position:fixed;z-index:2147482003;transform:translateX(-50%);min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#2979ff;color:#fff;font:700 15px Heebo,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}",
+      "body.us-fs .fs-p3:not([hidden]){display:inline-flex;align-items:center}",
+      ".fs-p3[aria-pressed=true]{background:#c53030}",
+      ".fs-bar .fs-tb{height:30px;min-width:30px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer;padding:0 8px;flex:0 0 auto}",
+      "@media (max-width:520px){.fs-bar{gap:6px;padding-left:8px;padding-right:8px}.fs-bar .fs-time{min-width:0;font-size:11px}.fs-bar .fs-tb{padding:0 6px;min-width:28px}}",
+      ".fs-sheet .us-tx{margin-top:8px;padding-top:8px;border-top:1px solid #2a3646}",
+      ".fs-sheet .us-tx button{background:#161d27;border:1px solid #2a3646;color:#e6edf5}.fs-sheet .us-tx button[aria-pressed=true]{background:#1f3b5c;border-color:#6cb4ff}",
       ".fs-bar .fs-esc{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}"
     ].join("\n");
     function el(tag, attrs, kids) {
@@ -2740,6 +2783,7 @@
             {title: "Cine and frames", nodes: [ui.playBox]},
             {title: "Image: TGC, focus, dynamic range", nodes: [rowOf(ui.tgc), rowOf(ui.focus), rowOf(ui.dr)]},
             {title: "Simulation layers", nodes: [rowOf(ui.togs && ui.togs.speckle)]},
+            {title: "Labels, tissue display, pulse", nodes: [ui.txBox]},
             {title: "More", nodes: [rowOf(ui.togs && ui.togs.hidden)]}]});
           L393.terse(c393, ".us-status", 110);
         }
@@ -2912,7 +2956,8 @@
       function sec(name, kids) { var d = el("div", {class: "sec", "data-sec": name}, kids); ui.secs[name] = d; return d; }
       ui.secs = {};
       ui.sweepOnly = ui.sweepBox; ui.starOnly = ui.starBox;
-      [mrow, sec("probe", [r1, r2, r3, rPreset, rExam, r4, rAB, r5]), sec("mode", [ui.starBox, ui.sweepBox, ui.playBox]), sec("image", [im1, im2, im3, im4, im5]), sec("more", [mo1]), ui.status].forEach(function (x) { ctl.appendChild(x); });
+      ui.txBox = tissueSheet({where: "panel"});                          // Q440
+      [mrow, sec("probe", [r1, r2, r3, rPreset, rExam, r4, rAB, r5]), sec("mode", [ui.starBox, ui.sweepBox, ui.playBox]), sec("image", [im1, im2, im3, im4, im5, ui.txBox]), sec("more", [mo1]), ui.status].forEach(function (x) { ctl.appendChild(x); });
       setSec(S.sec);
     }
     function setSec(name) {
@@ -2986,6 +3031,7 @@
     function rotateBy(deltaDeg) { S.rot = ((S.rot + deltaDeg) % 360 + 360) % 360; setSlider("rot", S.rot); refresh(); }   // Q255: CW/CCW nudge, wraps 359<->0 (the plain slider only clamps)
     function selectFrame(i) { S.sel = Math.max(0, Math.min(frames.length ? frames.length - 1 : 8, i)); relayoutViews(); syncUi(); updateOverlay(); if (S.mode === "star") refresh(true); }
     function setCine(on) {
+      var wasCine = S.cine;                                                    // Q440: pausing a playing CINE freezes the pulse at its phase; playing releases it
       clearInterval(timers.cine); contState.active = false; contState.busy = false; if (contState.raf) { cancelFrame(contState.raf); contState.raf = 0; }
       S.cine = !!on;                                                           // Q253: cine plays in BOTH modes; Q257 adds a genuinely continuous re-slicing mode alongside the step-through one
       if (S.cine && S.cineMode === "continuous") {
@@ -2997,6 +3043,8 @@
         timers.cine = setInterval(function () { if (!frames.length) return; var nF = S.mode === "star" ? 9 : S.n; S.sel = (S.sel + 1) % nF; relayoutViews(); syncUi(); updateOverlay(); }, 1000 / S.fps);
       }
       updateContReadout(); syncUi(); syncMotionUi(); if (!S.cine && S.motion && frames.length) updateOverlay();   // Q289: the paced 3-D overlay catches up on pause
+      if (S.cine) pulse.frozen = false; else if (wasCine) pulse.frozen = true;
+      pulseKick(); syncTx(); if (modeRefresh) { try { modeRefresh(); } catch (eR) {} }   // Q440: every play / pause button shows the one state
     }
     function modeHe() { var b = document.body.classList; return b.contains("mode-us") || b.contains("mode-cmp"); }   // Q273: inside a workspace mode the image's UI labels are Hebrew (the watermark, scale and orientation letters are not translated)
     function setStatus(t) {
@@ -3022,7 +3070,7 @@
             return [pl.xo0 + (e.clientX - r.left - v.box.x) / sc, pl.yo0 + (e.clientY - r.top - v.box.y) / sc]; },
           fromMM: function (q) { var fr = frames[v.idx]; if (!fr || !fr.sim || !v.box) return null; var r = v.wrap.getBoundingClientRect(), pl = fr.plan, sc = v.box.s / pl.px;
             return [r.left + v.box.x + (q[0] - pl.xo0) * sc, r.top + v.box.y + (q[1] - pl.yo0) * sc]; }});
-        v.wrap.addEventListener("click", function () { if (v.pz && v.pz.busy()) return; if (i !== S.sel) { S.sel = i; relayoutViews(); syncUi(); updateOverlay(); if (S.mode === "star") refresh(true); } });
+        v.wrap.addEventListener("click", function (e) { if (v.pz && v.pz.busy()) return; if (i !== S.sel) { S.sel = i; relayoutViews(); syncUi(); updateOverlay(); if (S.mode === "star") refresh(true); } else if (txTap(v, e) && fs.on) e.stopPropagation(); });   // Q440: a tap on a label pins it, elsewhere on a structure opens its card
         v.wrap.addEventListener("pointermove", function (e) { v.hover = hoverAt(v, e); });
         v.wrap.addEventListener("pointerdown", function (e) { v.hover = hoverAt(v, e); });
         ui.views.appendChild(v.wrap); views.push(v);
@@ -3110,6 +3158,7 @@
       var gray = LIB.toGray(sim.db, US.global.display_ref_fraction, S.gain, S.dr), d = v.imgData.data, k, N = sim.Wo * sim.Ho;
       for (k = 0; k < N; k++) { var g = gray[k], o = k * 4; d[o] = d[o + 1] = d[o + 2] = g; d[o + 3] = 255; }
       v.ctx.putImageData(v.imgData, 0, 0);
+      if (TX.pulse) { pulseWarp(v, fr); pulseKick(); }                    // Q440: the arteries at the pulse's current phase
       annotate(v, fr);
       if (v.z && v.z.zoomed()) zoomSched(v);                              // Q294: a new frame under a zoom: re-simulate the visible window
     }
@@ -3129,7 +3178,7 @@
         var x0 = Math.max(0, ib.x), y0 = Math.max(0, ib.y);
         box = {x: x0, y: y0, w: Math.min(cw, ib.x + ib.w) - x0, h: Math.min(ch, ib.y + ib.h) - y0, s: ib.s};
       }
-      v.box = ib; placeHi(v, fr);
+      v.box = ib; v.vbox = box; placeHi(v, fr);
       v.img.style.left = ib.x + "px"; v.img.style.top = ib.y + "px"; v.img.style.width = ib.w + "px"; v.img.style.height = ib.h + "px";
       var tiny = box.w < 200, sim = fr.sim, pl = fr.plan, g = fr.geom, sc = ib.s / pl.px;       // css px per mm
       function X(x) { return ib.x + (x - pl.xo0) * sc; }
@@ -3171,6 +3220,7 @@
       /* fan outline (faint) */
       ctx.strokeStyle = "rgba(108,180,255,.28)"; ctx.setLineDash([3, 4]); ctx.beginPath();
       fanOutline(g, 24).forEach(function (p, k2) { if (k2 === 0) ctx.moveTo(X(p[0]), Y(p[1])); else ctx.lineTo(X(p[0]), Y(p[1])); }); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      if (txNeeded()) { ctx.save(); try { drawTx(v, fr, ctx, ib, box, sc); } catch (eTx) { console.error("Q440 labels:", eTx); } ctx.restore(); } else { v.lbl = []; v.txTip = null; }   // Q440
       /* Q367: the plan's marker pair, the same as in the 3-D view (clinical/needle_tool.js NMSKPlanMarkers): the needle tip (sky-blue
          diamond) and the skin entry (orange ring), projected on the image plane; outside the plane (> 3 mm) or outside the image: dashed,
          at the nearest image edge */
@@ -3256,6 +3306,432 @@
       out.toBlob(function (b) { var nm = "simulated_ultrasound_" + S.mode + "_" + (S.sel + 1) + ".png"; if (window.NMSKSave) { window.NMSKSave(b, nm); return; } var u = URL.createObjectURL(b), l = document.createElement("a"); l.href = u; l.download = nm; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000); });
     }
 
+    /* ====================================================================================================
+     * Q440 (owner, 2026-12-10): in the scan image -- (1) structure labels: none / abbreviation / full name, with a font size;
+     * (2) display by tissue class (normal / colour tint / dimmed per class); (3) PINNED tissues that stay coloured along their whole
+     * length in every later image and in the 3-D view until un-pinned or reset (a history provider: Undo / Redo / Reset / the memory
+     * library carry them); (4) an arterial pulse simulator (literature-timed waveform, cited diameter change, arteries only, from the
+     * atlas's own vessel classes); (5) the CINE play / pause from every place (see syncFsBar / fsToggle).
+     * Everything here is DRAWN over the computed image (the overlay canvas) or warps the drawn image of an artery in place; the
+     * simulated echo values and the tissue table are untouched.
+     * ================================================================================================== */
+    var TXK = "nmsk-scan-q440";
+    var TCLS = [["mus", "שרירים", "#ff8a4c"], ["ten", "גידים / פסציה / רצועות", "#2fd3b0"], ["art", "עורקים", "#ff3b3b"], ["vein", "ורידים", "#3f8cff"],
+      ["nerve", "עצבים", "#ffd23f"], ["bone", "עצם / סחוס", "#c39bff"], ["other", "אחר (איברים, עור, בלוטות)", "#b8c2cc"]];
+    var TCOL = {}; TCLS.forEach(function (c) { TCOL[c[0]] = c[2]; });
+    var PIN_COL = "#ff3df2", TX_ST = [["show", "רגיל"], ["tint", "צבע"], ["dim", "עמום"]], LBL_MODES = [["none", "ללא"], ["abbr", "קיצור"], ["full", "שם מלא"]];
+    var TX = {mode: "none", font: 12, cls: {}, pulse: false, hr: 70};
+    TCLS.forEach(function (c) { TX.cls[c[0]] = "show"; });
+    try { var tx0 = JSON.parse(localStorage.getItem(TXK) || "null"); if (tx0) { if (/^(none|abbr|full)$/.test(tx0.mode)) TX.mode = tx0.mode; if (tx0.font >= 9 && tx0.font <= 22) TX.font = Math.round(tx0.font);
+      if (tx0.cls) Object.keys(TX.cls).forEach(function (k) { if (/^(show|tint|dim)$/.test(tx0.cls[k])) TX.cls[k] = tx0.cls[k]; }); if (tx0.hr >= 40 && tx0.hr <= 160) TX.hr = Math.round(tx0.hr); TX.pulse = !!tx0.pulse; } } catch (eTx) {}
+    function txSave() { try { localStorage.setItem(TXK, JSON.stringify(TX)); } catch (e) {} }
+    var PINS = [], txSheets = [], pulse = {t: 0, last: 0, timer: 0, frozen: false};
+    /* ---- tissue group of a structure: the imaging tissue class (the atlas's own mapping); vessels by the page's calibre table kind ---- */
+    var grpArr = null, ABT = null, CALT = null;
+    function pageTable(id, key) { try { var t = document.getElementById(id); if (t && t.textContent.trim().length > 2) { var j = JSON.parse(t.textContent); return (j && j[key]) || {}; } } catch (e) {} return {}; }
+    function recId(sid) { return String((geo && geo.recs[sid] && geo.recs[sid].id) || ""); }
+    function grpOf(sid) {
+      if (!geo || sid == null || sid < 0 || sid >= geo.n) return -1;
+      if (!grpArr || grpArr.length !== geo.n) {
+        grpArr = new Int8Array(geo.n); if (!CALT) CALT = pageTable("nmsk-calibre", "c");
+        var key = TCLS.map(function (c) { return c[0]; }), i;
+        for (i = 0; i < geo.n; i++) {
+          var k = classOf(i) || "", cal = CALT[recId(i)], kind = cal ? cal[0] : "", g = "other";
+          if (k === "muscle") g = "mus";
+          else if (k === "tendon_ligament" || k === "fibrocartilage") g = "ten";
+          else if (k.indexOf("blood_") === 0) g = kind === "a" ? "art" : kind === "v" ? "vein" : k === "blood_artery" ? "art" : "vein";
+          else if (k === "nerve" || k === "spinal_cord") g = "nerve";
+          else if (/^bone_|^marrow|^cartilage$|^tooth$|^disc$/.test(k)) g = "bone";
+          grpArr[i] = key.indexOf(g);
+        }
+      }
+      return grpArr[sid];
+    }
+    function grpKey(sid) { var g = grpOf(sid); return g >= 0 ? TCLS[g][0] : null; }
+    function isArtery(sid) { return grpKey(sid) === "art"; }
+    function fbAbbr(nm) {
+      var w = String(nm || "").replace(/\([^)]*\)/g, " ").split(/[^A-Za-z0-9]+/).filter(function (x) { return x && !/^(of|the|and|to|for|in|on|with|from|left|right)$/i.test(x); });
+      if (!w.length) return "X";
+      return w.length === 1 ? w[0].charAt(0).toUpperCase() + w[0].slice(1, 3).toLowerCase() : w.slice(0, 5).map(function (x) { return x.charAt(0).toUpperCase(); }).join("");
+    }
+    function sideOf(sid) { var id = recId(sid); return /_r$/.test(id) || /^right\b/i.test(geo.names[sid] || "") ? "R" : /_l$/.test(id) || /^left\b/i.test(geo.names[sid] || "") ? "L" : ""; }
+    function fullName(sid) { if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; return String((t && t[2]) || geo.names[sid] || recId(sid)).replace(/\s*\((?:left|right)\)\s*$/i, ""); }
+    function abbrName(sid) { if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; if (t && t[0]) return t[0]; var s = sideOf(sid); return fbAbbr(geo.names[sid]) + (s ? "-" + s : ""); }
+    function sidOfId(id) { if (!geo) return -1; for (var i = 0; i < geo.n; i++) if (recId(i) === id) return i; return -1; }
+    function txSig() { return [TX.mode, TX.font, TCLS.map(function (c) { return TX.cls[c[0]]; }).join(""), PINS.join(",")].join("|"); }
+    function txNeeded() { return TX.mode !== "none" || PINS.length > 0 || TX.pulse || TCLS.some(function (c) { return TX.cls[c[0]] !== "show"; }); }
+    /* ---- chamfer (3-4) distance to the nearest pixel of another label; out of the grid counts as another label. Result in px. ---- */
+    var NBF = [[-1, 0, 3], [0, -1, 3], [-1, -1, 4], [1, -1, 4]], NBB = [[1, 0, 3], [0, 1, 3], [1, 1, 4], [-1, 1, 4]];
+    function chamfer(lab, W, H, x0, y0, w, h, edgeSame) {
+      var d = new Float32Array(w * h), x, y, INF = 1e9;
+      for (var q = 0; q < d.length; q++) d[q] = INF;
+      function L(xx, yy) { return lab[(y0 + yy) * W + x0 + xx]; }
+      function pass(fw) {
+        var ys = fw ? 0 : h - 1, ye = fw ? h : -1, st = fw ? 1 : -1, nb = fw ? NBF : NBB;
+        for (y = ys; y !== ye; y += st) for (x = fw ? 0 : w - 1; x !== (fw ? w : -1); x += st) {
+          var p = y * w + x, me = L(x, y), best = d[p];
+          for (var k = 0; k < 4; k++) {
+            var nx = x + nb[k][0], ny = y + nb[k][1], c;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) { if (edgeSame) continue; c = nb[k][2]; } else c = (L(nx, ny) === me ? d[ny * w + nx] : 0) + nb[k][2];
+            if (c < best) best = c;
+          }
+          d[p] = best;
+        }
+      }
+      pass(true); pass(false);
+      for (q = 0; q < d.length; q++) d[q] /= 3;
+      return d;
+    }
+    /* ---- per frame: the structure of every OUTPUT pixel (the hover readout's own raster mapping), areas and label anchors (the pixel of a
+       structure farthest from its outline), the arteries' regions for the pulse ---- */
+    function frameTx(fr) {
+      if (!fr || !fr.sim || !fr.sid || !geo) return null;
+      if (fr.q440) return fr.q440;
+      var sim = fr.sim, pl = fr.plan, Wo = sim.Wo, Ho = sim.Ho, os = new Int32Array(Wo * Ho), ox, oy, area = {};
+      for (oy = 0; oy < Ho; oy++) {
+        var rY = Math.floor((pl.yo0 + (oy + 0.5) * pl.px + sim.ysk - pl.yr0) / pl.px);
+        for (ox = 0; ox < Wo; ox++) {
+          var k = oy * Wo + ox, rx = Math.floor((pl.xo0 + (ox + 0.5) * pl.px - pl.xr0) / pl.px), s = -1;
+          if (rx >= 0 && rY >= 0 && rx < pl.W && rY < pl.H && sim.db[k] > -150) { s = fr.sid[rY * pl.W + rx]; if (s >= 65534) s = -1; }
+          os[k] = s; if (s >= 0) area[s] = (area[s] || 0) + 1;
+        }
+      }
+      var dist = chamfer(os, Wo, Ho, 0, 0, Wo, Ho), anc = {};
+      for (var k2 = 0; k2 < os.length; k2++) { var s2 = os[k2]; if (s2 < 0) continue; var a = anc[s2]; if (!a || dist[k2] > a.r) anc[s2] = {r: dist[k2], k: k2}; }
+      var list = Object.keys(area).map(Number).map(function (s3) { var a3 = anc[s3]; return {sid: s3, n: area[s3], ax: a3.k % Wo + 0.5, ay: Math.floor(a3.k / Wo) + 0.5, r: a3.r}; }).sort(function (p, q) { return q.n - p.n; });
+      fr.q440 = {os: os, list: list, Wo: Wo, Ho: Ho, art: null, tint: null, tintSig: ""};
+      return fr.q440;
+    }
+    /* ---- the tint layer: a Wo x Ho RGBA image, pinned tissues (magenta) over the class tints / dimming ---- */
+    function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+    function tintCanvas(fr) {
+      var q = frameTx(fr); if (!q) return null;
+      var sig = txSig(); if (q.tint && q.tintSig === sig) return q.tint;
+      var anyT = PINS.length || TCLS.some(function (c) { return TX.cls[c[0]] !== "show"; });
+      if (!anyT) { q.tint = null; q.tintSig = sig; q.tintN = {pin: 0, tint: 0, dim: 0}; return null; }
+      var pinSet = {}; PINS.forEach(function (id) { var s = sidOfId(id); if (s >= 0) pinSet[s] = 1; });
+      var cv = q.tint && q.tint.width === q.Wo && q.tint.height === q.Ho ? q.tint : el("canvas", {width: String(q.Wo), height: String(q.Ho)});
+      var c2 = cv.getContext("2d"), im = c2.createImageData(q.Wo, q.Ho), d = im.data, pc = hexRgb(PIN_COL), cols = TCLS.map(function (c) { return hexRgb(c[2]); }), st = TCLS.map(function (c) { return TX.cls[c[0]]; });
+      var cache = {}, n = {pin: 0, tint: 0, dim: 0};
+      for (var k = 0; k < q.os.length; k++) {
+        var s = q.os[k]; if (s < 0) continue;
+        var o = k * 4;
+        if (pinSet[s]) { d[o] = pc[0]; d[o + 1] = pc[1]; d[o + 2] = pc[2]; d[o + 3] = 130; n.pin++; continue; }
+        var g = cache[s]; if (g === undefined) g = cache[s] = grpOf(s); if (g < 0) continue;
+        if (st[g] === "tint") { d[o] = cols[g][0]; d[o + 1] = cols[g][1]; d[o + 2] = cols[g][2]; d[o + 3] = 100; n.tint++; }
+        else if (st[g] === "dim") { d[o + 3] = 165; n.dim++; }
+      }
+      c2.putImageData(im, 0, 0); q.tint = cv; q.tintSig = sig; q.tintN = n;
+      return cv;
+    }
+    /* ---- labels: placed in the visible image, pinned tissues first, then by area; inside the structure when the box fits there,
+       else beside it with a leader line (8 directions, three distances); never over another label, the header, the scale or the badge ---- */
+    function drawTx(v, fr, ctx, ib, box, sc) {
+      v.lbl = []; v.txTip = null;
+      placePc(v);
+      var q = frameTx(fr); if (!q) return;
+      var tc = tintCanvas(fr);
+      if (tc) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(tc, ib.x, ib.y, ib.w, ib.h); ctx.restore(); }
+      if (TX.mode === "none") return;
+      var px2 = ib.w / q.Wo, phone = Math.min(window.innerWidth, window.innerHeight) < 520, maxN = box.w < 200 ? 4 : phone ? 8 : 14, fpx = box.w < 200 ? Math.max(8, TX.font - 3) : TX.font;
+      var pinSet = {}; PINS.forEach(function (id, i) { pinSet[id] = i + 1; });
+      var minN = Math.max(30, q.Wo * q.Ho * 0.003);
+      var cands = q.list.filter(function (it) { var g = grpKey(it.sid); return pinSet[recId(it.sid)] || (it.n >= minN && g && TX.cls[g] !== "dim" && !/unlabel/i.test(recId(it.sid))); })
+        .sort(function (a, b) { return (pinSet[recId(b.sid)] ? 1 : 0) - (pinSet[recId(a.sid)] ? 1 : 0) || b.n - a.n; }).slice(0, maxN * 2);
+      var obst = [{x0: box.x, y0: box.y, x1: box.x + box.w * 0.72, y1: box.y + (fs.on ? 18 : box.h > 150 ? 62 : 14)}, {x0: box.x + box.w - 26, y0: box.y, x1: box.x + box.w, y1: box.y + box.h},
+        {x0: box.x + box.w - 200, y0: box.y + box.h - 18, x1: box.x + box.w, y1: box.y + box.h}, {x0: box.x + box.w - 140, y0: box.y, x1: box.x + box.w, y1: box.y + 42}];
+      if (fs.on && fs.bar) { var fb = fs.bar.getBoundingClientRect(), wr = v.wrap.getBoundingClientRect(); obst.push({x0: box.x, y0: fb.top - wr.top - 4, x1: box.x + box.w, y1: box.y + box.h + 999}); }   // the full-screen bar
+      if (TX.pulse) obst.push({x0: box.x + 4, y0: box.y + pcTop(box) - 2, x1: box.x + 120, y1: box.y + pcTop(box) + 34});   // the pulse chip
+      ctx.font = "600 " + fpx + "px system-ui,sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      var placed = [], hBox = Math.round(fpx * 1.45);
+      function free(r) {
+        if (r.x0 < box.x + 2 || r.y0 < box.y + 2 || r.x1 > box.x + box.w - 2 || r.y1 > box.y + box.h - 2) return false;
+        var all = placed.concat(obst);
+        for (var i = 0; i < all.length; i++) { var o = all[i]; if (r.x0 < o.x1 + 2 && r.x1 > o.x0 - 2 && r.y0 < o.y1 + 2 && r.y1 > o.y0 - 2) return false; }
+        return true;
+      }
+      function inside(r, sid) {                                                  // every corner + the middle edges of the box lie on the structure itself
+        var pts = [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1], [(r.x0 + r.x1) / 2, r.y0], [(r.x0 + r.x1) / 2, r.y1]];
+        return pts.every(function (p) { var ox = Math.floor((p[0] - ib.x) / px2), oy = Math.floor((p[1] - ib.y) / px2); return ox >= 0 && oy >= 0 && ox < q.Wo && oy < q.Ho && q.os[oy * q.Wo + ox] === sid; });
+      }
+      cands.forEach(function (it) {
+        if (placed.length >= maxN) return;
+        var id = recId(it.sid), txt = TX.mode === "abbr" ? abbrName(it.sid) : fullName(it.sid), w = Math.ceil(ctx.measureText(txt).width) + 14, h = hBox;
+        var ax = ib.x + it.ax * px2, ay = ib.y + it.ay * px2;
+        if (ax < box.x || ay < box.y || ax > box.x + box.w || ay > box.y + box.h) return;
+        var r = {x0: ax - w / 2, y0: ay - h / 2, x1: ax + w / 2, y1: ay + h / 2}, lead = false;
+        if (!(inside(r, it.sid) && free(r))) {
+          r = null; var R0 = it.r * px2;
+          for (var di = 0; di < 3 && !r; di++) for (var a = 0; a < 8 && !r; a++) {
+            var ang = [-90, -45, 0, 45, 90, 135, 180, -135][a] * Math.PI / 180, dd = R0 + [10, 26, 46][di], cx = ax + Math.cos(ang) * (dd + w / 2 * Math.abs(Math.cos(ang))), cy = ay + Math.sin(ang) * (dd + h / 2 * Math.abs(Math.sin(ang)));
+            var rr = {x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2}; if (free(rr)) { r = rr; lead = true; }
+          }
+        }
+        if (!r) return;
+        var g = grpKey(it.sid), col = pinSet[id] ? PIN_COL : (TCOL[g] || "#e8eef5");
+        placed.push(r); v.lbl.push({sid: it.sid, id: id, text: txt, full: fullName(it.sid), x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0, font: fpx, lead: lead, ax: ax, ay: ay, pinned: !!pinSet[id], grp: g});
+        if (lead) {
+          var ex = Math.max(r.x0, Math.min(r.x1, ax)), ey = Math.max(r.y0, Math.min(r.y1, ay));
+          ctx.strokeStyle = "rgba(0,0,0,.75)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ax, ay, 2.4, 0, 6.2832); ctx.fill();
+        }
+        ctx.fillStyle = "rgba(8,12,18,.72)"; ctx.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
+        ctx.fillStyle = col; ctx.fillRect(r.x0, r.y0, 4, r.y1 - r.y0);                       // the "marking": the label's own tissue colour (pin magenta)
+        if (pinSet[id]) { ctx.strokeStyle = PIN_COL; ctx.lineWidth = 1.2; ctx.strokeRect(r.x0 + 0.5, r.y0 + 0.5, r.x1 - r.x0 - 1, r.y1 - r.y0 - 1); }
+        ctx.fillStyle = "#ffffff"; ctx.fillText(txt, r.x0 + 9, (r.y0 + r.y1) / 2 + 0.5);
+      });
+      /* abbreviation mode: the full name of the structure under the pointer as a small tip (the hover readout keeps its own line) */
+      if (TX.mode === "abbr" && v.hover && v.hover.fr === fr && v.hover.sid >= 0 && v.hover.sid < 65534) {
+        var t = fullName(v.hover.sid); ctx.font = "600 " + Math.max(11, fpx) + "px system-ui,sans-serif";
+        var tw = ctx.measureText(t).width + 12, tx = Math.min(box.x + box.w - tw - 4, v.hover.cx + 12), ty = Math.max(box.y + 4, v.hover.cy - 28);
+        ctx.fillStyle = "rgba(255,255,255,.94)"; ctx.fillRect(tx, ty, tw, fpx + 8); ctx.fillStyle = "#10161f"; ctx.fillText(t, tx + 6, ty + (fpx + 8) / 2 + 0.5);
+        v.txTip = {text: t, x: tx, y: ty};
+      }
+    }
+    function lblAt(v, x, y) { return (v.lbl || []).filter(function (l) { return x >= l.x && x <= l.x + l.w && y >= l.y && y <= l.y + l.h; })[0] || null; }
+    /* ---- pins ---- */
+    function setPins(list, quiet) {
+      var seen = {}; PINS = (list || []).filter(function (id) { if (typeof id !== "string" || seen[id]) return false; seen[id] = 1; return true; }).slice(0, 12);
+      views.forEach(function (v, i) { if (frames[i] && frames[i].sim) annotate(v, frames[i]); });
+      pinGeoKey = ""; if (S.open) updateOverlay(); syncTx();
+      if (!quiet) { try { if (G.NMSKHistory && G.NMSKHistory.commit) G.NMSKHistory.commit(); } catch (e) {} }
+    }
+    function togglePin(sid) {
+      var id = recId(sid); if (!id) return false;
+      var on = PINS.indexOf(id) < 0; setPins(on ? PINS.concat([id]) : PINS.filter(function (x) { return x !== id; }));
+      toastAll(on ? "📌 " + fullName(sid) + ": צבוע קבוע בכל מיקום, עד ביטול או איפוס" : "בוטל הצבע הקבוע: " + fullName(sid));
+      return on;
+    }
+    try { if (G.NMSKHistory && G.NMSKHistory.register) G.NMSKHistory.register("us_pins", {get: function () { return PINS.length ? PINS.slice() : null; }, set: function (v) { setPins(v || [], true); }, reset: function () { setPins([], true); }}); } catch (eP) {}
+    /* the pinned tissues in the 3-D view: their own triangles, tinted (drawn through what covers them, like the plane outline) */
+    var pinGeoKey = "", pinGeos = [];
+    function pinOverlay() {
+      if (!geo || !PINS.length) return [];
+      var key = PINS.join(",") + "|" + poseTerm(); if (key === pinGeoKey) return pinGeos;
+      pinGeos = []; var g = new Geo(), P = geo.pos, I = geo.idx;
+      PINS.forEach(function (id) {
+        var s = sidOfId(id); if (s < 0) return;
+        for (var t = geo.tStart[s]; t < geo.tStart[s + 1]; t++) {
+          if (g.pos.length / 3 > 63000) { pinGeos.push(g); g = new Geo(); }
+          var a = 3 * I[3 * t], b = 3 * I[3 * t + 1], c = 3 * I[3 * t + 2];
+          g.tri([P[a], P[a + 1], P[a + 2]], [P[b], P[b + 1], P[b + 2]], [P[c], P[c + 1], P[c + 2]]);
+        }
+      });
+      if (g.count()) pinGeos.push(g);
+      pinGeoKey = key; return pinGeos;
+    }
+    /* the tap on the image: on a label -> pin / un-pin at once; elsewhere on a structure -> a small card (name, pin) */
+    function txTap(v, e) {
+      var r = v.wrap.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, l = lblAt(v, x, y);
+      if (l) { togglePin(l.sid); return true; }
+      if (fs.on) return false;
+      try { var M = G.NMSKMeasure; if (M && M.ctl && M.ctl.state && M.ctl.state().tool) return false; } catch (eM) {}
+      var h = hoverAt(v, e); if (!h || h.sid < 0 || h.sid >= 65534) { hidePop(v); return false; }
+      showPop(v, h.sid, x, y); return true;
+    }
+    function hidePop(v) { if (v && v.pop) v.pop.hidden = true; }
+    function showPop(v, sid, x, y) {
+      if (!v.pop) {
+        v.pop = el("div", {class: "us-pop", role: "dialog", "aria-label": "מבנה בתמונה", dir: "rtl"});
+        v.pop.addEventListener("click", function (e) { e.stopPropagation(); }); v.pop.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+        v.wrap.appendChild(v.pop);
+      }
+      var pinned = PINS.indexOf(recId(sid)) >= 0, g = grpKey(sid);
+      v.pop.innerHTML = "";
+      v.pop.appendChild(el("b", {text: fullName(sid)}));
+      v.pop.appendChild(el("span", {class: "us-pop-k", text: (TCLS.filter(function (c) { return c[0] === g; })[0] || ["", ""])[1]}));
+      var pb = el("button", {type: "button", "data-q440-pop": "pin", "aria-pressed": String(pinned), text: pinned ? "בטל צבע קבוע" : "📌 צבע קבוע לאורך כל המבנה"});
+      pb.addEventListener("click", function (e) { e.stopPropagation(); togglePin(sid); hidePop(v); });
+      var xb = el("button", {type: "button", class: "us-pop-x", "aria-label": "סגור", text: "✕"}); xb.addEventListener("click", function (e) { e.stopPropagation(); hidePop(v); });
+      v.pop.appendChild(pb); v.pop.appendChild(xb); v.pop.hidden = false;
+      var rw = v.wrap.getBoundingClientRect(), pw = Math.min(260, rw.width - 12);
+      v.pop.style.width = pw + "px"; v.pop.style.left = Math.max(6, Math.min(rw.width - pw - 6, x - pw / 2)) + "px"; v.pop.style.top = Math.max(6, Math.min(rw.height - 96, y + 14)) + "px";
+    }
+    /* ---- the arterial pulse --------------------------------------------------------------------------------------------------
+       waveform (relative diameter, 0 = end-diastole, 1 = peak systole) over one beat of 60/HR s: the systolic upstroke to the peak at
+       1/3 of the ejection time, the fall to the dicrotic notch at the end of ejection (left-ventricular ejection time from the heart
+       rate: Weissler 1968), a small dicrotic wave, then the diastolic run-off -- the diameter follows the pressure (Meinders & Hoeks
+       2004). The shape between those times is OUR convention; the amplitude dD/D is per artery type (elastic 8 %, muscular 5 %, our
+       convention inside the measured ranges cited on the info card). Veins: not pulsed. */
+    var FEMALE = /female/i.test(String((document && document.title) || "") + " " + String((G.location && G.location.pathname) || ""));
+    function lvetS(hr) { return Math.max(0.12, (FEMALE ? 418 - 1.6 * hr : 413 - 1.7 * hr) / 1000); }
+    function pulseWave(ph, hr) {
+      var T = 60 / hr, t = (((ph % 1) + 1) % 1) * T, ej = Math.min(lvetS(hr), 0.62 * T), tp = 0.33 * ej, tn = ej, td = Math.min(T - 0.02, tn + 0.12 * Math.min(1, T / 0.857));
+      if (t < tp) return 0.5 - 0.5 * Math.cos(Math.PI * t / tp);
+      if (t < tn) return 1 - 0.48 * Math.pow((t - tp) / (tn - tp), 1.3);
+      if (t < td) return 0.52 + 0.07 * Math.sin(Math.PI * (t - tn) / (td - tn));
+      return 0.52 * Math.pow(Math.max(0, 1 - (t - td) / (T - td)), 1.5);
+    }
+    var ELASTIC = /carotid|aorta|aortic|brachiocephalic|subclavian|common_iliac|pulmonary_trunk/i;
+    function relDist(sid) { return ELASTIC.test(recId(sid)) ? 0.08 : 0.05; }
+    function pulsePhase() { return (pulse.t * TX.hr / 60) % 1; }
+    function pulseRunning() { return TX.pulse && !pulse.frozen && S.open; }
+    function artRegions(fr) {                                                // the arteries in this image: signed distance + outward normal per region
+      var q = frameTx(fr); if (!q) return [];
+      if (q.art) return q.art;
+      var out = [], Wo = q.Wo, Ho = q.Ho;
+      q.list.forEach(function (it) {
+        if (!isArtery(it.sid) || it.n < 6) return;
+        var x0 = Wo, y0 = Ho, x1 = -1, y1 = -1, k;
+        for (k = 0; k < q.os.length; k++) if (q.os[k] === it.sid) { var xx = k % Wo, yy = (k - xx) / Wo; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+        var Rm = Math.max(1, it.r), M = Math.max(3, Math.ceil(Rm)), pad = M + 3;
+        x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(Wo - 1, x1 + pad); y1 = Math.min(Ho - 1, y1 + pad);
+        var w = x1 - x0 + 1, h = y1 - y0 + 1, bin = new Int32Array(Wo * Ho);
+        for (k = 0; k < q.os.length; k++) bin[k] = q.os[k] === it.sid ? 1 : 0;
+        var dF = chamfer(bin, Wo, Ho, 0, 0, Wo, Ho, true), phi = new Float32Array(w * h), nx = new Float32Array(w * h), ny = new Float32Array(w * h), i, j;
+        for (j = 0; j < h; j++) for (i = 0; i < w; i++) { var p = j * w + i; var gk = (y0 + j) * Wo + x0 + i; phi[p] = bin[gk] ? -(dF[gk] - 0.5) : Math.min(1e4, dF[gk] - 0.5); }
+        for (j = 0; j < h; j++) for (i = 0; i < w; i++) {
+          var pp = j * w + i, gx = phi[j * w + Math.min(w - 1, i + 1)] - phi[j * w + Math.max(0, i - 1)], gy = phi[Math.min(h - 1, j + 1) * w + i] - phi[Math.max(0, j - 1) * w + i], gl = Math.hypot(gx, gy) || 1;
+          nx[pp] = gx / gl; ny[pp] = gy / gl;
+        }
+        out.push({sid: it.sid, id: recId(it.sid), x0: x0, y0: y0, w: w, h: h, phi: phi, nx: nx, ny: ny, R: Rm, M: M, rel: relDist(it.sid), D0mm: 2 * Rm * fr.plan.px, last: null});
+      });
+      q.art = out; return out;
+    }
+    function baseGray(fr) {
+      var key = S.gain + "|" + S.dr;
+      if (!fr.q440g || fr.q440gK !== key) { fr.q440g = LIB.toGray(fr.sim.db, US.global.display_ref_fraction, S.gain, S.dr); fr.q440gK = key; }
+      return fr.q440g;
+    }
+    /* warp the drawn image of every artery to the diameter at the current phase: p takes the grey of p - n * disp(p), disp = delta at
+       the wall, fading to 0 at the centre line and over one radius outside (the neighbouring tissue moves with the wall) */
+    function pulseWarp(v, fr) {
+      if (!v || !fr || !fr.sim || !v.imgData) return;
+      var regs = TX.pulse ? artRegions(fr) : [];
+      if (!regs.length) return;
+      var gray = baseGray(fr), d = v.imgData.data, Wo = fr.sim.Wo, wv = pulseWave(pulsePhase(), TX.hr);
+      regs.forEach(function (R) {
+        var delta = R.rel * R.R * wv, w = R.w, h = R.h, i, j, lum = 0;        // R.R = the lumen half-width at end-diastole (px): dD/2 = rel * R
+        for (j = 0; j < h; j++) for (i = 0; i < w; i++) {
+          var p = j * w + i, ph = R.phi[p], f = ph < 0 ? Math.max(0, Math.min(1, 1 + ph / R.R)) : Math.max(0, 1 - ph / R.M), dsp = delta * f;
+          var sx = i - R.nx[p] * dsp, sy = j - R.ny[p] * dsp, ix = Math.floor(sx), iy = Math.floor(sy), fx = sx - ix, fy = sy - iy;
+          ix = Math.max(0, Math.min(w - 2, ix)); iy = Math.max(0, Math.min(h - 2, iy));
+          var X0 = R.x0 + ix, Y0 = R.y0 + iy, g00 = gray[Y0 * Wo + X0], g10 = gray[Y0 * Wo + X0 + 1], g01 = gray[(Y0 + 1) * Wo + X0], g11 = gray[(Y0 + 1) * Wo + X0 + 1];
+          var g = (g00 * (1 - fx) + g10 * fx) * (1 - fy) + (g01 * (1 - fx) + g11 * fx) * fy, o = ((R.y0 + j) * Wo + R.x0 + i) * 4;
+          d[o] = d[o + 1] = d[o + 2] = g;
+          var sp = R.phi[iy * w + ix] * (1 - fx) * (1 - fy) + R.phi[iy * w + ix + 1] * fx * (1 - fy) + R.phi[(iy + 1) * w + ix] * (1 - fx) * fy + R.phi[(iy + 1) * w + ix + 1] * fx * fy;
+          if (sp <= 0) lum++;
+        }
+        R.last = {wave: wv, deltaPx: delta, lumenPx: lum, at: Date.now()};
+        v.ctx.putImageData(v.imgData, 0, 0, R.x0, R.y0, w, h);
+      });
+    }
+    function pulseTick() {
+      clearTimeout(pulse.timer); pulse.timer = 0;
+      if (!TX.pulse || !S.open) { pulse.last = 0; return; }
+      var now = Date.now();
+      if (pulseRunning()) { if (pulse.last) pulse.t += Math.min(0.25, (now - pulse.last) / 1000); pulse.last = now;
+        views.forEach(function (v, i) { if (frames[i] && v.wrap.style.display !== "none") pulseWarp(v, frames[i]); }); }
+      else pulse.last = 0;
+      drawPulseChips();
+      pulse.timer = setTimeout(pulseTick, 50);
+    }
+    function pulseKick() { if (TX.pulse && S.open && !pulse.timer) pulse.timer = setTimeout(pulseTick, 0); drawPulseChips(); }
+    function setPulse(on, hr) {
+      if (hr != null) TX.hr = Math.max(40, Math.min(160, Math.round(+hr)));
+      if (on != null) { TX.pulse = !!on; if (TX.pulse) pulse.frozen = false; }
+      txSave();
+      if (!TX.pulse) { repaintAll(); } pulseKick(); syncTx();
+    }
+    /* the heart-rate chip with one beat of the trace and the moving phase dot, top right of every image */
+    function pcTop(b) { return fs.on ? 22 : b.h > 150 ? 70 : 16; }          // under the image's header lines (left), where no mode control sits
+    function placePc(v) {                                                    // the pulse chip: inside the visible image, clear of the scale and of the mode's own chips
+      if (!v.pc || !v.vbox) return; var b = v.vbox; v.pc.style.right = "auto"; v.pc.style.left = Math.round(b.x + 6) + "px"; v.pc.style.top = Math.round(b.y + pcTop(b)) + "px";
+    }
+    function drawPulseChips() {
+      views.forEach(function (v, i) {
+        var fr = frames[i], has = TX.pulse && fr && fr.sim && artRegions(fr).length > 0, show = TX.pulse && fr && fr.sim;
+        if (!v.pc) { if (!show) return; v.pc = el("canvas", {class: "us-pc", width: "220", height: "64", title: "סימולציית דופק עורקי (לא מדידה)", "aria-hidden": "true"}); v.wrap.appendChild(v.pc); }
+        v.pc.style.display = show ? "" : "none"; if (!show) return; placePc(v);
+        var c = v.pc.getContext("2d"), W = 220, H = 64; c.clearRect(0, 0, W, H); c.fillStyle = "rgba(8,12,18,.78)"; c.fillRect(0, 0, W, H);
+        c.strokeStyle = "rgba(255,90,90,.55)"; c.lineWidth = 2; c.beginPath();
+        for (var k = 0; k <= 60; k++) { var x = 8 + k / 60 * 120, y = 52 - pulseWave(k / 60, TX.hr) * 36; if (k) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke();
+        var ph = pulsePhase(); c.fillStyle = pulse.frozen ? "#9fb0c2" : "#ff5a5a"; c.beginPath(); c.arc(8 + ph * 120, 52 - pulseWave(ph, TX.hr) * 36, 4.5, 0, 6.2832); c.fill();
+        c.fillStyle = "#fff"; c.font = "700 22px system-ui,sans-serif"; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText("♥ " + TX.hr, 136, 22);
+        c.font = "600 15px system-ui,sans-serif"; c.fillStyle = has ? "#ffb3b3" : "#9fb0c2"; c.fillText(pulse.frozen ? "❚❚ קפוא" : has ? "סימולציה" : "אין עורק", 136, 47);
+      });
+    }
+    /* ---- the controls: one sheet built for the scan menu, the full-screen sheet and the panel; every copy stays in sync ---- */
+    function setLblMode(m) { if (!/^(none|abbr|full)$/.test(m)) return; TX.mode = m; txSave(); views.forEach(function (v, i) { if (frames[i]) annotate(v, frames[i]); }); syncTx(); }
+    function setFont(px) { TX.font = Math.max(9, Math.min(22, Math.round(+px))); txSave(); views.forEach(function (v, i) { if (frames[i]) annotate(v, frames[i]); }); syncTx(); }
+    function setCls(k, st) { if (!(k in TX.cls) || !/^(show|tint|dim)$/.test(st)) return; TX.cls[k] = st; txSave(); views.forEach(function (v, i) { if (frames[i]) annotate(v, frames[i]); }); syncTx(); }
+    function tissueSheet(o) {
+      o = o || {};
+      function b(text, attr, fn, title) { var x = el("button", Object.assign({type: "button", text: text, title: title || "", "aria-pressed": "false"}, attr)); x.addEventListener("click", function (e) { e.stopPropagation(); fn(); }); return x; }
+      var parts = [];
+      if (o.labels !== false) {
+        parts.push(el("div", {class: "tx-row"}, [el("label", {text: "תוויות בתמונה"})].concat(LBL_MODES.map(function (m) { return b(m[1], {"data-q440-lm": m[0]}, function () { setLblMode(m[0]); }, m[0] === "abbr" ? "קיצור; השם המלא מופיע בריחוף / בנגיעה" : ""); }))));
+        var rng = el("input", {type: "range", min: "9", max: "22", step: "1", "data-q440-fr": "1", "aria-label": "גודל גופן התוויות"});
+        rng.addEventListener("input", function () { setFont(+rng.value); }); rng.addEventListener("click", function (e) { e.stopPropagation(); });
+        parts.push(el("div", {class: "tx-row"}, [el("label", {text: "גודל גופן"}), b("A−", {"data-q440-fs": "-1", "aria-label": "גופן קטן יותר"}, function () { setFont(TX.font - 1); }), rng,
+          b("A+", {"data-q440-fs": "1", "aria-label": "גופן גדול יותר"}, function () { setFont(TX.font + 1); }), el("output", {"data-q440-fo": "1"})]));
+      }
+      if (o.classes !== false) {
+        parts.push(el("div", {class: "tx-sub", text: "תצוגה לפי רקמה (רגיל / צבע / עמום)"}));
+        TCLS.forEach(function (c) {
+          parts.push(el("div", {class: "tx-row tx-cls", "data-q440-row": c[0]}, [el("span", {class: "tx-sw", style: "background:" + c[2]}), el("span", {class: "tx-nm", text: c[1]})]
+            .concat(TX_ST.map(function (s) { return b(s[1], {"data-q440-cls": c[0], "data-st": s[0]}, function () { setCls(c[0], s[0]); }); }))));
+        });
+      }
+      if (o.pins !== false) {
+        parts.push(el("div", {class: "tx-sub", text: "📌 צבע קבוע למבנה (נשאר בכל מיקום, גם בתלת-ממד, עד ביטול / איפוס)"}));
+        var sel = el("select", {"data-q440-pinsel": "1", "aria-label": "מבנה בתמונה לצביעה קבועה"});
+        var q = el("input", {type: "search", "data-q440-pinq": "1", placeholder: "חיפוש מבנה…", "aria-label": "חיפוש מבנה לצביעה קבועה"}), res = el("div", {class: "tx-res", "data-q440-pinres": "1"});
+        q.addEventListener("input", function () {
+          res.innerHTML = ""; var t = q.value.trim().toLowerCase(); if (t.length < 2 || !geo) return;
+          var n = 0; for (var i = 0; i < geo.n && n < 8; i++) { var nm = String(geo.names[i] || ""); if (nm.toLowerCase().indexOf(t) >= 0 || recId(i).toLowerCase().indexOf(t) >= 0) { n++; (function (s) { res.appendChild(b("📌 " + fullName(s), {"data-q440-pinadd": recId(s)}, function () { if (PINS.indexOf(recId(s)) < 0) togglePin(s); q.value = ""; res.innerHTML = ""; })); })(i); } }
+        });
+        q.addEventListener("click", function (e) { e.stopPropagation(); }); sel.addEventListener("click", function (e) { e.stopPropagation(); });
+        parts.push(el("div", {class: "tx-row"}, [sel, b("📌 צבע", {"data-q440-pinbtn": "1"}, function () { var s = +sel.value; if (s >= 0 && PINS.indexOf(recId(s)) < 0) togglePin(s); })]));
+        parts.push(el("div", {class: "tx-row"}, [q])); parts.push(res);
+        parts.push(el("div", {class: "tx-row tx-pins", "data-q440-pins": "1"}));
+      }
+      if (o.pulse !== false) {
+        parts.push(el("div", {class: "tx-sub", text: "דופק עורקי (סימולציה)"}));
+        var hr = el("input", {type: "range", min: "40", max: "160", step: "1", "data-q440-hr": "1", "aria-label": "קצב לב"});
+        hr.addEventListener("input", function () { setPulse(null, +hr.value); }); hr.addEventListener("click", function (e) { e.stopPropagation(); });
+        parts.push(el("div", {class: "tx-row"}, [b("דופק: כבוי", {"data-q440-pulse": "1"}, function () { setPulse(!TX.pulse); }, "העורקים בתמונה פועמים (קוטר הלומן והדופן); הוורידים לא. נעצר עם עצירת ה-CINE."), el("label", {text: "קצב"}), hr, el("output", {"data-q440-hro": "1"})]));
+        var src = el("details", {class: "tx-src"}, [el("summary", {text: "מה מבוסס מקורות ומה מוסכמה שלנו"})].concat(PULSE_NOTES.map(function (t) { return el("p", {text: t}); })));
+        src.addEventListener("click", function (e) { e.stopPropagation(); });
+        parts.push(src);
+      }
+      var box = el("div", {class: "us-tx", dir: "rtl", "data-q440-sheet": o.where || ""}, parts);
+      txSheets.push(box); syncTx(); return box;
+    }
+    function syncTx() {
+      var inImg = [], fr = frames[S.sel] || frames[0], q = fr ? frameTx(fr) : null;
+      if (q) inImg = q.list.slice(0, 40).map(function (it) { return it.sid; }).sort(function (a, b2) { return fullName(a) < fullName(b2) ? -1 : 1; });
+      txSheets.forEach(function (box) {
+        var A = function (s, f) { Array.prototype.forEach.call(box.querySelectorAll(s), f); };
+        A("[data-q440-lm]", function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-q440-lm") === TX.mode)); });
+        A("[data-q440-fr]", function (x) { x.value = String(TX.font); }); A("[data-q440-fo]", function (x) { x.textContent = TX.font + " px"; });
+        A("[data-q440-cls]", function (x) { x.setAttribute("aria-pressed", String(TX.cls[x.getAttribute("data-q440-cls")] === x.getAttribute("data-st"))); });
+        A("[data-q440-pulse]", function (x) { x.setAttribute("aria-pressed", String(TX.pulse)); x.textContent = TX.pulse ? (pulse.frozen ? "דופק: קפוא (CINE בעצירה)" : "דופק: פועל") : "דופק: כבוי"; });
+        A("[data-q440-hr]", function (x) { x.value = String(TX.hr); }); A("[data-q440-hro]", function (x) { x.textContent = TX.hr + " לדקה"; });
+        A("[data-q440-pinsel]", function (x) {
+          var key = inImg.join(","); if (x.getAttribute("data-k") === key) return; x.setAttribute("data-k", key); x.innerHTML = "";
+          x.appendChild(el("option", {value: "-1", text: inImg.length ? "מבנה בתמונה…" : "אין עדיין תמונה"}));
+          inImg.forEach(function (s) { x.appendChild(el("option", {value: String(s), text: fullName(s)})); });
+        });
+        A("[data-q440-pins]", function (x) {
+          var pk = PINS.join(",") + "|" + (geo ? 1 : 0); if (x.getAttribute("data-k") === pk) return; x.setAttribute("data-k", pk);   // rebuilt only when the set changed (a press on a chip is never lost to a rebuild)
+          x.innerHTML = "";
+          if (!PINS.length) { x.appendChild(el("span", {class: "tx-none", text: "אין מבנה צבוע קבוע. נגיעה על מבנה בתמונה (או על תווית) צובעת אותו."})); return; }
+          PINS.forEach(function (id) { var s = sidOfId(id), c = el("button", {type: "button", class: "tx-pin", "data-q440-unpin": id, title: "ביטול הצבע הקבוע", text: "📌 " + (s >= 0 ? fullName(s) : id) + " ✕"}); c.addEventListener("click", function (e) { e.stopPropagation(); setPins(PINS.filter(function (z) { return z !== id; })); }); x.appendChild(c); });
+          var all = el("button", {type: "button", class: "tx-pin", "data-q440-unpin": "*", text: "נקה הכל"}); all.addEventListener("click", function (e) { e.stopPropagation(); setPins([]); }); x.appendChild(all);
+        });
+      });
+      if (fs.lm) { fs.lm.textContent = "Aa: " + (LBL_MODES.filter(function (m) { return m[0] === TX.mode; })[0] || ["", ""])[1]; fs.lm.setAttribute("data-mode", TX.mode); }
+    }
+    var PULSE_NOTES = [
+      "סימולציה, לא מדידה: העורקים מזוהים לפי סיווג הרקמות של האטלס עצמו (blood_artery וטבלת הקוטר של הדף); ורידים אינם פועמים כאן (פעימה ורידית / נשימתית לא מודלה).",
+      "תזמון מבוסס מקורות: זמן הפליטה מהחדר השמאלי לפי קצב הלב: 413 − 1.7·HR ms בגברים, 418 − 1.6·HR ms בנשים (Weissler, Harris, Schoenfeld, Circulation 1968;37:149, PMID 5640345 – המשוואה מזכרון הטקסט המלא; התקציר אינו זמין). הגומה הדיקרוטית בסוף הפליטה. צורת הקוטר עוקבת אחרי צורת הלחץ (Meinders & Hoeks, Ultrasound Med Biol 2004;30:147, PMID 14998666).",
+      "מוסכמה שלנו: צורת הגל בין הזמנים האלה (עלייה סינוסית עד שיא ב-⅓ מזמן הפליטה, ירידה לגומה, גל דיקרוטי קטן, דעיכה דיאסטולית); שינוי קוטר בסיסטולה 8% בעורקים אלסטיים (קרוטיד, אאורטה, תת-בריחי, איליאק משותף) ו-5% בעורקים שריריים.",
+      "הטווחים שמהם נבחרו הערכים נמדדו ב-echo tracking: ΔD/D בקרוטיד המשותף, ירד עם הגיל ונמוך יותר בנשים (Reneman 1986, PMID 3523921; Van Merode 1988, PMID 3059646); ΔD/D בקרוטיד, בפמורלי ובברכיאלי (Kool 1994, PMID 8025904); ΔD/D % לאורך ההתפצלות הקרוטידית והפמורלית (Van Merode 1996, PMID 8603126). המספרים עצמם (כ-6–12% בקרוטיד של מבוגרים צעירים, כ-3–7% בעורקים שריריים) לקוחים מזכרון הטקסטים המלאים ואינם מופיעים בתקצירים – לא מאומתים.",
+      "התמונה: הדופן של כל עורק בתמונה זזה כלפי חוץ ב-ΔD/2 כפול צורת הגל, והרקמה הסמוכה זזה איתה ודועכת לאפס במרחק רדיוס אחד; ערכי ההד המחושבים לא משתנים. דופלר / זרימה: אינם חלק ממודל התמונה (ראו 'לא מודל' בכרטיס המידע) ולכן לא מוצגים.",
+      "השעון: אותו שעון קיר של ה-CINE; עצירת ה-CINE מקפיאה את הדופק בשלב שבו עמד, הפעלה ממשיכה."];
+
     /* ---------- info panel ---------- */
     function renderInfo() {
       var box = ui.info; if (!box) return; box.innerHTML = "";
@@ -3276,6 +3752,15 @@
         "Model artefacts handled: an air band thinner than " + US.global.air_pocket_fill_mm + " mm along a beam that tissue follows again is treated as fat (the Z pages' skin is a set of overlapping patches; the slice kernel then labels gaps between skin layers as air); thin fascia / septa meshes are drawn one pixel wide and can show as bright lines with a stair-step on oblique planes.",
         "Synthetic parts: speckle (seeded value noise with Rayleigh statistics, attached to the sweep volume), muscle septa / tendon fibril textures, optional system noise: all labelled on the image and switchable off. Not modelled: " + US.artefacts.not_modelled.join("; ") + "."];
       var ul = el("ul"); how.forEach(function (t) { ul.appendChild(el("li", {text: t})); }); box.appendChild(ul);
+      box.appendChild(el("h3", {text: "Labels, tissue display, pinned tissues, arterial pulse (Q440) -- what is measured, what is our convention"}));
+      var ulQ = el("ul"); [
+        "Labels: the structure of every image pixel is the one the hover readout reads (this page's own meshes); the abbreviation is the page's abbreviation table (generated where it has none); a label sits inside its structure when it fits, else beside it with a leader line; labels never overlap each other, the header, the depth scale or the badge (those that do not fit are left out).",
+        "Tissue display: the groups follow the imaging tissue class of each structure (vessels: the page's calibre table, artery / vein); 'colour' and 'dim' are drawn OVER the computed image, the echo values are unchanged. Pinned tissues (magenta) stay coloured in every later image and in the 3-D view until un-pinned or reset (they are part of Undo / Redo / Reset and of the memory library).",
+        "Pulse -- cited: left-ventricular ejection time from heart rate, LVET = 413 - 1.7 HR ms (men), 418 - 1.6 HR ms (women) (Weissler AM, Harris WS, Schoenfeld CD. Systolic time intervals in heart failure in man. Circulation 1968;37:149-59, PMID 5640345, doi:10.1161/01.cir.37.2.149 -- the regression is recalled from the full text; the abstract is not available); the dicrotic notch at the end of ejection; the diameter waveform follows the pressure waveform (Meinders JM, Hoeks AP. Ultrasound Med Biol 2004;30:147-54, PMID 14998666, doi:10.1016/j.ultrasmedbio.2003.10.014).",
+        "Pulse -- measured ranges behind our values: systolic relative diameter change dD/D of the common carotid measured by wall tracking, lower with age and in women (Reneman RS et al. Ultrasound Med Biol 1986;12:465-71, PMID 3523921; Van Merode T et al. Ultrasound Med Biol 1988;14:571-4, PMID 3059646); dD/D in the elastic carotid and the muscular femoral and brachial arteries (Kool MJ et al. Cardiovasc Res 1994;28:610-4, PMID 8025904); peak dD/D % along the carotid and femoral bifurcations (Van Merode T et al. J Vasc Res 1996;33:47-52, PMID 8603126). The figures (about 6-12 % carotid in young adults, about 3-7 % muscular arteries) are recalled from the full texts, not stated in the abstracts: UNVERIFIED.",
+        "Pulse -- our convention: dD/D = 8 % for elastic arteries (carotid, aorta, brachiocephalic, subclavian, common iliac), 5 % for all other arteries; the waveform shape between the cited times (sinusoidal upstroke to a peak at 1/3 of ejection, fall to 0.52 at the notch, a 0.07 dicrotic wave, a power-law diastolic run-off); the wall moves out by dD/2, the tissue next to it follows and fades to 0 over one radius. Veins are not pulsed (venous / respiratory pulsation not modelled). No Doppler / flow: the image model has none.",
+        "Clock: the CINE's wall clock; pausing a playing CINE freezes the pulse at its phase, playing releases it. Heart rate 40-160 / min, default 70."
+      ].forEach(function (t) { ulQ.appendChild(el("li", {text: t})); }); box.appendChild(ulQ);
       box.appendChild(el("h3", {text: "Honest limits"}));
       var ul2 = el("ul"); US.honesty.forEach(function (t) { ul2.appendChild(el("li", {text: t})); }); box.appendChild(ul2);
       if (US.architecture) {                                                 // Q289: fibre direction + documented septa
@@ -3387,6 +3872,8 @@
       ".mm-card .us-fq .fq-v{color:#1A202C}.mm-card .us-fq .fq-note{color:#B7791F}",
       ".mm-mopop .us-mo button[aria-pressed=true]{background:#2B6CB0;border-color:#2B6CB0;color:#fff}",
       ".mm-mopop .us-mo button:disabled{opacity:.45}",
+      "#us-menu .us-tx button{background:#fff;border:1px solid #CBD5E0;color:#1A202C}#us-menu .us-tx button[aria-pressed=true]{background:#2B6CB0;border-color:#2B6CB0;color:#fff}",   /* Q440 */
+      "#us-menu .us-tx input[type=search],#us-menu .us-tx select{background:#fff;border:1px solid #CBD5E0;color:#1A202C}#us-menu .us-tx .tx-sub,#us-menu .us-tx label,#us-menu .us-tx output,#us-menu .us-tx .tx-nm{color:#20242B}",
       ".mm-mopop .us-mo output,.mm-mopop .us-mo label{color:#4A5568}",
       /* Q383: the ONE central menu of the scan workspace -- collapsible groups in a scrolling card under the 3-D view */
       ".us-menu{padding:10px 12px!important;gap:8px!important;overflow-y:auto;min-height:0;flex:1 1 auto;direction:rtl;font-family:Heebo,system-ui,sans-serif}",
@@ -3527,6 +4014,8 @@
         var card = h("div", {class: "mm-card mi us-menu", id: "us-menu", role: "group", "aria-label": "תפריט הסריקה"}, [
           h("div", {class: "us-menu-h"}, [h("b", {text: "תפריט הסריקה"}), h("span", {text: "הקש על כותרת לפתיחה"})]),
           grp("image", "תמונה: עומק · תדר · הגבר", [ui2.depth, ui2.freq, ui2.gain], true),
+          grp("tissue", "תוויות, תצוגת רקמות וצבע קבוע", [tissueSheet({where: "menu", pulse: false})]),   // Q440
+          grp("pulse", "דופק עורקי (סימולציה)", [tissueSheet({where: "menu-pulse", labels: false, classes: false, pins: false})]),
           grp("inj", "הזרקה: נקודת מטרה ומסלול", [ui2.injBox]),
           grp("exam", "בדיקות נפוצות", [ui2.exam, ui2.examAx]),
           grp("probe", "כיוון המתמר", [orRow]),
@@ -3606,7 +4095,8 @@
       "centered", "sign", "P", "N", "skinStruct", "sel", "lay", "ab", "P2", "N2", "skinStruct2", "speckle", "textures", "reverb", "noise", "thickness", "fibres3d"];
     function q432Get() {
       if (!S.open) return null;
-      var o = {}; Q432K.forEach(function (k) { var v = S[k]; o[k] = v == null ? null : JSON.parse(JSON.stringify(v)); }); return o;
+      var o = {}; Q432K.forEach(function (k) { var v = S[k]; o[k] = v == null ? null : JSON.parse(JSON.stringify(v)); });
+      o.q440 = JSON.parse(JSON.stringify(TX)); return o;                   // Q440: labels / font / tissue display / pulse (the pins ride the history snapshot)
     }
     function q432Set(v) {
       if (!v) { if (S.open) setOpen(false); return null; }
@@ -3618,6 +4108,7 @@
         G.NMSKUltrasound.set(p);
         S.P = v.P ? v.P.slice() : null; S.N = v.N ? v.N.slice() : null; S.P2 = v.P2 ? v.P2.slice() : null; S.N2 = v.N2 ? v.N2.slice() : null;
         S.skinStruct = v.skinStruct; S.skinStruct2 = v.skinStruct2; axisCache.__follow = null;
+        if (v.q440) { if (v.q440.cls) Object.keys(TX.cls).forEach(function (k) { if (v.q440.cls[k]) TX.cls[k] = v.q440.cls[k]; }); setLblMode(v.q440.mode || "none"); setFont(v.q440.font || 12); setPulse(!!v.q440.pulse, v.q440.hr || 70); }
         if (ui.modeBtn1) syncUi(); refresh(true); try { placeHandles(); } catch (e) {}
         return true;
       });
@@ -3629,6 +4120,7 @@
         "מתמר / Probe: " + v.probe + " (" + (v.widths && v.widths[v.probe]) + " mm footprint) · תדר / Frequency: " + v.freq + " MHz · עומק / Depth: " + v.depthCm + " cm · מוקד / Focus: " + f1(v.focusCm) + " cm",
         "הגבר / Gain: " + v.gain + " dB · TGC: " + v.tgc + " · טווח דינמי / Dynamic range: " + v.dr + " dB · מצב / Mode: " + v.mode + " · סיבוב / Rotation: " + v.rot + "° · הטיה / Tilt: " + v.tilt + "°",
         "מיקום המתמר / Probe seat: [" + (v.P || []).map(f1).join(", ") + "] mm, normal [" + (v.N || []).map(function (x) { return (+x).toFixed(3); }).join(", ") + "]" + (v.ab ? " · B: [" + (v.P2 || []).map(f1).join(", ") + "] mm" : ""),
+        "תוויות / Labels: " + ((v.q440 && v.q440.mode) || "none") + " · " + ((v.q440 && v.q440.font) || 12) + " px · דופק / Pulse: " + (v.q440 && v.q440.pulse ? "on, " + v.q440.hr + " / min (simulation)" : "off"),
         "The image is a simulation computed from the atlas surfaces and this page's private tissue table (" + VERSION + "); not a patient image."];
     }
     function q432Images() {
@@ -3805,6 +4297,32 @@
       archInfo: function (sid) { var a = archOf(sid); return a ? {key: a.key, kind: a.kind, type: a.row.t, p: a.row.p, sheets: a.sheets.map(function (x) { return {ax: x.ax, off: x.off, s0: x.s0, s1: x.s1, id: x.id}; }), bands: a.bands, la: a.la, lw: a.lw, lt: a.lt, a: a.a, w: a.w, t: a.t, c: a.c, label: archLabel(sid)} : {generic: true, label: archLabel(sid)}; },
       fibreAt: function (sid, p) { var a = archOf(sid); return a ? {f: LIB.fibreAt(a, p[0], p[1], p[2]).slice(), sep: a._sep, band: a._band} : null; },
       imageMuscles: function () { return imageMuscles(frames[S.sel], 6).map(function (q) { return {sid: q, id: geo.recs[q] && geo.recs[q].id, arch: !!archOf(q)}; }); },
+      /* Q440 test hooks */
+      q440: {
+        state: function () { var pg = S.open ? pinOverlay() : [], nt = 0; pg.forEach(function (g) { nt += g.count() / 3; });
+          return {tx: JSON.parse(JSON.stringify(TX)), pins: PINS.slice(), frozen: pulse.frozen, phase: pulsePhase(), cine: S.cine, pin3dTris: nt, pin3dShown: ovPinKey !== "" && ovPinKey === pinGeoKey}; },
+        boxes: function (grp, vi) {                                         // the bounding box (output px) of every structure of a group in the image
+          var fr = frames[vi == null ? S.sel : vi], q = frameTx(fr); if (!q) return [];
+          var bx = {}; for (var k = 0; k < q.os.length; k++) { var s = q.os[k]; if (s < 0 || grpKey(s) !== grp) continue; var x = k % q.Wo, y = (k - x) / q.Wo, b = bx[s] || (bx[s] = [x, y, x, y, 0]); if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; b[4]++; }
+          return Object.keys(bx).map(function (s) { return {sid: +s, id: recId(+s), box: bx[s].slice(0, 4), n: bx[s][4]}; });
+        },
+        setLabels: function (m) { setLblMode(m); return TX.mode; }, setFont: function (px) { setFont(px); return TX.font; }, setClass: function (k, st) { setCls(k, st); return TX.cls[k]; },
+        pin: function (x) { var s = typeof x === "number" ? x : sidOfId(x); if (s < 0) return false; if (PINS.indexOf(recId(s)) < 0) togglePin(s); return PINS.slice(); },
+        unpin: function (id) { setPins(PINS.filter(function (z) { return z !== id; })); return PINS.slice(); }, clearPins: function () { setPins([]); return PINS.slice(); },
+        labels: function (vi) { var v = views[vi == null ? S.sel : vi]; return v && v.lbl ? v.lbl.map(function (l) { return Object.assign({}, l); }) : []; },
+        tip: function (vi) { var v = views[vi == null ? S.sel : vi]; return v ? v.txTip : null; },
+        inImage: function (vi) { var fr = frames[vi == null ? S.sel : vi], q = frameTx(fr); return q ? q.list.map(function (it) { return {sid: it.sid, id: recId(it.sid), n: it.n, grp: grpKey(it.sid), name: fullName(it.sid), abbr: abbrName(it.sid)}; }) : []; },
+        tintStats: function (vi) { var fr = frames[vi == null ? S.sel : vi]; if (!fr) return null; tintCanvas(fr); return fr.q440 && fr.q440.tintN ? Object.assign({}, fr.q440.tintN) : {pin: 0, tint: 0, dim: 0}; },
+        grp: function (sid) { return grpKey(sid); },
+        pulse: function (on, hr) { setPulse(on, hr); return {on: TX.pulse, hr: TX.hr}; },
+        pulseState: function (vi) { var fr = frames[vi == null ? S.sel : vi], regs = fr && fr.sim ? artRegions(fr) : [];
+          return {on: TX.pulse, frozen: pulse.frozen, running: pulseRunning(), hr: TX.hr, phase: pulsePhase(), wave: pulseWave(pulsePhase(), TX.hr), t: pulse.t, lvet: lvetS(TX.hr), female: FEMALE,
+            arteries: regs.map(function (R) { return {sid: R.sid, id: R.id, rel: R.rel, D0mm: R.D0mm, R: R.R, box: [R.x0, R.y0, R.w, R.h], last: R.last}; })}; },
+        wave: function (ph, hr) { return pulseWave(ph, hr || TX.hr); },
+        tap: function (vi, x, y) { var v = views[vi == null ? S.sel : vi]; if (!v) return null; var r = v.wrap.getBoundingClientRect(); return txTap(v, {clientX: r.left + x, clientY: r.top + y}); },
+        placeAt: function (id) { var s = sidOfId(id); if (s < 0 || !placeAtStructure(s, "A")) return false; S.sel = 0; refresh(true); return true; },
+        fsButtons: function () { return {bar: fs.play ? fs.play.textContent : null, pill: fs.p3 ? fs.p3.textContent : null, pillShown: !!(fs.p3 && !fs.p3.hidden && fs.on)}; }
+      },
       fsState: function () { return {on: fs.on, lay: fs.el ? fs.el.getAttribute("data-lay") : null, idle: document.body.classList.contains("fs-idle"), sheet: !!(fs.sheet && !fs.sheet.hidden)}; }
     };
     return {};
