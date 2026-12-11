@@ -798,6 +798,12 @@ body.ss-marking canvas{cursor:copy!important}
 #sel-clear-bar{border-color:var(--ss-mark,#F0B429);color:#FFE7A8}
 #sel-clear-bar .ss-cb-x{font-size:17px;line-height:1;font-weight:700}
 #sel-clear-bar .ss-cb-t{font-size:10.5px;line-height:1.1;white-space:nowrap}
+/* Q452: the x clears, the count shows the list: two buttons inside the one bar entry */
+#sel-clear-bar button{background:transparent;border:0;margin:0;padding:0 4px;color:inherit;font-family:inherit;cursor:pointer;border-radius:8px}
+#sel-clear-bar .ss-cb-x{min-width:34px;min-height:22px}
+#sel-clear-bar .ss-cb-t{min-height:18px;text-decoration:underline dotted;text-underline-offset:2px}
+#sel-clear-bar button:hover,#sel-clear-bar button:focus-visible{background:rgba(255,255,255,.14)}
+#sel-sec .ss-chip .t,.ssp .ss-chip .t{cursor:pointer}
 #sel-clear-bar.ss-cb-first{position:sticky;left:0;z-index:3;flex:0 0 auto;margin-right:3px;background:#22303d}
 /* Q409: ONE selection box (#ss-panel, built by selection.js). The side panel's older copies of its controls keep their ids and listeners
    (tests, links, saved sets) but are not drawn; nor are the bar's Mark / Only marked / Invert pills: the box holds them as scope x action. */
@@ -2765,6 +2771,30 @@ var NMSKPartSlices = (function(){
 .sa-all[hidden]{display:none}
 .sa-all:hover,.sa-all:focus-visible{filter:brightness(1.07)}
 @media (hover:none){ .sa-x{width:34px;height:34px;min-width:34px} .sa-all{min-height:38px} .sa-chip{font-size:12.5px} }
+/* Q452: the chip's text is a button -- a press shows what it stands for; the list it opens (one helper for every status chip) */
+button.sa-t{background:transparent;border:0;margin:0;padding:2px 2px;color:inherit;font:inherit;cursor:pointer;text-align:start;
+  text-decoration:underline dotted rgba(255,210,63,.7);text-underline-offset:3px}
+button.sa-t:hover,button.sa-t:focus-visible{color:#ffd23f}
+.sa-pop{position:fixed;z-index:2147482005;display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;overflow:auto;
+  background:rgba(20,24,30,.96);color:#fff;border:1px solid rgba(255,210,63,.55);box-shadow:0 6px 22px rgba(0,0,0,.45);
+  font:500 12.5px/1.3 system-ui,-apple-system,sans-serif;box-sizing:border-box}
+.sa-pop[hidden]{display:none}
+.sa-p-head{display:flex;align-items:center;gap:6px}
+.sa-p-title{flex:1 1 auto;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa-p-close{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:999px;
+  background:transparent;color:#ffd23f;cursor:pointer}
+.sa-p-note{margin:0;color:#c9d4de;font-size:12px}
+.sa-p-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0}
+.sa-p-list li{display:flex;align-items:center;gap:4px}
+.sa-p-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent;border:0;padding:2px 0;
+  color:inherit;font:inherit;text-align:start;cursor:pointer}
+span.sa-p-name{cursor:default}
+.sa-p-b{flex:0 0 auto;min-height:28px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);
+  color:#eef3f7;font:600 11.5px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer}
+.sa-p-b:hover,.sa-p-b:focus-visible{border-color:#ffd23f}
+.sa-p-foot{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.sa-p-all{background:#ffd23f;color:#141414;border-color:#ffd23f}
+@media (hover:none){ .sa-p-b{min-height:36px} .sa-p-close{width:36px;height:36px} }
 /* Reset of the model: beside Q294's reset of the module, with the difference written out behind the "i" NMSKTips folds. */
 .mr-b{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding-left:6px!important;padding-right:6px!important}
 .mr-b svg{display:block}
@@ -2805,8 +2835,10 @@ body:has(#sa-bar:not([hidden])) #brand{bottom:calc(.75rem + 46px + var(--safe-b,
    A descriptor is {key, label(), active(), clear(), drive()} -- label() is only read while active() is true, and the
    optional drive() puts that one path into its active state, which is how verify_q300.py walks every path on the page
    and proves each one has a way out (one place per path, not a second list that could fall behind this one).
-     NMSKShowAll.start({sources:[...], anchor, history, busy, phone})
-     .refresh()  .active()  .chips()  .clearAll()  .clearOne(key)  .drive(key)  .state() */
+     NMSKShowAll.start({sources:[...], anchor, history, busy, phone, peek(key, on), frame(id)})
+     .refresh()  .active()  .chips()  .clearAll()  .clearOne(key)  .drive(key)  .state()  .present(key)  .pop(spec, anchor)  .popClose()  .popState()
+   Q452: a descriptor may also give items() -> [{id, name}], restore(id), frame (a function, or true for the engine's), note(), present()
+   and group (the bar group holding its controls); a press on its chip lists them (see pop below). */
 var NMSKShowAll = (function(){
   "use strict";
   var S = [], bar = null, allBtn = null, anchor = null, hist = null, busy = null, on = false, sig = "", tmr = 0;
@@ -2844,6 +2876,8 @@ var NMSKShowAll = (function(){
   function render(){
     if (!on || !bar) return;
     var L = live(), s = L.map(function(x){ return x.key + "\u0001" + okLabel(x); }).join("\u0002");
+    if (popSpec && popSpec.key.indexOf("sa:") === 0 && !L.some(function(x){ return "sa:" + x.key === popSpec.key; })) popClose();   /* its chip went: so does its list */
+    else if (popSpec && popSpec.key.indexOf("sa:") === 0) popFill();
     if (s === sig) return;                                 // nothing visible changed: no DOM churn (this runs on a timer)
     sig = s;
     bar.innerHTML = "";
@@ -2852,7 +2886,12 @@ var NMSKShowAll = (function(){
     L.forEach(function(x){
       var c = document.createElement("span");
       c.className = "sa-chip"; c.setAttribute("data-sa", x.key);
-      var t = document.createElement("span"); t.className = "sa-t"; t.textContent = okLabel(x); c.appendChild(t);
+      /* Q452: the chip itself is a button -- a press SHOWS what it stands for (the list below); its x still cancels it */
+      var t = document.createElement("button"); t.type = "button"; t.className = "sa-t"; t.textContent = okLabel(x);
+      t.title = "Show what this is: " + okLabel(x) + " (the x undoes it)"; t.setAttribute("aria-haspopup", "dialog");
+      t.setAttribute("aria-expanded", String(!!(popSpec && popSpec.key === "sa:" + x.key)));
+      t.addEventListener("click", function(e){ e.stopPropagation(); present(x.key); });
+      c.appendChild(t);
       var b = document.createElement("button");
       b.type = "button"; b.className = "sa-x"; b.innerHTML = XSVG;
       b.title = "Undo this one: " + okLabel(x); b.setAttribute("aria-label", b.title);
@@ -2865,6 +2904,141 @@ var NMSKShowAll = (function(){
       bar.appendChild(allBtn);
     }
   }
+  /* Q452, owner (2026-12-11, translated): "if it says HIDDEN STRUCTURES or anything else, it must be cancelled by clicking the X, and be
+     SHOWN when I click the button itself". One rule for every status chip: its x cancels what it stands for (as before); a press on the
+     chip itself opens a small list of what it stands for -- each entry shown / framed / brought back on its own, the whole list at once --
+     and, where the engine can, the hidden structures are drawn as a faint ghost in the model while the list is open (closing the list
+     takes the ghost away; the ghost is never saved, undone or counted). pop(spec, anchor) is the one shared helper: these chips use it,
+     and so do the selection's "Clear N" button and its chips (Q385 / Q409).
+       spec {key, title, note, items() -> [{id, name}], restore(id), frame(id), peek(on), open:{label, run}, clear:{label, run}}
+     Every change made from the list is one Undo step (commit before, commit after), as the x is. */
+  var pop = null, popSpec = null, popAnchor = null, popSig = "", eng = {keys:[]};
+  var GROUP = {q309sys:"systems", q309peel:"systems", q391mus:"systems", fat:"systems", peel:"systems", layers:"systems", preset:"systems",
+               solo:"systems", imaging:"imaging", cut:"cut", slices:"cut"};      /* the bar group whose sheet holds the controls of that path */
+  function hstep(fn){
+    var h = hist || window.NMSKHistory || null;
+    if (h && h.commit) h.commit();
+    try { fn(); } catch (err){ if (window.console) console.error("showall pop", err); }
+    if (h && h.commit) h.commit();
+  }
+  function popEl(){
+    if (pop) return pop;
+    pop = document.createElement("div");
+    pop.id = "sa-pop"; pop.className = "sa-pop"; pop.hidden = true;
+    pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "What this chip stands for");
+    pop.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+    pop.addEventListener("click", function(e){ e.stopPropagation(); });
+    (document.body || document.documentElement).appendChild(pop);
+    /* a press anywhere else closes it (the chip that opened it toggles it itself) */
+    document.addEventListener("pointerdown", function(e){
+      if (!popSpec || pop.hidden) return;
+      if (e.target && pop.contains(e.target)) return;
+      var a = popAnchorEl(); if (a && e.target && a.contains && a.contains(e.target)) return;
+      popClose();
+    }, true);
+    window.addEventListener("resize", function(){ if (popSpec) popPlace(); });
+    return pop;
+  }
+  function popAnchorEl(){ try { return typeof popAnchor === "function" ? popAnchor() : popAnchor; } catch (e){ return null; } }
+  function items(){ var L = []; try { L = (popSpec && popSpec.items && popSpec.items()) || []; } catch (e){ L = []; } return L; }
+  function popFill(force){
+    if (!popSpec || !pop) return;
+    var S0 = popSpec, L = items(), title = typeof S0.title === "function" ? S0.title() : S0.title;
+    var sg = title + "\u0001" + L.map(function(x){ return x.id + "\u0002" + x.name; }).join("\u0001");
+    if (!force && sg === popSig) return;
+    popSig = sg;
+    pop.innerHTML = "";
+    var hd = document.createElement("div"); hd.className = "sa-p-head";
+    var h = document.createElement("b"); h.className = "sa-p-title"; h.textContent = title || ""; hd.appendChild(h);
+    var x = document.createElement("button"); x.type = "button"; x.className = "sa-p-close"; x.innerHTML = XSVG;
+    x.title = "סגור את הרשימה / Close this list"; x.setAttribute("aria-label", x.title);
+    x.addEventListener("click", function(){ popClose(); }); hd.appendChild(x); pop.appendChild(hd);
+    var note = typeof S0.note === "function" ? S0.note() : S0.note;
+    if (note){ var p = document.createElement("p"); p.className = "sa-p-note"; p.textContent = note; pop.appendChild(p); }
+    if (L.length){
+      var ul = document.createElement("ul"); ul.className = "sa-p-list";
+      var MAXN = 200;
+      L.slice(0, MAXN).forEach(function(it){
+        var li = document.createElement("li"); li.setAttribute("data-id", String(it.id));
+        var n = document.createElement(S0.frame ? "button" : "span"); n.className = "sa-p-name"; n.textContent = it.name || String(it.id);
+        if (S0.frame){ n.type = "button"; n.title = "הראה במודל / Turn the view to it"; n.addEventListener("click", function(){ S0.frame(it.id); }); }
+        li.appendChild(n);
+        if (S0.frame){
+          var f = document.createElement("button"); f.type = "button"; f.className = "sa-p-b sa-p-frame"; f.textContent = "מקד / Frame";
+          f.title = "Turn the view to " + (it.name || it.id); f.addEventListener("click", function(){ S0.frame(it.id); }); li.appendChild(f);
+        }
+        if (S0.restore){
+          var r = document.createElement("button"); r.type = "button"; r.className = "sa-p-b sa-p-show"; r.textContent = S0.restoreLabel || "הצג / Show";
+          r.title = (S0.restoreTitle || "Bring it back") + ": " + (it.name || it.id) + " (one Undo step)";
+          r.addEventListener("click", function(){ hstep(function(){ S0.restore(it.id); }); render(); popFill(); if (popSpec === S0 && !items().length) popClose(); });
+          li.appendChild(r);
+        }
+        ul.appendChild(li);
+      });
+      pop.appendChild(ul);
+      if (L.length > MAXN){ var m = document.createElement("p"); m.className = "sa-p-note"; m.textContent = "+" + (L.length - MAXN) + " more"; pop.appendChild(m); }
+    }
+    var ft = document.createElement("div"); ft.className = "sa-p-foot";
+    if (S0.open){ var o = document.createElement("button"); o.type = "button"; o.className = "sa-p-b sa-p-open"; o.textContent = S0.open.label;
+      o.addEventListener("click", function(){ popClose(); S0.open.run(); }); ft.appendChild(o); }
+    if (S0.clear){ var c = document.createElement("button"); c.type = "button"; c.className = "sa-p-b sa-p-all"; c.textContent = S0.clear.label;
+      c.addEventListener("click", function(){ popClose(); S0.clear.run(); }); ft.appendChild(c); }
+    if (ft.firstChild) pop.appendChild(ft);
+    popPlace();
+  }
+  function popPlace(){
+    if (!pop || pop.hidden) return;
+    var a = popAnchorEl(), vw = window.innerWidth, vh = window.innerHeight;
+    var r = a && a.isConnected ? a.getBoundingClientRect() : {left:8, top:vh - 60, bottom:vh - 30};
+    var narrow = vw <= 560, w = narrow ? vw - 8 : Math.min(340, vw - 16);
+    pop.style.width = w + "px";
+    pop.style.maxHeight = Math.round(Math.max(140, Math.min(vh * 0.46, 380))) + "px";
+    var h = pop.offsetHeight || 160, left = narrow ? 4 : Math.max(8, Math.min(vw - w - 8, r.left));
+    var top = r.top - h - 6; if (top < 8) top = Math.min(vh - h - 8, r.bottom + 6);
+    pop.style.left = Math.round(left) + "px"; pop.style.top = Math.round(Math.max(4, top)) + "px";
+  }
+  function popClose(){
+    var S0 = popSpec; popSpec = null; popSig = "";
+    if (pop) pop.hidden = true;
+    var a = popAnchor; popAnchor = null;
+    try { var ae = typeof a === "function" ? a() : a; if (ae && ae.setAttribute) ae.setAttribute("aria-expanded", "false"); } catch (e){}
+    if (S0 && S0.peek){ try { S0.peek(false); } catch (e){} }
+    return !!S0;
+  }
+  function popOpen(spec, anchorEl){
+    if (!spec || !spec.key) return false;
+    if (popSpec && popSpec.key === spec.key){ popClose(); return false; }      /* the same chip again: a toggle */
+    popClose();
+    popEl(); popSpec = spec; popAnchor = anchorEl || null; pop.hidden = false;
+    try { var ae = popAnchorEl(); if (ae && ae.setAttribute) ae.setAttribute("aria-expanded", "true"); } catch (e){}
+    if (spec.peek){ try { spec.peek(true); } catch (e){} }
+    popFill(true);
+    return true;
+  }
+  function chipSpec(s){
+    var key = s.key, g = s.group || GROUP[key], G = window.NMSKGroups;
+    var hasG = !!(g && G && G.open && G.groups && G.groups().some(function(q){ return q.key === g; }));
+    var fr = typeof s.frame === "function" ? s.frame : (s.frame === true && eng.frame ? eng.frame : null);
+    return {key:"sa:" + key, title:function(){ return okLabel(s); },
+      note:function(){ try { return s.note ? s.note() : null; } catch (e){ return null; } },
+      items:s.items ? function(){ return s.items() || []; } : null,
+      restore:s.restore ? function(id){ s.restore(id); } : null, frame:fr,
+      peek:eng.peek && eng.keys.indexOf(key) >= 0 ? function(on){ eng.peek(key, on); } : null,
+      open:s.present ? {label:s.presentLabel || "פתח / Open its controls", run:s.present} :
+           hasG ? {label:"פתח את הבקרות / Open its controls", run:function(){ G.open(g); }} : null,
+      clear:{label:"בטל / Undo it (x)", run:function(){ clearOne(key); }}};
+  }
+  function present(key){
+    var s = null; S.forEach(function(q){ if (q.key === key) s = q; });
+    if (!s || !okActive(s)) return false;
+    return popOpen(chipSpec(s), function(){ return bar && bar.querySelector('.sa-chip[data-sa="' + key + '"] .sa-t'); });
+  }
+  /* Q452: an open list takes the FIRST Escape. Registered when this script loads -- before the panels' and the selection's own Escape
+     handlers (a capture listener on window runs in the order it was added) -- so it is never a panel behind it that the key closes. */
+  try { window.addEventListener("keydown", function(e){
+    if (e.key !== "Escape" || !popSpec || e.altKey || e.ctrlKey || e.metaKey || typing(e.target)) return;
+    popClose(); e.preventDefault(); e.stopImmediatePropagation();
+  }, true); } catch (err0){}
   function typing(t){ var g = t && t.tagName; return g === "INPUT" || g === "TEXTAREA" || g === "SELECT" || (t && t.isContentEditable); }
   function blocked(t){
     if (typing(t)) return true;
@@ -2885,6 +3059,7 @@ var NMSKShowAll = (function(){
       if (on) return api;
       S = (opt.sources || []).filter(function(s){ return s && s.key && typeof s.active === "function" && typeof s.clear === "function"; });
       hist = opt.history || window.NMSKHistory || null; busy = opt.busy || null; anchor = opt.anchor || null;
+      eng = {peek:typeof opt.peek === "function" ? opt.peek : null, keys:(opt.peekKeys || []).slice(), frame:typeof opt.frame === "function" ? opt.frame : null};   /* Q452 */
       bar = document.createElement("div");
       bar.id = "sa-bar"; bar.className = "sa-bar"; bar.hidden = true;
       bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "What is hidden now, and how to get it back");
@@ -2947,6 +3122,11 @@ var NMSKShowAll = (function(){
       return okActive(s);
     },
     keys:function(){ return S.map(function(s){ return s.key; }); },
+    /* Q452: a press on a chip shows what it stands for; pop() is the same list for any other chip on the page */
+    present:present, pop:popOpen, popClose:popClose,
+    popState:function(){ var L = popSpec ? items() : [];
+      return {open:!!(popSpec && pop && !pop.hidden), key:popSpec ? popSpec.key : null, n:L.length, ids:L.slice(0, 50).map(function(x){ return x.id; }),
+              frame:!!(popSpec && popSpec.frame), restore:!!(popSpec && popSpec.restore), open2:!!(popSpec && popSpec.open), peek:!!(popSpec && popSpec.peek)}; },
     state:function(){ return {on:on, n:S.length, chips:api.chips()}; }
   };
   return api;
@@ -11748,6 +11928,10 @@ var NMSKSysToggle = (function(){
       return {key:"q309sys",
         label:function(){ var k = offKeys(); return "systems off: " + k.map(function(x){ var s = M.get(x); return s ? s.label.toLowerCase() : x; }).join(", "); },
         active:function(){ return on && offKeys().length > 0; },
+        /* Q452: the chip's list -- each system switched off, switched back on alone */
+        note:function(){ return "Systems switched off -- shown faintly while this list is open."; },
+        items:function(){ return offKeys().map(function(x){ var s = M.get(x); return {id:x, name:s ? s.label : x}; }); },
+        restore:function(k){ delete OFF[k]; apply(); },
         clear:function(){ OFF = {}; apply(); },
         drive:function(){ var s = M.systems()[0]; if (s){ OFF[s.key] = true; apply(); } }};
     },
@@ -12266,6 +12450,12 @@ var NMSKMusHide = (function(){
       return {key:"q391mus",
         label:function(){ var n = hiddenIds().length; return n + " muscle" + (n === 1 ? "" : "s") + " hidden one by one"; },
         active:function(){ return on && hiddenIds().length > 0; },
+        /* Q452: the chip's list -- each hidden muscle, brought back alone (the same step as its own chip below the depth control) */
+        note:function(){ return "Muscles hidden one by one, in the textbook layer order -- shown faintly while this list is open."; },
+        items:function(){ return ACT.map(function(a){ var u2 = a.unit || unitOfIds(a.ids), sd = a.ids.length === 1 && sideOf(a.ids[0]) ? " (" + (sideOf(a.ids[0]) === "r" ? "R" : "L") + ")" : "";
+          return {id:a.ids[0], name:(u2 ? nm(u2.ids[0]) : nm(a.ids[0])) + sd}; }); },
+        restore:function(id){ for (var k = 0; k < ACT.length; k++) if (ACT[k].ids.indexOf(id) >= 0){ showAct(k); return; } },
+        frame:true,
         clear:function(){ settle(); ACT = []; HID = {}; if (push) push(); ui(""); },
         drive:function(){ next(); settle(); if (push) push(); }};
     },
@@ -17851,6 +18041,9 @@ function NMSKPose(E){
       "Clavicle and scapula follow the shoulder with a fixed 3:1 scapulohumeral rhythm. Pose preview: kinematic approximation, soft tissue not simulated (no collision, no volume preservation) - expect tissue to pass through bone and to stretch or crumple near extreme angles. " +
       "The clinical add-on tools (imaging, needle and the like) use the rest-pose meshes: reset the pose before using them.");
     help.appendChild(p1); help.appendChild(p2);
+    /* Q452: the rule that ends a turn, with its number, said where the page says what is ours */
+    if (E.over) help.appendChild(el("p", "", "Turning on the model: a turn ends, and the joint is let go, as soon as the pointer leaves the body - no structure of the model under it and more than " +
+      ZONE + " px beyond the ring it took (that margin is our convention: the hub's reach and a finger's width, so a turn along a ring that lies in the air beside a limb does not end there). The turn so far is one Undo step; press on another joint to move it."));
     if (rig.rom){ var tb = el("table", "pz-rom"); Object.keys(rig.rom).forEach(function(k){ var r = rig.rom[k], tr = el("tr"); tr.appendChild(el("td", "", r[2])); tr.appendChild(el("td", "", r[0] + " .. " + r[1] + "°")); tr.appendChild(el("td", "", hum(r[3]))); tb.appendChild(tr); }); help.appendChild(tb); }
     if (rig.notes){ var p3 = el("p", "", "Rig for this page: " + hum(rig.notes)); help.appendChild(p3); }
     body.appendChild(help);
@@ -17913,6 +18106,7 @@ function NMSKPose(E){
      the clamp to the range and the left/right link apply identically and the panel cannot disagree with it. */
   var RCOL = ["#d6453c", "#2f9e44", "#2f7fd1"], RPX = [52, 68, 84], I3R = [1, 0, 0, 0, 1, 0, 0, 0, 1];
   var rg = {on:false, svg:null, jid:null, drag:null, raf:0, sig:"", held:null, peek:null, touch:false};
+  var ZONE = 28;      /* Q452: px beyond the grabbed ring before "off the body" can end a turn (see offBody) */
   /* Q384, owner: "the elbow lacks extension-flexion". It did not lack it in the rig or in the panel (Elbow - Flexion (+) /
      extension (0), 0 to 150 degrees, docs/pose_rom_table.md `elbow_flex`, Zwerus 2019): the RINGS could not reach it. The
      elbow hinge and the forearm rotation are two joints whose centres lie ~3 cm apart, the pointer met whichever was nearer
@@ -18220,14 +18414,15 @@ function NMSKPose(E){
     var bar = e.currentTarget.dataset.bar;
     if (bar){      /* a ring seen edge-on: the drag runs along the bar, its whole length = the whole allowed range */
       var bb = bar.split(",").map(Number);
-      rg.drag = {id:j.id, k:x, key:d.k, bar:[bb[0], bb[1]], len:bb[2], x0:e.clientX, y0:e.clientY, span:d.hi - d.lo, q0:st.pose.j[j.id][x], el:e.currentTarget};
+      rg.drag = {id:j.id, k:x, key:d.k, bar:[bb[0], bb[1]], len:bb[2], x0:e.clientX, y0:e.clientY, span:d.hi - d.lo, q0:st.pose.j[j.id][x], el:e.currentTarget, zone:bb[2] / 2 + ZONE};
     } else {
       var B = basis(f.ax[x]), mpp = mmPerPx(f.c, B.u);
       if (!mpp) return;
       var r = (+e.currentTarget.dataset.r || RPX[k]) * mpp, a0 = plane(f.c, B, r, e.clientX, e.clientY);
       if (a0 == null) return;
-      rg.drag = {id:j.id, k:x, key:d.k, c:f.c, B:B, r:r, a0:a0, q0:st.pose.j[j.id][x], el:e.currentTarget};
+      rg.drag = {id:j.id, k:x, key:d.k, c:f.c, B:B, r:r, a0:a0, q0:st.pose.j[j.id][x], el:e.currentTarget, zone:(+e.currentTarget.dataset.r || RPX[k]) + ZONE};
     }
+    var cs = scr(f.c); rg.drag.cx = cs ? cs[0] : e.clientX; rg.drag.cy = cs ? cs[1] : e.clientY; rg.drag.tOut = 0;
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err){}
     if (rg.held !== hid){ rg.held = hid; rg.peek = null; rg.sig = ""; showGroup(j.group); }      /* Q384: a turn takes hold of the joint, as a click on its hub does */
     if (statusEl) statusEl.dataset.msg = "1";
@@ -18244,8 +18439,31 @@ function NMSKPose(E){
     var dx = x - o[0], dy = y - o[1];
     return Math.atan2((-dx * e1y + dy * e1x) / det, (dx * e2y - dy * e2x) / det) * 180 / Math.PI;
   }
+  /* Q452, owner (2026-12-11, translated): "in POSE mode, as soon as I drag outside the body, release the current joint and let me choose
+     another joint to move". During a turn the pointer is OUTSIDE when no structure of the model is under it (the engine's own pick: off
+     the figure, or over a panel) AND it is further from the joint's centre than the ring it took plus ZONE px -- the rings of a limb lie
+     partly in the air beside it, and a turn along them must not end there. Our convention: ZONE = 28 px, the hub's reach (13) and a
+     finger's width; checked at most every 120 ms (an ID pass per check). Then the turn ends as a pointer-up would (ONE Undo step) and
+     the joint is let go: no rings held, the next press takes the joint under it. Only where the engine can say what is under the
+     pointer (E.over); a page without it keeps the Q384 behaviour. */
+  function offBody(D, e){
+    if (!E.over || D.cx == null) return false;
+    if (Math.hypot(e.clientX - D.cx, e.clientY - D.cy) <= D.zone) return false;
+    var now = Date.now(); if (now - D.tOut < 120) return false; D.tOut = now;
+    var o = null; try { o = E.over(e.clientX, e.clientY); } catch (err){ return false; }
+    return o === false;
+  }
+  function release(D){
+    var j = jointOf(D.id);
+    rg.drag = null; flush();
+    try { if (window.NMSKHistory && NMSKHistory.active && NMSKHistory.active()) NMSKHistory.commit(); } catch (err){}      /* the turn so far: one Undo step */
+    rg.released = (rg.released || 0) + 1;
+    hideRings(); chrome();
+    if (statusEl){ statusEl.dataset.msg = "1"; status("Let go of " + (j ? handleName(j) : "the joint") + ": the pointer left the body. Press on another joint to move it."); }
+  }
   function moveDrag(e){
     var D = rg.drag; if (!D) return;
+    if (offBody(D, e)){ release(D); return; }
     if (D.bar){
       setJoint(D.id, D.key, D.q0 + ((e.clientX - D.x0) * D.bar[0] + (e.clientY - D.y0) * D.bar[1]) / D.len * D.span);
       rg.sig = ""; needDraw(); return;
@@ -18346,7 +18564,7 @@ function NMSKPose(E){
       return {on:rg.on, joint:rg.jid, dragging:!!rg.drag, paths:rg.svg ? rg.svg.querySelectorAll(".pz-grab").length : 0,
               centre:f && E.toScreen ? scr(f.c) : null, axes:set.length,
               range:j ? set.map(function(R){ return [R.d.k, R.d.lo, R.d.hi]; }) : null,
-              held:rg.held, peek:rg.peek, touch:rg.touch, rings:set.map(function(R){ return [R.j.id, R.d.k]; }), px:rg.px || null,
+              held:rg.held, peek:rg.peek, touch:rg.touch, released:rg.released || 0, zone:rg.drag ? Math.round(rg.drag.zone) : null, rings:set.map(function(R){ return [R.j.id, R.d.k]; }), px:rg.px || null,
               handles:rg.svg ? Array.prototype.map.call(rg.svg.querySelectorAll(".pz-grab"), function(g){ return {j:g.dataset.j, k:+g.dataset.k, x:+g.dataset.x, bar:!!g.dataset.bar}; }) : [],
               dots:rg.svg ? Array.prototype.map.call(rg.svg.querySelectorAll(".pz-hit"), function(h){ return [h.dataset.j, +h.getAttribute("cx"), +h.getAttribute("cy")]; }) : []};
     },
@@ -20677,23 +20895,44 @@ function NMSKSelect(E){
   }
   /* Q385: once anything is marked, "Clear marks" is one press away in the control bar's second row (beside undo); it is
      the same action as the Clear button of the Search sheet and leaves the bar again when nothing is marked. */
-  var barBtn = null, barWait = 0;
+  var barBtn = null, barWait = 0, barX = null, barT = null;
   function barClear(n){
     if (!barBtn){
       var host = document.getElementById("q301-hist");
       if (!host){ if (n && !barWait) barWait = setTimeout(function(){ barWait = 0; barClear(marks.length); }, 900); return; }
-      barBtn = document.createElement("button"); barBtn.type = "button"; barBtn.id = "sel-clear-bar"; barBtn.className = "qg-h ss-clearbar";
-      barBtn.title = "Unmark every marked structure (Undo brings the marks back)";
-      barBtn.innerHTML = '<span class="ss-cb-x" aria-hidden="true">&times;</span><span class="ss-cb-t"></span>';
-      barBtn.addEventListener("click", function(){ clearMarks(); });
+      /* Q452, owner: a chip's x cancels it, a press on the chip itself SHOWS what it stands for -- so the x clears the marks (as the whole
+         button did) and the count below it opens the list of the marked structures (the same list helper as the "hidden" chips) */
+      barBtn = document.createElement("span"); barBtn.id = "sel-clear-bar"; barBtn.className = "qg-h ss-clearbar"; barBtn.setAttribute("role", "group");
+      var cbX = document.createElement("button"), cbT = document.createElement("button");
+      cbX.type = "button"; cbX.className = "ss-cb-x"; cbX.title = "Unmark every marked structure (Undo brings the marks back)"; cbX.textContent = "\u00d7";
+      cbT.type = "button"; cbT.className = "ss-cb-t"; cbT.title = "Show the marked structures";
+      if (cbT.setAttribute){ cbT.setAttribute("aria-haspopup", "dialog"); cbT.setAttribute("aria-expanded", "false"); }
+      cbX.addEventListener("click", function(e){ e.stopPropagation(); if (window.NMSKShowAll && NMSKShowAll.popClose) NMSKShowAll.popClose(); clearMarks(); });
+      cbT.addEventListener("click", function(e){ e.stopPropagation(); showMarks(function(){ return barT; }); });
+      barBtn.appendChild(cbX); barBtn.appendChild(cbT); barX = cbX; barT = cbT;
     }
     /* a phone's bar (<= 560 px) is one row that scrolls sideways: there the button goes first and stays at the left edge */
     var bar = document.getElementById("q301-bar"), hist = document.getElementById("q301-hist"), first = !!bar && window.innerWidth <= 560;
     if (first && barBtn.parentNode !== bar){ barBtn.classList.add("ss-cb-first"); bar.insertBefore(barBtn, bar.firstChild); }
     else if (!first && hist && barBtn.parentNode !== hist){ barBtn.classList.remove("ss-cb-first"); hist.appendChild(barBtn); }
     barBtn.hidden = !n;
-    var t = barBtn.lastChild; if (t) t.textContent = "Clear " + n;
-    barBtn.setAttribute("aria-label", "Clear all " + n + " marks");
+    if (barT) barT.textContent = n + " marked";
+    if (barX) barX.setAttribute("aria-label", "Clear all " + n + " marks");
+    barBtn.setAttribute("aria-label", n + " marked: the x clears them, the count shows them");
+  }
+  /* Q452: the list of what is marked (or, inverted, of what is left out), through Q300's one list helper; each row turns the view to it
+     or unmarks it alone; the selection box and Clear all at the foot */
+  function showMarks(anchor){
+    var SA = window.NMSKShowAll;
+    if (!SA || !SA.pop){ openPanel(); return false; }
+    return SA.pop({key:"sel:marks", title:function(){ return marks.length + " marked"; },
+      note:function(){ return inv ? "Inverted: everything else that is shown is marked; the list is what is left out." : "The marked structures. Press a name to turn the view to it."; },
+      items:function(){ return (inv ? baseIds() : marks).map(function(id){ return {id:id, name:name(id)}; }); },
+      frame:E.frame ? function(id){ E.frame([id]); } : null,
+      restore:function(id){ mark(id, !!inv); say(name(id) + (inv ? " marked too." : " unmarked.")); changed(); },
+      restoreLabel:inv ? "סמן / Mark" : "הסר / Unmark", restoreTitle:inv ? "Mark this one too" : "Unmark it",
+      open:{label:"פתח את תיבת הבחירה / Open the selection box", run:function(){ openPanel(); }},
+      clear:{label:"נקה הכל / Clear all (x)", run:function(){ clearMarks(); }}}, anchor);
   }
   function clearMarks(){ beginChange(); marks = []; set = {}; ss = os = "show"; ghostPref = false; inv = null; say("Marks cleared."); changed(); }
   function resetAll(){
@@ -20893,6 +21132,14 @@ function NMSKSelect(E){
   bind("sel-link", copyLink);
   if (remEl) remEl.addEventListener("change", function(){ persistLast(); say(remEl.checked ? "The last selection is remembered." : "The last selection is no longer remembered."); });
   if (chipsEl) chipsEl.addEventListener("click", function(e){
+    /* Q452: a press on a chip's name SHOWS it (the view turns to that structure); on "+N more" / "Inverted" it lists them all */
+    var tt = e.target && e.target.closest ? e.target.closest(".ss-chip .t") : null;
+    if (tt){
+      var cb = tt.parentNode.querySelector("button[data-id], button[data-exc]"), cid = cb ? (cb.getAttribute("data-id") || cb.getAttribute("data-exc")) : null;
+      if (cid && E.frame){ E.frame([cid]); say(name(cid) + ": the view turns to it."); }
+      else showMarks(tt);
+      return;
+    }
     var b = e.target && e.target.closest ? e.target.closest("button[data-id]") : null;
     if (b){ var id = b.getAttribute("data-id"); step(function(){ mark(id, false); say(name(id) + " unmarked."); changed(); }); return; }     /* Q409: one undo step each */
     var x = e.target && e.target.closest ? e.target.closest("button[data-exc]") : null;

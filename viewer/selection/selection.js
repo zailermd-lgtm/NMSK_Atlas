@@ -481,23 +481,44 @@ function NMSKSelect(E){
   }
   /* Q385: once anything is marked, "Clear marks" is one press away in the control bar's second row (beside undo); it is
      the same action as the Clear button of the Search sheet and leaves the bar again when nothing is marked. */
-  var barBtn = null, barWait = 0;
+  var barBtn = null, barWait = 0, barX = null, barT = null;
   function barClear(n){
     if (!barBtn){
       var host = document.getElementById("q301-hist");
       if (!host){ if (n && !barWait) barWait = setTimeout(function(){ barWait = 0; barClear(marks.length); }, 900); return; }
-      barBtn = document.createElement("button"); barBtn.type = "button"; barBtn.id = "sel-clear-bar"; barBtn.className = "qg-h ss-clearbar";
-      barBtn.title = "Unmark every marked structure (Undo brings the marks back)";
-      barBtn.innerHTML = '<span class="ss-cb-x" aria-hidden="true">&times;</span><span class="ss-cb-t"></span>';
-      barBtn.addEventListener("click", function(){ clearMarks(); });
+      /* Q452, owner: a chip's x cancels it, a press on the chip itself SHOWS what it stands for -- so the x clears the marks (as the whole
+         button did) and the count below it opens the list of the marked structures (the same list helper as the "hidden" chips) */
+      barBtn = document.createElement("span"); barBtn.id = "sel-clear-bar"; barBtn.className = "qg-h ss-clearbar"; barBtn.setAttribute("role", "group");
+      var cbX = document.createElement("button"), cbT = document.createElement("button");
+      cbX.type = "button"; cbX.className = "ss-cb-x"; cbX.title = "Unmark every marked structure (Undo brings the marks back)"; cbX.textContent = "\u00d7";
+      cbT.type = "button"; cbT.className = "ss-cb-t"; cbT.title = "Show the marked structures";
+      if (cbT.setAttribute){ cbT.setAttribute("aria-haspopup", "dialog"); cbT.setAttribute("aria-expanded", "false"); }
+      cbX.addEventListener("click", function(e){ e.stopPropagation(); if (window.NMSKShowAll && NMSKShowAll.popClose) NMSKShowAll.popClose(); clearMarks(); });
+      cbT.addEventListener("click", function(e){ e.stopPropagation(); showMarks(function(){ return barT; }); });
+      barBtn.appendChild(cbX); barBtn.appendChild(cbT); barX = cbX; barT = cbT;
     }
     /* a phone's bar (<= 560 px) is one row that scrolls sideways: there the button goes first and stays at the left edge */
     var bar = document.getElementById("q301-bar"), hist = document.getElementById("q301-hist"), first = !!bar && window.innerWidth <= 560;
     if (first && barBtn.parentNode !== bar){ barBtn.classList.add("ss-cb-first"); bar.insertBefore(barBtn, bar.firstChild); }
     else if (!first && hist && barBtn.parentNode !== hist){ barBtn.classList.remove("ss-cb-first"); hist.appendChild(barBtn); }
     barBtn.hidden = !n;
-    var t = barBtn.lastChild; if (t) t.textContent = "Clear " + n;
-    barBtn.setAttribute("aria-label", "Clear all " + n + " marks");
+    if (barT) barT.textContent = n + " marked";
+    if (barX) barX.setAttribute("aria-label", "Clear all " + n + " marks");
+    barBtn.setAttribute("aria-label", n + " marked: the x clears them, the count shows them");
+  }
+  /* Q452: the list of what is marked (or, inverted, of what is left out), through Q300's one list helper; each row turns the view to it
+     or unmarks it alone; the selection box and Clear all at the foot */
+  function showMarks(anchor){
+    var SA = window.NMSKShowAll;
+    if (!SA || !SA.pop){ openPanel(); return false; }
+    return SA.pop({key:"sel:marks", title:function(){ return marks.length + " marked"; },
+      note:function(){ return inv ? "Inverted: everything else that is shown is marked; the list is what is left out." : "The marked structures. Press a name to turn the view to it."; },
+      items:function(){ return (inv ? baseIds() : marks).map(function(id){ return {id:id, name:name(id)}; }); },
+      frame:E.frame ? function(id){ E.frame([id]); } : null,
+      restore:function(id){ mark(id, !!inv); say(name(id) + (inv ? " marked too." : " unmarked.")); changed(); },
+      restoreLabel:inv ? "סמן / Mark" : "הסר / Unmark", restoreTitle:inv ? "Mark this one too" : "Unmark it",
+      open:{label:"פתח את תיבת הבחירה / Open the selection box", run:function(){ openPanel(); }},
+      clear:{label:"נקה הכל / Clear all (x)", run:function(){ clearMarks(); }}}, anchor);
   }
   function clearMarks(){ beginChange(); marks = []; set = {}; ss = os = "show"; ghostPref = false; inv = null; say("Marks cleared."); changed(); }
   function resetAll(){
@@ -697,6 +718,14 @@ function NMSKSelect(E){
   bind("sel-link", copyLink);
   if (remEl) remEl.addEventListener("change", function(){ persistLast(); say(remEl.checked ? "The last selection is remembered." : "The last selection is no longer remembered."); });
   if (chipsEl) chipsEl.addEventListener("click", function(e){
+    /* Q452: a press on a chip's name SHOWS it (the view turns to that structure); on "+N more" / "Inverted" it lists them all */
+    var tt = e.target && e.target.closest ? e.target.closest(".ss-chip .t") : null;
+    if (tt){
+      var cb = tt.parentNode.querySelector("button[data-id], button[data-exc]"), cid = cb ? (cb.getAttribute("data-id") || cb.getAttribute("data-exc")) : null;
+      if (cid && E.frame){ E.frame([cid]); say(name(cid) + ": the view turns to it."); }
+      else showMarks(tt);
+      return;
+    }
     var b = e.target && e.target.closest ? e.target.closest("button[data-id]") : null;
     if (b){ var id = b.getAttribute("data-id"); step(function(){ mark(id, false); say(name(id) + " unmarked."); changed(); }); return; }     /* Q409: one undo step each */
     var x = e.target && e.target.closest ? e.target.closest("button[data-exc]") : null;

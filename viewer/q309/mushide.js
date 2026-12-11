@@ -291,6 +291,12 @@ var NMSKMusHide = (function(){
       return {key:"q391mus",
         label:function(){ var n = hiddenIds().length; return n + " muscle" + (n === 1 ? "" : "s") + " hidden one by one"; },
         active:function(){ return on && hiddenIds().length > 0; },
+        /* Q452: the chip's list -- each hidden muscle, brought back alone (the same step as its own chip below the depth control) */
+        note:function(){ return "Muscles hidden one by one, in the textbook layer order -- shown faintly while this list is open."; },
+        items:function(){ return ACT.map(function(a){ var u2 = a.unit || unitOfIds(a.ids), sd = a.ids.length === 1 && sideOf(a.ids[0]) ? " (" + (sideOf(a.ids[0]) === "r" ? "R" : "L") + ")" : "";
+          return {id:a.ids[0], name:(u2 ? nm(u2.ids[0]) : nm(a.ids[0])) + sd}; }); },
+        restore:function(id){ for (var k = 0; k < ACT.length; k++) if (ACT[k].ids.indexOf(id) >= 0){ showAct(k); return; } },
+        frame:true,
         clear:function(){ settle(); ACT = []; HID = {}; if (push) push(); ui(""); },
         drive:function(){ next(); settle(); if (push) push(); }};
     },

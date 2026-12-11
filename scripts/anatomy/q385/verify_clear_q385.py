@@ -40,10 +40,10 @@ def main():
                     ms.append(m[2]["name"])
             s = pg.evaluate(STATE)
             say(len(ms) >= 1 and s["n"] == len(ms), "marked %d structures by click + mark current (%s)" % (s["n"], ", ".join(ms)))
-            say(s["vis"] and s["inView"] and s["inBar"] and s["text"].strip().endswith("Clear %d" % s["n"]), "Clear button is on the bar, inside the screen, with the count  %s" % json.dumps(s))
+            say(s["vis"] and s["inView"] and s["inBar"] and s["text"].strip().endswith("%d marked" % s["n"]), "Clear button is on the bar, inside the screen, with the count  %s" % json.dumps(s))
             say(s["barW"] <= s["vw"] + 1, "the bar is not wider than the screen (%d <= %d)" % (s["barW"], s["vw"]))
             n0 = s["n"]
-            pg.click("#sel-clear-bar"); pg.wait_for_timeout(700)
+            pg.click("#sel-clear-bar .ss-cb-x"); pg.wait_for_timeout(700)      # Q452: the x of the bar entry clears; its count shows the list
             s = pg.evaluate(STATE)
             say(s["n"] == 0 and not s["vis"], "one press clears every mark and the button leaves the bar  %s" % json.dumps(s))
             pg.evaluate("() => NMSKHistory.undo()"); pg.wait_for_timeout(700)

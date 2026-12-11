@@ -821,6 +821,9 @@ function NMSKPose(E){
       "Clavicle and scapula follow the shoulder with a fixed 3:1 scapulohumeral rhythm. Pose preview: kinematic approximation, soft tissue not simulated (no collision, no volume preservation) - expect tissue to pass through bone and to stretch or crumple near extreme angles. " +
       "The clinical add-on tools (imaging, needle and the like) use the rest-pose meshes: reset the pose before using them.");
     help.appendChild(p1); help.appendChild(p2);
+    /* Q452: the rule that ends a turn, with its number, said where the page says what is ours */
+    if (E.over) help.appendChild(el("p", "", "Turning on the model: a turn ends, and the joint is let go, as soon as the pointer leaves the body - no structure of the model under it and more than " +
+      ZONE + " px beyond the ring it took (that margin is our convention: the hub's reach and a finger's width, so a turn along a ring that lies in the air beside a limb does not end there). The turn so far is one Undo step; press on another joint to move it."));
     if (rig.rom){ var tb = el("table", "pz-rom"); Object.keys(rig.rom).forEach(function(k){ var r = rig.rom[k], tr = el("tr"); tr.appendChild(el("td", "", r[2])); tr.appendChild(el("td", "", r[0] + " .. " + r[1] + "°")); tr.appendChild(el("td", "", hum(r[3]))); tb.appendChild(tr); }); help.appendChild(tb); }
     if (rig.notes){ var p3 = el("p", "", "Rig for this page: " + hum(rig.notes)); help.appendChild(p3); }
     body.appendChild(help);
@@ -883,6 +886,7 @@ function NMSKPose(E){
      the clamp to the range and the left/right link apply identically and the panel cannot disagree with it. */
   var RCOL = ["#d6453c", "#2f9e44", "#2f7fd1"], RPX = [52, 68, 84], I3R = [1, 0, 0, 0, 1, 0, 0, 0, 1];
   var rg = {on:false, svg:null, jid:null, drag:null, raf:0, sig:"", held:null, peek:null, touch:false};
+  var ZONE = 28;      /* Q452: px beyond the grabbed ring before "off the body" can end a turn (see offBody) */
   /* Q384, owner: "the elbow lacks extension-flexion". It did not lack it in the rig or in the panel (Elbow - Flexion (+) /
      extension (0), 0 to 150 degrees, docs/pose_rom_table.md `elbow_flex`, Zwerus 2019): the RINGS could not reach it. The
      elbow hinge and the forearm rotation are two joints whose centres lie ~3 cm apart, the pointer met whichever was nearer
@@ -1190,14 +1194,15 @@ function NMSKPose(E){
     var bar = e.currentTarget.dataset.bar;
     if (bar){      /* a ring seen edge-on: the drag runs along the bar, its whole length = the whole allowed range */
       var bb = bar.split(",").map(Number);
-      rg.drag = {id:j.id, k:x, key:d.k, bar:[bb[0], bb[1]], len:bb[2], x0:e.clientX, y0:e.clientY, span:d.hi - d.lo, q0:st.pose.j[j.id][x], el:e.currentTarget};
+      rg.drag = {id:j.id, k:x, key:d.k, bar:[bb[0], bb[1]], len:bb[2], x0:e.clientX, y0:e.clientY, span:d.hi - d.lo, q0:st.pose.j[j.id][x], el:e.currentTarget, zone:bb[2] / 2 + ZONE};
     } else {
       var B = basis(f.ax[x]), mpp = mmPerPx(f.c, B.u);
       if (!mpp) return;
       var r = (+e.currentTarget.dataset.r || RPX[k]) * mpp, a0 = plane(f.c, B, r, e.clientX, e.clientY);
       if (a0 == null) return;
-      rg.drag = {id:j.id, k:x, key:d.k, c:f.c, B:B, r:r, a0:a0, q0:st.pose.j[j.id][x], el:e.currentTarget};
+      rg.drag = {id:j.id, k:x, key:d.k, c:f.c, B:B, r:r, a0:a0, q0:st.pose.j[j.id][x], el:e.currentTarget, zone:(+e.currentTarget.dataset.r || RPX[k]) + ZONE};
     }
+    var cs = scr(f.c); rg.drag.cx = cs ? cs[0] : e.clientX; rg.drag.cy = cs ? cs[1] : e.clientY; rg.drag.tOut = 0;
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err){}
     if (rg.held !== hid){ rg.held = hid; rg.peek = null; rg.sig = ""; showGroup(j.group); }      /* Q384: a turn takes hold of the joint, as a click on its hub does */
     if (statusEl) statusEl.dataset.msg = "1";
@@ -1214,8 +1219,31 @@ function NMSKPose(E){
     var dx = x - o[0], dy = y - o[1];
     return Math.atan2((-dx * e1y + dy * e1x) / det, (dx * e2y - dy * e2x) / det) * 180 / Math.PI;
   }
+  /* Q452, owner (2026-12-11, translated): "in POSE mode, as soon as I drag outside the body, release the current joint and let me choose
+     another joint to move". During a turn the pointer is OUTSIDE when no structure of the model is under it (the engine's own pick: off
+     the figure, or over a panel) AND it is further from the joint's centre than the ring it took plus ZONE px -- the rings of a limb lie
+     partly in the air beside it, and a turn along them must not end there. Our convention: ZONE = 28 px, the hub's reach (13) and a
+     finger's width; checked at most every 120 ms (an ID pass per check). Then the turn ends as a pointer-up would (ONE Undo step) and
+     the joint is let go: no rings held, the next press takes the joint under it. Only where the engine can say what is under the
+     pointer (E.over); a page without it keeps the Q384 behaviour. */
+  function offBody(D, e){
+    if (!E.over || D.cx == null) return false;
+    if (Math.hypot(e.clientX - D.cx, e.clientY - D.cy) <= D.zone) return false;
+    var now = Date.now(); if (now - D.tOut < 120) return false; D.tOut = now;
+    var o = null; try { o = E.over(e.clientX, e.clientY); } catch (err){ return false; }
+    return o === false;
+  }
+  function release(D){
+    var j = jointOf(D.id);
+    rg.drag = null; flush();
+    try { if (window.NMSKHistory && NMSKHistory.active && NMSKHistory.active()) NMSKHistory.commit(); } catch (err){}      /* the turn so far: one Undo step */
+    rg.released = (rg.released || 0) + 1;
+    hideRings(); chrome();
+    if (statusEl){ statusEl.dataset.msg = "1"; status("Let go of " + (j ? handleName(j) : "the joint") + ": the pointer left the body. Press on another joint to move it."); }
+  }
   function moveDrag(e){
     var D = rg.drag; if (!D) return;
+    if (offBody(D, e)){ release(D); return; }
     if (D.bar){
       setJoint(D.id, D.key, D.q0 + ((e.clientX - D.x0) * D.bar[0] + (e.clientY - D.y0) * D.bar[1]) / D.len * D.span);
       rg.sig = ""; needDraw(); return;
@@ -1316,7 +1344,7 @@ function NMSKPose(E){
       return {on:rg.on, joint:rg.jid, dragging:!!rg.drag, paths:rg.svg ? rg.svg.querySelectorAll(".pz-grab").length : 0,
               centre:f && E.toScreen ? scr(f.c) : null, axes:set.length,
               range:j ? set.map(function(R){ return [R.d.k, R.d.lo, R.d.hi]; }) : null,
-              held:rg.held, peek:rg.peek, touch:rg.touch, rings:set.map(function(R){ return [R.j.id, R.d.k]; }), px:rg.px || null,
+              held:rg.held, peek:rg.peek, touch:rg.touch, released:rg.released || 0, zone:rg.drag ? Math.round(rg.drag.zone) : null, rings:set.map(function(R){ return [R.j.id, R.d.k]; }), px:rg.px || null,
               handles:rg.svg ? Array.prototype.map.call(rg.svg.querySelectorAll(".pz-grab"), function(g){ return {j:g.dataset.j, k:+g.dataset.k, x:+g.dataset.x, bar:!!g.dataset.bar}; }) : [],
               dots:rg.svg ? Array.prototype.map.call(rg.svg.querySelectorAll(".pz-hit"), function(h){ return [h.dataset.j, +h.getAttribute("cx"), +h.getAttribute("cy")]; }) : []};
     },

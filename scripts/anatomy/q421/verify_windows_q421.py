@@ -86,8 +86,13 @@ def main():
             Q.wait_ready(pg)
             pg.wait_for_function("window.NMSKWin && NMSKWin.ready() && window.NMSKLayout && NMSKLayout.ready()", timeout=30000)
             pg.evaluate("() => { try { localStorage.removeItem('nmsk.q421.min'); } catch (e) {} }")
+            # Q452: the Z page opens with its turntable spin ON (since Q157: cam.az -= 0.0022 per drawn frame) and nothing in this run
+            # touches the model, so the figure kept turning (measured on r1 and on the live Q440 build alike, no window open: az
+            # 0.358 -> -0.203 rad in 92 s, the drawn box [585,139,821,772] -> [576,141,822,766]) and 'f' failed once the turn passed
+            # 3 px -- a clock, not a window. The spin is stopped (its own button) before 'home' is read.
+            pg.evaluate("() => { const b = document.getElementById('btn-spin'); if (b && b.classList.contains('on')) b.click(); }")
             pg.wait_for_timeout(1500)
-            home = pg.evaluate(FIG); print("home", home)
+            home = pg.evaluate(FIG); print("home", home, "spin", pg.evaluate("() => { const b = document.getElementById('btn-spin'); return b ? b.classList.contains('on') : null; }"))
             for name, steps in OPEN:
                 if only and name not in only: continue
                 closeall(); f0 = pg.evaluate(FIG)

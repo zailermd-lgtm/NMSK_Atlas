@@ -92,6 +92,10 @@ var NMSKSysToggle = (function(){
       return {key:"q309sys",
         label:function(){ var k = offKeys(); return "systems off: " + k.map(function(x){ var s = M.get(x); return s ? s.label.toLowerCase() : x; }).join(", "); },
         active:function(){ return on && offKeys().length > 0; },
+        /* Q452: the chip's list -- each system switched off, switched back on alone */
+        note:function(){ return "Systems switched off -- shown faintly while this list is open."; },
+        items:function(){ return offKeys().map(function(x){ var s = M.get(x); return {id:x, name:s ? s.label : x}; }); },
+        restore:function(k){ delete OFF[k]; apply(); },
         clear:function(){ OFF = {}; apply(); },
         drive:function(){ var s = M.systems()[0]; if (s){ OFF[s.key] = true; apply(); } }};
     },

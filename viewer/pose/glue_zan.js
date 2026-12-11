@@ -64,6 +64,13 @@ poseCtl = NMSKPose({
     return [r.left + (cx / w * 0.5 + 0.5) * r.width, r.top + (1 - (cy / w * 0.5 + 0.5)) * r.height, w];      /* [2] = depth (Q384: of two joints on one spot the nearer is offered) */
   },
   canvasRect:function(){ return canvas.getBoundingClientRect(); },
+  /* Q452: is a structure of the model under this client point (the engine's own pick: what a click there would select, or, through a
+     translucent layer, what lies behind it)? false off the canvas */
+  over:function(x, y){
+    var r = canvas.getBoundingClientRect();
+    if (!(x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)) return false;
+    return !!pick((x - r.left) * dpr, (y - r.top) * dpr);
+  },
   toolbar:document.getElementById("topright"), toolClass:"pill",
   isPhone:function(){ return window.innerWidth <= 900; }
 });

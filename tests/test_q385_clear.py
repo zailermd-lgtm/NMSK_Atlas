@@ -6,7 +6,9 @@ CSS = (R / "viewer/selection/selection.css").read_text(encoding="utf-8")
 
 def test_button_is_built_once_and_calls_clear():
     assert JS.count('barBtn.id = "sel-clear-bar"') == 1
-    assert 'barBtn.addEventListener("click", function(){ clearMarks(); })' in JS
+    # Q452: the entry's x clears (as the whole button did), its count shows the list of the marked structures
+    assert 'cbX.addEventListener("click", function(e){ e.stopPropagation(); if (window.NMSKShowAll && NMSKShowAll.popClose) NMSKShowAll.popClose(); clearMarks(); })' in JS
+    assert "showMarks(function(){ return barT; })" in JS and "SA.pop({key:\"sel:marks\"" in JS
     assert "barBtn.hidden = !n" in JS and "barClear(n);" in JS
 
 def test_hidden_wins_over_the_bar_button_display():
