@@ -33,14 +33,14 @@ var NMSKWin = (function(){
   /* the title row each window keeps while minimized (a window without one keeps its handle row and its name) */
   var HEAD = {pose:".pz-head", labels:".lb-head", legend:".lg-head", slices:".xsp-head", attach:".pp-h", cut:".cp-head", qcard:".qc-head",
     measure:".ms-row", info:".qi-head", selection:".ssp-head", settings:".q382-ph", learn:".ln-head", "x-needle-panel":".ncl-head",
-    "x-us-root":".us-head", img:".img-head", "m-plan":".mc-title", "m-dist":".mc-title", "m-pick":".mc-title", "m-safe":".mc-title"};
+    "x-us-root":".us-head", img:".img-head", "m-plan":".mc-title", "m-dist":".mc-title", "m-pick":".mc-title", "m-safe":".mc-title", att451:".at-head"};
   /* bars, rows and grid columns are not windows: no minimize, no close of ours */
   var NOT = {control:1, hidden:1, pills:1, rail:1, "m-dock":1, expand:1, card:1};
   /* the docked image pane is a pane, not a box (its place is the layout's, Q305), so NMSKMove has no entry for it: minimize and close only */
   var PANES = [{key:"img", el:"img-root", label:"the imaging pane"}];
   /* which part of the page state a window changes: the NMSKHistory providers it owns (a window not listed holds no state of its own) */
   var OWNS = {pose:/^pose$/, labels:/^labels$/, cut:/^(cut|peel)$/, slices:/^slices$/, measure:/^measure$/, selection:/^(selection|q309)$/,
-    learn:/^(engine|pose)$/, "x-needle-panel":/^(inj|needle)/, "x-us-root":/^(us_|inj_skin)/, img:/^(renderstyle|boneread|fat)$/};
+    learn:/^(engine|pose)$/, "x-needle-panel":/^(inj|needle)/, "x-us-root":/^(us_|inj_skin)/, img:/^(renderstyle|boneread|fat)$/, att451:/^att451$/};
   /* windows with no close button of their own: the button that opened them closes them (Q406's FOLD list names the same buttons) */
   var CLOSER = {cut:"t-cut", legend:"lab-legend-btn"};
   var CLOSE_RX = /^(close|סגור)/i, X_RX = /^[×✕✖]$/, MIN_RX = /^(minimi[sz]e|shrink)/i;

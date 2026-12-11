@@ -21,6 +21,7 @@ dropped out of the chain between Q264 and Q268. This script runs the whole chain
     scripts/zanatomy/patch_manifest_nerves_q350.py   nerve fields of 10 manifest records (Base pages only, Q350)
     scripts/zanatomy/patch_manifest_cards_q354.py    name-card rules on the manifest (Base pages only, Q354; also run once before make_abbrevs)
     scripts/zanatomy/patch_manifest_relabel_q362.py  display-name corrections of 2 Z gut meshes (Base pages only, Q362; committed data)
+    scripts/anatomy/q451/build_sidecar_q451.py       attachments_q451.json   (Base pages only, Q451; an index of the page's own parts_data placements)
     clinical/data/motor_points.json                  -> clinical_motor_points.json   (Base pages only, Q331)
     clinical/data/muscle_sites_q431.json             -> clinical_muscle_sites.json   (Base pages only, Q431; private, committed, no recompute)
     scripts/clinical/build_injection_guide_q347.py   clinical_injection_guide.json   (Base pages only, Q347; private)
@@ -143,6 +144,8 @@ def build(p: str, src_root: Path, out: Path):
         run(["python3", "scripts/zanatomy/patch_manifest_nerves_q350.py", str(dst)])   # Q350: three nerve-record corrections reach the page records
         run(["python3", "scripts/zanatomy/patch_manifest_cards_q354.py", str(dst)])    # Q354: again, so the Q350-recomputed records get the card rules too
         run(["python3", "scripts/zanatomy/patch_manifest_relabel_q362.py", str(dst)])  # Q362: Z gut meshes shown by the segment they occupy (data/anatomy/relabels_q362.json)
+    if p in ("base_m", "base_f"):   # Q451: the attachments panel's sidecar (the page's own parts_data placements + manifest names + Learn actions, after the record patches)
+        run(["python3", "scripts/anatomy/q451/build_sidecar_q451.py", p, str(dst)])
     if p in ("base_m", "base_f") and (dst / "clinical_motor_points.json").exists():
         # Q331: the private motor-point layer is committed data (clinical/data/motor_points.json, one file for every body);
         # the cut regen copies the OLD sibling verbatim, so a page would never get a body added later (Base·F had none).
