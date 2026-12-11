@@ -48,6 +48,49 @@
 .inn-conf{margin:0;padding-left:16px;font-size:12px;color:#5B3A0E}
 .inn-mk{position:fixed;z-index:66;transform:translate(8px,-50%);height:18px;padding:0 6px;border-radius:5px;background:rgba(20,22,28,.86);color:#FFE14D;
   font:700 10.5px/18px system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;pointer-events:auto;cursor:help}
+/* Q450: search, the roots axis, the plexus bar, the dermatome view, the conventions box */
+.inn-search{display:flex;flex-direction:column;gap:4px}
+.inn-q{height:34px;border:1px solid #C9CDD3;border-radius:10px;padding:0 10px;font:inherit;font-size:13.5px;width:100%;box-sizing:border-box;background:#fff}
+.inn-q:focus{outline:2px solid #6B46C1;outline-offset:0;border-color:#6B46C1}
+.inn-res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto;overscroll-behavior:contain}
+.inn-res button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;padding:4px 8px;border-radius:8px;border:1px solid transparent;background:#F7F5FC;font-size:13px;line-height:1.25}
+.inn-res button:hover,.inn-res button:focus{border-color:#6B46C1}
+.inn-res small{color:#5B6472;font-size:11.5px}
+.inn-legend>.inn-axis,.inn-legend>.inn-px,.inn-legend>.inn-ax-x{flex:1 1 100%;min-width:0}
+.inn-axis{display:grid;gap:1px 1px;align-items:center;font-size:9px;line-height:1}
+.inn-ax-lb{font-size:10px;color:#5B6472;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:3px;height:12px;line-height:12px}
+.inn-ax-lb.sel{color:#20242B;font-weight:700}
+.inn-ax-g{font-size:10px;font-weight:700;color:#20242B;text-align:center;border-bottom:1px solid #C9CDD3;padding-bottom:1px}
+.inn-legend .inn-axc{height:20px;min-width:0;width:100%;padding:0;justify-content:center;border-radius:3px;border:0;color:#fff;font-size:9px;font-weight:700;box-sizing:border-box}
+.inn-legend .inn-axc[disabled]{opacity:.35}
+.inn-legend .inn-axc.of-sel{box-shadow:inset 0 0 0 2px #FFE14D}
+.inn-legend .inn-axc[aria-pressed=true]{box-shadow:inset 0 0 0 2px #20242B}
+.inn-ax-b{height:10px;border-radius:2px;background:#F1F2F4}
+.inn-axis .hov{outline:2px solid #20242B;outline-offset:-1px}
+.inn-ax-x{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.inn-ax-x .inn-chip.of-sel{border-color:#C79A00;box-shadow:inset 0 0 0 1px #C79A00}
+.inn-px{display:flex;flex-direction:column;gap:3px;padding:6px 0;border-top:1px solid #EEF0F2}
+.inn-px-h{font-weight:700;font-size:12.5px}
+.inn-px-bar{display:flex;height:12px;border-radius:4px;overflow:hidden}
+.inn-px-seg{flex:1 1 0;min-width:4px;border:0;padding:0;height:12px}
+.inn-px-seg[aria-pressed=true]{box-shadow:inset 0 0 0 2px #20242B}
+.inn-px-t{display:grid;grid-template-columns:62px 1fr;gap:4px;align-items:start}
+.inn-px-tl{font-size:10.5px;color:#5B6472;padding-top:5px}
+.inn-px-c{display:flex;flex-wrap:wrap;gap:3px}
+.inn-px-c .inn-chip{height:22px;font-size:11px}
+.inn-chip[data-empty]{opacity:.55;border-style:dashed}
+.inn-path{font-size:12.5px;line-height:1.7}
+.inn-pn{border:0;cursor:pointer}
+.inn-pn:hover{background:#E7E0F7}
+.inn-ar{color:#5B6472}
+.inn-tag .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.inn-badge.aut{background:#F1E8F6;color:#6A3D86}
+.inn-info{font-size:12px;color:#3B4250}
+.inn-info ul{margin:4px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:3px}
+@media (max-width:760px){
+  .inn-legend[data-show=root],.inn-legend[data-show=derm],.inn-legend[data-show=plexus]{max-height:230px}
+  .inn-res{max-height:160px}
+}
 body.mode-inn #mode-shell{--mode-c:#6B46C1;--mode-soft:#EFE9FB}
 /* page chrome the shared mode CSS does not list yet (the layout / render-style boxes, the "what is hidden" bar): in this mode it would sit
    on the model and on the quick card */

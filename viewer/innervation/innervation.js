@@ -12,9 +12,11 @@
 var NMSKInnervation = (function(){
   "use strict";
   var URL = "innervation_q322.json", D = null, ctx = null, api = null, on = false, IX = null, hooked = false;
-  var st = {by:"nerve", iz:"sel", pick:null, view:null, lastSel:undefined, saved:null};
-  var ui = {}, GL = null, drawn = {bands:0, rings:0, dots:0}, mk = [], mkBox = null;
+  /* Q450: st.layer = "myo" (muscles, by nerve / root / plexus) or "derm" (the skin by dermatome); both undoable (history provider "inn") */
+  var st = {by:"nerve", layer:"myo", iz:"sel", pick:null, view:null, lastSel:undefined, saved:null, skinSaved:null, q:""};
+  var ui = {}, GL = null, drawn = {bands:0, rings:0, dots:0}, mk = [], mkBox = null, SIX = null;
   var GREY = "#9aa3ab", KEEP = {bone:1, cartilage:1, muscle:1, insertion:1, nerve:1};
+  function Q(){ return (D && D.q450) || null; }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]; }); }
   function sel(){ try { return (api && api.selection && api.selection()) || window.NMSKSelectCtl || null; } catch (e){ return window.NMSKSelectCtl || null; } }
   function sideOf(id){ var m = /_([lr])$/.exec(id || ""); return m ? m[1] : null; }
@@ -36,9 +38,42 @@ var NMSKInnervation = (function(){
     D.bands.forEach(function(b, i){ b.i = i; var key = b.m + "|" + b.s; (bm[key] = bm[key] || []).push(b); });
     D.trunks.forEach(function(t){ tk[t.key] = t; });
     D.roots.forEach(function(r){ rc[r.level] = r.colour; });
-    IX = {byId:byId, s2m:s2m, nerveIds:nerveIds, chainSet:chainSet, lab:lab, bm:bm, tk:tk, rc:rc};
+    /* Q450: every level's colour (the axis shows all 30), the cranial-nerve colours, the plexus nodes, the skin regions of this page */
+    var q = Q(), cc = {}, node = {}, nodePlex = {}, skin = {}, skinIds = {};
+    if (q){
+      Object.keys(q.root_colours).forEach(function(l){ if (!rc[l]) rc[l] = q.root_colours[l]; });
+      cc = q.cn_colours || {};
+      (q.plexus || []).forEach(function(p){ p.nodes.forEach(function(n){ node[n.id] = n; nodePlex[n.id] = p.key; }); });
+      (q.outside || []).forEach(function(o){ node["outside:" + o.key] = {id:"outside:" + o.key, label:o.label, he:o.he, colour:o.colour, muscles:o.muscles, tier:"outside", parents:[], roots:[]}; });
+      var dr = (q.dermatomes || {}).regions || {};
+      (api.list() || []).forEach(function(r){
+        var m = /^zan_skin_(.+?)(_[lr])?$/.exec(r.id || "");
+        if (m && dr[m[1]]){ skin[r.id] = m[1]; (skinIds[m[1]] = skinIds[m[1]] || []).push(r.id); }
+      });
+    }
+    IX = {byId:byId, s2m:s2m, nerveIds:nerveIds, chainSet:chainSet, lab:lab, bm:bm, tk:tk, rc:rc, cc:cc, node:node, nodePlex:nodePlex, skin:skin, skinIds:skinIds};
     return IX;
   }
+  /* ---------- Q450 helpers: level colours, kinds, groups ---------- */
+  function lvColour(lv){ return IX.rc[lv] || IX.cc[lv] || (lv === "autonomic" ? (Q() || {}).autonomic_colour : null) || GREY; }
+  function groupOf(k){ var m = D.muscles[k]; return m.group || m.region; }
+  function groupLabel(g){ var r = ((Q() || {}).regions || []).filter(function(x){ return x.key === g; })[0]; return r ? r.label : pretty(g); }
+  function levelsOf(k){ var m = D.muscles[k]; return m.roots.adopted.concat(m.cranial || []).concat(m.kind === "autonomic" ? ["autonomic"] : []); }
+  function hasLevel(k, lv){
+    var m = D.muscles[k];
+    if (lv === "autonomic") return m.kind === "autonomic";
+    if (lv === "none") return !levelsOf(k).length;
+    return m.roots.adopted.indexOf(lv) >= 0 || (m.cranial || []).indexOf(lv) >= 0;
+  }
+  function rootColourOf(k){
+    var m = D.muscles[k];
+    if (m.roots.adopted.length) return IX.rc[midRoot(m.roots.adopted)];
+    if (m.cranial && m.cranial.length) return IX.cc[m.cranial[0]];
+    if (m.kind === "autonomic") return (Q() || {}).autonomic_colour;
+    return null;
+  }
+  function dermOf(base){ var q = Q(); return q && q.dermatomes.regions[base]; }
+  function skinName(base){ var ids = IX.skinIds[base] || []; return ids.length && IX.byId[ids[0]] ? IX.byId[ids[0]].name : pretty(base); }
   function present(ids){ return ids.filter(function(id){ return !!IX.byId[id]; }); }
   function onSide(ids, s){ return s ? ids.filter(function(id){ return sideOf(id) === s; }) : ids; }
   function midRoot(lv){ return lv && lv.length ? lv[(lv.length - 1) >> 1] : null; }
@@ -49,7 +84,8 @@ var NMSKInnervation = (function(){
     return href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a>" : esc(s.label);
   }
   function trunkMuscles(key){ return Object.keys(D.muscles).filter(function(k){ return D.muscles[k].trunks.indexOf(key) >= 0; }); }
-  function rootMuscles(lv){ return Object.keys(D.muscles).filter(function(k){ return D.muscles[k].roots.adopted.indexOf(lv) >= 0; }); }
+  function rootMuscles(lv){ return Object.keys(D.muscles).filter(function(k){ return hasLevel(k, lv); }); }
+  function rootSkin(lv){ return Object.keys(IX.skinIds).filter(function(b){ var d = dermOf(b); return d && d.spans.indexOf(lv) >= 0; }); }
   function nerveMuscles(id){
     var out = {}, b = base(id);
     Object.keys(D.muscles).forEach(function(k){ if (D.muscles[k].nerve_structures.indexOf(id) >= 0) out[k] = 1; });
@@ -59,9 +95,13 @@ var NMSKInnervation = (function(){
   /* ---------- colour (the controller's own per-structure colours) ---------- */
   function colourMap(){
     var map = {};
+    if (st.layer === "derm"){            // Q450: each skin region in its dominant dermatome's colour
+      Object.keys(IX.skin).forEach(function(id){ map[id] = lvColour(dermOf(IX.skin[id]).dom).toLowerCase(); });
+      return map;
+    }
     Object.keys(IX.byId).forEach(function(id){ if (IX.byId[id].cat === "muscle") map[id] = GREY; });
     Object.keys(D.muscles).forEach(function(k){
-      var m = D.muscles[k], hex = st.by === "nerve" ? (IX.tk[m.trunks[0]] || {}).colour : IX.rc[midRoot(m.roots.adopted)];
+      var m = D.muscles[k], hex = st.by === "nerve" ? (IX.tk[m.trunks[0]] || {}).colour : st.by === "plexus" ? (IX.node[m.exit] || {}).colour : rootColourOf(k);
       if (hex) present(m.structures).forEach(function(id){ map[id] = hex.toLowerCase(); });
     });
     return map;
@@ -93,10 +133,52 @@ var NMSKInnervation = (function(){
     st.view = st.view && st.view.kind === "muscle" ? st.view : null; render();
   }
   function pickRoot(lv){
-    if (st.pick && st.pick.kind === "root" && st.pick.key === lv){ clearPick(); render(); return; }
+    if (st.pick && st.pick.kind === "root" && st.pick.key === lv){ clearPick(); render(); legendSync(); return; }
+    if (st.layer === "derm"){                       // Q450: the skin regions this dermatome touches
+      var sk = rootSkin(lv), ids = [];
+      sk.forEach(function(b){ ids = ids.concat(IX.skinIds[b]); });
+      var c = sel(), n = c ? c.markIds(ids, true, true, true) : 0;
+      if (n) c.setGroup("oth", "fade", true);
+      st.pick = n ? {kind:"root", key:lv, muscles:[], skin:sk} : null;
+      st.view = st.view && st.view.kind === "skin" ? st.view : null; render(); legendSync(); return;
+    }
     var ms = rootMuscles(lv);
     markMuscles(ms, null, [], {kind:"root", key:lv, muscles:ms});
-    st.view = st.view && st.view.kind === "muscle" ? st.view : null; render();
+    st.view = st.view && st.view.kind === "muscle" ? st.view : null; render(); legendSync();
+  }
+  /* Q450: a plexus node (root, trunk, division, cord, branch) or an outside group marks every muscle downstream of it */
+  function pickNode(id){
+    if (st.pick && st.pick.kind === "node" && st.pick.key === id){ clearPick(); render(); legendSync(); return; }
+    var n = IX.node[id]; if (!n) return;
+    markMuscles(n.muscles, null, [], {kind:"node", key:id, muscles:n.muscles});
+    st.view = st.view && st.view.kind === "muscle" ? st.view : null; render(); legendSync();
+  }
+  /* Q450: one muscle (from the search list or a click on the model): marked, the rest faded, its card open */
+  function pickMuscle(k, id){
+    var m = D.muscles[k]; if (!m) return false;
+    id = id || onSide(present(m.structures), "r")[0] || present(m.structures)[0];
+    if (!id) return false;
+    markMuscles([k], null, [], {kind:"muscle", key:k, muscles:[k]});
+    st.view = {kind:"muscle", key:k, id:id, side:sideOf(id)};
+    return true;
+  }
+  function pickSkin(base, id){
+    var ids = IX.skinIds[base] || []; if (!ids.length) return false;
+    id = id || ids[0];
+    var c = sel(), n = c ? c.markIds(ids, true, true, true) : 0;
+    if (n) c.setGroup("oth", "fade", true);
+    st.pick = n ? {kind:"skin", key:base, muscles:[], skin:[base]} : null;
+    st.view = {kind:"skin", base:base, id:id};
+    return true;
+  }
+  function choose(kind, key){              // a search result: mark it, open its card, select it on the model (the quick card opens)
+    var ok = kind === "s" ? pickSkin(key) : pickMuscle(key);
+    if (!ok) return false;
+    st.lastSel = st.view.id;
+    try { ctx.select(st.view.id); } catch (e){}
+    render(); legendSync();
+    if (api && api.redraw) api.redraw();
+    return true;
   }
   function pickNerve(id){
     var ms = nerveMuscles(id);
@@ -109,10 +191,12 @@ var NMSKInnervation = (function(){
     if (id === st.lastSel) return;
     st.lastSel = id;
     if (!id){ render(); return; }
-    if (IX.s2m[id]) st.view = {kind:"muscle", key:IX.s2m[id], id:id, side:sideOf(id)};
+    /* Q450: a click on a muscle (or, in the dermatome view, a skin region) marks it as the search list does */
+    if (IX.s2m[id]){ if (!(st.pick && st.pick.kind === "muscle" && st.pick.key === IX.s2m[id])) pickMuscle(IX.s2m[id], id); st.view = {kind:"muscle", key:IX.s2m[id], id:id, side:sideOf(id)}; }
+    else if (IX.skin[id] && st.layer === "derm"){ if (!(st.pick && st.pick.kind === "skin" && st.pick.key === IX.skin[id])) pickSkin(IX.skin[id], id); st.view = {kind:"skin", base:IX.skin[id], id:id}; }
     else if (IX.nerveIds[id] || IX.chainSet[base(id)]) pickNerve(id);
     else st.view = {kind:"other", id:id};
-    render();
+    render(); legendSync();
     if (api && api.redraw) api.redraw();
   }
   /* ---------- the panel ---------- */
@@ -137,13 +221,32 @@ var NMSKInnervation = (function(){
     var tcol = m.trunks.map(function(t){ var T = IX.tk[t]; return T ? '<span class="inn-tag"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:' + esc(T.colour) + '"></i>' + esc(T.label) + "</span>" : ""; }).join("");
     h.push('<h3 data-inn="muscle-name">' + esc(m.name) + (s ? ' <span class="inn-sub">(' + (s === "r" ? "right" : "left") + ")</span>" : "") + "</h3>");
     if (v.id && (IX.byId[v.id] || {}).name && IX.byId[v.id].name !== m.name) h.push('<div class="inn-sub">' + esc(IX.byId[v.id].name) + "</div>");
+    if (Q()) h.push('<div class="inn-sub" data-inn="group">' + esc(groupLabel(groupOf(k))) + (m.he ? ' · <span dir="rtl">' + esc(m.he) + "</span>" : "") +
+           (m.kind === "cranial" ? ' <span class="inn-badge q">cranial nerve</span>' : m.kind === "autonomic" ? ' <span class="inn-badge aut">autonomic · smooth muscle</span>' :
+            !levelsOf(k).length ? ' <span class="inn-badge q">no level in source</span>' : m.segmental ? ' <span class="inn-badge q">segmental</span>' : "") + "</div>");
     h.push('<dl class="inn-kv"><dt>Nerve</dt><dd data-inn="nerve">' + esc(m.nerve.map(function(n){ return n.label; }).join(" + ")) + "</dd>");
     if (m.branch) h.push("<dt>Branch</dt><dd>" + esc(m.branch) + "</dd>");
     var pn = m.parts.filter(function(p){ return p.nerve; });
     if (pn.length) h.push('<dt>Part nerves</dt><dd data-inn="parts">' + pn.map(function(p){ return esc(pretty(p.id)) + ": " + esc(IX.lab[p.nerve] || pretty(p.nerve)); }).join("<br>") + "</dd>");
     h.push('<dt>Trunk</dt><dd class="inn-tags">' + tcol + "</dd>");
+    if (!R.adopted.length){             // Q450: a cranial nerve, an autonomic (smooth) muscle, or no level in the source: said, never guessed
+      var cn = (m.cranial || []).map(function(c){ return '<span class="inn-tag lv" style="background:' + esc(IX.cc[c] || GREY) + '">' + esc(c) + "</span>"; }).join("");
+      h.push('<dt>Roots</dt><dd><span class="inn-tags" data-inn="roots">' + (cn || (m.kind === "autonomic" ? '<span class="inn-tag lv" style="background:' + esc(lvColour("autonomic")) + '">autonomic</span>' :
+             '<span class="inn-tag" data-inn="nolevel">no segmental level in the source</span>')) + '</span><div class="inn-sub" data-inn="range">' + esc(R.rule || "") +
+             (R.text ? " Record: " + esc(R.text) : "") + "</div>" +
+             (R.proprioceptive && R.proprioceptive.length ? '<div class="inn-sub">Spinal ' + esc(R.proprioceptive.join(", ")) + ": proprioceptive fibres only (not motor).</div>" : "") + "</dd>");
+      if (m.autonomic){ var A = m.autonomic; h.push('<dt>Autonomic</dt><dd data-inn="autonomic">' + (A.sympathetic ? "<div><b>Sympathetic:</b> " + esc(A.sympathetic) + "</div>" : "") +
+             (A.parasympathetic ? "<div><b>Parasympathetic:</b> " + esc(A.parasympathetic) + "</div>" : "") + (A.somatic ? '<div class="inn-sub">' + esc(A.somatic) + "</div>" : "") + "</dd>"); }
+      h.push("</dl>");
+    } else
     h.push('<dt>Roots</dt><dd><span class="inn-tags" data-inn="roots">' + rootTags(R.adopted) + '</span><div class="inn-sub" data-inn="range">adopted ' + esc(R.text || R.adopted.join("-")) +
-           " · range across sources " + esc(R.range || "") + "</div></dd></dl>");
+           " · range across sources " + esc(R.range || "") + (m.segmental ? " · segmental: each part by its own level" : "") + "</div>" +
+           ((m.cranial || []).length ? '<div class="inn-sub">With ' + esc(m.cranial.join(", ")) + ".</div>" : "") + "</dd></dl>");
+    var path = pathHtml(m);
+    if (path) h.push('<div class="inn-path" data-inn="path"><b>Plexus path</b> ' + path + "</div>");
+    if (m.q450) h.push('<div class="inn-cite" data-inn="src">Nerve and roots: ' + (m.src || []).map(srcLink).join(", ") +
+           (m.recalled ? ' <span class="inn-badge q" title="Entered from a textbook for a page structure with no repository record; the page was not re-checked this round">recalled / unverified</span>' : "") + "</div>" +
+           (m.note ? '<p class="inn-hint" style="font-size:12px">' + esc(m.note) + "</p>" : ""));
     if (R.per_source && R.per_source.length) h.push("<details><summary>Roots by source (" + R.per_source.length + ")</summary><ul class=\"inn-list\">" + R.per_source.map(function(p){
       return '<li title="' + esc(p.note) + '">' + srcLink(p.src) + ": " + esc(p.levels.join(", ")) + (p.note ? ' <span class="inn-sub">— ' + esc(p.note) + "</span>" : "") + "</li>"; }).join("") + "</ul>" +
       (R.rule ? '<p class="inn-rule">' + esc(R.rule) + "</p>" : "") + "</details>");
@@ -183,17 +286,193 @@ var NMSKInnervation = (function(){
     }).join("") + "</ul>");
     return h.join("");
   }
+  /* ---------- Q450: the plexus path of a muscle (root -> trunk -> division -> cord -> branch), from the sidecar's plexus tree ---------- */
+  function pathTiers(m){
+    var e = IX.node[m.exit]; if (!e || e.tier === "outside") return null;
+    var tiers = [], front = [e], seen = {}, R = m.roots.adopted;
+    while (front.length){
+      tiers.unshift(front);
+      var next = [];
+      front.forEach(function(n){ (n.parents || []).forEach(function(p){
+        var P = IX.node[p]; if (!P || seen[p]) return;
+        if (R.length && P.roots.length && !P.roots.some(function(r){ return R.indexOf(r) >= 0; })) return;   // only the parents its roots run through
+        seen[p] = 1; next.push(P);
+      }); });
+      front = next;
+    }
+    return tiers;
+  }
+  function pathHtml(m){
+    var t = pathTiers(m);
+    if (!t){ var o = IX.node[m.exit]; return o ? '<span class="inn-tag"><i class="sw" style="background:' + esc(o.colour) + '"></i>' + esc(o.label) + "</span>" : ""; }
+    return t.map(function(tier){ return tier.map(function(n){ return '<button type="button" class="inn-tag inn-pn" data-node="' + esc(n.id) + '" title="Mark every muscle downstream of ' + esc(n.label) + '"><i class="sw" style="background:' + esc(n.colour) + '"></i>' + esc(n.label) + "</button>"; }).join(" / "); }).join(' <span class="inn-ar">&rarr;</span> ');
+  }
+  function skinHtml(v){
+    var d = dermOf(v.base), q = Q(), De = q.dermatomes, h = [];
+    h.push('<h3 data-inn="skin-name">' + esc(skinName(v.base)) + (sideOf(v.id) ? ' <span class="inn-sub">(' + (sideOf(v.id) === "r" ? "right" : "left") + ")</span>" : "") + "</h3>");
+    h.push('<dl class="inn-kv"><dt>Dermatome</dt><dd><span class="inn-tags" data-inn="derm">' + '<span class="inn-tag lv" style="background:' + esc(lvColour(d.dom)) + '">' + esc(d.dom) + "</span></span>" +
+           '<div class="inn-sub">the colour: the level covering most of this region (our reading of the map)</div></dd>');
+    h.push('<dt>Touches</dt><dd class="inn-tags" data-inn="spans">' + d.spans.map(function(l){ return '<span class="inn-tag lv" style="background:' + esc(lvColour(l)) + '">' + esc(l) + "</span>"; }).join("") + "</dd>");
+    var kp = Object.keys(De.key_points).filter(function(l){ return De.key_points[l].region === v.base; });
+    if (kp.length) h.push('<dt>Key point</dt><dd data-inn="keypoint">' + kp.map(function(l){ return "<b>" + esc(l) + "</b>: " + esc(De.key_points[l].where); }).join("<br>") + ' <span class="inn-sub">(ISNCSCI)</span></dd>');
+    h.push("</dl>");
+    h.push('<p class="inn-rule" data-inn="conv"><b>Convention.</b> ' + esc(De.convention) + "</p>");
+    h.push('<p class="inn-rule" data-inn="bound"><b>Error bound.</b> ' + esc(De.error_bound) + "</p>");
+    h.push('<div class="inn-cite">' + De.src.map(srcLink).join(", ") + ' <span class="inn-badge q" title="The map figure was not opened this round">map recalled / unverified</span></div>');
+    return h.join("");
+  }
+  /* ---------- Q450: search -- English, Hebrew, abbreviations (the page's own synonym table) and this mode's names ---------- */
+  function norm(s){ return String(s || "").toLowerCase().replace(/[_\-().,·]/g, " ").replace(/\s+/g, " ").trim(); }
+  function searchIndex(){
+    if (SIX) return SIX;
+    var al = {};
+    try {
+      var j = JSON.parse((document.getElementById("nmsk-q298") || {}).textContent || "{}");
+      (j.alias || []).forEach(function(a){ (a.i || []).forEach(function(i){ var id = (j.ids || [])[i]; if (id) (al[id] = al[id] || []).push(a.q); }); });
+      (j.groups || []).forEach(function(g){ (g.i || []).forEach(function(i){ var id = (j.ids || [])[i]; if (id) (al[id] = al[id] || []).push(g.name); }); });
+    } catch (e){}
+    var L = [];
+    Object.keys(D.muscles).forEach(function(k){
+      var m = D.muscles[k], ids = present(m.structures); if (!ids.length) return;
+      var words = [m.name, m.he || "", k, groupLabel(groupOf(k))].concat(m.nerve.map(function(n){ return n.label; }));
+      ids.forEach(function(id){ words = words.concat(al[id] || []); if (IX.byId[id]) words.push(IX.byId[id].name); });
+      L.push({t:"m", key:k, name:m.name, he:m.he || "", hay:norm(words.join(" | ")) + " | " + words.join(" | ")});
+    });
+    Object.keys(IX.skinIds).forEach(function(b){
+      var d = dermOf(b), words = [skinName(b), b, "skin", "dermatome", d.dom].concat(d.spans);
+      IX.skinIds[b].forEach(function(id){ words = words.concat(al[id] || []); });
+      L.push({t:"s", key:b, name:skinName(b), he:"", hay:norm(words.join(" | ")) + " | " + words.join(" | ")});
+    });
+    SIX = L; return L;
+  }
+  function search(q){
+    var n = norm(q); if (!n) return [];
+    var toks = n.split(" "), out = [];
+    searchIndex().forEach(function(e){
+      if (e.t === "s" && st.layer !== "derm") return;
+      if (!toks.every(function(t){ return e.hay.indexOf(t) >= 0 || e.hay.indexOf(q.trim()) >= 0; })) return;
+      var nm = norm(e.name), rank = nm.indexOf(n) === 0 ? 0 : nm.indexOf(n) > 0 ? 1 : 2;
+      out.push({e:e, r:rank});
+    });
+    out.sort(function(a, b){ return a.r - b.r || a.e.name.localeCompare(b.e.name); });
+    return out.map(function(x){ return x.e; });
+  }
+  function resultsHtml(list){
+    if (!st.q) return "";
+    if (!list.length) return '<p class="inn-hint" data-inn="nores">Nothing in this mode matches "' + esc(st.q) + '".</p>';
+    return '<ul class="inn-res" data-inn="results">' + list.slice(0, 12).map(function(e){
+      var info;
+      if (e.t === "s"){ var d = dermOf(e.key); info = "skin · dermatome " + d.dom + (d.spans.length > 1 ? " (" + d.spans.join(", ") + ")" : ""); }
+      else { var m = D.muscles[e.key], lv = m.roots.adopted.length ? (m.roots.range || m.roots.adopted.join("-")) : (m.cranial || []).join(" + ") || (m.kind === "autonomic" ? "autonomic" : "no level");
+             info = lv + " · " + m.nerve.map(function(n){ return n.label; }).join(" + "); }
+      return '<li><button type="button" data-res="' + esc(e.t + ":" + e.key) + '"><b>' + esc(e.name) + "</b>" + (e.he ? ' <span dir="rtl">' + esc(e.he) + "</span>" : "") +
+             '<small>' + esc(info) + "</small></button></li>";
+    }).join("") + "</ul>" + (list.length > 12 ? '<p class="inn-sub">' + (list.length - 12) + " more: type more letters.</p>" : "");
+  }
+  function runSearch(){ if (!ui.res) return 0; var L = search(st.q); ui.res.innerHTML = resultsHtml(L); return L.length; }
+  /* ---------- Q450: the roots axis (C1..S5 + the cranial nerves), with a bar per body region spanning its muscles' roots ---------- */
+  var AXL = null;
+  function axisLevels(){ if (!AXL) AXL = ((Q() || {}).root_order || []).filter(function(l){ return l !== "Co1"; }); return AXL; }
+  function axisHtml(){
+    var q = Q(), L = axisLevels(), derm = st.layer === "derm", h = [];
+    var cols = "grid-template-columns:62px repeat(" + L.length + ",minmax(0,1fr))";
+    var grp = {}; L.forEach(function(l){ var g = l.charAt(0); grp[g] = (grp[g] || 0) + 1; });
+    h.push('<div class="inn-axis" data-inn="axis" style="' + cols + '">');
+    h.push('<span class="inn-ax-lb"></span>');
+    ["C", "T", "L", "S"].forEach(function(g){ if (grp[g]) h.push('<span class="inn-ax-g" style="grid-column:span ' + grp[g] + '">' + g + "</span>"); });
+    h.push('<span class="inn-ax-lb">' + (derm ? "Dermatome" : "Root") + "</span>");
+    L.forEach(function(l){
+      var n = derm ? rootSkin(l).length : rootMuscles(l).length;
+      h.push('<button type="button" class="inn-chip inn-axc" data-kind="root" data-key="' + l + '" data-lv="' + l + '" style="background:' + esc(lvColour(l)) + '" title="' + l + ": " + n +
+             (derm ? " skin regions" : " muscles") + ' (click to mark them)"' + (n ? "" : " disabled") + ">" + esc(l.slice(1)) + "</button>");
+    });
+    function row(label, frac, title, cls){
+      h.push('<span class="inn-ax-lb ' + (cls || "") + '" title="' + esc(title || label) + '">' + esc(label) + "</span>");
+      L.forEach(function(l){ var f = frac(l); h.push('<span class="inn-ax-b" data-lv="' + l + '"' + (f > 0 ? ' style="background:' + esc(lvColour(l)) + ";opacity:" + (0.3 + 0.7 * Math.min(1, f)).toFixed(2) + '"' : "") + "></span>"); });
+    }
+    if (derm){
+      var all = Object.keys(IX.skinIds);
+      row("Skin regions", function(l){ var n = rootSkin(l).length; return n ? 0.25 + n / Math.max(1, all.length) * 3 : 0; }, "How many skin regions each level touches");
+      if (st.view && st.view.kind === "skin"){ var d = dermOf(st.view.base); row("▶ " + skinName(st.view.base), function(l){ return l === d.dom ? 1 : d.spans.indexOf(l) >= 0 ? 0.45 : 0; }, "The selected region: dominant level full, the others it touches lighter", "sel"); }
+    } else {
+      var G = {};
+      Object.keys(D.muscles).forEach(function(k){ if (present(D.muscles[k].structures).length) (G[groupOf(k)] = G[groupOf(k)] || []).push(k); });
+      (q.regions || []).forEach(function(r){
+        var ks = G[r.key]; if (!ks) return;
+        row(r.label, function(l){ return ks.filter(function(k){ return D.muscles[k].roots.adopted.indexOf(l) >= 0; }).length / ks.length; },
+            r.label + ": " + ks.length + " muscles; a cell is as strong as the share of them that level supplies");
+      });
+      if (st.view && st.view.kind === "muscle"){ var M = D.muscles[st.view.key]; row("▶ " + M.name, function(l){ return M.roots.adopted.indexOf(l) >= 0 ? 1 : (M.roots.proprioceptive || []).indexOf(l) >= 0 ? 0.35 : 0; }, "The selected muscle's roots", "sel"); }
+    }
+    h.push("</div>");
+    /* the levels that are not spinal segments */
+    var extra = derm ? ["CN V1", "CN V2", "CN V3", "CN X"].filter(function(c){ return rootSkin(c).length; })
+                     : (q.cn_order || []).filter(function(c){ return rootMuscles(c).length; }).concat(rootMuscles("autonomic").length ? ["autonomic"] : []).concat(rootMuscles("none").length ? ["none"] : []);
+    if (extra.length) h.push('<div class="inn-ax-x" data-inn="axis-x">' + extra.map(function(c){
+      var n = derm ? rootSkin(c).length : rootMuscles(c).length;
+      return '<button type="button" class="inn-chip" data-kind="root" data-key="' + esc(c) + '" data-lv="' + esc(c) + '" title="Mark the ' + n + (derm ? " skin regions" : " muscles") + '"><i style="background:' +
+             esc(c === "none" ? GREY : lvColour(c)) + '"></i><b>' + esc(c === "none" ? "no level in source" : c) + "</b><small>" + n + "</small></button>";
+    }).join("") + "</div>");
+    return h.join("");
+  }
+  function axisSync(){
+    if (!ui.legend) return;
+    var lv = {};
+    if (st.view && st.view.kind === "muscle") levelsOf(st.view.key).forEach(function(l){ lv[l] = 1; });
+    if (st.view && st.view.kind === "skin") dermOf(st.view.base).spans.forEach(function(l){ lv[l] = 1; });
+    Array.prototype.forEach.call(ui.legend.querySelectorAll(".inn-axc, .inn-ax-x .inn-chip"), function(b){ b.classList.toggle("of-sel", !!lv[b.getAttribute("data-lv")]); });
+  }
+  /* ---------- Q450: the plexus bar -- roots -> trunks -> divisions -> cords -> nerves in exit order, each node clickable ---------- */
+  var TIERS = [["root", "Roots"], ["trunk", "Trunks"], ["division", "Divisions"], ["cord", "Cords"], ["branch", "Nerves (exit order)"], ["distal", "Further on"]];
+  function plexusHtml(){
+    var q = Q(), h = [];
+    function chip(n){
+      var c = n.muscles.length;
+      return '<button type="button" class="inn-chip" data-kind="node" data-key="' + esc(n.id) + '" title="' + esc(n.label) + (n.roots && n.roots.length ? " (" + n.roots.join(", ") + ")" : "") + ": " +
+             (c ? "mark the " + c + " muscles downstream" : "no muscle downstream on this page (sensory)") + '"' + (c ? "" : ' data-empty="1"') + '><i style="background:' + esc(n.colour) + '"></i><b>' + esc(n.label) + "</b><small>" + c + "</small></button>";
+    }
+    (q.plexus || []).forEach(function(p){
+      var ex = p.nodes.filter(function(n){ return n.tier === "branch" || n.tier === "distal"; });
+      h.push('<div class="inn-px" data-plexus="' + esc(p.key) + '"><div class="inn-px-h">' + esc(p.label) + ' <span dir="rtl" class="inn-sub">' + esc(p.he) + "</span></div>");
+      h.push('<div class="inn-px-bar" data-inn="exitbar" title="Nerves in the order they leave the plexus, proximal to distal">' + ex.map(function(n){
+        return '<button type="button" class="inn-px-seg" data-kind="node" data-key="' + esc(n.id) + '" style="background:' + esc(n.colour) + '" title="' + esc(n.label) + '" aria-label="' + esc(n.label) + '"></button>'; }).join("") + "</div>");
+      TIERS.forEach(function(t){
+        var ns = p.nodes.filter(function(n){ return n.tier === t[0]; }); if (!ns.length) return;
+        h.push('<div class="inn-px-t"><span class="inn-px-tl">' + t[1] + '</span><div class="inn-px-c">' + ns.map(chip).join("") + "</div></div>");
+      });
+      h.push("</div>");
+    });
+    h.push('<div class="inn-px" data-plexus="outside"><div class="inn-px-h">Outside the plexuses</div><div class="inn-px-c">' +
+           (q.outside || []).map(function(o){ return chip(IX.node["outside:" + o.key]); }).join("") + "</div></div>");
+    return h.join("");
+  }
+  function skinListHtml(title, bases){
+    var h = ["<h3>" + title + "</h3>"];
+    if (!bases.length){ h.push('<p class="inn-hint">No skin region of this page is on that level in the map used.</p>'); return h.join(""); }
+    h.push('<div class="inn-sub">' + bases.length + " skin region" + (bases.length === 1 ? "" : "s") + " touched, marked; the rest faded. Pick one:</div>");
+    h.push('<ul class="inn-list" data-inn="slist">' + bases.map(function(b){ var id = onSide(IX.skinIds[b], "r")[0] || IX.skinIds[b][0];
+      return '<li><button type="button" data-sel="' + esc(id) + '">' + esc(skinName(b)) + ' <span class="inn-sub">(' + esc(dermOf(b).dom) + ")</span></button></li>"; }).join("") + "</ul>");
+    return h.join("");
+  }
+  function legendSync(){ syncCtl(); axisSync(); }
   function render(){
     if (!on || !ui.panel) return;
     var v = st.view, p = st.pick, h;
-    if (v && v.kind === "muscle") h = muscleHtml(v);
+    if (v && v.kind === "muscle" && D.muscles[v.key]) h = muscleHtml(v);
+    else if (v && v.kind === "skin" && st.layer === "derm") h = skinHtml(v);
     else if (v && v.kind === "nerve") h = listHtml(esc((IX.byId[v.id] || {}).name || pretty(base(v.id))) + ' <span class="inn-sub">(nerve)</span>', v.muscles, sideOf(v.id));
     else if (p && p.kind === "trunk") h = listHtml(esc(IX.tk[p.key].label), p.muscles);
-    else if (p && p.kind === "root") h = listHtml("Root " + esc(p.key), p.muscles);
-    else h = (v && v.kind === "other" ? "<h3>" + esc((IX.byId[v.id] || {}).name || v.id) + '</h3><p class="inn-hint">Not one of the ' + Object.keys(D.muscles).length + " limb muscles with an innervation record.</p>" : "") +
-             '<p class="inn-hint">Click a muscle for its nerve, roots and innervation zones. Click a nerve on the model, or a chip above, to mark the muscles it supplies.</p>';
+    else if (p && p.kind === "root" && p.skin) h = skinListHtml((/^CN/.test(p.key) ? "" : "Dermatome ") + esc(p.key), p.skin);
+    else if (p && p.kind === "root") h = listHtml(p.key === "none" ? "No level in the source" : p.key === "autonomic" ? "Autonomic (smooth muscle)" : (/^CN/.test(p.key) ? "" : "Root ") + esc(p.key), p.muscles);
+    else if (p && p.kind === "node") h = listHtml(esc((IX.node[p.key] || {}).label || p.key) + ' <span class="inn-sub">(downstream)</span>', p.muscles);
+    else h = (v && v.kind === "other" ? "<h3>" + esc((IX.byId[v.id] || {}).name || v.id) + '</h3><p class="inn-hint">Not one of the ' + Object.keys(D.muscles).length + " muscles with an innervation record" +
+             (D.q450 && D.q450.not_muscle[base(v.id)] ? " (" + esc(D.q450.not_muscle[base(v.id)]) + ")" : "") + ".</p>" : "") +
+             (st.layer === "derm" ? '<p class="inn-hint">Click a skin region for its dermatome, or a level on the axis above to mark the skin it supplies. Search finds a region by name.</p>' :
+             '<p class="inn-hint">Search a muscle above, or click one on the model, for its nerve, roots, plexus path and innervation zones. Click a nerve on the model, or a chip above, to mark the muscles it supplies.</p>');
     ui.panel.innerHTML = h;
-    syncCtl();
+    var sig = (st.by === "root" || st.layer === "derm") ? st.layer + "|" + (v ? v.kind + ":" + (v.key || v.base || "") : "") : null;
+    if (sig !== null && sig !== ui.axSig){ ui.axSig = sig; legend(); }
+    syncCtl(); axisSync();
     /* the panel follows the selection: if its top is out of the side column's view (phone: the column sits under the model), bring it in */
     var sd = ui.side;
     var top = ui.panel.offsetTop - sd.offsetTop;     // both measured from the same offset parent
@@ -204,27 +483,59 @@ var NMSKInnervation = (function(){
     if (!ui.ctl) return;
     Array.prototype.forEach.call(ui.ctl.querySelectorAll("[data-by]"), function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-by") === st.by)); });
     Array.prototype.forEach.call(ui.ctl.querySelectorAll("[data-iz]"), function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-iz") === st.iz)); });
-    Array.prototype.forEach.call(ui.legend.querySelectorAll(".inn-chip"), function(b){
+    Array.prototype.forEach.call(ui.ctl.querySelectorAll("[data-layer]"), function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-layer") === st.layer)); });
+    Array.prototype.forEach.call(ui.legend.querySelectorAll(".inn-chip, .inn-px-seg"), function(b){
       var k = b.getAttribute("data-key"), kind = b.getAttribute("data-kind");
-      b.setAttribute("aria-pressed", String(!!(st.pick && st.pick.kind === kind && st.pick.key === k)));
+      if (kind) b.setAttribute("aria-pressed", String(!!(st.pick && st.pick.kind === kind && st.pick.key === k)));
     });
+    var derm = st.layer === "derm";             // Q450: the dermatome view colours by level only and has no IZ markers
+    if (ui.byRow) ui.byRow.hidden = derm;
+    if (ui.izRow) ui.izRow.hidden = derm;
   }
   function legend(){
     var h = [];
-    if (st.by === "nerve"){
+    if (st.layer === "derm" && Q()) h.push(axisHtml());
+    else if (st.by === "nerve"){
       D.trunks.forEach(function(t){ var n = trunkMuscles(t.key).length; if (!n) return;
         h.push('<button type="button" class="inn-chip" data-kind="trunk" data-key="' + esc(t.key) + '" title="Mark the ' + n + " muscles of the " + esc(t.label) + '"><i style="background:' + esc(t.colour) + '"></i><b>' + esc(t.label) + "</b><small>" + n + "</small></button>"); });
       h.push('<span class="inn-chip" style="border-style:dashed" title="Muscles without an innervation record in this mode"><i style="background:' + GREY + '"></i><b>no record</b></span>');
-    } else {
+    } else if (st.by === "plexus" && Q()) h.push(plexusHtml());
+    else if (Q()) h.push(axisHtml());
+    else {
       D.roots.forEach(function(r){ var n = rootMuscles(r.level).length;
         h.push('<button type="button" class="inn-chip" data-kind="root" data-key="' + esc(r.level) + '" title="Mark the ' + n + " muscles that " + esc(r.level) + ' supplies"><i style="background:' + esc(r.colour) + '"></i><b>' + esc(r.level) + "</b><small>" + n + "</small></button>"); });
     }
     ui.legend.innerHTML = h.join("");
-    ui.rule.textContent = D.colour_rules[st.by] + " Innervation-zone (IZ) markers are rule-based (hover a marker for its rule and source).";
+    ui.legend.setAttribute("data-show", st.layer === "derm" ? "derm" : st.by);
+    ui.rule.textContent = st.layer === "derm" ? "Dermatomes: each skin region in the colour of its dominant level (face: trigeminal V1-V3). Click a region for every level it touches, the key point and the error bound." :
+      (D.colour_rules[st.by] || "") + " Innervation-zone (IZ) markers are rule-based (hover a marker for its rule and source).";
     ui.rule.title = D.rule;
-    syncCtl();
+    syncCtl(); axisSync();
   }
-  function setBy(by){ if (by !== "nerve" && by !== "root") return; if (st.by !== by){ st.by = by; clearPick(); applyColours(); } legend(); render(); }
+  function setBy(by){ if (by !== "nerve" && by !== "root" && !(by === "plexus" && Q())) return; if (st.by !== by){ st.by = by; clearPick(); applyColours(); } legend(); render(); }
+  /* Q450: the muscles (myotomes) or the skin (dermatomes). The skin layer is shown opaque in the dermatome view and the muscles hidden;
+     both are put back as they were when the view or the mode is left. */
+  function skinLayer(want){
+    /* st.skinSaved = the layers as the mode set them on entry (its muscle view): taken once, so an Undo / Redo that already put the
+       engine's layers back can never be captured as the "before" */
+    try {
+      if (!st.skinSaved) st.skinSaved = {skin:!!api.categoryOn("skin"), alpha:api.categoryAlpha ? api.categoryAlpha("skin") : null, muscle:!!api.categoryOn("muscle")};
+      var s = st.skinSaved;
+      if (want){ api.setCategoryOn("skin", true); if (api.setCategoryAlpha) api.setCategoryAlpha("skin", 1); api.setCategoryOn("muscle", false); }
+      else {
+        if (api.setCategoryAlpha && s.alpha != null) api.setCategoryAlpha("skin", s.alpha);
+        api.setCategoryOn("skin", s.skin); api.setCategoryOn("muscle", s.muscle);
+      }
+    } catch (e){}
+  }
+  function setLayer(v){
+    if ((v !== "myo" && v !== "derm") || (v === "derm" && !Q())) return;
+    if (st.layer === v){ legend(); render(); return; }
+    clearPick(); st.view = null; st.layer = v; ui.axSig = null;
+    skinLayer(v === "derm");
+    applyColours(); legend(); render(); runSearch();
+    if (api && api.redraw) api.redraw();
+  }
   function setIz(v){ st.iz = v; syncCtl(); if (api && api.redraw) api.redraw(); }
   /* ---------- the IZ markers (rule-based), WebGL after-draw pass ---------- */
   var VS = "attribute vec3 aP;uniform mat4 uM;uniform vec3 uEye;uniform float uPt;varying vec3 vW;" +
@@ -322,6 +633,22 @@ var NMSKInnervation = (function(){
       e.textContent = "IZ " + pctText(iz.pct) + (b.proj ? " · projected from a skin line" : " · rule-based"); e.title = badgeText(m, iz, b);
     });
   }
+  function axHover(lv){
+    if (!ui.legend || ui.hov === lv) return;
+    ui.hov = lv;
+    Array.prototype.forEach.call(ui.legend.querySelectorAll("[data-lv]"), function(e){ e.classList.toggle("hov", !!lv && e.getAttribute("data-lv") === lv); });
+  }
+  /* Q450: what is measured, what is our convention -- on the card, not in a document */
+  function infoHtml(){
+    var q = Q(), c = q.coverage || {};
+    return '<details class="inn-info" data-inn="info"><summary>What is measured, what is our convention · מה נמדד ומה מוסכמה</summary><ul>' +
+      "<li><b>Nothing is measured on this body</b> for nerves, roots or dermatomes: they are textbook / published-map facts placed on this page's own structures.</li>" +
+      "<li><b>Roots</b> = the repository's textbook records (Gray's Anatomy for Students, Moore). A structure with no record has a textbook entry marked <i>recalled / unverified</i>. A cranial-nerve muscle has no spinal root; a smooth (autonomic) muscle is coloured as autonomic; a record whose source gives no level is grey, never guessed.</li>" +
+      "<li><b>Colour by root</b> = the middle level of the muscle's range (our convention); the axis bars show every level. A segmental muscle (erector spinae, intercostals, abdominal wall) spans many levels: one mesh, one record.</li>" +
+      "<li><b>Plexus</b> = the textbook hierarchy (roots, trunks, divisions, cords, nerves in exit order, proximal to distal). Lumbar and sacral plexuses have no trunks or cords; their anterior / posterior divisions are named on the nerves.</li>" +
+      "<li><b>Dermatomes</b> = one dominant level per skin region of this page (our reading of Lee et al. 2008, with the ISNCSCI key points); error bound: a whole region, plus about one level of overlap and individual variation. The map figure was not opened this round.</li>" +
+      "<li>Records: " + (c.records || Object.keys(D.muscles).length) + " muscles / structures (" + (c.q450_records || 0) + " added in Q450).</li></ul></details>";
+  }
   /* ---------- the provider ---------- */
   function build(c){
     ctx = c; api = c.api; index();
@@ -329,12 +656,27 @@ var NMSKInnervation = (function(){
     var side = c.el("aside", {class:"inn-side mi", dir:"ltr", "aria-label":"Muscle innervation"});
     stage.appendChild(slot);
     var ctl = c.el("section", {class:"inn-card inn-ctl"});
-    ctl.innerHTML = '<div class="inn-row"><span class="inn-lb">Colour by</span><div class="inn-seg" role="group"><button type="button" data-by="nerve">Nerve</button><button type="button" data-by="root">Root level</button></div></div>' +
-      '<div class="inn-legend"></div><div class="inn-row"><span class="inn-lb">Innervation zone (IZ) markers</span><div class="inn-seg" role="group"><button type="button" data-iz="sel">Selected</button><button type="button" data-iz="all">All</button><button type="button" data-iz="off">Off</button></div></div>' +
-      '<p class="inn-rule"></p>';
+    var q4 = !!Q();
+    ctl.innerHTML = (q4 ? '<div class="inn-search"><input type="search" class="inn-q" dir="auto" autocomplete="off" spellcheck="false" placeholder="Search a muscle or skin region · חיפוש שריר / אזור עור" aria-label="Search a muscle or skin region (English, Hebrew, abbreviation)"><div class="inn-resbox"></div></div>' +
+      '<div class="inn-row"><span class="inn-lb">Show · תצוגה</span><div class="inn-seg" role="group"><button type="button" data-layer="myo" title="Muscles coloured by their nerve supply (myotomes)">Muscles (myotomes)</button><button type="button" data-layer="derm" title="The skin coloured by dermatome">Skin (dermatomes)</button></div></div>' : "") +
+      '<div class="inn-row inn-byrow"><span class="inn-lb">Colour by</span><div class="inn-seg" role="group"><button type="button" data-by="nerve">Nerve</button><button type="button" data-by="root">Root level</button>' +
+      (q4 ? '<button type="button" data-by="plexus">Plexus</button>' : "") + '</div></div>' +
+      '<div class="inn-legend"></div><div class="inn-row inn-izrow"><span class="inn-lb">Innervation zone (IZ) markers</span><div class="inn-seg" role="group"><button type="button" data-iz="sel">Selected</button><button type="button" data-iz="all">All</button><button type="button" data-iz="off">Off</button></div></div>' +
+      '<p class="inn-rule"></p>' + (q4 ? infoHtml() : "");
     var panel = c.el("section", {class:"inn-card inn-panel", "aria-live":"polite"});
     side.appendChild(ctl); side.appendChild(panel); fill.appendChild(stage); fill.appendChild(side); c.main.appendChild(fill);
-    ui = {fill:fill, slot:slot, side:side, ctl:ctl, panel:panel, legend:ctl.querySelector(".inn-legend"), rule:ctl.querySelector(".inn-rule")};
+    ui = {fill:fill, slot:slot, side:side, ctl:ctl, panel:panel, legend:ctl.querySelector(".inn-legend"), rule:ctl.querySelector(".inn-rule"),
+          q:ctl.querySelector(".inn-q"), res:ctl.querySelector(".inn-resbox"), byRow:ctl.querySelector(".inn-byrow"), izRow:ctl.querySelector(".inn-izrow")};
+    if (ui.q){
+      ui.q.value = st.q || "";
+      ui.q.addEventListener("input", function(){ st.q = ui.q.value; runSearch(); });
+      ui.q.addEventListener("keydown", function(e){
+        if (e.key === "Enter"){ var L = search(st.q); if (L.length) choose(L[0].t, L[0].key); e.preventDefault(); }
+        else if (e.key === "Escape"){ ui.q.value = st.q = ""; runSearch(); }
+        e.stopPropagation();                  // typing here never reaches the page's own shortcut keys
+      });
+      ui.res.addEventListener("click", function(e){ var b = e.target.closest("button[data-res]"); if (!b) return; var v = b.getAttribute("data-res"), i = v.indexOf(":"); choose(v.slice(0, i), v.slice(i + 1)); });
+    }
     /* Q430: the rest is faded through the selection controller, so its fade box (level + bone floor) sits on this card while it is */
     var c0 = sel(), fb = null; try { fb = c0 && c0.fadeBox ? c0.fadeBox({fading:true, cls:"inn-fb"}) : null; } catch (eF){ fb = null; }
     if (fb) ctl.appendChild(fb);
@@ -344,8 +686,16 @@ var NMSKInnervation = (function(){
       else if (b.hasAttribute("data-iz")) setIz(b.getAttribute("data-iz"));
       else if (b.getAttribute("data-kind") === "trunk") pickTrunk(b.getAttribute("data-key"));
       else if (b.getAttribute("data-kind") === "root") pickRoot(b.getAttribute("data-key"));
+      else if (b.getAttribute("data-kind") === "node") pickNode(b.getAttribute("data-key"));
+      else if (b.hasAttribute("data-layer")) setLayer(b.getAttribute("data-layer"));
     });
-    panel.addEventListener("click", function(e){ var b = e.target.closest("button[data-sel]"); if (b) ctx.select(b.getAttribute("data-sel")); });
+    /* hover a level on the axis: its column lights up in every region bar (the click marks its structures) */
+    ctl.addEventListener("mouseover", function(e){ var b = e.target.closest ? e.target.closest("[data-lv]") : null; axHover(b ? b.getAttribute("data-lv") : null); });
+    ctl.addEventListener("mouseleave", function(){ axHover(null); });
+    panel.addEventListener("click", function(e){
+      var n = e.target.closest("button[data-node]"); if (n){ pickNode(n.getAttribute("data-node")); return; }
+      var b = e.target.closest("button[data-sel]"); if (b) ctx.select(b.getAttribute("data-sel"));
+    });
   }
   function enter(c){
     on = true;
@@ -354,32 +704,57 @@ var NMSKInnervation = (function(){
     st.saved = C && C.snapshot ? C.snapshot() : null;
     try { var seen = {}; (api.list() || []).forEach(function(r){ if (r.cat && !seen[r.cat]){ seen[r.cat] = 1; var want = !!KEEP[r.cat]; if (!!api.categoryOn(r.cat) !== want) api.setCategoryOn(r.cat, want); } }); } catch (e){}
     if (C){ C.markIds([], true, true, true); }
-    st.pick = null; st.view = null; st.lastSel = undefined;
-    applyColours(); legend(); render(); follow();
+    st.pick = null; st.view = null; st.lastSel = undefined; st.layer = "myo"; st.skinSaved = null; SIX = null;
+    skinLayer(false);                         // Q450: remembers the entry layers (skin hidden, muscles shown) for the dermatome switch
+    applyColours(); legend(); render(); follow(); runSearch();
     if (!hooked && api.webgl && api.webgl.onAfterDraw){ api.webgl.onAfterDraw(function(g){ try { draw(g); } catch (e){ on = false; console.error("innervation markers:", e); } }); hooked = true; }
     if (api.redraw) api.redraw();
   }
   function exit(){
     on = false; tags([]);
+    if (st.layer === "derm") skinLayer(false);  // Q450: the skin layer as it was (the mode's own category restore follows)
+    st.layer = "myo"; st.skinSaved = null;
     var C = sel();
     if (C && C.setModeColours) C.setModeColours(null);   // Q329: the mode's colours go; the user's own were never touched
     if (C && st.saved) C.restore(st.saved);   // the user's marks back (the controller then restores the rest)
     st.saved = null; st.pick = null; st.view = null; ui = {};
     if (api && api.redraw) api.redraw();
   }
-  function reset(){ st.by = "nerve"; st.iz = "sel"; clearPick(); st.view = null; applyColours(); legend(); render(); }
+  function reset(){ if (st.layer !== "myo") setLayer("myo"); st.by = "nerve"; st.iz = "sel"; clearPick(); st.view = null; st.q = ""; if (ui.q) ui.q.value = ""; applyColours(); legend(); render(); runSearch(); }
+  /* Q450: the mode's own choices (colour by, muscles / skin) are page state: Undo / Redo restore them (NMSKHistory), a library item
+     carries them (its state.json is the history snapshot; the library provider below only adds a line to notes.txt) */
+  var hist = {
+    get:function(){ return on ? {by:st.by, layer:st.layer} : null; },
+    set:function(v){ if (!on || !v) return; if (v.layer && v.layer !== st.layer) setLayer(v.layer); if (v.by && v.by !== st.by) setBy(v.by); },
+    reset:function(){ if (on){ setLayer("myo"); setBy("nerve"); } }
+  };
+  var libP = {order:60, get:function(){ return hist.get(); }, set:function(){},
+    summary:function(v){
+      if (!v) return [];
+      var p = st.pick, L = ["== עצבוב שרירים / Muscle innervation mode ==", "View: " + (v.layer === "derm" ? "skin by dermatome (region level; Lee et al. 2008 + ISNCSCI key points)" : "muscles, coloured by " + v.by)];
+      if (p) L.push("Marked: " + p.kind + " " + p.key + " (" + (p.skin ? p.skin.length + " skin regions" : p.muscles.length + " muscles") + ")");
+      if (st.view && st.view.kind === "muscle"){ var m = D.muscles[st.view.key]; L.push("Card: " + m.name + " -- roots " + (m.roots.adopted.join(", ") || (m.cranial || []).join(", ") || m.kind) + "; nerve " + m.nerve.map(function(n){ return n.label; }).join(" + ")); }
+      if (st.view && st.view.kind === "skin"){ var d = dermOf(st.view.base); L.push("Card: " + skinName(st.view.base) + " -- dermatome " + d.dom + " (touches " + d.spans.join(", ") + ")"); }
+      return L;
+    }};
   var provider = {title:"Muscle innervation", short:"Innervation", build:build, enter:enter, exit:exit, refresh:function(){ if (on) follow(); }, reset:reset};
   function boot(){
     if (!window.NMSKModes || !window.fetch) { if (window.fetch) setTimeout(boot, 300); return; }
     fetch(URL).then(function(r){ if (!r.ok) throw new Error("no " + URL); return r.json(); }).then(function(j){
       if (!j || j.schema !== "nmsk.innervation.page.v1") return;
       D = j; NMSKModes.register("inn", provider);
+      if (D.q450){
+        try { if (window.NMSKHistory && NMSKHistory.register) NMSKHistory.register("inn", hist); } catch (eH){}
+        try { if (window.NMSKLibrary && NMSKLibrary.register) NMSKLibrary.register("inn", libP); else (window.NMSKLibraryQ = window.NMSKLibraryQ || []).push(["inn", libP]); } catch (eL){}
+      }
     }).catch(function(){});
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0);
   window.__innState = function(){
-    return {loaded:!!D, on:on, by:st.by, iz:st.iz, pick:st.pick ? {kind:st.pick.kind, key:st.pick.key, n:st.pick.muscles.length} : null,
-            view:st.view ? {kind:st.view.kind, key:st.view.key || st.view.id, side:st.view.side || null} : null, drawn:drawn,
+    return {loaded:!!D, on:on, by:st.by, layer:st.layer, iz:st.iz, pick:st.pick ? {kind:st.pick.kind, key:st.pick.key, n:st.pick.muscles.length, skin:st.pick.skin ? st.pick.skin.length : 0} : null,
+            view:st.view ? {kind:st.view.kind, key:st.view.key || st.view.base || st.view.id, side:st.view.side || null} : null, drawn:drawn, q:st.q,
+            axis:!!(ui.legend && ui.legend.querySelector("[data-inn=axis]")),
+            cats:api ? {skin:!!api.categoryOn("skin"), muscle:!!api.categoryOn("muscle"), skinAlpha:api.categoryAlpha ? api.categoryAlpha("skin") : null} : null, plexus:ui.legend ? ui.legend.querySelectorAll(".inn-px").length : 0,
             tags:mk.filter(function(e){ return !e.hidden; }).length, counts:D ? D.counts : null};
   };
   /* test / harness hooks: the screen point of a structure (its mesh centre, projected) and the page's own select (as the panel's list uses) */
@@ -392,5 +767,6 @@ var NMSKInnervation = (function(){
     return api.toScreen ? api.toScreen(p) : null;
   }
   return {data:function(){ return D; }, pickTrunk:pickTrunk, pickRoot:pickRoot, setBy:setBy, setIz:setIz, screenOf:screenOf,
+          setLayer:setLayer, pickNode:pickNode, search:function(q){ return search(q).map(function(e){ return e.t + ":" + e.key; }); }, choose:choose,
           select:function(id){ if (on && ctx) ctx.select(id); }};
 })();

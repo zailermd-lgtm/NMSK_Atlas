@@ -204,11 +204,14 @@ def test_sidecar_is_public_and_complete(page):
     txt = json.dumps(res, ensure_ascii=False)
     assert not INJ.search(txt) and not any(w in txt.lower() for w in FORBIDDEN)
     assert all("citation" not in s for s in res["sources"].values())          # titles are not shipped
-    assert set(res["muscles"]) == set(DATA_PUB["muscles"])
+    # Q450: the sidecar = the Q322 records + the committed extension table data/anatomy/innervation_q450.json (no IZ data there)
+    d450 = json.loads((REPO / "data/anatomy/innervation_q450.json").read_text(encoding="utf-8"))["muscles"]
+    assert set(res["muscles"]) == set(DATA_PUB["muscles"]) | set(d450)
     for k, m in res["muscles"].items():
         assert m["nerve"] and m["trunks"], k                                   # every record has a nerve and a colour key
-        assert m["roots"]["adopted"] == DATA_PUB["muscles"][k]["roots"]["adopted"]
-        assert len(m["iz"]) == len(DATA_PUB["muscles"][k]["iz"])
+        src = DATA_PUB["muscles"].get(k) or d450[k]
+        assert m["roots"]["adopted"] == src["roots"]["adopted"]
+        assert len(m["iz"]) == len(src.get("iz", []))
 
 
 @pytest.mark.parametrize("page", MODE_PAGES)

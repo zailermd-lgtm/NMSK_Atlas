@@ -19,6 +19,11 @@ REPO = Path(__file__).resolve().parents[3]
 DATA = REPO / "data" / "anatomy" / "innervation_q322.json"
 BANDS = REPO / "data" / "derived" / "Q322_iz_bands_{page}.json"
 REGISTRY = [REPO / "data" / "nerves" / "brachial_plexus.json", REPO / "data" / "nerves" / "lumbosacral_plexus.json"]
+# Q450: the committed extension table (face, neck, trunk, pelvis, bladder, sole; plexus hierarchy; dermatomes) and the whole nerve
+# registry for its chains (cranial, cervical, thoracic, dorsal rami, autonomic). The Q322 records keep the two-file registry above.
+DATA450 = REPO / "data" / "anatomy" / "innervation_q450.json"
+REGISTRY_ALL = REGISTRY + [REPO / "data" / "nerves" / f for f in ("cranial_and_cervical_nerves.json", "thoracic_segmental_nerves.json",
+                                                                 "dorsal_rami.json", "autonomic_nervous_system.json")]
 NAME = "innervation_q322.json"
 PAGES = ("base_m", "base_f")
 
@@ -40,6 +45,33 @@ TRUNKS = [
     ("fibular", "Common fibular n.", ["common_fibular_n"], "#c9a227"),
     ("piriformis", "Nerve to piriformis", ["nerve_to_piriformis"], "#7a7ad6"),
     ("lumbar", "Lumbar plexus (direct)", ["lumbar_root_T12", "lumbar_root_L1", "lumbar_root_L2", "lumbar_root_L3", "lumbar_root_L4"], "#a0522d"),
+]
+# Q450: trunks of the added records (matched after the Q322 ones, so a Q322 muscle keeps its trunk). Order = the legend order.
+TRUNKS_Q450 = [
+    ("facial", "Facial n. (CN VII)", ["facial_n_trunk"], "#0f8b8d"),
+    ("trigeminal", "Trigeminal n., motor (CN V3)", ["trigeminal_n_v3_trunk"], "#d4a017"),
+    ("eye", "Eye-muscle nerves (CN III, IV, VI)", ["oculomotor_n", "trochlear_n", "abducens_n"], "#6d5bd0"),
+    ("hypoglossal", "Hypoglossal n. (CN XII)", ["hypoglossal_n"], "#a0522d"),
+    ("glossopharyngeal", "Glossopharyngeal n. (CN IX)", ["glossopharyngeal_n"], "#5f9ea0"),
+    ("vagus", "Vagus n. (CN X: pharyngeal, laryngeal)", ["vagus_n_trunk", "vagus_n_pharyngeal_contribution"], "#2f6f73"),
+    ("accessory", "Accessory n. (CN XI)", ["accessory_n"], "#7a5c3a"),
+    ("phrenic", "Phrenic n.", ["phrenic_n"], "#c2185b"),
+    ("cervical", "Cervical plexus (ansa, muscular branches)", ["cervical_plexus_root_C1", "cervical_plexus_root_C2", "cervical_plexus_root_C3", "cervical_plexus_root_C4"], "#5c6bc0"),
+    ("dorsal_scapular", "Dorsal scapular n.", ["dorsal_scapular_n"], "#26a69a"),
+    ("long_thoracic", "Long thoracic n.", ["long_thoracic_n"], "#9ccc65"),
+    ("suprascapular", "Suprascapular n.", ["suprascapular_n"], "#00897b"),
+    ("subclavius", "Nerve to subclavius", ["nerve_to_subclavius"], "#4db6ac"),
+    ("axillary", "Axillary n.", ["axillary_n"], "#1565c0"),
+    ("intercostal", "Intercostal / thoracoabdominal / subcostal nn.", ["intercostal_n_t%d" % i for i in range(1, 7)] + ["thoracoabdominal_n_t%d" % i for i in range(7, 12)] + ["subcostal_n"], "#43a047"),
+    ("ilio", "Iliohypogastric / ilioinguinal nn.", ["iliohypogastric_n", "ilioinguinal_n"], "#ef6c00"),
+    ("dorsal_rami", "Dorsal rami (segmental)", ["dorsal_rami_of_spinal_nerves"], "#8d6e63"),
+    ("sup_gluteal", "Superior gluteal n.", ["superior_gluteal_n"], "#ad1457"),
+    ("inf_gluteal", "Inferior gluteal n.", ["inferior_gluteal_n"], "#6a1b9a"),
+    ("to_oi", "Nerve to obturator internus", ["nerve_to_obturator_internus"], "#00838f"),
+    ("to_qf", "Nerve to quadratus femoris", ["nerve_to_quadratus_femoris"], "#558b2f"),
+    ("pudendal", "Pudendal n.", ["pudendal_n"], "#d81b60"),
+    ("sacral_direct", "Sacral plexus (direct S3-S4)", ["sacral_root_S3", "sacral_root_S4", "sacral_root_S2"], "#4e342e"),
+    ("autonomic", "Autonomic (sympathetic / parasympathetic)", ["superior_cervical_ganglion_l", "superior_cervical_ganglion_r", "superior_hypogastric_plexus"], "#9b6fb0"),
 ]
 ROOT_ORDER = ["C4", "C5", "C6", "C7", "C8", "T1", "T12", "L1", "L2", "L3", "L4", "L5", "S1", "S2", "S3", "S4"]
 ROOT_COL = {"C4": "#5b6bbf", "C5": "#3366cc", "C6": "#2a9d8f", "C7": "#7cb342", "C8": "#e0b030", "T1": "#e76f51",
@@ -80,9 +112,9 @@ def chain(nid, R):
     return out
 
 
-def trunk_of(nid, R):
+def trunk_of(nid, R, trunks=None):
     for x in chain(nid, R):
-        for key, _l, members, _c in TRUNKS:
+        for key, _l, members, _c in (trunks or TRUNKS):
             if x in members:
                 return key
     return None
@@ -138,6 +170,10 @@ def build(page: str) -> dict:
             "iz": iz, "iz_other": other, "iz_decision": m.get("iz_decision"), "conflicts": m.get("conflicts", []), "guide_cite": m.get("guide_cite"),
         }
     srcs = {k: {"label": short_label(k, s), "doi": s.get("doi"), "pmid": s.get("pmid")} for k, s in d["sources"].items() if k in used_src}
+    if DATA450.exists():
+        for k, s in json.loads(DATA450.read_text(encoding="utf-8"))["sources"].items():
+            if k not in srcs:
+                srcs[k] = {"label": s["label"], "doi": s.get("doi"), "pmid": s.get("pmid"), **({"recalled": True} if s.get("recalled") else {})}
     lines = {k: {"label": v["label"], "from": v["from"], "to": v["to"], "mode": v["mode"]} for k, v in d["lines"].items()}
     lms = {k: {"label": v.get("label"), "kind": v.get("kind"), **({"proxy": v.get("definition")} if v.get("kind") == "soft_tissue" else {})}
            for k, v in d["landmarks"].items()}
@@ -150,7 +186,9 @@ def build(page: str) -> dict:
         if b["status"] == "qualitative":
             o["from_pt"], o["to_pt"] = b["from_pt"], b["to_pt"]
         out_bands.append(o)
-    roots_present = sorted({r for m in muscles.values() for r in m["roots"]["adopted"]}, key=lambda r: ROOT_ORDER.index(r) if r in ROOT_ORDER else 99)
+    q450 = merge_q450(page, muscles, used_src, d["sources"]) if DATA450.exists() else None
+    order = q450["root_order"] if q450 else ROOT_ORDER
+    roots_present = sorted({r for m in muscles.values() for r in m["roots"]["adopted"]}, key=lambda r: order.index(r) if r in order else 99)
     res = {
         "schema": "nmsk.innervation.page.v1", "round": "Q322", "page": page,
         "primary": {"label": short_label("guv2026", d["sources"]["guv2026"]), "doi": d["sources"]["guv2026"].get("doi"),
@@ -160,11 +198,20 @@ def build(page: str) -> dict:
             "nerve": "One colour per nerve trunk; a branch takes its trunk's colour. A muscle with two nerves is coloured by the first listed and lists both.",
             "root": "A muscle is coloured by the middle level of its adopted root range (for an even count, the more cranial of the two middle levels); its card shows the whole range.",
         },
-        "trunks": [{"key": k, "label": l, "colour": c, "nerves": mem} for k, l, mem, c in TRUNKS],
-        "roots": [{"level": r, "colour": ROOT_COL.get(r, "#888888")} for r in roots_present],
+        "trunks": [{"key": k, "label": l, "colour": c, "nerves": mem} for k, l, mem, c in TRUNKS + (TRUNKS_Q450 if q450 else [])],
+        "roots": [{"level": r, "colour": (q450["root_colours"] if q450 else ROOT_COL).get(r, "#888888")} for r in roots_present],
         "muscles": muscles, "lines": lines, "landmarks": lms, "sources": srcs,
         "bands": out_bands, "counts": bands["counts"], "landmark_failures": bands["landmark_failures"],
     }
+    if q450:
+        res["colour_rules"]["root"] += (" A cranial-nerve muscle is coloured by its cranial nerve, an autonomic (smooth) muscle in the autonomic colour; a record whose"
+                                         " source gives no level is grey. A segmental muscle (erector spinae, intercostals, abdominal wall) spans many roots: its colour is"
+                                         " the middle one, its bar on the roots axis shows the whole range.")
+        res["colour_rules"]["plexus"] = ("One colour per nerve where it leaves its plexus (cervical, brachial, lumbar, sacral), the colours running in exit order,"
+                                         " proximal to distal; a muscle takes the colour of the most distal named nerve of its path. Nerves outside the four plexuses"
+                                         " (cranial, thoracic ventral rami, dorsal rami, autonomic) have one colour per group.")
+        res["q450"] = {k: q450[k] for k in ("regions", "root_order", "root_colours", "cn_order", "cn_colours", "autonomic_colour", "plexus", "outside",
+                                           "dermatomes", "not_muscle", "coverage")}
     res = plain(res)
     txt = json.dumps(res, ensure_ascii=False)
     hit = BAN.search(txt)
@@ -172,6 +219,106 @@ def build(page: str) -> dict:
         i = hit.start()
         raise SystemExit(f"{page}: public sidecar would carry a banned term {hit.group(0)!r}: ...{txt[max(0, i - 80):i + 40]}...")
     return res
+
+
+def merge_q450(page, muscles, used_src, q322_sources):
+    """Q450: add the extension records to `muscles` (same shape as a Q322 record; no IZ data), place every record in an owner
+    region (`group`), and work out the plexus bar: each node's downstream records and each record's exit nerve and colour."""
+    q = json.loads(DATA450.read_text(encoding="utf-8"))
+    RA = {}
+    for f in REGISTRY_ALL:
+        for e in json.loads(f.read_text(encoding="utf-8")):
+            RA[e["id"]] = e.get("parent_id")
+    allt = TRUNKS + TRUNKS_Q450
+    for k, m in muscles.items():
+        m["group"] = q["q322_region"].get(k, m["region"])
+        m["kind"] = "spinal"
+    for k, m in q["muscles"].items():
+        ids = [n["id"] for n in m["nerve"]]
+        ch = sorted({x for i in ids for x in chain(i, RA)})
+        trunks = []
+        for i in ids:
+            t = trunk_of(i, RA, allt)
+            if t and t not in trunks:
+                trunks.append(t)
+        ad = m["roots"]["adopted"]
+        rec = {
+            "name": m["name"], "he": m.get("he"), "region": m["region"], "group": m["region"], "structures": m["structures"].get(page, []), "parts": [],
+            "nerve": [{"id": n["id"], "label": n["label"], "parent": n.get("parent")} for n in m["nerve"]], "branch": None, "chain": ch, "trunks": trunks,
+            "nerve_structures": m.get("nerve_structures_on_page", {}).get(page, []),
+            "roots": {"adopted": ad, "text": m["roots"].get("adopted_text"), "range": (ad[0] + "-" + ad[-1]) if len(ad) > 1 else (ad[0] if ad else None),
+                      "per_source": [{"src": p["src"], "levels": p["levels"], "note": p.get("note", "")} for p in m["roots"]["per_source"]],
+                      "conflict": [], "rule": m["roots"].get("rule"), "proprioceptive": m["roots"].get("proprioceptive", [])},
+            "iz": [], "iz_other": [], "iz_decision": "No innervation-zone data for this muscle (Q450 adds its nerve and roots only).", "conflicts": [], "guide_cite": None,
+            "kind": m["kind"], "cranial": m["cranial"], "segmental": m["segmental"], "src": m["src"], "recalled": m["recalled"], "q450": True,
+        }
+        for f in ("autonomic", "note"):
+            if m.get(f):
+                rec[f] = m[f]
+        used_src.update(m["src"])
+        muscles[k] = rec
+    # the plexus bar: nodes with colours in exit order and their downstream records
+    import colorsys
+    PH = {"cervical": (230, 285), "brachial": (175, 330), "lumbar": (20, 60), "sacral": (330, 400)}
+    plex = []
+    for pk, P in q["plexus"].items():
+        nodes = P["nodes"]
+        kids = {}
+        for n in nodes:
+            for p in n["parents"]:
+                kids.setdefault(p, []).append(n["id"])
+        def down(nid, seen=None):
+            seen = seen if seen is not None else set()
+            if nid in seen:
+                return seen
+            seen.add(nid)
+            for c in kids.get(nid, []):
+                down(c, seen)
+            return seen
+        exits = [n for n in nodes if n["tier"] in ("branch", "distal")]
+        h0, h1 = PH[pk]
+        out = []
+        for n in nodes:
+            ds = down(n["id"])
+            if n["tier"] == "root":
+                lv = n["roots"][0]
+                ms = [k for k, m in muscles.items() if lv in m["roots"]["adopted"] and (n["id"] in m["chain"] or (set(m["chain"]) & (ds - {n["id"]})))]
+            else:
+                ms = [k for k, m in muscles.items() if set(m["chain"]) & ds]
+            if n in exits:
+                i = exits.index(n)
+                h = (h0 + (h1 - h0) * i / max(1, len(exits) - 1)) % 360
+                r, g, b = colorsys.hls_to_rgb(h / 360, 0.40 if i % 2 == 0 else 0.55, 0.60)
+                col = "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
+            elif n["tier"] == "root":
+                col = q["root_colours"].get(n["roots"][0], "#888888")
+            else:
+                col = "#6b7280"
+            out.append({"id": n["id"], "label": n["label"], "tier": n["tier"], "parents": n["parents"], "roots": n["roots"], "colour": col, "muscles": sorted(ms)})
+        plex.append({"key": pk, "label": P["label"], "he": P["he"], "nodes": out})
+    exit_ids = {n["id"]: (p["key"], i, n) for p in plex for i, n in enumerate(p["nodes"]) if n["tier"] in ("branch", "distal")}
+    root_ids = {n["id"]: (p["key"], i, n) for p in plex for i, n in enumerate(p["nodes"]) if n["tier"] == "root"}
+    OUTC = {"cranial": "#0f8b8d", "thoracic": "#43a047", "dorsal": "#8d6e63", "autonomic": q["autonomic_colour"]}
+    for k, m in muscles.items():
+        best = None
+        for x in m["chain"]:
+            if x in exit_ids and (best is None or exit_ids[x][1] > exit_ids[best][1] or exit_ids[x][2]["tier"] == "distal" and exit_ids[best][2]["tier"] != "distal"):
+                best = x
+        if best is None and m.get("kind") != "cranial":      # a cranial-nerve muscle's spinal roots are proprioceptive only (trapezius, SCM)
+            best = next((x for x in m["chain"] if x in root_ids), None)
+        if best:
+            m["exit"] = best
+        else:
+            grp = ("autonomic" if m.get("kind") == "autonomic" else "cranial" if m.get("kind") == "cranial" or "hypoglossal_n" in m["chain"] else
+                   "thoracic" if any(x.startswith(("intercostal_n", "thoracoabdominal_n", "subcostal_n")) for x in m["chain"]) else
+                   "dorsal" if any(x.startswith("dorsal_ram") or x == "suboccipital_n" for x in m["chain"]) else None)
+            m["exit"] = ("outside:" + grp) if grp else None
+    outside = [{"key": o["key"], "label": o["label"], "he": o["he"], "colour": OUTC[o["key"]],
+                "muscles": sorted(k for k, m in muscles.items() if m.get("exit") == "outside:" + o["key"])} for o in q["outside_plexus"]]
+    return {"regions": q["regions"], "root_order": q["root_order"], "root_colours": q["root_colours"], "cn_order": q["cn_order"], "cn_colours": q["cn_colours"],
+            "autonomic_colour": q["autonomic_colour"], "plexus": plex, "outside": outside, "dermatomes": q["dermatomes"], "not_muscle": q["not_muscle"],
+            "coverage": {"records": len(muscles), "q450_records": len(q["muscles"]),
+                                                                    "page_muscles_without_record": q["coverage"]["page_muscles_without_record"].get(page, [])}}
 
 
 def main() -> int:
