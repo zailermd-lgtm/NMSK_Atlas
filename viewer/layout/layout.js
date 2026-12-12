@@ -367,6 +367,16 @@ var NMSKLayout = (function(){
       (pane || b.classList.contains("lay-model") || b.classList.contains("lay-split"));
     var rm = can ? room() : null, any = !!(rm && (rm.l || rm.r || rm.t || rm.b || pane));
     lastRoom = rm;
+    /* Q453: a workspace mode docks the canvas itself (viewer/modes): our fit is dropped WITHOUT the glide back to the full screen. The glide
+       ended after the dock, wrote the full-screen box over it and re-sized the engine's buffer to it; the dock then put its box back, so the
+       picture was drawn stretched and every click picked the pixel of another place (owner: "I click one area and another is marked") */
+    if (b.classList.contains("mode-on")){
+      if (tw){ cancelAnimationFrame(tw); tw = 0; cv.style.removeProperty("transform"); cv.style.removeProperty("transform-origin"); }
+      if (applied || paneFit){ applied = false; paneFit = false; cv.removeAttribute("data-q393"); }
+      lastRect = null;
+      try { guard(); } catch (e453){}
+      return rm;
+    }
     if (!any){
       lastRect = null;
       if (paneFit){ paneFit = false; PROPS.forEach(function(p){ cv.style.removeProperty(p); }); cv.removeAttribute("data-q393"); applied = false; engineResize(); }

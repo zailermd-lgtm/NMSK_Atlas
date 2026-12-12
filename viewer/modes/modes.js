@@ -29,6 +29,9 @@ var NMSKModes = (function(){
   function placeDock(d){
     var slot = d.slots.filter(function(s){ var r = s.getBoundingClientRect(); return r.width > 2 && r.height > 2; })[0], st = d.el.style;
     if (!slot || d.hidden){ st.visibility = "hidden"; st.width = "2px"; st.height = "2px"; st.left = "0px"; st.top = "0px"; var was = d.at; d.at = "hidden"; return was !== "hidden"; }
+    /* Q453: where the element really is before this pass -- another script (the Q410 figure fit's glide, ending after the mode docked the
+       canvas) can have re-sized it under us; then the engine's buffer took THAT size, and putting the box back must tell the engine again */
+    var was0 = d.model && (!d.scale || d.scale === 1) ? d.el.getBoundingClientRect() : null;
     var r = slot.getBoundingClientRect(), imp = {position:"fixed", left:r.left + "px", top:r.top + "px", width:r.width + "px", height:r.height + "px", right:"auto", bottom:"auto",
       margin:"0", "min-width":"0", "min-height":"0", "max-width":"none", "max-height":"none", "z-index":String(d.z), overflow:"hidden", "border-radius":getComputedStyle(slot).borderRadius};
     Object.keys(imp).forEach(function(k){ st.setProperty(k, imp[k], "important"); });   // beats the engines' and the tools' own !important layout rules
@@ -36,7 +39,8 @@ var NMSKModes = (function(){
     if (d.scale && d.scale !== 1){ st.transform = "scale(" + d.scale + ")"; st.transformOrigin = "50% 50%"; st.clipPath = d.scale > 1 ? "inset(" + ((1 - 1 / d.scale) / 2 * 100).toFixed(3) + "%)" : "none"; }
     else { st.transform = ""; st.clipPath = ""; }
     var at = [r.left, r.top, r.width, r.height, d.scale || 1].join(","), moved = d.at !== at; d.at = at;
-    return moved;                             // Q381: did the element's rectangle change
+    if (was0 && (Math.abs(was0.left - r.left) > 1 || Math.abs(was0.top - r.top) > 1 || Math.abs(was0.width - r.width) > 1 || Math.abs(was0.height - r.height) > 1)) moved = true;
+    return moved;                            // Q381: did the element's rectangle change
   }
   /* Q381: a docked model follows its slot, so when the slot's rectangle changes (the window or its pane resized, a page zoom, a card that
      opens) the engine must take the canvas's NEW size. It did not: the engine's own "resize" listener runs before this one and read the
