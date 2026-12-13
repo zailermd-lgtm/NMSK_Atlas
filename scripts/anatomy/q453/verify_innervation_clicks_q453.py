@@ -82,6 +82,8 @@ def engine_patch(text: str) -> str:
     t = (REPO / "viewer/zan_atlas.template.html").read_text(encoding="utf-8")
     i = t.index("          if(add){ hidden.add(sk); pickKey=null; }\n          var o;")
     j = t.index("          if(add){ hidden.delete(sk); pickKey=null; }", i) + len("          if(add){ hidden.delete(sk); pickKey=null; }")
+    if text.count(t[i:j]) == 1 and text.count(ENGINE_OLD) == 0:   # a page built from a checkout that already has Q453
+        return text
     if text.count(ENGINE_OLD) != 1:
         raise SystemExit("engine pick block not found once in the built page")
     return text.replace(ENGINE_OLD, t[i:j])
