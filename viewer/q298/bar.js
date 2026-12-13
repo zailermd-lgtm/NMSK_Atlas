@@ -25,6 +25,7 @@ function NMSKQ298Bar(E, D, H){
       '<button type="button" class="q8-b" id="q8-adj">Adjacent</button>' +
       '<button type="button" class="q8-b" id="q8-rel">Related</button>' +
       '<button type="button" class="q8-b" id="q8-grp">Functional group</button>' +
+      '<span class="q8-cont" id="q8-cont" hidden dir="rtl"></span>' +       /* Q460: a nerve's proximal / distal continuation (rows from the name card) */
     '</div>' +
     '<div class="q8-menu" id="q8-menu" hidden></div>' +
     '<div class="q8-q306" id="q8-q306" hidden></div>' +      /* Q306: the approximate-match line and the concept rows */
@@ -158,7 +159,31 @@ function NMSKQ298Bar(E, D, H){
         b.textContent = t[2] + (t[1] ? " · " + t[1] : "");
         b.disabled = !t[1] || !E.sel();
       });
+    contRow(id);
     reparent();
+  }
+  /* Q460, owner: "When clicking a nerve, there should be an option in ADJACENT to mark the distal and/or proximal continuation". The rows, their
+     counts, their reasons when greyed and the marking itself are the name card's (NMSKQuick.cont: the page's nerve registry, our stated rule);
+     this row only draws them beside Adjacent, so the two places can never disagree. */
+  var contSig = "", contItems = [];
+  function contRow(id){
+    var host = $("q8-cont"); if (!host) return;
+    var Qk = window.NMSKQuick, L = null;
+    try { L = Qk && Qk.cont && id ? Qk.cont(id) : null; } catch (err){ L = null; }
+    L = (L || []).filter(function(x){ return !x.head && /^cont-(up|dn|both|nodata|none|load)$/.test(x.key || ""); });
+    var sig = id + "|" + L.map(function(x){ return x.key + (x.off ? "0" : "1") + (x.badge || ""); }).join(",");
+    if (sig === contSig) return;
+    contSig = sig; contItems = L; host.innerHTML = "";
+    host.hidden = !L.length;
+    L.forEach(function(x, i){
+      var b = document.createElement("button"); b.type = "button"; b.className = "q8-b q8-cb"; b.setAttribute("data-cont", x.key);
+      var lab = x.key === "cont-up" ? "\u2191 \u05e4\u05e8\u05d5\u05e7\u05e1\u05d9\u05de\u05dc\u05d9" : x.key === "cont-dn" ? "\u2193 \u05d3\u05d9\u05e1\u05d8\u05dc\u05d9" : x.key === "cont-both" ? "\u2195 \u05e9\u05e0\u05d9\u05d4\u05dd" : "\u05d4\u05de\u05e9\u05da \u05d4\u05e2\u05e6\u05d1";
+      b.textContent = lab + (x.badge && !x.off ? " \u00b7 " + x.badge : "");
+      b.title = (x.off ? x.why : x.title) || "";
+      if (x.off){ b.setAttribute("aria-disabled", "true"); b.classList.add("q8-off"); }
+      b.addEventListener("click", function(ev){ ev.stopPropagation(); var it = contItems[i]; if (!it) return; if (it.off){ say(it.why || ""); return; } try { it.run(id); } catch (err){} contSig = ""; contRow(id); });
+      host.appendChild(b);
+    });
   }
 
   function menu(html, bind){

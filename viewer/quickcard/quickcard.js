@@ -177,6 +177,8 @@ var NMSKQuickCard = (function(){
       if (!card) return;
       card.classList.toggle("qc-compact", !!P.compact); card.classList.toggle("qc-lean", P.lean !== false && !!P.show.more);
       SHOW.forEach(function(k){ if (btns[k]) btns[k].hidden = !P.show[k]; });
+      /* Q460, owner: "for every selection of an organ there must be the option to HIDE, right next to FADE" -- wherever Fade is on the card, Hide is beside it */
+      if (btns.hide && btns.fade && !btns.fade.hidden) btns.hide.hidden = false;
       if (btns.rel) btns.rel.hidden = P.chips === "bottom";        /* at the bottom the strip carries them instead */
     }
     /* ---- the card's pop-up menus: "Related structures", ADD (Q368) and the colour palette (Q368). One is open at a time; the
@@ -421,7 +423,102 @@ var NMSKQuickCard = (function(){
           var r = row(nm(x), [x], "adjacent \u201c" + nm(x) + "\u201d"); r.key = x; r.badge = r.off ? "\u2713" : "+"; return r; }));
         out.push({label:"Adjacent tissues", key:"adj", n:adj.length, sheet:"Adjacent tissues" + (th ? " (within " + th + " mm)" : ""), items:items});
       }
+      /* 4. Q460: a nerve's proximal / distal continuation -- in the Adjacent sheet (first rows) and as its own entry */
+      var cn = contItems(id);
+      if (cn){
+        out.push({label:"המשך העצב · Nerve continuation", key:"cont", sheet:"המשך העצב (" + nm(id) + ")", items:cn});
+        var ai = null; out.forEach(function(o){ if (o.key === "adj") ai = o; });
+        if (ai && ai.items) ai.items = [{head:true, label:"המשך העצב · Nerve continuation"}].concat(cn.filter(function(x){ return !x.head; }).map(function(x){ var y = {}; Object.keys(x).forEach(function(k){ y[k] = x[k]; }); y.key = "adj-" + x.key; return y; }), [{head:true, label:"Adjacent tissues"}], ai.items);
+      }
       return out;
+    }
+    /* ---- Q460, owner (2026-12-13, translated): "When clicking a nerve, there should be an option in ADJACENT to mark the distal and/or proximal
+       continuation of those nerves." DATA: the page's nerve registry -- plexus_groups.json (Q256: every node of the brachial / lumbar / sacral /
+       cervical plexus and the cranial nerves with its parent_id, from the project's plexus tables, cited per node) -- and, for a mesh that is not
+       itself a registry node, the innervation sidecar innervation_q322.json (Q322: which page meshes stand for which registry nerve).
+       OUR CONVENTION (stated on the menu): proximal = the nerve's parent chain up to the root (parent_id links); distal = every node whose
+       parent chain passes through it (descendants by parent link) down to the terminal branches; on the clicked side only (a midline nerve:
+       both sides); a node counts through its own page mesh and through the meshes the Q322 sidecar assigns to it alone (a mesh it assigns to
+       more than one nerve is not used). The clicked nerve itself is in each set. It REPLACES the marked set; one undo step. ---- */
+    var CN = null, CNload = false;
+    function contData(){
+      if (CN || CNload || !window.fetch) return CN;
+      CNload = true;
+      var g = fetch("plexus_groups.json").then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+      var q = fetch("innervation_q322.json").then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+      Promise.all([g, q]).then(function(v){
+        var P = v[0] && v[0].nodes ? v[0].nodes : null, D = v[1], kids = {}, alias = {}, back = {};
+        if (!P){ CN = {none:true}; return; }
+        Object.keys(P).forEach(function(k){ var p = P[k].parent_id; if (p) (kids[p] = kids[p] || []).push(k); });
+        if (D && D.muscles){
+          var cand = {};
+          Object.keys(D.muscles).forEach(function(mk){
+            var m = D.muscles[mk], ns = (m.nerve || []).map(function(n){ return n.id; }).filter(function(n){ return !!P[n]; });
+            (m.nerve_structures || []).forEach(function(s){ var b = s.replace(/_[lr]$/, ""); if (P[b]) return; (cand[b] = cand[b] || {}); ns.forEach(function(n){ cand[b][n] = 1; }); });
+          });
+          Object.keys(cand).forEach(function(b){ var L = Object.keys(cand[b]); if (L.length === 1){ alias[b] = L[0]; (back[L[0]] = back[L[0]] || []).push(b); } });
+        }
+        CN = {P:P, kids:kids, alias:alias, back:back};
+        if (cur && card && !card.hidden) refresh();
+      });
+      return null;
+    }
+    function contSet(id){
+      var b = id.replace(/_[lr]$/, ""), sm = /_([lr])$/.exec(id), side = sm ? sm[1] : null, node = CN.P[b] ? b : CN.alias[b] || null;
+      if (!node) return null;
+      function ids(k){        /* the page meshes of one registry node, on the clicked side */
+        var out = [], bases = [k].concat(CN.back[k] || []);
+        bases.forEach(function(x){ (side ? [x + "_" + side, x] : [x, x + "_l", x + "_r"]).forEach(function(i){ if (E.info(i) && out.indexOf(i) < 0) out.push(i); }); });
+        return out;
+      }
+      var up = [], upN = [], k = CN.P[node].parent_id, guard = 0;
+      while (k && CN.P[k] && guard++ < 40){ upN.push(k); ids(k).forEach(function(i){ if (up.indexOf(i) < 0) up.push(i); }); k = CN.P[k].parent_id; }
+      var dn = [], dnN = [], st = (CN.kids[node] || []).slice(); guard = 0;
+      while (st.length && guard++ < 2000){ var c = st.shift(); dnN.push(c); ids(c).forEach(function(i){ if (dn.indexOf(i) < 0) dn.push(i); }); (CN.kids[c] || []).forEach(function(x){ st.push(x); }); }
+      var self = ids(node); if (self.indexOf(id) < 0) self.unshift(id);
+      return {node:node, name:CN.P[node].name, self:self, up:up, upN:upN, dn:dn, dnN:dnN, src:CN.P[node].source || ""};
+    }
+    function contItems(id){
+      var inf = E.info(id) || {};
+      if (!/^nerve\b/i.test(inf.sub || "")) return null;
+      var why0 = "Nerve registry: plexus_groups.json (parent_id links); meshes standing for a registry nerve: innervation_q322.json. Our convention: proximal = the parent chain up to the root; distal = every branch whose parent chain passes through this nerve, down to the terminal branches; the clicked side only. The nerve itself is included; the marked set is replaced (one undo step).";
+      if (!CN){ contData(); return [{label:"המשך פרוקסימלי / דיסטלי", off:true, key:"cont-load", why:"The nerve registry is still loading — try again in a moment."}]; }
+      if (CN.none) return [{label:"המשך פרוקסימלי / דיסטלי", off:true, key:"cont-none", why:"This page ships no nerve registry (plexus_groups.json), so it has no parent / branch data."}];
+      var R = contSet(id);
+      if (!R) return [{label:"המשך פרוקסימלי / דיסטלי", off:true, key:"cont-nodata",
+        why:inf.name + " is not a node of this page's nerve registry (plexus_groups.json) and the innervation sidecar does not assign this mesh to one registry nerve, so there is no parent / branch data for it."},
+        {label:"ⓘ Source and rule", off:true, key:"cont-src", why:why0}];
+      function both(){ var o = R.self.slice(); R.up.concat(R.dn).forEach(function(i){ if (o.indexOf(i) < 0) o.push(i); }); return o; }
+      function row(k, label, list, nodes, empty){
+        var all = R.self.concat(list.filter(function(i){ return R.self.indexOf(i) < 0; }));
+        if (!list.length) return {label:label, off:true, key:k, badge:"0", why:empty};
+        return {label:label, key:k, badge:String(all.length), bcls:"qc-new", title:nodes.length + " registry nodes · " + list.length + " meshes on this page (+ the nerve itself); replaces the marked set",
+          run:function(){ contMark(all, label + " — " + R.name); }};
+      }
+      var P0 = CN.P[R.node];
+      return [
+        row("cont-up", "המשך פרוקסימלי (proximal)", R.up, R.upN,
+          P0.parent_id ? "Its parent chain (" + R.upN.map(function(k){ return CN.P[k].name; }).join(" ← ") + ") has no mesh on this page." : R.name + " is a root of the registry: nothing proximal to it."),
+        row("cont-dn", "המשך דיסטלי (distal)", R.dn, R.dnN,
+          R.dnN.length ? "Its " + R.dnN.length + " branches in the registry have no mesh on this page." : "The registry lists no branch of " + R.name + " (a terminal branch)."),
+        row("cont-both", "שניהם (both)", R.up.concat(R.dn), R.upN.concat(R.dnN), "Neither a parent nor a branch of it has a mesh on this page."),
+        {label:"ⓘ Source and rule", off:true, key:"cont-src", why:"Registry node: " + R.name + (R.node !== (id.replace(/_[lr]$/, "")) ? " (this mesh stands for it in innervation_q322.json)" : "") + ". " + why0 + (R.src ? " Registry source: " + R.src : "")}];
+    }
+    function contMark(ids, what){
+      var c = ctl(); if (!c) return 0;
+      hist();
+      var n = c.markIds(ids, true, true, true);
+      hist(); refresh();
+      lastAdd = {n:n, of:ids.length, what:what};
+      if (addB){ addB.textContent = n + " marked"; addB.classList.add("qc-flash"); clearTimeout(flashT);
+        flashT = setTimeout(function(){ if (addB){ addB.textContent = "ADD"; addB.classList.remove("qc-flash"); } }, 2600); }
+      try {
+        var Q = q8(); if (Q && Q.say) Q.say(n + " marked · " + what, "The marked set is now this continuation (it replaced what was marked); one undo step.");
+        var stEl = document.getElementById("q8-status"), H = window.NMSKHistory;
+        if (stEl && H && H.undo){ var u = el("button", "q8-b qc-cont-undo", "בטל · Undo"); u.type = "button"; u.id = "qc-cont-undo"; u.title = "Undo this marking (one step)";
+          u.addEventListener("click", function(e){ e.stopPropagation(); H.undo(); if (u.parentNode) u.parentNode.removeChild(u); }); stEl.appendChild(document.createTextNode(" ")); stEl.appendChild(u); }
+      } catch (err){}
+      return n;
     }
     var lastAdd = null;
     function addIds(ids, what){
@@ -634,6 +731,7 @@ var NMSKQuickCard = (function(){
       var inf = E.info(id); if (!inf){ close(); return false; }
       cur = id; scope = null;
       card.querySelector(".qc-name").textContent = inf.name; card.querySelector(".qc-sub").textContent = inf.sub || "";
+      if (/^nerve\b/i.test(inf.sub || "")){ try { contData(); } catch (eC){} }      /* Q460: the nerve registry, fetched once, ready for the ADD menu */
       if (card.hidden){ card.hidden = false; card.style.left = "0px"; card.style.top = "0px"; }
       addons(id);
       refresh();
@@ -699,6 +797,8 @@ var NMSKQuickCard = (function(){
                addItems:function(){ return cur ? addItems(cur).map(function(r){ return {key:r.key, label:r.label, off:!!r.off, why:r.why || null, n:r.n || 0, badge:r.badge || null,
                  items:r.items ? r.items.filter(function(i){ return !i.head; }).map(function(i){ return {key:i.key, label:i.label, off:!!i.off, badge:i.badge || null}; }) : null}; }) : null; },
                lastAdd:function(){ return lastAdd ? JSON.parse(JSON.stringify(lastAdd)) : null; },
+               /* Q460: a nerve's continuation rows (the ADD menu's, also drawn on the Adjacent row under the name) and its sets, for the row and the verifier */
+               cont:function(id){ id = id || cur; return id ? contItems(id) : null; }, contSet:function(id){ id = id || cur; return id && CN && !CN.none ? contSet(id) : null; },
                relBack:function(){ return relEl && relBack ? relBack() : false; },
                scope:function(){ return S().slice(); }, setScope:setScope,
                rect:function(){ if (!card || card.hidden) return null; var r = card.getBoundingClientRect(); return {l:r.left, t:r.top, r:r.right, b:r.bottom, w:r.width, h:r.height}; }};

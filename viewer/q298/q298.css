@@ -52,3 +52,7 @@
   #q8-exp{padding-bottom:4px;border-bottom:1px solid var(--line,#38404c);margin-bottom:6px}
   .q8-float #q8-exp{border-bottom:0;margin-bottom:0}
 }
+/* Q460: a nerve's continuation beside Adjacent */
+.q8-cont{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
+.q8-cont[hidden]{display:none!important}
+.q8-b.q8-off{opacity:.5;cursor:help}
