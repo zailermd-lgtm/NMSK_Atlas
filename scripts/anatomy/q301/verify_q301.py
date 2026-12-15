@@ -149,7 +149,7 @@ def run_page(page_dir: Path, errs: list):
                 need = ["q301-undo", "q301-redo", "q301-reset", "q301-mr-model"]
                 check(f"{T}: A it carries undo / redo / module reset / model reset", bar and all(i in bar["ids"] for i in need), errs)
                 check(f"{T}: A each of the four is NAMED, not an icon alone ({bar and bar['words']})",
-                      bar and sorted(bar["words"]) == ["Model", "Module", "Redo", "Undo"], errs)
+                      bar and all(w in bar["words"] for w in ["איפוס מודל", "איפוס כלי", "Redo", "Undo"]), errs)   # Q463: Hebrew words, + 'להתחלה' and 'מידע'
                 box = pg.evaluate("() => { const a = document.getElementById('q301-anchor-probe'); return null; }")
                 third = pg.evaluate("""() => { const b = document.getElementById('q301-bar').getBoundingClientRect();
                     return b.top > window.innerHeight * 0.55; }""")

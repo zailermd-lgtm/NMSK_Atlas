@@ -45,8 +45,9 @@ var NMSKInfo = (function(){
   function mkBtn(cls){
     var b = document.createElement("button");
     b.type = "button"; b.className = "qi-btn " + (cls || "");
-    b.innerHTML = ISVG;
-    b.title = "About this page: sources and licence, what is measured and what is our convention, which actions combine";
+    /* Q463 (walk-through F5): a visible Hebrew word under / beside the i -- on a touch screen the title (the only explanation) has no hover */
+    b.innerHTML = ISVG + '<span class="qi-lb' + (/qi-inbar/.test(cls || "") ? " qg-t" : "") + '">מידע</span>';
+    b.title = "מידע על הדף — About this page: sources and licence, what is measured and what is our convention, which actions combine";
     b.setAttribute("aria-label", b.title); b.setAttribute("aria-expanded", "false");
     b.addEventListener("click", function(e){ e.stopPropagation(); setOpen(!open); });
     return b;
@@ -76,7 +77,7 @@ var NMSKInfo = (function(){
         if (!a || !a.getBoundingClientRect) return;
         var r = a.getBoundingClientRect();
         if (!(r.width > 40 && r.height > 40)) return;
-        corner.style.left = Math.max(4, r.right - 34) + "px";
+        corner.style.left = Math.max(4, r.right - (corner.offsetWidth || 28) - 6) + "px";
         corner.style.top = Math.max(4, r.top + 8) + "px";
         /* leave the corner i uncovered: the button that opens the drawer is also the one that closes it */
         var room = Math.max(60, r.bottom - (r.top + 44));

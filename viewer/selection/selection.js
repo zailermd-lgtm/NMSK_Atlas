@@ -185,12 +185,12 @@ function NMSKSelect(E){
         var ex = baseIds(); n = Math.min(ex.length, MARKLIMIT);
         h += '<span class="ss-chip ss-all"><span class="t">Inverted: all other ' + marks.length + '</span></span>';
         for (i = 0; i < n; i++) h += '<span class="ss-chip ss-exc"><span class="t" title="Left out: ' + esc(name(ex[i])) + '">not ' + esc(name(ex[i])) +
-          '</span><button type="button" data-exc="' + esc(ex[i]) + '" aria-label="Mark ' + esc(name(ex[i])) + ' too" title="Mark this one too">+</button></span>';
+          '</span><button type="button" data-exc="' + esc(ex[i]) + '" aria-label="Select ' + esc(name(ex[i])) + ' too" title="Select this one too">+</button></span>';
         if (ex.length > n) h += '<span class="ss-chip"><span class="t">+' + (ex.length - n) + ' more left out</span></span>';
       } else {
         n = Math.min(marks.length, MARKLIMIT);
         for (i = 0; i < n; i++) h += '<span class="ss-chip"><span class="t" title="' + esc(name(marks[i])) + '">' + esc(name(marks[i])) +
-          '</span><button type="button" data-id="' + esc(marks[i]) + '" aria-label="Unmark ' + esc(name(marks[i])) + '" title="Unmark">&times;</button></span>';
+          '</span><button type="button" data-id="' + esc(marks[i]) + '" aria-label="Deselect ' + esc(name(marks[i])) + '" title="Deselect">&times;</button></span>';
         if (marks.length > n) h += '<span class="ss-chip"><span class="t">+' + (marks.length - n) + ' more</span></span>';
       }
       chipsEl.innerHTML = h;
@@ -213,9 +213,9 @@ function NMSKSelect(E){
     if (tintEl) tintEl.checked = tintOn;
     if (invNoteEl) invNoteEl.hidden = !inv;
     barClear(n);
-    if (tbMark){ tbMark.setAttribute("aria-pressed", String(markMode)); tbMark.textContent = n ? "Mark · " + n : "Mark"; }
-    if (tbOnly){ tbOnly.setAttribute("aria-pressed", String(md === "only")); tbOnly.hidden = !n; tbOnly.textContent = md === "only" ? "Show all" : "Only marked";
-      tbOnly.title = md === "only" ? "Show everything again (the marks stay)" : "Show only the marked structures"; }
+    if (tbMark){ tbMark.setAttribute("aria-pressed", String(markMode)); tbMark.textContent = n ? "Select · " + n : "Select"; }
+    if (tbOnly){ tbOnly.setAttribute("aria-pressed", String(md === "only")); tbOnly.hidden = !n; tbOnly.textContent = md === "only" ? "Show all" : "Only selected";
+      tbOnly.title = md === "only" ? "Show everything again (the selection stays)" : "Show only the selected structures"; }
     if (tbInv){ tbInv.setAttribute("aria-pressed", String(!!inv)); tbInv.hidden = !n; }
     var H = histOn();
     if (undoEl) undoEl.disabled = H ? !H.canUndo() : !undoStack.length;
@@ -241,9 +241,9 @@ function NMSKSelect(E){
     e.textContent = t ? "On screen: " + t.shown + " shown \u00b7 " + t.hidden + " hidden" + (t.faded ? " \u00b7 " + t.faded + " faded" : "") : "";
   }
   function showAll(){
-    if (!marks.length){ say("Mark at least one structure first."); return; }
+    if (!marks.length){ say("Select at least one structure first."); return; }
     if (ss === "show" && os === "show") return;
-    beginChange(); ss = os = "show"; ghostPref = false; say("Everything drawn normally (the marks stay)."); changed();
+    beginChange(); ss = os = "show"; ghostPref = false; say("Everything drawn normally (the selection stays)."); changed();
   }
   /* Q294: the full state for the page-wide undo / redo (NMSKHistory) */
   function snapshot(){ return {marks:marks.slice(), inv:inv ? baseIds() : null, ss:ss, os:os, fade:Math.round(fade * 1000) / 1000, flo:Math.round(boneFloor * 1000) / 1000, hl:hl, tint:tintOn, ghost:ghostPref, markMode:markMode, ucol:JSON.parse(JSON.stringify(ucol)), ucolNext:ucolNext, orig:orig, ask:askQ, keep:keepList()}; }
@@ -332,12 +332,12 @@ function NMSKSelect(E){
     var was = set[id] === 1;
     mark(id);
     if (!was && fromList && E.reveal) E.reveal([id]);
-    say(name(id) + (was ? " unmarked." : " marked.") + " " + marks.length + " marked.");
+    say(name(id) + (was ? " deselected." : " selected.") + " " + marks.length + " selected.");
     changed();
     return true;
   }
   function setMode(m){
-    if (m !== "all" && !marks.length){ say("Mark at least one structure first."); ss = os = "show"; changed(); return; }
+    if (m !== "all" && !marks.length){ say("Select at least one structure first."); ss = os = "show"; changed(); return; }
     beginChange();
     var cur = modeOf();
     if (cur === m || m === "all"){ ss = os = "show"; ghostPref = false; }
@@ -345,11 +345,11 @@ function NMSKSelect(E){
     else if (m === "hide"){ ss = ghostPref ? "ghost" : "hide"; os = "show"; }
     if (modeOf() === "only" && E.reveal) E.reveal(marks);       // an explicit choice beats a switched-off layer
     var md = modeOf();
-    say(md === "only" ? "Showing only the " + marks.length + " marked." : md === "hide" ? "Marked structures hidden." : "Showing everything again.");
+    say(md === "only" ? "Showing only the " + marks.length + " selected." : md === "hide" ? "Selected structures hidden." : "Showing everything again.");
     changed();
   }
   function setGhost(v){
-    if (!marks.length){ say("Mark at least one structure first."); changed(); return; }
+    if (!marks.length){ say("Select at least one structure first."); changed(); return; }
     beginChange();
     ghostPref = v === undefined ? !ghostOf() : !!v;
     if (ghostPref){ if (ss === "hide") ss = "ghost"; if (os === "hide") os = "ghost"; }
@@ -360,7 +360,7 @@ function NMSKSelect(E){
   var WORD = {show:"shown normally", fade:"faded", hide:"hidden", ghost:"drawn as ghosts", xray:"drawn as X-ray", hl:"highlighted"};
   /* group = "sel" (the marked structures) or "oth" (everything else); clicking the active state again goes back to "show" */
   function setGroup(g, st, noToggle){
-    if (!marks.length){ say("Mark at least one structure first."); changed(); return; }
+    if (!marks.length){ say("Select at least one structure first."); changed(); return; }
     if (!STATES[st] || (g === "oth" && st === "hl")) return;
     beginChange();
     var cur = g === "sel" ? ss : os;
@@ -373,7 +373,7 @@ function NMSKSelect(E){
   }
   function preset(k){
     var p = PRESETS[k]; if (!p) return;
-    if (!marks.length){ say("Mark at least one structure first."); changed(); return; }
+    if (!marks.length){ say("Select at least one structure first."); changed(); return; }
     beginChange();
     if (ss === p[0] && os === p[1]){ ss = os = "show"; ghostPref = false; say("Back to showing everything normally."); }
     else {
@@ -424,7 +424,7 @@ function NMSKSelect(E){
       '<div class="sskp-row sskp-pre" data-kp="pre">' + KEEP_PRE.map(function(p){ return '<button type="button" class="sskp-p" data-kpre="' + p[0] + '" aria-pressed="false" title="Keep whole: ' + esc(p[2].join(" + ")) + ' (tap again to clear)">' + esc(p[1]) + "</button>"; }).join("") +
       '<button type="button" class="sskp-p" data-kpre="none" title="No system kept whole">ללא</button></div>' +
       '<div class="sskp-row" data-kp="chips"></div>' +
-      '<p class="sskp-n nmsk-tip">מערכת שמסומנת כאן נשארת באטימות מלאה כשהשאר מועם או מוסתר (המבנים שבחרת נשארים מודגשים בצבע שלהם). המערכות הן מערכות העמוד עצמו (כפתורי המערכות), ' +
+      '<p class="sskp-n nmsk-tip">מערכת שמופעלת כאן נשארת באטימות מלאה כשהשאר מועם או מוסתר (המבנים שבחרת נשארים מודגשים בצבע שלהם). המערכות הן מערכות העמוד עצמו (כפתורי המערכות), ' +
       'העורקים והוורידים מופרדים לפי טבלת הקוטר של העמוד; כלי דם שהטבלה אינה מסווגת נכלל רק ב"כל כלי הדם". (Our convention: a kept system is exempt from the others’ fade / hide / ghost / x-ray.)</p>';
     d.addEventListener("click", function(ev){
       var b = ev.target && ev.target.closest ? ev.target.closest("button") : null; if (!b || !d.contains(b)) return;
@@ -485,9 +485,9 @@ function NMSKSelect(E){
       say((L.length === 1 ? name(L[0]) : L.length + " structures") + (hex ? " coloured " + hex + "." : " back to " + (L.length === 1 ? "its" : "their") + " own colour."));
     } else if (scope === "next"){
       ucolNext = hex;
-      say(hex ? "Structures you mark from now on will be coloured " + hex + "." : "Structures you mark from now on keep their own colour.");
+      say(hex ? "Structures you select from now on will be coloured " + hex + "." : "Structures you select from now on keep their own colour.");
     } else {
-      if (!marks.length){ say("Mark at least one structure first."); changed(); return false; }
+      if (!marks.length){ say("Select at least one structure first."); changed(); return false; }
       marks.forEach(function(id){ if (hex) ucol[id] = hex; else delete ucol[id]; });
       say(marks.length + (marks.length === 1 ? " selected structure" : " selected structures") + (hex ? " coloured " + hex + "." : " back to their own colour."));
     }
@@ -506,7 +506,7 @@ function NMSKSelect(E){
     function b(txt, cls, title){ var e = document.createElement("button"); e.type = "button"; e.className = cls + " q301-b"; e.textContent = txt; if (title) e.title = title; return e; }
     var h = document.createElement("p"); h.className = "ss-col-h"; h.textContent = "צבע קבוע לכל מבנה (Own colour per structure)"; h.setAttribute("dir", "auto"); box.appendChild(h);
     var mrow = document.createElement("div"); mrow.className = "ss-col-mode"; mrow.setAttribute("role", "group"); mrow.setAttribute("aria-label", "Which structures get the colour");
-    var bAll = b("All selected", "ss-col-m", "Recolour every structure that is marked now"), bNext = b("From now on", "ss-col-m", "Structures marked after this point get the colour; the ones already marked keep theirs");
+    var bAll = b("All selected", "ss-col-m", "Recolour every structure that is selected now"), bNext = b("From now on", "ss-col-m", "Structures selected after this point get the colour; the ones already selected keep theirs");
     bAll.id = "ss-col-all"; bNext.id = "ss-col-next"; bAll.setAttribute("data-m", "all"); bNext.setAttribute("data-m", "next");
     mrow.appendChild(bAll); mrow.appendChild(bNext); box.appendChild(mrow);
     var sw = document.createElement("div"); sw.className = "ss-col-sw";
@@ -526,8 +526,8 @@ function NMSKSelect(E){
       bAll.setAttribute("aria-pressed", String(mode === "all")); bNext.setAttribute("aria-pressed", String(mode === "next"));
       bAll.textContent = scope === "oth" ? "All others" : "All selected";
       var n = marks.length;
-      note.textContent = (mode === "all" ? (oth() ? "Applies to the " + othersIds().length + " others shown now." : n ? "Applies to the " + n + " selected now." : "Nothing is selected yet: mark a structure first.")
-                                         : "Applies to what you mark next; the ones already marked keep theirs.") +
+      note.textContent = (mode === "all" ? (oth() ? "Applies to the " + othersIds().length + " others shown now." : n ? "Applies to the " + n + " selected now." : "Nothing is selected yet: select a structure first.")
+                                         : "Applies to what you select next; the ones already selected keep theirs.") +
         (ucolNext ? " From now on: " + ucolNext + "." : "");
     }
     mrow.addEventListener("click", function(ev){ var t = ev.target.closest ? ev.target.closest("[data-m]") : null; if (t){ mode = t.getAttribute("data-m"); paint(); } });
@@ -552,21 +552,21 @@ function NMSKSelect(E){
       var b = baseIds(); marks = []; set = {}; inv = null;
       b.forEach(function(id){ set[id] = 1; marks.push(id); });
       if (!marks.length){ ss = os = "show"; ghostPref = false; }
-      say("Inverted back: " + marks.length + " marked."); changed(); return true;
+      say("Inverted back: " + marks.length + " selected."); changed(); return true;
     }
     var left = {}, elig = eligibleIds();
     marks.forEach(function(id){ left[id] = 1; });
     var nm = elig.filter(function(id){ return left[id] !== 1; });
-    if (!nm.length){ say(marks.length ? "Everything that is shown is already marked: nothing to invert to." : "Nothing is shown, so there is nothing to mark."); return false; }
+    if (!nm.length){ say(marks.length ? "Everything that is shown is already selected: nothing to invert to." : "Nothing is shown, so there is nothing to select."); return false; }
     beginChange();
     marks = nm; set = {}; nm.forEach(function(id){ set[id] = 1; }); inv = left;
-    say("Inverted: the other " + nm.length + " shown structures are marked now; " + Object.keys(left).length + " are left out."); changed(); return true;
+    say("Inverted: the other " + nm.length + " shown structures are selected now; " + Object.keys(left).length + " are left out."); changed(); return true;
   }
   function markVisible(){
     beginChange();
     var ids = eligibleIds(), n = 0;
     ids.forEach(function(id){ if (set[id] !== 1 && mark(id, true)) n++; });
-    say(n ? n + " visible structures marked." : "Every visible structure is already marked."); changed();
+    say(n ? n + " visible structures selected." : "Every visible structure is already selected."); changed();
   }
   function markCategory(key, on){
     beginChange();
@@ -599,8 +599,8 @@ function NMSKSelect(E){
          button did) and the count below it opens the list of the marked structures (the same list helper as the "hidden" chips) */
       barBtn = document.createElement("span"); barBtn.id = "sel-clear-bar"; barBtn.className = "qg-h ss-clearbar"; barBtn.setAttribute("role", "group");
       var cbX = document.createElement("button"), cbT = document.createElement("button");
-      cbX.type = "button"; cbX.className = "ss-cb-x"; cbX.title = "Unmark every marked structure (Undo brings the marks back)"; cbX.textContent = "\u00d7";
-      cbT.type = "button"; cbT.className = "ss-cb-t"; cbT.title = "Show the marked structures";
+      cbX.type = "button"; cbX.className = "ss-cb-x"; cbX.title = "Deselect every selected structure (Undo brings the selection back)"; cbX.textContent = "\u00d7";
+      cbT.type = "button"; cbT.className = "ss-cb-t"; cbT.title = "Show the selected structures";
       if (cbT.setAttribute){ cbT.setAttribute("aria-haspopup", "dialog"); cbT.setAttribute("aria-expanded", "false"); }
       cbX.addEventListener("click", function(e){ e.stopPropagation(); if (window.NMSKShowAll && NMSKShowAll.popClose) NMSKShowAll.popClose(); clearMarks(); });
       cbT.addEventListener("click", function(e){ e.stopPropagation(); showMarks(function(){ return barT; }); });
@@ -611,25 +611,25 @@ function NMSKSelect(E){
     if (first && barBtn.parentNode !== bar){ barBtn.classList.add("ss-cb-first"); bar.insertBefore(barBtn, bar.firstChild); }
     else if (!first && hist && barBtn.parentNode !== hist){ barBtn.classList.remove("ss-cb-first"); hist.appendChild(barBtn); }
     barBtn.hidden = !n;
-    if (barT) barT.textContent = n + " marked";
-    if (barX) barX.setAttribute("aria-label", "Clear all " + n + " marks");
-    barBtn.setAttribute("aria-label", n + " marked: the x clears them, the count shows them");
+    if (barT) barT.textContent = n + " selected";
+    if (barX) barX.setAttribute("aria-label", "Clear all " + n + " selection");
+    barBtn.setAttribute("aria-label", n + " selected: the x clears them, the count shows them");
   }
   /* Q452: the list of what is marked (or, inverted, of what is left out), through Q300's one list helper; each row turns the view to it
      or unmarks it alone; the selection box and Clear all at the foot */
   function showMarks(anchor){
     var SA = window.NMSKShowAll;
     if (!SA || !SA.pop){ openPanel(); return false; }
-    return SA.pop({key:"sel:marks", title:function(){ return marks.length + " marked"; },
-      note:function(){ return inv ? "Inverted: everything else that is shown is marked; the list is what is left out." : "The marked structures. Press a name to turn the view to it."; },
+    return SA.pop({key:"sel:marks", title:function(){ return marks.length + " selected"; },
+      note:function(){ return inv ? "Inverted: everything else that is shown is selected; the list is what is left out." : "The selected structures. Press a name to turn the view to it."; },
       items:function(){ return (inv ? baseIds() : marks).map(function(id){ return {id:id, name:name(id)}; }); },
       frame:E.frame ? function(id){ E.frame([id]); } : null,
-      restore:function(id){ mark(id, !!inv); say(name(id) + (inv ? " marked too." : " unmarked.")); changed(); },
-      restoreLabel:inv ? "סמן / Mark" : "הסר / Unmark", restoreTitle:inv ? "Mark this one too" : "Unmark it",
+      restore:function(id){ mark(id, !!inv); say(name(id) + (inv ? " selected too." : " deselected.")); changed(); },
+      restoreLabel:inv ? "בחר / Select" : "בטל בחירה / Deselect", restoreTitle:inv ? "Select this one too" : "Deselect it",
       open:{label:"פתח את תיבת הבחירה / Open the selection box", run:function(){ openPanel(); }},
       clear:{label:"נקה הכל / Clear all (x)", run:function(){ clearMarks(); }}}, anchor);
   }
-  function clearMarks(){ beginChange(); marks = []; set = {}; ss = os = "show"; ghostPref = false; inv = null; say("Marks cleared."); changed(); }
+  function clearMarks(){ beginChange(); marks = []; set = {}; ss = os = "show"; ghostPref = false; inv = null; say("Selection cleared."); changed(); }
   function resetAll(){
     beginChange();
     marks = []; set = {}; ss = os = "show"; ghostPref = false; markMode = false; inv = null; ucol = {}; ucolNext = null;
@@ -676,7 +676,7 @@ function NMSKSelect(E){
   }
   function save(nm){
     nm = String(nm == null ? (nameEl && nameEl.value) : nm).trim().slice(0, 40);
-    if (!marks.length){ say("Nothing is marked, so there is nothing to save."); return false; }
+    if (!marks.length){ say("Nothing is selected, so there is nothing to save."); return false; }
     if (!nm) nm = "Selection " + (Object.keys(data.sets).length + 1);
     var existed = Object.prototype.hasOwnProperty.call(data.sets, nm);
     data.sets[nm] = pack();
@@ -690,7 +690,7 @@ function NMSKSelect(E){
     if (!nm || !Object.prototype.hasOwnProperty.call(data.sets, nm)){ say("Choose a saved selection first."); return false; }
     beginChange();
     var dropped = applyPack(data.sets[nm]);
-    say("Loaded '" + nm + "': " + marks.length + " marked" + (dropped ? " (" + dropped + " not in this model were skipped)" : "") + ".");
+    say("Loaded '" + nm + "': " + marks.length + " selected" + (dropped ? " (" + dropped + " not in this model were skipped)" : "") + ".");
     changed();
     return true;
   }
@@ -734,7 +734,7 @@ function NMSKSelect(E){
       if (!ph){ say("That link is not a selection link."); return false; }
       if (ph.model !== MODEL) say("This link is for another model (" + ph.model + "); only the ids that exist here are used.");
       dropped = applyPack(ph.pack); changed();
-      say("Imported " + marks.length + " marked from the link" + (dropped ? " (" + dropped + " unknown here)" : "") + ".");
+      say("Imported " + marks.length + " selected from the link" + (dropped ? " (" + dropped + " unknown here)" : "") + ".");
       return true;
     }
     try { o = JSON.parse(t); } catch (err){ say("That text is not valid JSON."); return false; }
@@ -760,11 +760,11 @@ function NMSKSelect(E){
     return added > 0;
   }
   function copyLink(){
-    if (!marks.length){ say("Nothing is marked."); return ""; }
+    if (!marks.length){ say("Nothing is selected."); return ""; }
     var base = ""; try { base = String(location.href).split("#")[0]; } catch (err){}
     var url = base + hashOf(pack());
     if (ioEl){ ioEl.value = url; }
-    var done = function(){ say("Link copied (" + marks.length + " marked)."); }, fail = function(){ say("Copy the link from the box below."); var d = $("sel-share"); if (d) d.open = true; };
+    var done = function(){ say("Link copied (" + marks.length + " selected)."); }, fail = function(){ say("Copy the link from the box below."); var d = $("sel-share"); if (d) d.open = true; };
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail); else fail(); } catch (err){ fail(); }
     return url;
   }
@@ -794,12 +794,12 @@ function NMSKSelect(E){
   function lpMove(e){ if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 9) lpCancel(); }
   /* ---- wiring ---- */
   function bind(id, f){ var e = $(id); if (e) e.addEventListener("click", f); }
-  bind("sel-markcur", function(){ var s = E.selected && E.selected(); if (s && has(s)){ if (set[s] !== 1) toggle(s, true); else say(name(s) + " is already marked."); } else say("Select a structure first (click it or pick it from the list)."); });
+  bind("sel-markcur", function(){ var s = E.selected && E.selected(); if (s && has(s)){ if (set[s] !== 1) toggle(s, true); else say(name(s) + " is already selected."); } else say("Select a structure first (click it or pick it from the list)."); });
   bind("sel-markall", function(){
     var ids = (E.listIds ? E.listIds() : []).filter(has), n = 0;
     ids.forEach(function(id){ if (set[id] !== 1){ mark(id, true); n++; } });
     if (n && E.reveal) E.reveal(ids);
-    say(n ? n + " structures from the list marked." : "No new structures in the list."); changed();
+    say(n ? n + " structures from the list selected." : "No new structures in the list."); changed();
   });
   bind("sel-clear", clearMarks);
   bind("sel-only", function(){ setMode("only"); });
@@ -814,7 +814,7 @@ function NMSKSelect(E){
   if (fadeEl) fadeEl.addEventListener("input", function(){ setFade(parseFloat(fadeEl.value) / 100, true); });
   if (hlEl) hlEl.addEventListener("input", function(){ setHl(hlEl.value); });
   if (tintEl) tintEl.addEventListener("change", function(){ setTint(tintEl.checked); });
-  bind("sel-markmode", function(){ markMode = !markMode; say(markMode ? "Click or tap structures on the model to mark / unmark them." : "Mark by clicking is off."); ui(); });
+  bind("sel-markmode", function(){ markMode = !markMode; say(markMode ? "Click or tap structures on the model to select / deselect them." : "Select by clicking is off."); ui(); });
   bind("sel-reset", resetAll);
   bind("sel-undo", function(){ var H = histOn(); if (H) H.undo(); else undo(); });
   bind("sel-redo", function(){ var H = histOn(); if (H) H.redo(); });
@@ -838,9 +838,9 @@ function NMSKSelect(E){
       return;
     }
     var b = e.target && e.target.closest ? e.target.closest("button[data-id]") : null;
-    if (b){ var id = b.getAttribute("data-id"); step(function(){ mark(id, false); say(name(id) + " unmarked."); changed(); }); return; }     /* Q409: one undo step each */
+    if (b){ var id = b.getAttribute("data-id"); step(function(){ mark(id, false); say(name(id) + " deselected."); changed(); }); return; }     /* Q409: one undo step each */
     var x = e.target && e.target.closest ? e.target.closest("button[data-exc]") : null;
-    if (x){ var xi = x.getAttribute("data-exc"); step(function(){ mark(xi, true); say(name(xi) + " marked too."); changed(); }); }
+    if (x){ var xi = x.getAttribute("data-exc"); step(function(){ mark(xi, true); say(name(xi) + " selected too."); changed(); }); }
   });
   if (nameEl) nameEl.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); save(); } });
   if (E.canvas){
@@ -855,9 +855,9 @@ function NMSKSelect(E){
     b.type = "button"; b.id = id; b.className = (E.toolClass || "") + " ss-tb"; b.textContent = label; b.title = title; b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", f); E.toolbar.appendChild(b); return b;
   }
-  tbMark = tb("t-mark", "Mark", "While on, a click or tap on the model marks / unmarks the structure under it (Shift/Ctrl-click or a long press does the same at any time)", function(){ markMode = !markMode; say(markMode ? "Click or tap structures on the model to mark / unmark them." : "Mark by clicking is off."); ui(); });
-  tbOnly = tb("t-only", "Only marked", "Show only the marked structures", function(){ setMode("only"); });
-  tbInv = tb("t-invert", "Invert", "Swap: mark everything else that is shown and unmark the marked ones (key I); press again to swap back", invert);
+  tbMark = tb("t-mark", "Select", "While on, a click or tap on the model selects / deselects the structure under it (Shift/Ctrl-click or a long press does the same at any time)", function(){ markMode = !markMode; say(markMode ? "Click or tap structures on the model to select / deselect them." : "Select by clicking is off."); ui(); });
+  tbOnly = tb("t-only", "Only selected", "Show only the selected structures", function(){ setMode("only"); });
+  tbInv = tb("t-invert", "Invert", "Swap: select everything else that is shown and deselect the selected ones (key I); press again to swap back", invert);
   if (tbInv) tbInv.hidden = true;
   var catEl = $("sel-cat");
   function fillCats(){
@@ -1012,7 +1012,7 @@ function NMSKSelect(E){
     d.addEventListener("click", function(ev){
       var b = ev.target && ev.target.closest ? ev.target.closest("button") : null; if (!b || !d.contains(b)) return;
       var ac = b.getAttribute("data-fbact");
-      if (ac){ ev.stopPropagation(); if (!marks.length){ say("Mark at least one structure first."); return; } step(function(){ setGroup("oth", ac); }); return; }
+      if (ac){ ev.stopPropagation(); if (!marks.length){ say("Select at least one structure first."); return; } step(function(){ setGroup("oth", ac); }); return; }
       var fa = b.getAttribute("data-fa"), fl = b.getAttribute("data-fl"); if (fa == null && fl == null) return;
       ev.stopPropagation();
       step(function(){ beginChange(); if (fa != null) setFade(+fa / 100); else setFloor(+fl / 100); });
@@ -1053,7 +1053,7 @@ function NMSKSelect(E){
   function onlyState(){ return scope === "oth" ? ["hide", "show"] : ["show", "hide"]; }
   function act(k){
     if (k === "colour"){ if (colHost){ colHost.hidden = !colHost.hidden; if (panBtns.colour) panBtns.colour.setAttribute("aria-expanded", String(!colHost.hidden)); if (!colHost.hidden) paintPicker(true); } return true; }
-    if (k === "markmode"){ markMode = !markMode; say(markMode ? "Click or tap structures on the model to mark / unmark them." : "Mark by clicking is off."); ui(); return true; }
+    if (k === "markmode"){ markMode = !markMode; say(markMode ? "Click or tap structures on the model to select / deselect them." : "Select by clicking is off."); ui(); return true; }
     if (k === "zoom"){
       var zi = scope === "oth" ? othersIds() : marks.slice();
       if (!zi.length){ say("Nothing to zoom to."); return false; }
@@ -1064,7 +1064,7 @@ function NMSKSelect(E){
       var on0 = false; try { on0 = L.settings().mode === "sel"; } catch (e0){}
       L.setMode(on0 ? "off" : "sel"); say(on0 ? "Labels off." : "Labels on the selected."); ui(); return true;
     }
-    if (!marks.length){ say("Mark at least one structure first."); return false; }
+    if (!marks.length){ say("Select at least one structure first."); return false; }
     return step(function(){
       if (k === "markvis"){ markVisible(); return true; }
       if (k === "showall"){ showAll(); return true; }
@@ -1331,8 +1331,8 @@ function NMSKSelect(E){
   var restored = "";
   try {
     var ph = parseHash(location.hash);
-    if (ph && (ph.model === MODEL)){ applyPack(ph.pack); restored = "Opened the selection from the link: " + marks.length + " marked."; }
-    else if (data.remember && data.last && data.last.ids && (data.last.ids.length || data.last.inv)){ applyPack(data.last); restored = "Restored your last selection: " + marks.length + " marked" + (modeOf() === "all" ? "." : modeOf() === "only" ? ", showing only those." : ", hidden."); }
+    if (ph && (ph.model === MODEL)){ applyPack(ph.pack); restored = "Opened the selection from the link: " + marks.length + " selected."; }
+    else if (data.remember && data.last && data.last.ids && (data.last.ids.length || data.last.inv)){ applyPack(data.last); restored = "Restored your last selection: " + marks.length + " selected" + (modeOf() === "all" ? "." : modeOf() === "only" ? ", showing only those." : ", hidden."); }
   } catch (err){}
   if (restored){ say(restored); changed(); } else storeNote();
   var api = {
@@ -1342,7 +1342,7 @@ function NMSKSelect(E){
     setFloor:setFloor, fadeBox:fadeBox, fading:fading, hlHex:hlHex, markButton:function(id){
       var b = document.createElement("button");
       b.type = "button"; b.className = "ss-mk"; b.textContent = "✓"; b.setAttribute("data-id", id);
-      b.setAttribute("aria-pressed", String(set[id] === 1)); b.setAttribute("aria-label", "Mark " + name(id)); b.title = "Mark / unmark for the selection";
+      b.setAttribute("aria-pressed", String(set[id] === 1)); b.setAttribute("aria-label", "Select " + name(id)); b.title = "Select / deselect for the selection";
       b.addEventListener("click", function(e){ e.stopPropagation(); toggle(id, true); b.setAttribute("aria-pressed", String(set[id] === 1)); });
       return b;
     },

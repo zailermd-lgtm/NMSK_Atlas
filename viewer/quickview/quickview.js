@@ -112,7 +112,7 @@ function NMSKQuickView(api){
     var tb = api.toolbar; if (!tb) return;
     btn = document.createElement("button"); btn.type = "button"; btn.id = "t-quick"; btn.className = api.toolClass || "tool";
     btn.textContent = "Quick view"; btn.setAttribute("aria-pressed", "false");
-    btn.title = "Search a structure, then focus / mark & highlight / cross-section through it / show its motor point, all in one panel";
+    btn.title = "Search a structure, then focus / select & highlight / cross-section through it / show its motor point, all in one panel";
     btn.addEventListener("click", function(){ open(panel.hidden); });
     var ref = $("t-cut") || $("t-labels") || null;
     if (ref && ref.parentNode === tb) tb.insertBefore(btn, ref.nextSibling); else tb.appendChild(btn);

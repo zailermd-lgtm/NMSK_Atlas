@@ -96,6 +96,38 @@ var NMSKHistory = (function(){
     say(changed ? "Everything in this module is back to its start (Undo brings it back)." : "Already at the start.");
     return changed;
   }
+  /* Q463 (walk-through F8): BACK TO START -- one press puts the page back to how it loaded: the selection, fade, hide, isolation, pose,
+     cut and every other provider (the model reset's load snapshot, NMSKModelReset.loaded()), the workspace mode left, the open windows
+     and panels closed (NMSKWin "keep", so no close question), a playing action stopped, Learn's own highlight gone, the camera home --
+     and all of it ONE Undo step (the entries the closes recorded on the way are folded into it). Saved things live outside the history
+     (saved selection sets, saved poses, the memory library) and are never touched, so nothing saved is discarded and no confirmation is
+     needed; Undo brings the work back. */
+  var homeRuns = 0;
+  function home(){
+    var W = window.NMSKWin, MR = window.NMSKModelReset, L = null;
+    try { L = MR && MR.loaded ? MR.loaded() : null; } catch (e0){ L = null; }
+    try { if (window.learnCtl && learnCtl.playStop) learnCtl.playStop(); } catch (e1){}
+    try { if (window.NMSKModes && NMSKModes.current && NMSKModes.current()) NMSKModes.exit(); } catch (e2){}
+    commitNow();
+    var i0 = idx, s0 = idx >= 0 ? H[idx] : null;
+    try { if (window.learnCtl && learnCtl.open) learnCtl.open(false); } catch (e3){}
+    try { if (window.NMSKShowAll && NMSKShowAll.popClose) NMSKShowAll.popClose(); } catch (e4){}
+    try { if (window.NMSKGroups && NMSKGroups.close) NMSKGroups.close(); } catch (e5){}
+    try { if (W && W.state && W.close) W.state().wins.forEach(function(w){ if (w.present && w.close) { try { W.close(w.key, "keep"); } catch (e6){} } }); } catch (e7){}
+    try { if (window.NMSKQuick && NMSKQuick.close) NMSKQuick.close(); } catch (e8){}
+    try { var SC = window.NMSKSelectCtl; if (SC && SC.closePanel) SC.closePanel(); } catch (e9){}
+    if (timer){ clearTimeout(timer); timer = 0; }
+    if (L) applyObj(L); else { applying = true; try { P.forEach(function(p){ if (p.reset) try { p.reset(); } catch (err){} }); } finally { applying = false; } }
+    if (resetView){ try { resetView(); } catch (e10){} }
+    /* one step: whatever the closes committed on the way is replaced by the final state */
+    H = H.slice(0, i0 + 1); idx = i0;
+    var s1 = snap(), changed = s1 !== s0;
+    if (changed){ H.push(s1); if (H.length > MAX){ H.splice(0, H.length - MAX); } idx = H.length - 1; }
+    homeRuns++; ui();
+    if (window.NMSKShowAll && NMSKShowAll.refresh) try { NMSKShowAll.refresh(); } catch (e11){}
+    say(changed ? "חזרה להתחלה: הכל כמו בטעינת הדף (Undo מחזיר). Back to start -- Undo brings your work back." : "כבר בהתחלה — already at the start.");
+    return changed;
+  }
   /* Q329: the mode session (see the header) */
   function canon(v){                                    // key-order-free JSON, to compare entries whose fields were rewritten
     if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
@@ -163,13 +195,16 @@ var NMSKHistory = (function(){
   }
   var ICON = {u:'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0,-3)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
               r:'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0,-3)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+              h:'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.6V20h4.5v-5.5h3V20H18V9.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
               x:'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
   function mount(el, cls, prefix){
     if (!el) return;
     var ref = prefix === "mb-" ? null : el.firstChild;
-    [["u", "Undo (Ctrl/Cmd+Z)", undo], ["r", "Redo (Ctrl/Cmd+Shift+Z or Ctrl+Y)", redo], ["x", "Reset this module: everything back to its start, without leaving it (undoable)", reset]].forEach(function(d, i){
+    [["u", "Undo (Ctrl/Cmd+Z)", undo, "undo"], ["r", "Redo (Ctrl/Cmd+Shift+Z or Ctrl+Y)", redo, "redo"],
+     ["h", "חזרה להתחלה — Back to start: the selection, fade, hide, isolation, pose, open panels and the camera as the page loaded, one Undo step (saved sets are kept)", home, "home"],
+     ["x", "Reset this module: everything back to its start, without leaving it (undoable)", reset, "reset"]].forEach(function(d){
       var b = document.createElement("button");
-      b.type = "button"; b.className = (cls || "") + " hist-b"; b.id = prefix + ["undo", "redo", "reset"][i]; b.title = d[1];
+      b.type = "button"; b.className = (cls || "") + " hist-b"; b.id = prefix + d[3]; b.title = d[1];
       b.setAttribute("aria-label", d[1].replace(/ \(.*$/, "")); b.innerHTML = ICON[d[0]];
       b.addEventListener("click", function(e){ e.stopPropagation(); d[2](); });
       if (ref) el.insertBefore(b, ref); else el.appendChild(b);
@@ -212,6 +247,7 @@ var NMSKHistory = (function(){
     },
     mountInto:function(el, cls, prefix){ mount(el, cls, prefix); ui(); },
     active:function(){ return on; }, commit:function(){ return commitNow(); }, schedule:commit, undo:undo, redo:redo, reset:reset,
+    home:home, homeRuns:function(){ return homeRuns; },
     canUndo:function(){ return idx > 0; }, canRedo:function(){ return idx < H.length - 1; },
     snapshot:function(){ return snapObj(); }, restore:applyObj, keys:function(){ return P.map(function(p){ return p.key; }); },
     state:function(){ return {on:on, idx:idx, len:H.length, max:MAX, canUndo:idx > 0, canRedo:idx < H.length - 1, pending:!!timer, msg:lastMsg}; },

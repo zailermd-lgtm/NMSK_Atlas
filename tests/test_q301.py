@@ -362,7 +362,7 @@ def test_incompatible_rows_are_shown_disabled_with_the_reason_on_the_screen():
 # ---------------------------------------------------------------- items 1 and 2: the control and the groups ------
 def test_undo_redo_and_both_resets_are_in_the_bar_with_words():
     g = (Q301 / "groups.js").read_text(encoding="utf-8")
-    for want in ('"q301-undo":"Undo"', '"q301-redo":"Redo"', '"q301-reset":"Module"', '"q301-mr-model":"Model"'):
+    for want in ('"q301-undo":"Undo"', '"q301-redo":"Redo"', '"q301-reset":"איפוס כלי"', '"q301-mr-model":"איפוס מודל"', '"q301-home":"להתחלה"'):   # Q463: Hebrew words
         assert want in g, want
     assert 'hist.mountInto(hRow, "qg-h", "q301-")' in g
     assert "modelreset.mountInto(hRow" in g

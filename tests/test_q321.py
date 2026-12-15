@@ -94,7 +94,7 @@ def test_q335_status_line_is_short_and_has_no_script_paths():
     q = (REPO / "viewer" / "q298" / "q298.js").read_text(encoding="utf-8")
     ex = (REPO / "viewer" / "q298" / "expand.js").read_text(encoding="utf-8")
     assert "function plain(t)" in q and "scripts\\/" in q and 'className = "q8-i"' in q
-    assert "MEASURED, not an anatomical claim:" not in ex and "adjacent structures marked" in ex
+    assert "MEASURED, not an anatomical claim:" not in ex and "adjacent structures selected" in ex   # Q463: one word for select
     bar = (REPO / "viewer" / "q298" / "bar.js").read_text(encoding="utf-8")
     assert "if (id !== lastSel)" in bar                      # the line follows the selection
 

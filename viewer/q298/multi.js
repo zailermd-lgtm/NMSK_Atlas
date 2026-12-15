@@ -15,10 +15,10 @@ function NMSKMulti(E, BAR, H){
 
   function markIds(ids, what, src, inferred, why){
     var s = sel();
-    if (!s){ say("The marked-structures panel is not available on this page."); return 0; }
+    if (!s){ say("The selected-structures panel is not available on this page."); return 0; }
     var n = s.markIds(ids, true, false, true);
-    say(n + (n === 1 ? " structure" : " structures") + " marked from " + what,
-        ids.length + " offered, " + n + " newly marked. One undo step (Ctrl/Cmd+Z)." +
+    say(n + (n === 1 ? " structure" : " structures") + " selected from " + what,
+        ids.length + " offered, " + n + " newly selected. One undo step (Ctrl/Cmd+Z)." +
         (src ? " Source: " + src + "." : "") + (inferred ? " Inferred: " + (why || "a rule of this project, not a cited list.") : ""));
     E.rerender();
     return n;
@@ -36,11 +36,11 @@ function NMSKMulti(E, BAR, H){
   }
   function toggleOnModel(){
     var b = document.getElementById("t-mark") || document.getElementById("sel-markmode");
-    if (!b){ say("This page has no Mark-mode button."); return; }
+    if (!b){ say("This page has no Select-mode button."); return; }
     b.click();
     var on = b.getAttribute("aria-pressed") === "true";
     BAR.pressed("q8-onmodel", on);
-    say(on ? "On model: every click or tap on a structure adds it to the marked set. Shift / Ctrl-click and a long press do the same at any time."
+    say(on ? "On model: every click or tap on a structure adds it to the selected set. Shift / Ctrl-click and a long press do the same at any time."
            : "On model off. Shift / Ctrl-click, or a long press on a phone, still adds on the model.");
   }
 
@@ -89,7 +89,7 @@ function NMSKMulti(E, BAR, H){
         if (lp){ clearTimeout(lp.t); lp = null; return; }
         lp = {x:ev.clientX, y:ev.clientY, t:setTimeout(function(){
           lp = null; rangeArmed = true; anchor = id; BAR.pressed("q8-range", true);
-          say("Range armed on this row — tap another row to mark everything between them.");
+          say("Range armed on this row — tap another row to select everything between them.");
           try { if (navigator.vibrate) navigator.vibrate(18); } catch (err){}
         }, LP_MS)};
       });

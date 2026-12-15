@@ -514,7 +514,7 @@ function NMSKParts(E){
       btn = document.createElement("button");
       btn.type = "button"; btn.id = "t-parts"; btn.className = E.toolClass || ""; btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-haspopup", "true");
       btn.innerHTML = 'Parts<span class="pm-more"> markers</span>';
-      btn.title = "Part markers (off by default): opt in to see which origins / insertions / heads are marked on the model, colour-coded rule-based / Z-Anatomy fill (visible + near, selected only, all), depth band";
+      btn.title = "Part markers (off by default): opt in to see which origins / insertions / heads are shown on the model, colour-coded rule-based / Z-Anatomy fill (visible + near, selected only, all), depth band";
       btn.addEventListener("click", function(){ openPanel(!panelOpen()); });
       E.toolbar.appendChild(btn);
     }

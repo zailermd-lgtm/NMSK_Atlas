@@ -54,7 +54,7 @@ var NMSKTips = (function(){
      (5) a three-step tour on the first visit (dismissible, remembered: localStorage in try/catch -- without storage it simply shows
          again next time): select, act on what is selected (Play, Hide / Fade / Show only), go back (Undo, Show everything, Search).
          Step 1 moves on by itself once a structure is selected. ---- */
-  var GKEY = "nmsk.q462.guide", G = {hint:true, tour:"new"}, hintEl = null, tourEl = null, tourStep = -1, lpT = 0, lpEat = 0, lpAt = null, lastHint = "";
+  var GKEY = "nmsk.q462.guide", G = {hint:true, tour:"new"}, hintEl = null, tourEl = null, tourStep = -1, lpT = 0, lpEat = 0, lpHeld = false, lpAt = null, lastHint = "";
   function gload(){ try { var o = JSON.parse(localStorage.getItem(GKEY) || "null"); if (o){ G.hint = o.hint !== false; G.tour = o.tour || "new"; } } catch (err){} }
   function gsave(){ try { localStorage.setItem(GKEY, JSON.stringify(G)); } catch (err){} }
   function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -64,14 +64,15 @@ var NMSKTips = (function(){
   function typing(){ var a = document.activeElement; return !!(a && (a.tagName === "INPUT" && !/^(checkbox|radio|range|button|color)$/.test(a.type) || a.tagName === "TEXTAREA" || a.isContentEditable)); }
   /* (3) long-press titles */
   function lpTarget(t){ var e = t && t.closest ? t.closest("button[title], [role=button][title], summary[title], label[title], a[title]") : null; return e && e.getAttribute("title") ? e : null; }
-  function lpShow(b, x, y){ show({el:b, text:b.getAttribute("title")}, x, y); lpEat = Date.now(); clearTimeout(popT); popT = setTimeout(hide, 5000); lpAt = null; }
+  function lpShow(b, x, y){ show({el:b, text:b.getAttribute("title")}, x, y); lpEat = Date.now(); lpHeld = true; clearTimeout(popT); popT = setTimeout(hide, 5000); lpAt = null; }
   function lpStart(e){
+    lpHeld = false;   /* a new press: a held press the browser cancelled (no pointerup) must not eat this one's click */
     if (e.pointerType === "mouse") return;
     var b = lpTarget(e.target); if (!b) return;
     clearTimeout(lpT); lpAt = {x:e.clientX, y:e.clientY, el:b};
     lpT = setTimeout(function(){ if (lpAt) lpShow(b, lpAt.x, lpAt.y); }, 550);
   }
-  function lpEnd(){ clearTimeout(lpT); lpAt = null; }
+  function lpEnd(){ clearTimeout(lpT); lpAt = null; if (lpHeld){ lpHeld = false; lpEat = Date.now(); } }   /* Q463: the click that ends a held press is eaten however long it was held (timed from the release, not from the help) */
   function lpMove(e){ if (lpAt && Math.hypot(e.clientX - lpAt.x, e.clientY - lpAt.y) > 10) lpEnd(); }
   /* (4) the hint line */
   function NM(id){ try { var r = window.learnCtl && learnCtl.playInfo ? learnCtl.playInfo(id) : null; if (r) return {name:r.name, play:r.items.length > 0}; } catch (err){} return null; }
@@ -81,21 +82,21 @@ var NMSKTips = (function(){
     try { marks = C ? C.state().marks : []; } catch (err){}
     var lp = document.getElementById("ln-panel");
     if (ps && ps.on){ var pi = NM(ps.id); return {k:"play", t:"מוצגת פעולת " + (pi ? pi.name : "השריר") + ". ⏸ משהה, ⏹ עצור (או Esc) מחזיר את התנוחה בדיוק כפי שהייתה."}; }
-    if (shown(lp)) return {k:"learn", t:"Learn: חפש שריר, קבוצה או תנועה, או לחץ על שריר בגוף; ▶ בכל שורה מדגים פעולה מצוטטת. × סוגר."};
-    if (marks.length >= 2) return {k:"many", t:"מסומנים " + marks.length + " מבנים. בתיבת הבחירה: Show only / Hide / Fade, או \"עמעם אחרים\". ניקוי: Clear selection · ביטול: Undo (Ctrl+Z)."};
+    if (shown(lp)) return {k:"learn", t:"Learn: חפש שריר, קבוצה או תנועה, או לחץ על שריר בגוף; ▶ בכל שורה מדגים פעולה מצוטטת. הבחירה שלך לא משתנה. × סוגר."};
+    if (marks.length >= 2) return {k:"many", t:"נבחרו " + marks.length + " מבנים. בתיבת הבחירה: Show only / Hide / Fade, או \"עמעם אחרים\". ניקוי: Clear selection · ביטול: Undo (Ctrl+Z) · הכל מההתחלה: להתחלה."};
     if (cur){
       var n = NM(cur), nm = "";
       try { var q = document.querySelector(".qc .qc-name"); nm = q ? q.textContent : ""; } catch (err){}
-      if (n && n.play) return {k:"muscle", t:"נבחר: " + (nm || n.name) + ". ▶ פעולה — מראה מה השריר עושה. More… — הסתר / עמעם / הצג רק. Select מוסיף לסימון. Delete מסתיר, Insert מחזיר."};
-      return {k:"one", t:"נבחר: " + (nm || "מבנה") + ". More… — הסתר / עמעם / הצג רק. Select מוסיף לסימון. Delete מסתיר, Insert מחזיר. לחיצה על מבנה אחר מחליפה."};
+      if (n && n.play) return {k:"muscle", t:"בכרטיס: " + (nm || n.name) + ". ▶ פעולה — מראה מה השריר עושה. More… — הסתר / עמעם / הצג רק. Select (בחר) מוסיף לבחירה. Delete מסתיר, Insert מחזיר."};
+      return {k:"one", t:"בכרטיס: " + (nm || "מבנה") + ". More… — הסתר / עמעם / הצג רק. Select (בחר) מוסיף לבחירה. Delete מסתיר, Insert מחזיר. לחיצה על מבנה אחר מחליפה."};
     }
-    if (marks.length === 1) return {k:"one", t:"מסומן מבנה אחד. בתיבת הבחירה: Show only / Hide / Fade; לחיצה על מבנה בגוף פותחת את הכרטיס שלו."};
-    return {k:"none", t:(phone() ? "הקש" : "לחץ") + " על מבנה בגוף כדי לבחור אותו ולראות את שמו. " + (phone() ? "גרירה מסובבת, צביטה מגדילה." : "גרירה מסובבת, גלגלת מגדילה.") + " חיפוש בשם: Search · ביטול: Undo."};
+    if (marks.length === 1) return {k:"one", t:"נבחר מבנה אחד. בתיבת הבחירה: Show only / Hide / Fade; לחיצה על מבנה בגוף פותחת את הכרטיס שלו."};
+    return {k:"none", t:(phone() ? "הקש" : "לחץ") + " על מבנה בגוף כדי לראות את שמו ולפתוח את הכרטיס שלו. " + (phone() ? "גרירה מסובבת, צביטה מגדילה." : "גרירה מסובבת, גלגלת מגדילה.") + " חיפוש בשם: Search · ביטול: Undo."};
   }
   function hintBuild(){
     hintEl = el("div", "nmsk-hint"); hintEl.id = "nmsk-hint"; hintEl.setAttribute("dir", "rtl"); hintEl.setAttribute("role", "status"); hintEl.setAttribute("aria-live", "polite"); hintEl.hidden = true;
     var tx = el("span", "nh-t"); tx.id = "nmsk-hint-t";
-    var q = el("button", "nh-q", "?"); q.type = "button"; q.title = "סיור קצר: איך בוחרים, מה עושים עם מה שנבחר, איך חוזרים"; q.setAttribute("aria-label", q.title);
+    var q = el("button", "nh-q", "?"); q.type = "button"; q.title = "סיור קצר: איך פותחים מבנה, מה עושים איתו, איך חוזרים"; q.setAttribute("aria-label", q.title);
     q.addEventListener("click", function(e){ e.stopPropagation(); if (!G.hint){ G.hint = true; gsave(); lastHint = ""; hintTick(); return; } tourOpen(0); });
     var x = el("button", "nh-x", "×"); x.type = "button"; x.title = "קפל את שורת הרמז ל-? בלבד (נשמר בדפדפן הזה; לחיצה על ? פותחת אותה שוב)"; x.setAttribute("aria-label", "קפל את שורת הרמז");
     x.addEventListener("click", function(e){ e.stopPropagation(); G.hint = false; gsave(); hintTick(); });
@@ -122,9 +123,9 @@ var NMSKTips = (function(){
   }
   /* (5) the tour */
   var STEPS = [
-    {t:"1 · בחירה", b:"לחצו (בטלפון: הקישו) על כל מבנה בגוף — נפתח כרטיס עם שמו בפינה. גרירה מסובבת את הגוף, גלגלת או צביטה מגדילה. אפשר גם לחפש בשם: Search."},
-    {t:"2 · מה עושים עם מה שנבחר", b:"בשריר: ▶ פעולה — מראה מה השריר עושה (המפרק זז, השריר נצבע). בכל מבנה: More… — הסתר (Hide), עמעם (Fade), הצג רק (Show only); Select מוסיף אותו לסימון כדי לעבוד עם כמה מבנים יחד."},
-    {t:"3 · חזרה אחורה ועזרה", b:"Undo מבטל כל צעד (Ctrl+Z), Show everything מחזיר כל מה שהוסתר. שורת הרמז בתחתית אומרת תמיד מה אפשר לעשות עכשיו; ה-? שבה מפעיל את הסיור שוב. בטלפון: לחיצה ארוכה על כפתור מסבירה אותו."}];
+    {t:"1 · לחיצה על מבנה", b:"לחצו (בטלפון: הקישו) על כל מבנה בגוף — נפתח כרטיס עם שמו בפינה. גרירה מסובבת את הגוף, גלגלת או צביטה מגדילה. אפשר גם לחפש בשם: Search."},
+    {t:"2 · מה עושים עם המבנה", b:"בשריר: ▶ פעולה — מראה מה השריר עושה (המפרק זז, השריר נצבע). בכל מבנה: More… — הסתר (Hide), עמעם (Fade), הצג רק (Show only); Select (בחר) מוסיף אותו לבחירה כדי לעבוד עם כמה מבנים יחד."},
+    {t:"3 · חזרה אחורה ועזרה", b:"Undo מבטל כל צעד (Ctrl+Z), Show everything מחזיר כל מה שהוסתר, להתחלה מחזיר הכל כמו בטעינת הדף. שורת הרמז בתחתית אומרת תמיד מה אפשר לעשות עכשיו; ה-? שבה מפעיל את הסיור שוב. בטלפון: לחיצה ארוכה על כפתור מסבירה אותו."}];
   function tourBuild(){
     tourEl = el("div", "nmsk-tour"); tourEl.id = "nmsk-tour"; tourEl.setAttribute("dir", "rtl"); tourEl.setAttribute("role", "dialog"); tourEl.setAttribute("aria-label", "סיור קצר"); tourEl.hidden = true;
     tourEl.innerHTML = '<div class="nt-h"><b class="nt-t"></b><button type="button" class="nt-x" aria-label="סגור את הסיור" title="סגור את הסיור (לא יופיע שוב; ? בשורת הרמז מפעיל אותו)">×</button></div>' +

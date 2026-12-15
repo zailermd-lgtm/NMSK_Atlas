@@ -136,7 +136,7 @@ var NMSKQuickCard = (function(){
       swEl.appendChild(el("span", "qc-swc")); swEl.hidden = true;
       swEl.addEventListener("click", function(ev){ ev.stopPropagation(); if (popKind === "pal") relClose(true); else palOpen(); });
       addB = el("button", "qc-addb", "ADD"); addB.type = "button"; addB.setAttribute("data-qc", "add"); addB.setAttribute("aria-haspopup", "menu"); addB.setAttribute("aria-expanded", "false");
-      addB.setAttribute("aria-label", "ADD (\u05d4\u05d5\u05e1\u05e3) to the marked set: functional group, antagonist group, adjacent tissues");
+      addB.setAttribute("aria-label", "ADD (\u05d4\u05d5\u05e1\u05e3) to the selected set: functional group, antagonist group, adjacent tissues");
       addB.title = "ADD / \u05d4\u05d5\u05e1\u05e3 \u2014 functional group, antagonist group, adjacent tissues";
       addB.addEventListener("click", function(ev){ ev.stopPropagation(); if (popKind === "add") relClose(true); else addOpen(); });
       acts.appendChild(swEl); acts.appendChild(addB); head.appendChild(acts);
@@ -369,7 +369,7 @@ var NMSKQuickCard = (function(){
       function src(rs){ return (rs || []).map(function(r){ var b = A && A.bk && A.bk[r[0]]; return (b ? b.s : r[0]) + " p. " + r[1]; }).join("; "); }
       function row(label, ids, what, title){  /* badge "+k" = how many it would newly mark */
         var k = fresh(ids);
-        if (!k) return {label:label, off:true, why:"All " + ids.length + " already marked \u2014 nothing to add.", badge:String(ids.length)};
+        if (!k) return {label:label, off:true, why:"All " + ids.length + " already selected \u2014 nothing to add.", badge:String(ids.length)};
         return {label:label, badge:"+" + k, bcls:"qc-new", title:title || "", run:function(){ addIds(ids, what); }};
       }
       var mine = (gs || []).slice();
@@ -481,7 +481,7 @@ var NMSKQuickCard = (function(){
     function contItems(id){
       var inf = E.info(id) || {};
       if (!/^nerve\b/i.test(inf.sub || "")) return null;
-      var why0 = "Nerve registry: plexus_groups.json (parent_id links); meshes standing for a registry nerve: innervation_q322.json. Our convention: proximal = the parent chain up to the root; distal = every branch whose parent chain passes through this nerve, down to the terminal branches; the clicked side only. The nerve itself is included; the marked set is replaced (one undo step).";
+      var why0 = "Nerve registry: plexus_groups.json (parent_id links); meshes standing for a registry nerve: innervation_q322.json. Our convention: proximal = the parent chain up to the root; distal = every branch whose parent chain passes through this nerve, down to the terminal branches; the clicked side only. The nerve itself is included; the selected set is replaced (one undo step).";
       if (!CN){ contData(); return [{label:"המשך פרוקסימלי / דיסטלי", off:true, key:"cont-load", why:"The nerve registry is still loading — try again in a moment."}]; }
       if (CN.none) return [{label:"המשך פרוקסימלי / דיסטלי", off:true, key:"cont-none", why:"This page ships no nerve registry (plexus_groups.json), so it has no parent / branch data."}];
       var R = contSet(id);
@@ -492,7 +492,7 @@ var NMSKQuickCard = (function(){
       function row(k, label, list, nodes, empty){
         var all = R.self.concat(list.filter(function(i){ return R.self.indexOf(i) < 0; }));
         if (!list.length) return {label:label, off:true, key:k, badge:"0", why:empty};
-        return {label:label, key:k, badge:String(all.length), bcls:"qc-new", title:nodes.length + " registry nodes · " + list.length + " meshes on this page (+ the nerve itself); replaces the marked set",
+        return {label:label, key:k, badge:String(all.length), bcls:"qc-new", title:nodes.length + " registry nodes · " + list.length + " meshes on this page (+ the nerve itself); replaces the selected set",
           run:function(){ contMark(all, label + " — " + R.name); }};
       }
       var P0 = CN.P[R.node];
@@ -510,12 +510,12 @@ var NMSKQuickCard = (function(){
       var n = c.markIds(ids, true, true, true);
       hist(); refresh();
       lastAdd = {n:n, of:ids.length, what:what};
-      if (addB){ addB.textContent = n + " marked"; addB.classList.add("qc-flash"); clearTimeout(flashT);
+      if (addB){ addB.textContent = n + " selected"; addB.classList.add("qc-flash"); clearTimeout(flashT);
         flashT = setTimeout(function(){ if (addB){ addB.textContent = "ADD"; addB.classList.remove("qc-flash"); } }, 2600); }
       try {
-        var Q = q8(); if (Q && Q.say) Q.say(n + " marked · " + what, "The marked set is now this continuation (it replaced what was marked); one undo step.");
+        var Q = q8(); if (Q && Q.say) Q.say(n + " selected · " + what, "The selected set is now this continuation (it replaced what was selected); one undo step.");
         var stEl = document.getElementById("q8-status"), H = window.NMSKHistory;
-        if (stEl && H && H.undo){ var u = el("button", "q8-b qc-cont-undo", "בטל · Undo"); u.type = "button"; u.id = "qc-cont-undo"; u.title = "Undo this marking (one step)";
+        if (stEl && H && H.undo){ var u = el("button", "q8-b qc-cont-undo", "בטל · Undo"); u.type = "button"; u.id = "qc-cont-undo"; u.title = "Undo this selection (one step)";
           u.addEventListener("click", function(e){ e.stopPropagation(); H.undo(); if (u.parentNode) u.parentNode.removeChild(u); }); stEl.appendChild(document.createTextNode(" ")); stEl.appendChild(u); }
       } catch (err){}
       return n;
@@ -527,14 +527,14 @@ var NMSKQuickCard = (function(){
       var n = c.markIds(ids, true, false, true);
       hist(); refresh();
       lastAdd = {n:n, of:ids.length, what:what};
-      if (addB){ addB.textContent = "+" + n + " marked"; addB.classList.add("qc-flash"); clearTimeout(flashT);
+      if (addB){ addB.textContent = "+" + n + " selected"; addB.classList.add("qc-flash"); clearTimeout(flashT);
         flashT = setTimeout(function(){ if (addB){ addB.textContent = "ADD"; addB.classList.remove("qc-flash"); } }, 2600); }
-      try { var Q = q8(); if (Q && Q.say) Q.say("+" + n + " marked \u00b7 " + what, n + " of " + ids.length + " newly marked (the rest were marked already); added to what was marked, one undo step."); } catch (err){}
+      try { var Q = q8(); if (Q && Q.say) Q.say("+" + n + " selected \u00b7 " + what, n + " of " + ids.length + " newly selected (the rest were selected already); added to what was selected, one undo step."); } catch (err){}
       return n;
     }
     function addOpen(){
       if (!cur || !addB) return null;
-      return menu("add", addB, "qc-addmenu", "Add to the marked set", function(C){ C.rows(addItems(C.id)); });
+      return menu("add", addB, "qc-addmenu", "Add to the selected set", function(C){ C.rows(addItems(C.id)); });
     }
     /* ---- the window: one grip and one ⋮ like every other box (NMSKMove), the offset applied only in "Where I dragged it" ---- */
     function register(){

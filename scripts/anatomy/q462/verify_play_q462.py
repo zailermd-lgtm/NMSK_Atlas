@@ -279,7 +279,7 @@ def partb(pg, ev, tag, phone, press):
     pg.wait_for_timeout(1600)
     g = ev(G)
     shot(pg, f"{tag.replace(' ', '_')}_B_hint_many.png")
-    say(g["hintKind"] == "many" and "מסומנים" in (g["hintText"] or ""), f"[{tag}] B hint, several marked: {(g['hintText'] or '')[:70]}")
+    say(g["hintKind"] == "many" and "נבחרו" in (g["hintText"] or ""), f"[{tag}] B hint, several marked: {(g['hintText'] or '')[:70]}")
     ev("() => { NMSKSelectCtl.clear(); NMSKHistory.commit(); }"); pg.wait_for_timeout(800)
     # Esc stops a playing action
     p0 = ev(POSE)

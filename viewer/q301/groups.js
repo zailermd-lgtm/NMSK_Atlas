@@ -21,7 +21,7 @@ var NMSKGroups = (function(){
   "use strict";
   var G = [], bar = null, gRow = null, hRow = null, sheet = null, sHead = null, sBody = null, sTitle = null;
   var hist = null, combos = null, cur = null, on = false, anchor = null, gBtns = {}, mEls = {}, park = null;
-  var WORD = {"q301-undo":"Undo", "q301-redo":"Redo", "q301-reset":"Module", "q301-mr-model":"Model"};
+  var WORD = {"q301-undo":"Undo", "q301-redo":"Redo", "q301-home":"להתחלה", "q301-reset":"איפוס כלי", "q301-mr-model":"איפוס מודל"};   /* Q463: Hebrew words (English stays in each title), + back to start */
   function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   /* would this group render anything AT ALL right now? A member's node can come and go with the engine's own layout
      (the own engine's phone layout does not offer Measure), and a group button that opens an empty sheet is worse than

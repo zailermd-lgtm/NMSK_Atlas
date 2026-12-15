@@ -16,7 +16,7 @@ var NMSKModelReset = (function(){
              '<path d="M12 4.5a7.5 7.5 0 1 0 7.1 5.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
              '<path d="M12 1.6v5.8M9.2 4.5h5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
              '<circle cx="12" cy="13.6" r="2.1" fill="currentColor"/></svg>';
-  var TOUCHES = "pose, camera, which structures are shown, isolation and solo, every opacity and fade, the marked structures, the cut and the cross-sections, part slices, measurements and labels";
+  var TOUCHES = "pose, camera, which structures are shown, isolation and solo, every opacity and fade, the selected structures, the cut and the cross-sections, part slices, measurements and labels";
   var KEEPS = "the module you are in (it does not take you out of it), the work mode, anything you saved in this browser (saved poses, saved mark sets), the page's browser zoom, and the structure cards' own text";
   function sorted(o){                                /* same key order as the history's own snapshot, so the two compare */
     var out = {};

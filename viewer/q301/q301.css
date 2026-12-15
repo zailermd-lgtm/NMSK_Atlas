@@ -98,6 +98,11 @@ body.q301-on #brand h1{font-size:13px}
 .qi-btn:hover{color:#fff;background:rgba(255,255,255,.14)}
 .qi-corner{position:fixed;z-index:60;width:28px;height:28px;display:flex;align-items:center;justify-content:center;
   background:rgba(14,18,22,.62);box-shadow:0 1px 6px rgba(0,0,0,.3)}
+/* Q463: the i carries a visible word ("מידע"); the English stays in its title */
+.qi-corner{width:auto;min-width:28px;padding:0 9px 0 6px;gap:4px;border-radius:14px;box-sizing:border-box}
+.qi-lb{font:600 11px/1 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap}
+.qg-bar .qi-btn{flex-direction:column;gap:1px}
+.qg-bar .qi-btn .qi-lb{font-size:9.5px;font-weight:400}
 .qi-wrap{position:fixed;z-index:70;right:14px;bottom:14px;width:min(380px,calc(100vw - 28px));box-sizing:border-box;
   display:flex;flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(12,16,20,.97);
   box-shadow:0 4px 24px rgba(0,0,0,.55);color:#E6EDF3;font:12.5px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}

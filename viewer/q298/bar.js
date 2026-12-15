@@ -15,9 +15,9 @@ function NMSKQ298Bar(E, D, H){
   root.innerHTML =
     '<div class="q8-row" id="q8-res" hidden>' +
       '<span class="q8-n" id="q8-count"></span>' +
-      '<button type="button" class="q8-b" id="q8-all">Mark all</button>' +
-      '<button type="button" class="q8-b" id="q8-range" aria-pressed="false" title="Mark a run of rows: tap the first, then the last (Shift-click on a desktop does the same)">Range</button>' +
-      '<button type="button" class="q8-b" id="q8-onmodel" aria-pressed="false" title="While on, a tap or click on the model adds that structure to the marked set (Shift / Ctrl-click and a long press already do this at any time)">On model</button>' +
+      '<button type="button" class="q8-b" id="q8-all">Select all</button>' +
+      '<button type="button" class="q8-b" id="q8-range" aria-pressed="false" title="Select a run of rows: tap the first, then the last (Shift-click on a desktop does the same)">Range</button>' +
+      '<button type="button" class="q8-b" id="q8-onmodel" aria-pressed="false" title="While on, a tap or click on the model adds that structure to the selected set (Shift / Ctrl-click and a long press already do this at any time)">On model</button>' +
     '</div>' +
     '<div class="q8-row" id="q8-groups" hidden></div>' +
     '<div class="q8-row" id="q8-exp" hidden>' +
@@ -65,7 +65,7 @@ function NMSKQ298Bar(E, D, H){
     rb.hidden = !(q && n);
     if (!rb.hidden){
       $("q8-count").textContent = n === 1 ? "1 match" : n + " matches";
-      $("q8-all").textContent = "Mark all " + n;
+      $("q8-all").textContent = "Select all " + n;
       $("q8-all").disabled = !E.sel();
     }
     var gb = $("q8-groups");

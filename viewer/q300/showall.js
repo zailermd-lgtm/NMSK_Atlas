@@ -64,8 +64,9 @@ var NMSKShowAll = (function(){
       var c = document.createElement("span");
       c.className = "sa-chip"; c.setAttribute("data-sa", x.key);
       /* Q452: the chip itself is a button -- a press SHOWS what it stands for (the list below); its x still cancels it */
-      var t = document.createElement("button"); t.type = "button"; t.className = "sa-t"; t.textContent = okLabel(x);
-      t.title = "Show what this is: " + okLabel(x) + " (the x undoes it)"; t.setAttribute("aria-haspopup", "dialog");
+      var t = document.createElement("button"); t.type = "button"; t.className = "sa-t"; t.textContent = okLabel(x); t.setAttribute("dir", "auto");
+      var nt = ""; try { nt = x.note ? String(x.note() || "") : ""; } catch (eN){ nt = ""; }      /* Q463: the one-line reason in the tooltip too (long-press on a phone) */
+      t.title = "Show what this is: " + okLabel(x) + " (the x undoes it)" + (nt ? " — " + nt : ""); t.setAttribute("aria-haspopup", "dialog");
       t.setAttribute("aria-expanded", String(!!(popSpec && popSpec.key === "sa:" + x.key)));
       t.addEventListener("click", function(e){ e.stopPropagation(); present(x.key); });
       c.appendChild(t);

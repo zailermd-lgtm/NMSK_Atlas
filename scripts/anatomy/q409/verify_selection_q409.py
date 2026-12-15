@@ -153,7 +153,7 @@ def main():
             # 8. the Search sheet: one Selection entry, none of the old combination buttons
             pg.evaluate("() => NMSKGroups.open('mark')"); pg.wait_for_timeout(900)
             sh = pg.evaluate("(r) => (" + VISIBLE + ")(r, true)", "#q301-sheet")      # rendered in the sheet (a phone's sheet scrolls)
-            old = [x for x in sh if re.match(r"^(Only marked|Invert|Fade others|Hide marked|Fade marked|Highlight marked|Mark( · \d+)?|Mark by tapping|Everything|Clear marks|\+ Open card|All selected|From now on)$", x)]
+            old = [x for x in sh if re.match(r"^(Only marked|Invert|Fade others|Hide marked|Fade marked|Highlight marked|Mark( · \d+)?|Mark by tapping|Everything|Clear marks|Only selected|Hide selected|Fade selected|Highlight selected|Select( · \d+)?|Select by tapping|\+ Open card|All selected|From now on)$", x)]
             say("ssp-open" in sh and not old, "Search sheet: one Selection entry, no old selection buttons %s" % old)
             say(not box()["shown"] or not phone, "phone: the box gives way to the sheet (folded to its tab)" if phone else "desktop: sheet open")
             pg.click("#ssp-open"); pg.wait_for_timeout(900)

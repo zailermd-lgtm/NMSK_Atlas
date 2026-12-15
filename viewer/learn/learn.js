@@ -148,10 +148,19 @@ function NMSKLearn(api){
   }
 
   /* ---------- highlight + camera ---------- */
+  /* Q463 (walk-through F4): Learn no longer marks its structures in the user's selection (that replaced what the user had selected and
+     faded, and raised the Q441 "N selected" question). Where the engine offers api.learnTint, Learn paints its own TEMPORARY highlight --
+     its structures in the Learn colour, the rest dimmed to the "Others" level -- display only, never saved or undone, cleared when Learn
+     closes; the user's selection, fade and hide are untouched before, during and after. An engine without it (the own engine) keeps the
+     old behaviour. */
+  var LCOL = [0.18, 0.80, 0.44], lnIdx = null;          /* one array (the engine's draw runs compare by reference); green: not the selection's light blue, not Play's orange */
+  function lnPaint(){ if (api.learnTint) try { api.learnTint(lnIdx && lnIdx.length ? lnIdx : null, LCOL, opac()); } catch (err){} }
+  function lnClear(){ lnIdx = null; if (api.learnTint) try { api.learnTint(null); } catch (err){} }
   function highlight(list, quiet){
     var sel = api.selection ? api.selection() : null;
-    if (!list.length){ say("ln-msg", "Not modelled on this page."); return 0; }
-    if (sel && sel.markIds && sel.setGroup){
+    if (!list.length){ lnClear(); say("ln-msg", "Not modelled on this page."); return 0; }
+    if (api.learnTint){ lnIdx = []; list.forEach(function(r){ if (lnIdx.indexOf(r.i) < 0) lnIdx.push(r.i); }); lnPaint(); }
+    else if (sel && sel.markIds && sel.setGroup){
       var ids = []; list.forEach(function(r){ if (ids.indexOf(r.id) < 0) ids.push(r.id); });
       sel.markIds(ids, true, true, true);
       sel.setGroup("sel", "hl", true); sel.setGroup("oth", "fade", true);
@@ -175,7 +184,7 @@ function NMSKLearn(api){
     else if (it.k === "g"){ $("ln-q").value = it.g.name; list = []; it.g.members.forEach(function(b){ list = list.concat(recsFor(b, null, null)); }); }
     else { var mo = MOT[it.key]; $("ln-q").value = mo.label; list = []; Object.keys(mo.b).forEach(function(b){ list = list.concat(recsFor(b, null, null)); }); }
     var n = highlight(list);
-    say("ln-msg", n ? n + " structure" + (n === 1 ? "" : "s") + " highlighted, everything else at " + Math.round(opac() * 100) + " %." : "Not modelled on this page.");
+    say("ln-msg", n ? n + " structure" + (n === 1 ? "" : "s") + " highlighted, everything else at " + Math.round(opac() * 100) + " %" + (api.learnTint ? " (Learn's own view: your selection is unchanged)." : ".") : "Not modelled on this page.");
     render();
   }
   function choosePart(c){ choose({k:"m", b:cur.b, side:cur.side, c:c}); }
@@ -732,9 +741,10 @@ function NMSKLearn(api){
       var sid = null; try { sid = api.selectedId ? api.selectedId() : null; } catch (err){}
       lastSid = sid;
       if (sid && !cur){ var x = resolve(sid); if (x && BYB[x.b]) choose({k:"m", b:x.b, side:x.side, c:x.c}); }
+      else if (cur && !lnIdx && api.learnTint) choose(cur);          /* Q463: opened again -- its own highlight comes back (it was cleared on close) */
       poll = setInterval(follow, 350);
     }
-    else { stopAnim(); if (rot){ cancelAnimationFrame(rot.raf); rot = null; } }
+    else { stopAnim(); if (rot){ cancelAnimationFrame(rot.raf); rot = null; } lnClear(); }
   }
   function mountToolbar(){
     var tb = api.toolbar; if (!tb) return;
@@ -753,9 +763,12 @@ function NMSKLearn(api){
   $("ln-q").addEventListener("input", renderSearch);
   $("ln-op").addEventListener("input", function(){
     say("ln-op-v", this.value + "%");
+    if (api.learnTint){ if (lnIdx) lnPaint(); return; }
     var sel = api.selection ? api.selection() : null; if (sel && sel.setFade && cur) sel.setFade(opac(), true);
   });
-  $("ln-showall").addEventListener("click", function(){ stopAnim(); var sel = api.selection ? api.selection() : null; if (sel && sel.clear) sel.clear(); say("ln-msg", "Everything shown normally again."); });
+  $("ln-showall").addEventListener("click", function(){ stopAnim();
+    if (api.learnTint){ lnClear(); say("ln-msg", "Learn's highlight cleared: everything is drawn as you had it (your selection is unchanged)."); return; }
+    var sel = api.selection ? api.selection() : null; if (sel && sel.clear) sel.clear(); say("ln-msg", "Everything shown normally again."); });
   Array.prototype.forEach.call($("ln-rot").querySelectorAll("[data-turn]"), function(b){ b.addEventListener("click", function(){ rotate(+b.dataset.turn, +b.dataset.dir); }); });
 
   return {
@@ -776,6 +789,7 @@ function NMSKLearn(api){
     setSecondary:function(on){ var c = $("ln-sec"); if (c) c.checked = !!on; return !!(c && c.checked); },
     animState:function(){ return anim ? {phase:anim.phase || "start", extra:(anim.extra || []).map(function(e){ return e.h; }), tracks:anim.tracks.map(function(t){ return t.h; }),
       plan:anim.tracks.map(function(t){ return {h:t.h, v0:t.v0, from:t.from, to:t.to, sign:t.sg, pre:t.pre}; })} : null; },
+    learnView:function(){ return {idx:lnIdx ? lnIdx.length : 0, engine:api.learnState ? api.learnState() : null}; },
     state:function(){ return {ready:true, open:!panel.hidden, cur:cur ? {k:cur.k, b:cur.b || null, side:cur.side || null, c:cur.c || null, g:cur.g ? cur.g.id : null, key:cur.key || null} : null,
       animating:!!anim, rotating:!!rot, muscles:Object.keys(BYB).length, acts:Array.prototype.map.call($("ln-acts").querySelectorAll(".ln-act button"), function(b){ return {label:b.textContent, disabled:b.disabled}; })}; }
   };

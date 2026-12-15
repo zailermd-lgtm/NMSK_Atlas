@@ -199,7 +199,7 @@ var NMSKLibrary = (function(){
         return d(a) - d(b);
       });
       why3 = "nothing chosen: the visible structures nearest the view centre";
-    } else why3 = "the chosen structures (marked, the open card, what the plans name)";
+    } else why3 = "the chosen structures (selected, the open card, what the plans name)";
     var meshes = [], verts = 0, live = typeof window.__poseLive === "function" ? window.__poseLive : null, posed = 0;
     cand.forEach(function(i){
       var g = api.geometry(i); if (!g || !g.pos || !g.idx || !g.idx.length) return;
@@ -282,7 +282,7 @@ var NMSKLibrary = (function(){
     var eng = H.engine || {}, sel = H.selection || {};
     L.push("כרטיס פתוח / Open card: " + (eng.sel != null ? nameOf(eng.sel) : "—"));
     var mk = (sel.marks || []).map(nameOf);
-    L.push("מבנים מסומנים / Marked structures (" + mk.length + "): " + (mk.length ? mk.slice(0, 60).join("; ") + (mk.length > 60 ? " …" : "") : "—"));
+    L.push("מבנים נבחרים / Selected structures (" + mk.length + "): " + (mk.length ? mk.slice(0, 60).join("; ") + (mk.length > 60 ? " …" : "") : "—"));
     if (eng.on) L.push("שכבות מוצגות / Layers shown: " + eng.on.join(", ") + (eng.solo ? "  (solo: " + eng.solo + ")" : "") + (eng.side && eng.side !== "both" ? "  (side: " + eng.side + ")" : ""));
     if ((eng.hid || []).length) L.push("מוסתרים / Hidden structures: " + eng.hid.length);
     if (H.pose) L.push("תנוחה / Pose: " + (H.pose.j ? Object.keys(H.pose.j).length + " joint values set (the pose provider's own record)" : "rest"));

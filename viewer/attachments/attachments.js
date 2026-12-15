@@ -436,7 +436,7 @@ var NMSKAttach = (function(){
       '<div class="att-seg" role="group" data-att="ro"><button type="button" data-ro="both">שניהם</button><button type="button" data-ro="o">מוצאים בלבד</button><button type="button" data-ro="i">אחיזות בלבד</button></div>' +
       '<div class="att-seg" role="group" data-att="sc"><button type="button" data-sc="all">כל המסוננים</button><button type="button" data-sc="sel">רק הנבחר</button></div>' +
       '<div class="att-f"><input type="search" id="att-q" placeholder="חיפוש לפי שם" aria-label="חיפוש לפי שם"><select id="att-b" aria-label="עצם">' + bopts + '</select><select id="att-rg" aria-label="אזור">' + ropts + "</select></div>" +
-      '<p class="att-hint">לחיצה על סמן, על מבנה או על עצם פותחת את הכרטיס. <a href="#" data-a="info">מה נמדד ומה המוסכמה שלנו</a></p></section>' +
+      '<p class="att-hint">לחיצה על נקודת חיבור, על מבנה או על עצם פותחת את הכרטיס. <a href="#" data-a="info">מה נמדד ומה המוסכמה שלנו</a></p></section>' +
       '<section class="att-card" data-att="card" aria-live="polite"></section><section class="att-res" data-att="list"></section></div>';
     document.body.appendChild(panel);
     ui = {card:panel.querySelector(".att-card"), list:panel.querySelector(".att-res"), ctl:panel.querySelector(".att-ctl"), q:panel.querySelector("#att-q"),
