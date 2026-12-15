@@ -42,7 +42,7 @@ var NMSKHistory = (function(){
   }
   function commitNow(){
     if (timer){ clearTimeout(timer); timer = 0; }
-    if (!on || applying) return false;
+    if (!on || applying || held) return false;
     var s = snap();
     if (idx >= 0 && H[idx] === s) return false;
     H = H.slice(0, idx + 1); H.push(s);
@@ -176,7 +176,11 @@ var NMSKHistory = (function(){
       btns.push({k:d[0], el:b});
     });
   }
+  var held = false;                                   // Q462: an animation that puts the state back when it ends (Play of a muscle's action) holds the history
   var api = {
+    /* Q462: hold(true) -- record nothing (an animation is running and will put the state back); hold(false) -- record again, and what changed
+       meanwhile that the animation did not put back (a mark set during it) becomes one step at the next settle */
+    hold:function(v){ held = !!v; if (!held && on) commit(); return held; }, held:function(){ return held; },
     register:function(key, p){
       if (!key || !p || typeof p.get !== "function") return;
       p.key = key; P = P.filter(function(q){ return q.key !== key; }); P.push(p);

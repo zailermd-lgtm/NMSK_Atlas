@@ -71,3 +71,27 @@ body.mode-on .hist-bar{display:none}
   .ms-res{max-height:38px}
   .ms-msg{max-height:34px;overflow:auto}
 }
+/* Q462: the "what can I do now" line, the first-visit tour (Hebrew, right to left) */
+.nmsk-hint{position:fixed;z-index:60;right:12px;bottom:48px;box-sizing:border-box;max-width:min(300px,calc(20vw - 20px));min-width:200px;display:flex;align-items:flex-start;gap:6px;
+  padding:5px 7px;border-radius:10px;background:rgba(255,255,255,.22);color:#1d252c;border:1px solid rgba(29,37,44,.16);
+  font:500 12px/1.45 Heebo,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:right}
+/* translucent on purpose: a status line, not a box -- the Q410 guard and the figure window's room leave it alone (like the thin "hidden" bar);
+   it sits in a margin (desktop: bottom right, phone: the band under the guaranteed line) */
+.nmsk-hint[hidden]{display:none}
+.nmsk-hint .nh-t{flex:1 1 auto}
+.nmsk-hint button{flex:0 0 auto;min-width:28px;min-height:28px;padding:0 6px;border-radius:14px;border:1px solid rgba(29,37,44,.25);background:rgba(255,255,255,.2);color:#1d252c;font:700 13px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.nmsk-hint .nh-q{color:#0b6c9a;border-color:rgba(11,108,154,.55)}
+.nmsk-hint.nh-min{min-width:0;max-width:none;padding:3px;border-radius:18px}
+.nmsk-hint.nh-min .nh-t,.nmsk-hint.nh-min .nh-x{display:none}
+.nmsk-tour{position:fixed;z-index:2147482000;right:12px;bottom:48px;box-sizing:border-box;width:min(268px,calc(100vw - 24px));padding:9px 11px 8px;border-radius:12px;
+  background:rgba(14,18,22,.97);color:#E6EDF3;border:1px solid #7fd3ff;box-shadow:0 6px 24px rgba(0,0,0,.45);font:500 12.5px/1.5 Heebo,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:right}
+.nmsk-tour[hidden]{display:none}
+.nmsk-tour .nt-h{display:flex;align-items:center;gap:6px}
+.nmsk-tour .nt-t{flex:1;font-size:13.5px;color:#7fd3ff}
+.nmsk-tour .nt-b{margin:5px 0 7px}
+.nmsk-tour .nt-r{display:flex;align-items:center;gap:6px}
+.nmsk-tour .nt-n{flex:1;opacity:.7;font-size:11.5px}
+.nmsk-tour button{min-height:32px;min-width:32px;padding:2px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#E6EDF3;font:600 12.5px/1 Heebo,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.nmsk-tour .nt-next{background:#1f7fae;border-color:#1f7fae;color:#fff}
+@media (max-width:560px){.nmsk-hint{left:8px;right:8px;bottom:62px;max-width:none;min-width:0}.nmsk-hint.nh-min{left:auto}.nmsk-tour{left:8px;right:8px;width:auto;bottom:8px}}
+

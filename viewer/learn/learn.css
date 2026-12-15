@@ -54,3 +54,38 @@
 #ln-panel .ln-ma q{display:block;font-size:10.5px;color:var(--ln-dim);margin:1px 0 0 6px}
 #ln-panel .ln-ma .ln-flag{font-size:10.5px;color:var(--ln-dim);margin:1px 0}
 #ln-panel .ln-info ul.ln-heads{margin:2px 0 2px 14px;padding:0}
+/* Q462: Play beside a muscle's name (name card, selection box -- both dark boxes) and its strip */
+.lnp-go{flex:0 0 auto;align-self:center;font:650 12px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:32px;min-width:44px;padding:3px 10px;border-radius:16px;border:1px solid #ff8a6a;background:rgba(255,120,90,.16);color:#ffd2c5;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.lnp-go:hover{background:rgba(255,120,90,.3)}
+.lnp-go[aria-pressed=true]{background:#e0482a;border-color:#e0482a;color:#fff}
+.lnp-go.lnp-off{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:rgba(230,237,243,.5);cursor:help}
+.lnp{max-height:46vh;overflow-y:auto;font:12px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#E6EDF3;background:rgba(255,120,90,.07);border:1px solid rgba(255,138,106,.35);border-radius:8px;padding:6px 8px;margin:2px 0;text-align:right;max-width:520px}
+.lnp[hidden]{display:none}
+.lnp .lnp-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.lnp .lnp-t{flex:1;font-size:12.5px}
+.lnp button{font:inherit;font-size:12px;min-height:32px;padding:3px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#E6EDF3;cursor:pointer;touch-action:manipulation}
+.lnp button:hover{border-color:#ff8a6a}
+.lnp button[disabled]{opacity:.4;cursor:default}
+.lnp button[aria-pressed=true]{background:#e0482a;border-color:#e0482a;color:#fff}
+.lnp .lnp-x{min-width:32px;padding:0 6px;font-size:16px;line-height:1}
+.lnp .lnp-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.lnp .lnp-sp{display:inline-flex;gap:3px;align-items:center;margin-inline-start:4px}
+.lnp .lnp-l{opacity:.75;font-size:11px}
+.lnp .lnp-spd{min-width:38px;padding:3px 5px}
+.lnp .lnp-rep{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;margin-inline-start:4px}
+.lnp .lnp-acts{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 2px}
+.lnp .lnp-a{font-size:11.5px}
+.lnp .lnp-cap{margin:5px 0 2px;font-size:12.5px}
+.lnp .lnp-cap b{color:#ffb39e}
+.lnp .lnp-ph{opacity:.8}
+.lnp .lnp-rng{display:block;font-size:11.5px;opacity:.9}
+.lnp .lnp-src{margin:2px 0;font-size:10.5px;opacity:.75;overflow-wrap:anywhere}
+.lnp .lnp-why{margin:2px 0;color:#ffcf8a}
+.lnp .lnp-peers{font-size:11px;margin:3px 0}
+.lnp .lnp-peers summary{cursor:pointer;opacity:.85}
+.lnp .lnp-peers p{margin:2px 0}
+.lnp .lnp-badge{font-size:10.5px;color:#ffd9a0;border:1px dashed rgba(255,217,160,.5);border-radius:5px;padding:2px 5px}
+.lnp-ssw{margin:2px 0 6px}
+.lnp-ssr{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.lnp-ssn{font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:520px){.lnp{max-height:34vh;overflow-y:auto}.lnp .lnp-src{font-size:10px}}
