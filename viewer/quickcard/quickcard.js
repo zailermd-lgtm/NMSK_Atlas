@@ -590,6 +590,7 @@ var NMSKQuickCard = (function(){
       var hd = every(ids, function(i){ return !!(E.state(i) || {}).hidden; }), fd = every(ids, function(i){ return !!(E.state(i) || {}).faded; });
       function p(k, v, lab){ btns[k].setAttribute("aria-pressed", String(!!v)); if (lab) btns[k].textContent = lab; }
       p("hide", hd, hd ? "Unhide" : "Hide"); p("fade", fd, fd ? "Unfade" : "Fade");
+      if (c && c.transparency) btns.fade.title = (fd ? "Unfade" : "Fade") + ": שקיפות " + Math.round(c.transparency() * 100) + " % -- the same level as 'שקיפות האחרים' in the selection box (F does the same)";      /* Q464 */
       p("only", isOnly(ids)); p("sel", !!st && every(ids, function(i){ return st.marks.indexOf(i) >= 0; }));
       card.setAttribute("data-scope", String(ids.length));
       btns.only.disabled = btns.sel.disabled = !c;

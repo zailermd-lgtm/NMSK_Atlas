@@ -151,7 +151,7 @@ def main():
                 pg.evaluate("(ids) => { NMSKHistory.commit(); NMSKSelectCtl.markIds(ids, true, true); NMSKHistory.commit(); }", ids); pg.wait_for_timeout(1800)
                 n = pg.evaluate("() => +document.getElementById('sel-count').textContent")
                 txt = pg.evaluate("() => { const b = document.getElementById('sel-clear-bar'); return b && !b.hidden ? b.textContent : null; }")
-                say(n == 2 and txt and txt.strip().endswith("2 marked"), "s: 2 marked, the bar's entry reads %r" % txt)
+                say(n == 2 and txt and txt.strip().endswith(("2 marked", "2 selected")), "s: 2 marked, the bar's entry reads %r" % txt)
                 press("#sel-clear-bar .ss-cb-t"); pg.wait_for_timeout(900)
                 ps = pg.evaluate(POP)
                 say(ps["open"] and ps["key"] == "sel:marks" and sorted(ps["ids"]) == sorted(ids), "s: its count shows the list of the marked %s" % json.dumps(ps))

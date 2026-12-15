@@ -298,7 +298,7 @@ def main() -> int:
                     ev("() => { document.querySelectorAll('#ss-panel,.qc,#sa-bar,#q8-float').forEach(e => e.style.opacity = ''); }")
                     return np.asarray(Image.open(io.BytesIO(png)).convert("RGB")).astype(np.int16)
                 p15 = shot()
-                ev("""() => { const s = document.querySelector('#ssp-fade [data-fb="fade"]'); s.value = '80'; s.dispatchEvent(new Event('input', {bubbles: true})); }""")
+                ev("""() => { const s = document.querySelector('#ssp-fade [data-fb="fade"]'); s.value = '20'; s.dispatchEvent(new Event('input', {bubbles: true})); }""")      # Q464: the box reads TRANSPARENCY: 20 % = opacity 0.80
                 pg.wait_for_timeout(600)
                 live = ev("() => NMSKSelectCtl.state().fade")
                 ev("""() => { const s = document.querySelector('#ssp-fade [data-fb="fade"]'); s.dispatchEvent(new Event('change', {bubbles: true})); }""")
@@ -310,11 +310,11 @@ def main() -> int:
                 nb = ev("""() => { const n = document.querySelector('#ssp-fade [data-fb="fadeN"]'); return n ? n.value : null; }""")
                 ok_n = False
                 if nb is not None:
-                    pg.fill('#ssp-fade [data-fb="fadeN"]', "40"); pg.keyboard.press("Enter"); pg.wait_for_timeout(500)
+                    pg.fill('#ssp-fade [data-fb="fadeN"]', "60"); pg.keyboard.press("Enter"); pg.wait_for_timeout(500)      # 60 % transparency = opacity 0.40
                     ev("""() => { const n = document.querySelector('#ssp-fade [data-fb="fadeN"]'); n.dispatchEvent(new Event('change', {bubbles: true})); n.blur(); }""")
                     pg.wait_for_timeout(400)
                     ok_n = abs(ev("() => NMSKSelectCtl.state().fade") - 0.40) < 0.006
-                say(nb == "80" and ok_n, f"C the number box follows the slider ({nb}) and typing 40 sets the level ({ev('() => NMSKSelectCtl.state().fade')})")
+                say(nb == "20" and ok_n, f"C the number box follows the slider ({nb}) and typing 60 (% transparency) sets the level ({ev('() => NMSKSelectCtl.state().fade')})")
                 # keep whole: skeleton & joints
                 ev("() => NMSKHistory.commit()")
                 kdiag = ev("""() => { const k = document.querySelector('#ssp-keep'), c = document.querySelector('#ssp-keep [data-keep="skeletal"]');

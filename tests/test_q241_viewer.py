@@ -126,9 +126,9 @@ def test_the_z_engine_uploads_every_structure_whatever_its_system():
        The page's own systems table already groups ligament WITH joint, which is the layer they are now
        drawn as, and anything still unknown is drawn as bone and counted rather than vanishing."""
     assert 'var SYS_LAYER = {ligament:"joint"}, UNKNOWN_SYS = {};' in ZAN
-    assert "if (perLayer[layer] === undefined){ UNKNOWN_SYS[sys] = (UNKNOWN_SYS[sys] || 0) + 1; layer = \"bone\"; }" in ZAN
+    assert "if (!gone && perLayer[layer] === undefined){ UNKNOWN_SYS[sys] = (UNKNOWN_SYS[sys] || 0) + 1; layer = \"bone\"; }" in ZAN      # Q464: a superseded shape is never batched
     assert "window.__layerAudit = function()" in ZAN, "the hole must be visible if it ever reopens"
-    assert "var NOBATCH = OBJ.filter(function (o) { return !o.batch; })" in ZAN
+    assert "var NOBATCH = OBJ.filter(function (o) { return !o.batch && !o.gone; })" in ZAN
 
 
 # ---------------------------------------------------------------- Q384: the held joint, the elbow's rings, the blend ------------------

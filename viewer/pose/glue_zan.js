@@ -37,6 +37,7 @@ poseCtl = NMSKPose({
   live:function(i){ var L = poseLiveZ[i]; if (!L){ var r = poseRestOfZ(i); L = poseLiveZ[i] = {pos:new Float32Array(r.pos), nrm:new Float32Array(r.nrm)}; } return L; },
   touch:function(i){
     var o = OBJ[i], L = poseLiveZ[i];
+    if (!o.batch) return;      // Q464: a superseded shape has no GPU batch (its slot is kept for the rig's page order)
     gl.bindBuffer(gl.ARRAY_BUFFER, o.batch.pb); gl.bufferSubData(gl.ARRAY_BUFFER, o.vOff * 12, L.pos);
     gl.bindBuffer(gl.ARRAY_BUFFER, o.batch.nb); gl.bufferSubData(gl.ARRAY_BUFFER, o.vOff * 12, L.nrm);
   },
@@ -78,6 +79,7 @@ window.__poseApi = poseCtl;
 window.__poseDebug = function(){      /* test hook: per structure how far it moved from its rest position (max |dx| in mm), only structures the pose has touched */
   var out = {touched:0, moved:{}, bad:0, untouched:[], overflow:[], glErr:0};
   OBJ.forEach(function(o, i){
+    if (o.gone) return;      // Q464
     var L = poseLiveZ[i], R = poseRestZ[i]; if (!L){ out.untouched.push([o.id, o.layer, Math.round(o.center[1])]); return; }
     var d = 0, k; out.touched++;
     gl.bindBuffer(gl.ARRAY_BUFFER, o.batch.pb); if (o.vOff * 12 + L.pos.byteLength > gl.getBufferParameter(gl.ARRAY_BUFFER, gl.BUFFER_SIZE)) out.overflow.push([o.id, o.vOff, o.vc]);

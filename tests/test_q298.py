@@ -528,4 +528,4 @@ def test_the_old_single_substring_search_is_only_the_fallback():
     assert "var q8 = (window.NMSKQ298 && NMSKQ298.ready()) ? NMSKQ298.filter(q) : null;" in own
     assert "var q8=(window.NMSKQ298&&NMSKQ298.ready())?NMSKQ298.filter(q):null;" in zan
     # the Z engine's old filter searched the display NAME only -- that is the defect, kept only as the fallback
-    assert 'items=OBJ.filter(function(o){return !q||o.name.toLowerCase().indexOf(q)>=0;});' in zan
+    assert 'items=OBJ.filter(function(o){return !o.gone&&(!q||o.name.toLowerCase().indexOf(q)>=0);});' in zan      # Q464: superseded shapes are never listed

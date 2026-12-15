@@ -150,7 +150,7 @@ def main():
                 pg.click('#ssp-ask [data-ask="orig"]'); pg.wait_for_timeout(900)
                 so = st(); O = shot("orig")
                 back = float((dk & blue(O)).mean()); fr = float((np.abs(O - A).max(axis=2)[~dk] > 24).mean())
-                say(so["orig"] and so["oth"] == "fade" and so["sel"] == "show" and abs(so["fade"] - 0.15) < 0.006,
+                say(so["orig"] and so["oth"] == "fade" and so["sel"] == "show" and abs(so["fade"] - 0.30) < 0.006,
                     f"B (b) original colours: state orig, others faded at {so['fade']} ({json.dumps({k: so[k] for k in ('orig','sel','oth')})})")
                 say(back < bk * 0.2, f"B (b) the marked are back in their own colours: {back*100:.3f} % still light blue where the kept colour gave {bk*100:.3f} %")
                 say(fr > 0.02, f"B (b) the rest of the figure is faded: {fr*100:.1f} % of the other pixels changed")

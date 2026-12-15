@@ -16,7 +16,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 TEMPLATES = [REPO / "viewer" / "atlas_viewer.template.html", REPO / "viewer" / "zan_atlas.template.html"]
 D = REPO / "viewer" / "q300"
-JS = ["showall.js", "modelreset.js", "bonexray.js"]
+JS = ["showall.js", "modelreset.js", "bonexray.js", "superseded.js"]
 BEGIN, END = "<!-- Q300 html begin -->", "<!-- Q300 html end -->"
 
 

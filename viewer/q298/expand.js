@@ -32,6 +32,7 @@ function NMSKExpand(E, BAR, D, H){
   (E.items() || []).forEach(function(it){ if (!(it.id in names)) names[it.id] = it.name || it.id; });
 
   function nameOf(id){ return names[id] || id; }
+  function live(id){ return !(window.__q464gone && window.__q464gone[id] === 1); }      /* Q464: a superseded shape is not on the page any more */
 
   function inflate(b64){
     if (typeof DecompressionStream === "undefined") return Promise.reject(new Error("no DecompressionStream"));
@@ -64,12 +65,12 @@ function NMSKExpand(E, BAR, D, H){
   function adjIds(id){
     var i = idxOf(ADJ, id);
     if (i < 0) return [];
-    return (ADJ.adj[i] || []).map(function(j){ return ADJ.ids[j]; });
+    return (ADJ.adj[i] || []).map(function(j){ return ADJ.ids[j]; }).filter(live);
   }
   function relRows(id){
     var i = idxOf(REL, id);
     if (i < 0 || !REL.rel) return [];
-    return (REL.rel[String(i)] || []).map(function(r){ return {id:REL.ids[r[0]], kind:r[1]}; });
+    return (REL.rel[String(i)] || []).map(function(r){ return {id:REL.ids[r[0]], kind:r[1]}; }).filter(function(r){ return live(r.id); });
   }
   function groupsOf(id){
     var i = idxOf(REL, id);
@@ -77,7 +78,7 @@ function NMSKExpand(E, BAR, D, H){
     return (REL.fg[String(i)] || []).map(function(g){
       var G = REL.fgroups[g];
       return {id:G.id, name:G.name, src:G.src, inferred:G.inferred, why:G.why,
-              ids:G.i.map(function(j){ return REL.ids[j]; })};
+              ids:G.i.map(function(j){ return REL.ids[j]; }).filter(live)};
     });
   }
 

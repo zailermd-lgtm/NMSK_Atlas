@@ -214,9 +214,9 @@ def test_invert_respects_eligibility_and_toggles_back():
 
 def test_group_states_fade_alpha_presets_helpers_and_keys():
     o = run("states")
-    assert o["init"] == ["show", "show", 0.15, "#59ccf5"]       # Q441: the selection colour starts light blue (was amber #ffb000)
+    assert o["init"] == ["show", "show", 0.3, "#59ccf5"]        # Q441: the selection colour starts light blue (was amber #ffb000); Q464: others at 70 % transparency
     assert o["look0"] == ["", ""]
-    assert o["fade_look"] == ["", "fade"] and o["fade_alpha"] == 0.15 and o["translucent"] is True
+    assert o["fade_look"] == ["", "fade"] and o["fade_alpha"] == 0.3 and o["translucent"] is True
     assert o["fade40"] == 0.4
     assert o["fade0_look"] == "hide" and o["fade0_rule"] == "hide"      # 0 % = not drawn (no pick, no cap)
     assert o["fade_clamped"] == 1
@@ -248,7 +248,7 @@ def test_q227_modes_map_onto_the_new_model():
     assert o["hide_plain"] == ["hide", "show", "hide", False]
     assert o["all"] == ["show", "show", "all", False]
     assert o["fade_mode"] == "all"
-    assert o["last_unmark"] == ["show", "show", 0.15]                  # the last unmark resets the states (the fade value stays)
+    assert o["last_unmark"] == ["show", "show", 0.3]                  # the last unmark resets the states (the fade value stays)
 
 
 def test_saved_sets_with_inverse_flag_export_import_and_old_sets():
