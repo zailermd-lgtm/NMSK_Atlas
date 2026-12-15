@@ -1,0 +1,53 @@
+/* Q464, owner (2026-12-15, translated): "If structures were actually corrected, then you have nothing to hide: replace them with the correct
+   ones and delete the incorrect ones." THE ONE LIST of shapes a page REMOVES at load because a corrected version of the SAME structure is on
+   that page, and of the shapes it still keeps out of view on purpose (with the reason shown on the 'hidden' chip). Nothing else decides this.
+
+   superseded: id -> {by:[replacing ids], round, why}. Applied by the engine adaptor while it builds the scene (the geometry blobs are shared and
+     stay byte-identical; the pose rig keeps its page order): a superseded shape is never drawn, picked, searched, listed, counted as hidden,
+     brought back by 'Show everything', or kept in a saved set. It is removed ONLY when (1) the page itself flags it hidden at load (manifest hd)
+     and (2) EVERY replacing id is present on that page -- so the same id on a page without the correction (e.g. the Z bladder on Base · Male)
+     is untouched. A structure with no corrected counterpart is never in this list.
+   withheld: id -> {kind, why}. Kept on the page, hidden at load, listed under the chip with this reason and a Show button:
+     kind "variant"   -- a rule-based structure for a variable anatomy, not demonstrated on this body (absent in many people);
+     kind "sculpted"  -- a reference shape sculpted from scratch (not donor data) that has NO measured counterpart on the page;
+     kind "misplaced" -- a real shape whose placement failed this page's checks (it would be drawn inside another structure).
+   Evidence for every entry: data/derived/Q292_page_report.json (hidden_default, added), data/derived/Q292_base_f_report.json (female_set),
+   scripts/anatomy/q292/page_q292.py (why each was hidden), and the geometric check in scripts/anatomy/q464/superseded_check_q464.py.
+
+     NMSKSuperseded.plan(meshes) -> {id: entry} the superseded shapes of THIS page     .withheld(id) -> {kind, why} | null
+     .list() -> a copy of the table (for the verifier) */
+var NMSKSuperseded = (function(){
+  "use strict";
+  var SUP = {
+    "zan_urinary_bladder":     {by:["urinary_bladder"], round:"Q292", why:"the Z-Anatomy (male-derived) bladder; her own bladder from her CT replaces it"},
+    "zan_sigmoid_colon":       {by:["rectum", "sigmoid_colon"], round:"Q292 (label Q362)", why:"the Z-Anatomy 'Rectum and anal canal' (male-derived); her own rectum and pelvic sigmoid colon from her CT replace it"},
+    "uterus":                  {by:["uterus_cryo_vhf"], round:"Q292", why:"the HRA reference uterus; her own uterus from her colour cryosections replaces it"},
+    "external_anal_sphincter": {by:["external_anal_sphincter_ct_vhf"], round:"Q292", why:"the Z-Anatomy external anal sphincter (it lay ~30 mm above her anal canal); her pelvic-floor sphincter (rule-based on her own pelvis) replaces it"},
+    "breast_fat_l":            {by:["breast_ct_l"], round:"Q292", why:"the HRA breast fat pad (sculpted from scratch); her own breast from her CT replaces it"},
+    "breast_fat_r":            {by:["breast_ct_r"], round:"Q292", why:"the HRA breast fat pad (sculpted from scratch); her own breast from her CT replaces it"},
+    "mammary_gland_l":         {by:["breast_fgt_ct_l"], round:"Q292", why:"the HRA mammary gland lobes (sculpted from scratch); her own fibroglandular tissue from her CT replaces it"},
+    "mammary_gland_r":         {by:["breast_fgt_ct_r"], round:"Q292", why:"the HRA mammary gland lobes (sculpted from scratch); her own fibroglandular tissue from her CT replaces it"}
+  };
+  var WH = {
+    "psoas_minor_l": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"},
+    "psoas_minor_r": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"},
+    "suspensory_ligament_ovary_r": {kind:"misplaced", why:"המיקום נכשל: 70% מנפחו בתוך ה-psoas major (placement failed the Q292 check; no corrected shape yet)"}
+  };
+  ["l", "r"].forEach(function(s){
+    ["lactiferous_ducts_", "areola_", "nipple_", "breast_suspensory_ligaments_"].forEach(function(p){
+      WH[p + s] = {kind:"sculpted", why:"צורת ייחוס מפוסלת (HRA, sculpted from scratch) ללא מקבילה מדודה בעמוד; השד שלה מה-CT אינו מפריד אותה"};
+    });
+  });
+  function plan(meshes){
+    var have = {}, out = {};
+    (meshes || []).forEach(function(m){ if (m && m.id) have[m.id] = 1; });
+    (meshes || []).forEach(function(m){
+      var e = m && m.id && Object.prototype.hasOwnProperty.call(SUP, m.id) ? SUP[m.id] : null;
+      if (!e || !m.hd) return;
+      if (e.by.every(function(b){ return have[b] === 1; })) out[m.id] = {by:e.by.slice(), round:e.round, why:e.why};
+    });
+    return out;
+  }
+  function withheld(id){ return Object.prototype.hasOwnProperty.call(WH, id) ? {kind:WH[id].kind, why:WH[id].why} : null; }
+  return {plan:plan, withheld:withheld, list:function(){ return JSON.parse(JSON.stringify({superseded:SUP, withheld:WH})); }};
+})();
