@@ -94,6 +94,15 @@ var NMSKGroups = (function(){
     for (var i = 0; i < keep.length; i++) park.appendChild(keep[i]);
     sBody.innerHTML = "";
   }
+  /* Q461: Escape inside an open sheet closes it (a field with text in it takes the first Escape: the search box clears itself) --
+     the sheet had no key to close it, and with a phone keyboard up its close button is the only other way */
+  try { window.addEventListener("keydown", function(e){
+    if (e.key !== "Escape" || !cur || !sheet || sheet.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target; if (!t || !sheet.contains(t)) return;
+    if ((t.tagName === "INPUT" || t.tagName === "TEXTAREA") && t.value) return;
+    try { t.blur(); } catch (eb){}
+    closeSheet(); e.preventDefault(); e.stopPropagation();
+  }, true); } catch (ek){}
   function closeSheet(){
     cur = null;
     stash();

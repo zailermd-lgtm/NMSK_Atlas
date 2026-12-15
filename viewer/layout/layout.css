@@ -104,3 +104,29 @@ body #q8-float{max-width:calc(100vw - 16px) !important;overflow-x:auto !importan
 body [data-q410-room="b"]:not([data-q406-g]){max-height:var(--q410-band) !important;overflow-y:auto !important}
 /* Q413: a sideways phone docks the measure bar at the right like the other boxes (it took 60 % of the width) */
 @media (max-width:900px) and (max-height:500px) and (orientation:landscape){ body #ms-bar{transform:none !important;width:min(38vw,320px) !important} }
+/* Q461, owner (2026-12-15): "the look on a smartphone is very uncomfortable to use". On a touch phone every control the phone audit
+   found under 40 px (window buttons 24-34 px, the hidden-structures strip, the circled i, the marked chip's x 34x22, folded tabs 34,
+   list rows 38) gets a 44 px target (Apple HIG 44 pt / Material 48 dp; 40 px is our floor) -- sizes only, nothing moves to another place */
+@media (pointer:coarse) and (max-width:560px){
+  html body :is(.nm-wb,.nm-grip,.qc-x,#qg-close,#ssp-x,#qi-close,.sa-x){min-width:44px !important;min-height:44px !important;box-sizing:border-box}
+  /* the circled i: 40 px, grown around its own centre (it was 28) */
+  html body #qi-corner{width:40px !important;height:40px !important;margin:-6px 0 0 -6px !important;box-sizing:border-box !important}
+  html body .nm-dots{min-width:40px !important;min-height:44px !important;box-sizing:border-box}
+  html body :is(.sa-all,button.sa-t,.q406-tab,.ss-mk,#q8-all,#q8-range,#q8-onmodel,.g3-pc,#ssp-open){min-height:44px !important;box-sizing:border-box}
+  html body .q406-grow{min-height:40px;padding:4px 14px}
+  html body :is(#nm-att-x,#nm-lib-x,#q382-x){min-width:44px !important;min-height:44px !important;box-sizing:border-box}
+  /* inside the windows (attachments, library, settings, info, name card, selection, Search): every button, summary row and one-line field
+     at least 40 px high (chips and tree rows were 22-38 px) */
+  html body :is(#nm-att,#nm-lib,#q382-panel,#q301-info,.qc,#ss-panel,#q301-sheet) :is(button,summary,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])){min-height:40px;box-sizing:border-box}
+  html body #list .item{min-height:44px;box-sizing:border-box}
+  /* the marked chip in the control bar: the x and the count side by side, each a full-height target (they were 22 + 18 px stacked) */
+  html body #sel-clear-bar{display:inline-flex !important;flex-direction:row !important;align-items:stretch !important;padding:0 2px !important;gap:2px}
+  html body #sel-clear-bar .ss-cb-x{min-width:40px !important;min-height:44px !important}
+  html body #sel-clear-bar .ss-cb-t{min-height:44px !important;min-width:44px !important;font-size:12px !important}
+  /* folded-box tabs: at the right edge just above the bottom band, not in the middle of the figure */
+  html body .q406-tabs{top:auto !important;bottom:calc(100vh - var(--q410-line, 60vh) + 8px) !important;transform:none !important}
+}
+/* Q461: the on-screen keyboard (layout.js kbPass) lifts the box holding the field into the visible part with inline styles; while it is
+   up nothing glides, and the box's own scroll keeps the field and its list reachable */
+html.q461-kb [data-q461-kb]{scroll-padding-top:8px;overscroll-behavior:contain}
+html.q461-kb .q406-grow{display:none !important}

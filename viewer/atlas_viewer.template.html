@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <title>NMSK Atlas Viewer</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <style>
@@ -4896,6 +4896,15 @@ var NMSKGroups = (function(){
     for (var i = 0; i < keep.length; i++) park.appendChild(keep[i]);
     sBody.innerHTML = "";
   }
+  /* Q461: Escape inside an open sheet closes it (a field with text in it takes the first Escape: the search box clears itself) --
+     the sheet had no key to close it, and with a phone keyboard up its close button is the only other way */
+  try { window.addEventListener("keydown", function(e){
+    if (e.key !== "Escape" || !cur || !sheet || sheet.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target; if (!t || !sheet.contains(t)) return;
+    if ((t.tagName === "INPUT" || t.tagName === "TEXTAREA") && t.value) return;
+    try { t.blur(); } catch (eb){}
+    closeSheet(); e.preventDefault(); e.stopPropagation();
+  }, true); } catch (ek){}
   function closeSheet(){
     cur = null;
     stash();
@@ -8440,6 +8449,32 @@ body #q8-float{max-width:calc(100vw - 16px) !important;overflow-x:auto !importan
 body [data-q410-room="b"]:not([data-q406-g]){max-height:var(--q410-band) !important;overflow-y:auto !important}
 /* Q413: a sideways phone docks the measure bar at the right like the other boxes (it took 60 % of the width) */
 @media (max-width:900px) and (max-height:500px) and (orientation:landscape){ body #ms-bar{transform:none !important;width:min(38vw,320px) !important} }
+/* Q461, owner (2026-12-15): "the look on a smartphone is very uncomfortable to use". On a touch phone every control the phone audit
+   found under 40 px (window buttons 24-34 px, the hidden-structures strip, the circled i, the marked chip's x 34x22, folded tabs 34,
+   list rows 38) gets a 44 px target (Apple HIG 44 pt / Material 48 dp; 40 px is our floor) -- sizes only, nothing moves to another place */
+@media (pointer:coarse) and (max-width:560px){
+  html body :is(.nm-wb,.nm-grip,.qc-x,#qg-close,#ssp-x,#qi-close,.sa-x){min-width:44px !important;min-height:44px !important;box-sizing:border-box}
+  /* the circled i: 40 px, grown around its own centre (it was 28) */
+  html body #qi-corner{width:40px !important;height:40px !important;margin:-6px 0 0 -6px !important;box-sizing:border-box !important}
+  html body .nm-dots{min-width:40px !important;min-height:44px !important;box-sizing:border-box}
+  html body :is(.sa-all,button.sa-t,.q406-tab,.ss-mk,#q8-all,#q8-range,#q8-onmodel,.g3-pc,#ssp-open){min-height:44px !important;box-sizing:border-box}
+  html body .q406-grow{min-height:40px;padding:4px 14px}
+  html body :is(#nm-att-x,#nm-lib-x,#q382-x){min-width:44px !important;min-height:44px !important;box-sizing:border-box}
+  /* inside the windows (attachments, library, settings, info, name card, selection, Search): every button, summary row and one-line field
+     at least 40 px high (chips and tree rows were 22-38 px) */
+  html body :is(#nm-att,#nm-lib,#q382-panel,#q301-info,.qc,#ss-panel,#q301-sheet) :is(button,summary,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])){min-height:40px;box-sizing:border-box}
+  html body #list .item{min-height:44px;box-sizing:border-box}
+  /* the marked chip in the control bar: the x and the count side by side, each a full-height target (they were 22 + 18 px stacked) */
+  html body #sel-clear-bar{display:inline-flex !important;flex-direction:row !important;align-items:stretch !important;padding:0 2px !important;gap:2px}
+  html body #sel-clear-bar .ss-cb-x{min-width:40px !important;min-height:44px !important}
+  html body #sel-clear-bar .ss-cb-t{min-height:44px !important;min-width:44px !important;font-size:12px !important}
+  /* folded-box tabs: at the right edge just above the bottom band, not in the middle of the figure */
+  html body .q406-tabs{top:auto !important;bottom:calc(100vh - var(--q410-line, 60vh) + 8px) !important;transform:none !important}
+}
+/* Q461: the on-screen keyboard (layout.js kbPass) lifts the box holding the field into the visible part with inline styles; while it is
+   up nothing glides, and the box's own scroll keeps the field and its list reachable */
+html.q461-kb [data-q461-kb]{scroll-padding-top:8px;overscroll-behavior:contain}
+html.q461-kb .q406-grow{display:none !important}
 /* Q421: minimize / restore button, a minimized window (title row only), the keep-or-discard question on close (see windows.js) */
 html body .nm-mx{display:none !important}
 html body .nm-min{height:auto !important;min-height:0 !important;max-height:none !important;overflow:hidden !important}
@@ -8826,6 +8861,8 @@ var NMSKLayout = (function(){
   var PROPS = ["left", "top", "width", "height", "right", "bottom"];
   function fitNow(){
     var cv = document.getElementById("view"), b = document.body; if (!cv || !b) return null;
+    if (kb.on || kbLikely()) return lastRoom;   /* Q461: the keyboard is up (or the window shrank under a focused field): the figure holds still (no dock, no guard, no glide) */
+    if (kb.pin && !kbField()) kbUnpin();        /* Q461: the field went (its box closed without a focus event): the canvas is free again */
     try { dock(); } catch (e406){}
     /* the Model-only layout, or Split; never in a workspace mode. Q410: with an image pane docked (CT / MRI or the scan, side by side or
        stacked) the canvas is the part the pane leaves, below the control bar; a pane shown full screen (its own "tabs" layout) is left alone */
@@ -8975,7 +9012,7 @@ var NMSKLayout = (function(){
   function dragged(e){ return !!(e.style.translate && e.style.translate !== "none" && e.style.translate !== "0px"); }
   var guarding = false, fitAfter = false, inRefit = false, lastGuard = {moved:[], room:[], over:[]}, mo = null, ro = null, moT = 0;
   function guard(){
-    if (guarding) return lastGuard; guarding = true;
+    if (guarding || kb.on) return lastGuard; guarding = true;
     try {
       var fw = figureWindow(); fwNow = fw; publish(fw);
       /* what a box must stay out of: the window; on a narrow upright screen only down to the guaranteed line (a sheet already under it stays) */
@@ -9137,7 +9174,7 @@ var NMSKLayout = (function(){
   function fitStart(){
     setInterval(fitNow, 400);
     /* Q410: a new window size or orientation re-flows everything: our placements are dropped and worked out again */
-    var reflow = function(){ guarded().forEach(function(e){ if (e && e.hasAttribute && e.hasAttribute("data-q410")) unset(e); }); fitSoon(); };
+    var reflow = function(){ if (kbLikely()) return; guarded().forEach(function(e){ if (e && e.hasAttribute && e.hasAttribute("data-q410")) unset(e); }); fitSoon(); };
     window.addEventListener("resize", function(){ if (!paneFit || !applied) reflow(); else setTimeout(reflow, 80); });
     window.addEventListener("orientationchange", reflow);
     document.addEventListener("click", function(){ setTimeout(fitNow, 80); setTimeout(fitNow, 400); }, true);
@@ -9201,7 +9238,8 @@ var NMSKLayout = (function(){
      The canvas moves into the free part gradually (about a third of a second, eased), not in one jump. */
   var FOLD = [["#pose-panel", "Pose", "qg-pose btn-pose"], ["#lab-panel", "Labels", "qg-labels t-labels"], ["#lab-legend", "Abbreviations", "lab-legend-btn"],
     ["#q382-panel", "Settings", "q382-settings q382-gear qg-settings"], ["#needle-panel", "Needle", "t-needle"], ["#cut-panel", "Cut", "t-cut"],
-    ["#q301-info", "Info", ""], ["#xsp-panel", "Slices", "t-slices"], ["#ref-root", "Reference image", ""], ["#info", "Structure", ""], ["#ss-panel", "Selection", ""], [".qc", "Name card", "", "sheet"]];   /* Q410: the name card takes its turn with the other boxes on narrow screens (phone, upright tablet, sideways phone) */
+    ["#q301-info", "Info", ""], ["#xsp-panel", "Slices", "t-slices"], ["#ref-root", "Reference image", ""], ["#info", "Structure", ""], ["#ss-panel", "Selection", ""], [".qc", "Name card", "", "sheet"],
+    ["#nm-att", "מוצא ואחיזה", "", "sheet"], ["#nm-lib", "ספריית זיכרון", "", "sheet"]];   /* Q461: on a phone the attachments and library windows opened ON the name card (both bottom sheets, the card's buttons out of reach): one at a time, like the others */   /* Q410: the name card takes its turn with the other boxes on narrow screens (phone, upright tablet, sideways phone) */
   var SPLIT = ["#img-root", "#us-root"], BUDGET = 0.4;
   var qcLast = "", opened = {}, folded = {}, asked = {}, byHand = {}, hadSplit = false, pressed = {}, tabs = null, dockSig = "", sheetAt = 0;
   function openEl(e){ if (!e || e.hidden) return false; var s = getComputedStyle(e); return s.display !== "none" && e.getClientRects().length > 0; }
@@ -9411,6 +9449,125 @@ var NMSKLayout = (function(){
     }
     tw = requestAnimationFrame(step);
   }
+  /* ---- Q461, owner (2026-12-15): "the moment the keyboard opens most of the screen is hidden, which makes search hard". A phone keyboard
+     either shrinks only the VISUAL viewport (Chrome Android since 108, iOS Safari: the page under it stays, the keyboard covers its lower
+     part) or the whole window (older browsers, a frame its host resizes). Both are read from window.visualViewport against the window's
+     height before any text field had the focus. While a text field of a box has the focus and the keyboard is up (>= 80 px):
+       - the box holding the field is lifted into the part of the screen the keyboard leaves (its top under the visible top, its height the
+         visible height less 12 px, scrolling inside, above every other box), so the field, the result list and the close button are reachable;
+       - the figure is NOT re-laid out: the figure fit, the dock and the figure-window guard hold still (their placements stay as they were),
+         and on a touch screen the canvas is pinned to its own rectangle from the moment the field takes the focus, so a window that shrinks
+         under the keyboard does not resize the 3-D buffer either;
+       - when the keyboard goes (or the field loses the focus, or its box closes) the box gets back exactly the inline styles it had, and the
+         normal layout pass runs once.
+     The pass is driven by visualViewport resize / scroll, focusin / focusout and a light check every 300 ms while the keyboard is up. It
+     writes only when a number changed, so it cannot start a layout loop (Q441). */
+  var KBP = ["top", "bottom", "left", "right", "max-height", "height", "max-width", "width", "overflow-y", "z-index", "translate", "transform"];
+  var kb = {on:false, h:0, box:null, saved:null, base:{}, pin:null, sig:"", t:0};
+  function editable(e){
+    if (!e || e === document.body || e === document.documentElement) return false;
+    if (e.isContentEditable) return true;
+    if (e.tagName === "TEXTAREA") return !e.readOnly && !e.disabled;
+    if (e.tagName !== "INPUT" || e.readOnly || e.disabled) return false;
+    return !/^(checkbox|radio|range|button|submit|reset|color|file|image|hidden)$/i.test(e.type || "text");
+  }
+  function coarse(){ try { return !!(window.matchMedia && matchMedia("(pointer:coarse)").matches); } catch (e){ return false; } }
+  function kbField(){ var a = document.activeElement; return editable(a) && a.getClientRects().length ? a : null; }
+  /* the window's height without a keyboard, per width (an orientation change is another width) */
+  function kbBase(){ var w = window.innerWidth, h = window.innerHeight; if (!kbField() || !kb.base[w]) kb.base[w] = h; return kb.base[w]; }
+  function kbVisible(){
+    var vv = window.visualViewport, ih = window.innerHeight;
+    if (!vv || !(vv.height > 0) || (vv.scale || 1) > 1.05) return {t:0, h:ih};   /* pinch-zoomed: that is not a keyboard */
+    return {t:Math.max(0, vv.offsetTop || 0), h:Math.min(ih, vv.height)};
+  }
+  /* how much shorter the visible part is than the screen was (the browser may also pan it down to the field: that is not less keyboard) */
+  function kbHeight(){ var v = kbVisible(); return Math.max(0, Math.round(kbBase() - v.h)); }
+  /* a window that shrank while a text field has the focus is the keyboard, not a new screen size */
+  function kbLikely(){ return kb.on || (!!kbField() && window.innerHeight < (kb.base[window.innerWidth] || window.innerHeight) - 80); }
+  function kbBoxOf(f){
+    for (var e = f.parentElement; e && e !== document.body; e = e.parentElement){
+      var p = getComputedStyle(e).position; if (p === "fixed") return e;
+    }
+    return null;
+  }
+  function saveStyle(e, props){ var o = {}; props.forEach(function(p){ o[p] = [e.style.getPropertyValue(p), e.style.getPropertyPriority(p)]; }); return o; }
+  function putStyle(e, o){ Object.keys(o).forEach(function(p){ if (o[p][0]) e.style.setProperty(p, o[p][0], o[p][1]); else e.style.removeProperty(p); }); }
+  /* touch screens: from the focus on, the canvas keeps its rectangle in inline pixels (a window shrinking under the keyboard would
+     otherwise shrink the canvas and the engine would re-allocate and re-centre the picture) */
+  var PINP = ["left", "top", "width", "height", "right", "bottom"];
+  function kbPin(){
+    var cv = document.getElementById("view"); if (!cv || kb.pin || !coarse()) return;
+    var r = cv.getBoundingClientRect(); if (r.width < 10 || r.height < 10 || tw) return;
+    var pr = cv.style.getPropertyPriority("height") || "";
+    var vals = {left:cv.offsetLeft + "px", top:cv.offsetTop + "px", width:cv.offsetWidth + "px", height:cv.offsetHeight + "px", right:"auto", bottom:"auto"};
+    kb.pin = {saved:saveStyle(cv, PINP), vals:vals, pr:pr};
+    PINP.forEach(function(p){ cv.style.setProperty(p, vals[p], pr); });
+  }
+  function kbUnpin(){
+    var cv = document.getElementById("view"), P = kb.pin; kb.pin = null; if (!cv || !P) return;
+    /* only if nobody placed the canvas since (the figure fit may have glided it before the keyboard came up): then ours are given back */
+    var mine = PINP.every(function(p){ return cv.style.getPropertyValue(p) === P.vals[p]; });
+    if (mine) putStyle(cv, P.saved);
+  }
+  function kbLift(box, v){
+    var vw = window.innerWidth, top = Math.round(v.t + 6), mh = Math.max(140, Math.round(v.h - 12));
+    var sig = [top, mh, vw].join(",");
+    if (kb.box === box && kb.sig === sig){ kbAssert(); return; }
+    if (kb.box !== box){
+      kbDrop(); kb.box = box; kb.saved = saveStyle(box, KBP); box.setAttribute("data-q461-kb", "1");
+      /* the box's own code may place it again meanwhile (the Search sheet re-places itself on a window resize, and a plain style.top =
+         drops the priority): our values are put back before the next paint, only those that differ (so this cannot loop) */
+      try { kb.mo = new MutationObserver(kbAssert); kb.mo.observe(box, {attributes:true, attributeFilter:["style"]}); } catch (e){}
+    }
+    kb.sig = sig;
+    var r = box.getBoundingClientRect(), wide = r.width > vw * 0.6 || sheetMode();
+    var S = {top:top + "px", bottom:"auto", "max-height":mh + "px", height:"auto", "overflow-y":"auto", "z-index":"2147482100", translate:"none", transform:"none"};
+    if (wide){ S.left = "4px"; S.right = "auto"; S.width = (vw - 8) + "px"; S["max-width"] = (vw - 8) + "px"; }
+    else { S.left = Math.round(Math.max(4, Math.min(r.left, vw - r.width - 4))) + "px"; S.right = "auto"; S["max-width"] = (vw - 8) + "px"; }
+    kb.S = S; kbAssert();
+    /* the field itself in view inside its box (its box scrolls; the page does not) */
+    var f = kbField(); if (f && box.contains(f)){ try { f.scrollIntoView({block:"nearest", inline:"nearest"}); } catch (e){} }
+    window.scrollTo(window.scrollX, window.scrollY);
+  }
+  function kbAssert(){
+    var b = kb.box, S = kb.S; if (!b || !S) return;
+    Object.keys(S).forEach(function(p){ if (b.style.getPropertyValue(p) !== S[p] || b.style.getPropertyPriority(p) !== "important") b.style.setProperty(p, S[p], "important"); });
+  }
+  function kbDrop(){
+    if (kb.mo){ kb.mo.disconnect(); kb.mo = null; }
+    var b = kb.box; kb.box = null; kb.sig = ""; kb.S = null;
+    if (b){ if (kb.saved) putStyle(b, kb.saved); b.removeAttribute("data-q461-kb"); }
+    kb.saved = null;
+  }
+  function kbVars(v, on){
+    var s = document.documentElement.style, h = document.documentElement;
+    if (on){ s.setProperty("--q461-vvt", Math.round(v.t) + "px"); s.setProperty("--q461-vvh", Math.round(v.h) + "px"); s.setProperty("--q461-kb", kb.h + "px"); h.classList.add("q461-kb"); }
+    else { ["--q461-vvt", "--q461-vvh", "--q461-kb"].forEach(function(p){ s.removeProperty(p); }); h.classList.remove("q461-kb"); }
+  }
+  function kbPass(){
+    var f = kbField(), v = kbVisible(), h = kbHeight(), box = f ? kbBoxOf(f) : null;
+    if (box && (box.hidden || getComputedStyle(box).display === "none")) box = null;
+    var on = !!(f && box && h >= 80 && !document.body.classList.contains("mode-on"));
+    kb.h = on ? h : 0;
+    if (on){
+      if (!kb.on){ kb.on = true; clearInterval(kb.t); kb.t = setInterval(kbPass, 300); }   /* a glide under way ends where it was going */
+      if (!kb.pin && !tw) kbPin();
+      kbVars(v, true); kbLift(box, v);
+    } else if (kb.on){
+      kb.on = false; clearInterval(kb.t); kb.t = 0; kbDrop(); kbVars(v, false);
+      if (!f) kbUnpin();
+      fitSoon();
+    } else if (!f && kb.pin){ kbUnpin(); fitSoon(); }
+  }
+  function kbStart(){
+    var vv = window.visualViewport;
+    if (vv && vv.addEventListener){ vv.addEventListener("resize", kbPass); vv.addEventListener("scroll", kbPass); }
+    window.addEventListener("resize", function(){ kbBase(); kbPass(); });
+    document.addEventListener("focusin", function(ev){ if (editable(ev.target)){ kbBase(); kbPin(); setTimeout(kbPass, 0); } }, true);
+    document.addEventListener("focusout", function(){ setTimeout(kbPass, 0); setTimeout(kbPass, 350); }, true);
+    kbBase();
+  }
+  kbStart();
   function boot(){
     if (ready) return;
     if (mount()){ clearInterval(timer); timer = 0; return; }
@@ -9429,6 +9586,8 @@ var NMSKLayout = (function(){
     dock:function(){ dock(); return {folded:Object.keys(folded), opened:opened, asked:Object.keys(asked)}; }, unfold:function(s){ unfold(s); },
     ask:function(el){ FOLD.forEach(function(f){ if (document.querySelector(f[0]) === el){ asked = {}; asked[f[0]] = true; opened[f[0]] = Date.now(); } }); },
     accordion:accordion, terse:terse,
+    /* Q461: the on-screen keyboard as the page sees it */
+    kb:function(){ return {on:kb.on, h:kb.h, box:kb.box ? "#" + (kb.box.id || String(kb.box.className).split(" ")[0]) : null, pinned:!!kb.pin}; },
     close:function(){ if (pan) pan.hidden = true; fitSoon(); },
     reset:function(){
       var a = window.NMSKMove ? NMSKMove.restore() : false, b = window.NMSKResize ? NMSKResize.reset() : false;
