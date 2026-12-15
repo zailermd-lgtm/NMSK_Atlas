@@ -95,3 +95,4 @@ body.mode-on .hist-bar{display:none}
 .nmsk-tour .nt-next{background:#1f7fae;border-color:#1f7fae;color:#fff}
 @media (max-width:560px){.nmsk-hint{left:8px;right:8px;bottom:62px;max-width:none;min-width:0}.nmsk-hint.nh-min{left:auto}.nmsk-tour{left:8px;right:8px;width:auto;bottom:8px}}
 
+@media (pointer:coarse),(max-width:520px){.nmsk-tour .nt-x,.nmsk-tour .nt-skip,.nmsk-tour .nt-next{min-width:44px;min-height:44px}}
