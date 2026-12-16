@@ -2683,6 +2683,16 @@
       ".us-pop[hidden]{display:none}.us-pop b{flex:1 1 100%;font-size:13px}.us-pop .us-pop-k{font-size:11.5px;opacity:.75;flex:1 1 auto}",
       ".us-pop button{min-height:36px;border-radius:999px;padding:3px 12px;background:#2a1030;border:1px solid #ff3df2;color:#fff;font:600 13px Heebo,system-ui,sans-serif;cursor:pointer}",
       ".us-pop .us-pop-x{background:transparent;border-color:#4a5868;padding:3px 10px}",
+      /* Q465: the abbreviation key of the image */
+      ".us-key{position:absolute;z-index:6;display:flex;flex-direction:column;gap:4px;align-items:stretch;pointer-events:auto;font:12px Heebo,system-ui,sans-serif;color:#e6edf5}",
+      ".us-key[hidden]{display:none}.us-key:not(.side){flex-direction:column}",
+      ".us-key .us-key-b{align-self:flex-start;min-height:32px;padding:2px 12px;border-radius:999px;background:rgba(14,19,26,.88);border:1px solid #5b6b7d;color:#fff;font:600 12.5px Heebo,system-ui,sans-serif;cursor:pointer}",
+      ".us-key.side .us-key-b{order:-1}",
+      ".us-key .us-key-l{overflow:auto;min-height:0;background:rgba(10,14,20,.9);border:1px solid #2d3a48;border-radius:8px;padding:5px 7px;display:grid;gap:2px}",
+      ".us-key .us-key-l[hidden]{display:none}",
+      ".us-key .us-key-r{display:flex;gap:6px;direction:ltr;text-align:left;line-height:1.3}.us-key .us-key-r b{flex:0 0 auto;color:#ffd37a;font-weight:700}.us-key .us-key-r b.gen{font-style:italic;font-weight:600}",
+      ".us-key .us-key-r span{flex:1 1 auto;min-width:0;overflow-wrap:break-word;hyphens:auto}",
+      ".us-key .us-key-n{font-size:11px;opacity:.75;margin-top:3px;direction:rtl;text-align:right}",
       ".us-view canvas.us-pc{position:absolute;left:auto;right:30px;top:4px;width:110px;height:32px;pointer-events:none;border-radius:6px;z-index:4}",
       ".fs-p3{display:none;position:fixed;z-index:2147482003;transform:translateX(-50%);min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#2979ff;color:#fff;font:700 15px Heebo,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}",
       "body.us-fs .fs-p3:not([hidden]){display:inline-flex;align-items:center}",
@@ -3066,13 +3076,13 @@
         v.wrap = el("div", {class: "us-view", "data-i": String(i), tabindex: "0", "aria-label": "frame " + (i + 1)}, [v.img, v.ann]);
         pinchView(v);                                                    // Q290: two-finger zoom / pan of this image
         if (G.NMSKMeasure) G.NMSKMeasure.surface(v.wrap, {name: "image " + (i + 1),      // Q294: measure in the image plane (mm), independent of the zoom
-          toMM: function (e) { var fr = frames[v.idx]; if (!fr || !fr.sim || !v.box) return null; var r = v.wrap.getBoundingClientRect(), pl = fr.plan, sc = v.box.s / pl.px;
+          toMM: function (e) { var fr = shownFr(v); if (!fr || !fr.sim || !v.box) return null; var r = v.wrap.getBoundingClientRect(), pl = fr.plan, sc = v.box.s / pl.px;
             return [pl.xo0 + (e.clientX - r.left - v.box.x) / sc, pl.yo0 + (e.clientY - r.top - v.box.y) / sc]; },
-          fromMM: function (q) { var fr = frames[v.idx]; if (!fr || !fr.sim || !v.box) return null; var r = v.wrap.getBoundingClientRect(), pl = fr.plan, sc = v.box.s / pl.px;
+          fromMM: function (q) { var fr = shownFr(v); if (!fr || !fr.sim || !v.box) return null; var r = v.wrap.getBoundingClientRect(), pl = fr.plan, sc = v.box.s / pl.px;
             return [r.left + v.box.x + (q[0] - pl.xo0) * sc, r.top + v.box.y + (q[1] - pl.yo0) * sc]; }});
         v.wrap.addEventListener("click", function (e) { if (v.pz && v.pz.busy()) return; if (i !== S.sel) { S.sel = i; relayoutViews(); syncUi(); updateOverlay(); if (S.mode === "star") refresh(true); } else if (txTap(v, e) && fs.on) e.stopPropagation(); });   // Q440: a tap on a label pins it, elsewhere on a structure opens its card
         v.wrap.addEventListener("pointermove", function (e) { v.hover = hoverAt(v, e); });
-        v.wrap.addEventListener("pointerdown", function (e) { v.hover = hoverAt(v, e); });
+        v.wrap.addEventListener("pointerdown", function (e) { v.lastPT = e.pointerType || ""; v.hover = hoverAt(v, e); });   // Q465: touch vs mouse for the label tap
         ui.views.appendChild(v.wrap); views.push(v);
       });
       relayoutViews();
@@ -3158,6 +3168,7 @@
       var gray = LIB.toGray(sim.db, US.global.display_ref_fraction, S.gain, S.dr), d = v.imgData.data, k, N = sim.Wo * sim.Ho;
       for (k = 0; k < N; k++) { var g = gray[k], o = k * 4; d[o] = d[o + 1] = d[o + 2] = g; d[o + 3] = 255; }
       v.ctx.putImageData(v.imgData, 0, 0);
+      v.fr = fr;                                                          // Q465: the frame this view SHOWS (frames[] keeps the old set until a whole pass is done)
       if (TX.pulse) { pulseWarp(v, fr); pulseKick(); }                    // Q440: the arteries at the pulse's current phase
       annotate(v, fr);
       if (v.z && v.z.zoomed()) zoomSched(v);                              // Q294: a new frame under a zoom: re-simulate the visible window
@@ -3166,7 +3177,15 @@
       var s = Math.min(cw / fr.sim.Wo, ch / fr.sim.Ho);
       return {x: (cw - fr.sim.Wo * s) / 2, y: (ch - fr.sim.Ho * s) / 2, w: fr.sim.Wo * s, h: fr.sim.Ho * s, s: s};
     }
+    /* Q465: while a pass computes, frames[] still holds the previous set but paintView has already put the NEW image in the view; every
+       caller that redraws the overlay (a hover's rAF, the 30 ms relayout timer, a label / font / group change, the pulse) passed
+       frames[i] and so drew the previous site's labels over the new image -- and they stayed there (measured: after a standard exam the
+       labels were the last exam's in 14 of 16 sites). The overlay, the hover readout, the pulse and the measure tool now always use the
+       frame the view actually shows. */
+    function hookFr(vi) { var i = vi == null ? S.sel : vi; return shownFr(views[i]) || frames[i]; }   // the test hooks read the shown frame too
+    function shownFr(v) { return v ? (v.fr && v.fr.sim ? v.fr : frames[v.idx]) : null; }
     function annotate(v, fr) {
+      if (v && v.fr && v.fr.sim && v.fr !== fr) fr = v.fr;               // Q465
       var a = v.ann, ctx = v.actx; if (!a || !fr || !fr.sim) return;
       var r = v.wrap.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.max(1, Math.round(r.width)), ch = Math.max(1, Math.round(r.height));
       if (a.width !== cw * dpr || a.height !== ch * dpr) { a.width = cw * dpr; a.height = ch * dpr; a.style.width = cw + "px"; a.style.height = ch + "px"; }
@@ -3220,7 +3239,9 @@
       /* fan outline (faint) */
       ctx.strokeStyle = "rgba(108,180,255,.28)"; ctx.setLineDash([3, 4]); ctx.beginPath();
       fanOutline(g, 24).forEach(function (p, k2) { if (k2 === 0) ctx.moveTo(X(p[0]), Y(p[1])); else ctx.lineTo(X(p[0]), Y(p[1])); }); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      try { keyPos(v, box, cw, ch); } catch (eK) { console.error("Q465 key:", eK); }   // Q465: placed first, the labels keep clear of it
       if (txNeeded()) { ctx.save(); try { drawTx(v, fr, ctx, ib, box, sc); } catch (eTx) { console.error("Q440 labels:", eTx); } ctx.restore(); } else { v.lbl = []; v.txTip = null; }   // Q440
+      try { keyFill(v, box); } catch (eK2) { console.error("Q465 key:", eK2); }
       /* Q367: the plan's marker pair, the same as in the 3-D view (clinical/needle_tool.js NMSKPlanMarkers): the needle tip (sky-blue
          diamond) and the skin entry (orange ring), projected on the image plane; outside the plane (> 3 mm) or outside the image: dashed,
          at the nearest image edge */
@@ -3268,7 +3289,7 @@
     }
     function LIB_dirLabel(d, neg) { var x = neg ? [-d[0], -d[1], -d[2]] : d; return sh.lib.dirLabel(x); }
     function hoverAt(v, e) {
-      var fr = frames[v.idx]; if (!fr || !fr.sim || !v.box) return null;
+      var fr = shownFr(v); if (!fr || !fr.sim || !v.box) return null;     // Q465: the shown frame
       var r = v.wrap.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top, box = v.box;
       var ox = (cx - box.x) / box.w * fr.sim.Wo, oy = (cy - box.y) / box.h * fr.sim.Ho;
       if (ox < 0 || oy < 0 || ox >= fr.sim.Wo || oy >= fr.sim.Ho) return null;
@@ -3303,6 +3324,7 @@
       var r = v.wrap.getBoundingClientRect(), s = window.devicePixelRatio || 1, out = document.createElement("canvas"); out.width = Math.max(256, Math.round(r.width * s)); out.height = Math.max(256, Math.round(r.height * s));
       var c = out.getContext("2d"); c.fillStyle = "#000"; c.fillRect(0, 0, out.width, out.height); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
       c.drawImage(v.img, v.box.x * s, v.box.y * s, v.box.w * s, v.box.h * s); c.drawImage(v.ann, 0, 0, out.width, out.height);
+      out = pngWithKey(out, v, s);                                         // Q465: a saved picture carries its abbreviation key
       out.toBlob(function (b) { var nm = "simulated_ultrasound_" + S.mode + "_" + (S.sel + 1) + ".png"; if (window.NMSKSave) { window.NMSKSave(b, nm); return; } var u = URL.createObjectURL(b), l = document.createElement("a"); l.href = u; l.download = nm; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000); });
     }
 
@@ -3320,10 +3342,10 @@
       ["nerve", "עצבים", "#ffd23f"], ["bone", "עצם / סחוס", "#c39bff"], ["other", "אחר (איברים, עור, בלוטות)", "#b8c2cc"]];
     var TCOL = {}; TCLS.forEach(function (c) { TCOL[c[0]] = c[2]; });
     var PIN_COL = "#ff3df2", TX_ST = [["show", "רגיל"], ["tint", "צבע"], ["dim", "עמום"]], LBL_MODES = [["none", "ללא"], ["abbr", "קיצור"], ["full", "שם מלא"]];
-    var TX = {mode: "none", font: 12, cls: {}, pulse: false, hr: 70};
+    var TX = {mode: "none", font: 12, cls: {}, pulse: false, hr: 70, keyOpen: null};   // Q465: keyOpen null = by room (open in a side margin)
     TCLS.forEach(function (c) { TX.cls[c[0]] = "show"; });
     try { var tx0 = JSON.parse(localStorage.getItem(TXK) || "null"); if (tx0) { if (/^(none|abbr|full)$/.test(tx0.mode)) TX.mode = tx0.mode; if (tx0.font >= 9 && tx0.font <= 22) TX.font = Math.round(tx0.font);
-      if (tx0.cls) Object.keys(TX.cls).forEach(function (k) { if (/^(show|tint|dim)$/.test(tx0.cls[k])) TX.cls[k] = tx0.cls[k]; }); if (tx0.hr >= 40 && tx0.hr <= 160) TX.hr = Math.round(tx0.hr); TX.pulse = !!tx0.pulse; } } catch (eTx) {}
+      if (tx0.cls) Object.keys(TX.cls).forEach(function (k) { if (/^(show|tint|dim)$/.test(tx0.cls[k])) TX.cls[k] = tx0.cls[k]; }); if (tx0.hr >= 40 && tx0.hr <= 160) TX.hr = Math.round(tx0.hr); TX.pulse = !!tx0.pulse; if (typeof tx0.keyOpen === "boolean") TX.keyOpen = tx0.keyOpen; } } catch (eTx) {}
     function txSave() { try { localStorage.setItem(TXK, JSON.stringify(TX)); } catch (e) {} }
     var PINS = [], txSheets = [], pulse = {t: 0, last: 0, timer: 0, frozen: false};
     /* ---- tissue group of a structure: the imaging tissue class (the atlas's own mapping); vessels by the page's calibre table kind ---- */
@@ -3357,6 +3379,12 @@
     function sideOf(sid) { var id = recId(sid); return /_r$/.test(id) || /^right\b/i.test(geo.names[sid] || "") ? "R" : /_l$/.test(id) || /^left\b/i.test(geo.names[sid] || "") ? "L" : ""; }
     function fullName(sid) { if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; return String((t && t[2]) || geo.names[sid] || recId(sid)).replace(/\s*\((?:left|right)\)\s*$/i, ""); }
     function abbrName(sid) { if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; if (t && t[0]) return t[0]; var s = sideOf(sid); return fbAbbr(geo.names[sid]) + (s ? "-" + s : ""); }
+    /* Q465: the side is part of the name wherever the code carries it ('RA-R' = Rectus abdominis (R)): in full-name mode two sides in one
+       image (abdominal wall, neck) were two identical labels. Generated codes (the page list's g = 1, or none in the list) are drawn in
+       italics, as in the page's own abbreviation legend. */
+    function sideTag(sid) { var m = /-([LR])(?=$|[\s.(])/.exec(abbrName(sid)); return m ? m[1] : sideOf(sid); }
+    function fullNameS(sid) { var s = sideTag(sid); return fullName(sid) + (s ? " (" + s + ")" : ""); }
+    function genCode(sid) { if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; return !t || !t[0] || !!t[1]; }
     function sidOfId(id) { if (!geo) return -1; for (var i = 0; i < geo.n; i++) if (recId(i) === id) return i; return -1; }
     function txSig() { return [TX.mode, TX.font, TCLS.map(function (c) { return TX.cls[c[0]]; }).join(""), PINS.join(",")].join("|"); }
     function txNeeded() { return TX.mode !== "none" || PINS.length > 0 || TX.pulse || TCLS.some(function (c) { return TX.cls[c[0]] !== "show"; }); }
@@ -3398,7 +3426,18 @@
       }
       var dist = chamfer(os, Wo, Ho, 0, 0, Wo, Ho), anc = {};
       for (var k2 = 0; k2 < os.length; k2++) { var s2 = os[k2]; if (s2 < 0) continue; var a = anc[s2]; if (!a || dist[k2] > a.r) anc[s2] = {r: dist[k2], k: k2}; }
-      var list = Object.keys(area).map(Number).map(function (s3) { var a3 = anc[s3]; return {sid: s3, n: area[s3], ax: a3.k % Wo + 0.5, ay: Math.floor(a3.k / Wo) + 0.5, r: a3.r}; }).sort(function (p, q) { return q.n - p.n; });
+      /* Q465: up to three more anchors per structure, each the deepest pixel at least max(8, 2 r) px from every earlier one (r = that
+         anchor's depth): when one is hidden under a label already placed, the next is tried */
+      var ancs = {}; Object.keys(anc).forEach(function (s4) { ancs[s4] = [anc[s4]]; });
+      for (var pass = 0; pass < 3; pass++) {
+        var nxt = {};
+        for (k2 = 0; k2 < os.length; k2++) { s2 = os[k2]; if (s2 < 0) continue; var L4 = ancs[s2], ok4 = true, x4 = k2 % Wo, y4 = Math.floor(k2 / Wo);
+          for (var j4 = 0; j4 < L4.length && ok4; j4++) { var dx = x4 - L4[j4].k % Wo, dy = y4 - Math.floor(L4[j4].k / Wo), m = Math.max(8, 2 * L4[j4].r); if (dx * dx + dy * dy < m * m) ok4 = false; }
+          if (!ok4) continue; var b2 = nxt[s2]; if (!b2 || dist[k2] > b2.r) nxt[s2] = {r: dist[k2], k: k2}; }
+        var any4 = false; Object.keys(nxt).forEach(function (s5) { ancs[s5].push(nxt[s5]); any4 = true; }); if (!any4) break;
+      }
+      var list = Object.keys(area).map(Number).map(function (s3) { var a3 = anc[s3];
+        return {sid: s3, n: area[s3], ax: a3.k % Wo + 0.5, ay: Math.floor(a3.k / Wo) + 0.5, r: a3.r, more: ancs[s3].slice(1).map(function (b3) { return [b3.k % Wo + 0.5, Math.floor(b3.k / Wo) + 0.5, b3.r]; })}; }).sort(function (p, q) { return q.n - p.n; });
       fr.q440 = {os: os, list: list, Wo: Wo, Ho: Ho, art: null, tint: null, tintSig: ""};
       return fr.q440;
     }
@@ -3433,43 +3472,73 @@
       var tc = tintCanvas(fr);
       if (tc) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(tc, ib.x, ib.y, ib.w, ib.h); ctx.restore(); }
       if (TX.mode === "none") return;
-      var px2 = ib.w / q.Wo, phone = Math.min(window.innerWidth, window.innerHeight) < 520, maxN = box.w < 200 ? 4 : phone ? 8 : 14, fpx = box.w < 200 ? Math.max(8, TX.font - 3) : TX.font;
+      var px2 = ib.w / q.Wo, phone = Math.min(window.innerWidth, window.innerHeight) < 520, maxN = box.w < 200 ? 6 : phone ? 10 : 16, fpx = box.w < 200 ? Math.max(8, TX.font - 3) : TX.font;
       var pinSet = {}; PINS.forEach(function (id, i) { pinSet[id] = i + 1; });
       var minN = Math.max(30, q.Wo * q.Ho * 0.003);
       var cands = q.list.filter(function (it) { var g = grpKey(it.sid); return pinSet[recId(it.sid)] || (it.n >= minN && g && TX.cls[g] !== "dim" && !/unlabel/i.test(recId(it.sid))); })
         .sort(function (a, b) { return (pinSet[recId(b.sid)] ? 1 : 0) - (pinSet[recId(a.sid)] ? 1 : 0) || b.n - a.n; }).slice(0, maxN * 2);
-      var obst = [{x0: box.x, y0: box.y, x1: box.x + box.w * 0.72, y1: box.y + (fs.on ? 18 : box.h > 150 ? 62 : 14)}, {x0: box.x + box.w - 26, y0: box.y, x1: box.x + box.w, y1: box.y + box.h},
+      var obst = [{x0: box.x, y0: box.y, x1: box.x + Math.max(box.w * 0.72, fs.on ? 0 : 300), y1: box.y + (fs.on ? 18 : box.h > 150 ? 62 : 14)}, {x0: box.x + box.w - 26, y0: box.y, x1: box.x + box.w, y1: box.y + box.h},
         {x0: box.x + box.w - 200, y0: box.y + box.h - 18, x1: box.x + box.w, y1: box.y + box.h}, {x0: box.x + box.w - 140, y0: box.y, x1: box.x + box.w, y1: box.y + 42}];
-      if (fs.on && fs.bar) { var fb = fs.bar.getBoundingClientRect(), wr = v.wrap.getBoundingClientRect(); obst.push({x0: box.x, y0: fb.top - wr.top - 4, x1: box.x + box.w, y1: box.y + box.h + 999}); }   // the full-screen bar
+      if (fs.on && fs.bar) { var fb = fs.bar.getBoundingClientRect(), wr = v.wrap.getBoundingClientRect(); obst.push({x0: -999, y0: fb.top - wr.top - 4, x1: 99999, y1: box.y + box.h + 999}); }   // the full-screen bar (Q465: the whole width, labels may sit in the margins)
       if (TX.pulse) obst.push({x0: box.x + 4, y0: box.y + pcTop(box) - 2, x1: box.x + 120, y1: box.y + pcTop(box) + 34});   // the pulse chip
+      /* Q465: the orientation letters (left / right at 45 % of the height, the depth direction at the bottom) and the page's own chips over
+         the image (probe chip, badge, swap button, 3-D thumbnail, the abbreviation key) are obstacles too -- labels sat on them */
+      var midY = box.y + box.h * 0.45;
+      obst.push({x0: box.x, y0: midY - 9, x1: box.x + 40, y1: midY + 9}, {x0: box.x + box.w - 64, y0: midY - 9, x1: box.x + box.w, y1: midY + 9});
+      if (box.w >= 200) obst.push({x0: box.x + box.w / 2 - 32, y0: box.y + box.h - 32, x1: box.x + box.w / 2 + 32, y1: box.y + box.h - 12});
+      /* Q465: a label may stand in the black margin beside the image (a deep image is a narrow strip: 14 cm at 4 MHz is ~210 px wide on a
+         1400 px screen), joined to its structure by the leader line; the anchor itself is always in the image */
+      var domObst = [], wr0 = v.wrap.getBoundingClientRect(), area = {x0: 2, y0: 2, x1: Math.round(wr0.width) - 2, y1: Math.round(wr0.height) - 2};
+      if (!(area.x1 > box.x + box.w - 4)) area = {x0: box.x + 2, y0: box.y + 2, x1: box.x + box.w - 2, y1: box.y + box.h - 2};
+      Array.prototype.forEach.call(document.querySelectorAll(".mm-badge, .mm-chip, .mm-swap-btn, .mm-thumb-m"), function (e) {
+        if (!e.offsetParent || e.contains(v.wrap)) return; var q = e.getBoundingClientRect(); if (q.width < 2 || q.height < 2) return;
+        var o = {x0: q.left - wr0.left, y0: q.top - wr0.top, x1: q.right - wr0.left, y1: q.bottom - wr0.top};
+        if (o.x1 > area.x0 && o.x0 < area.x1 && o.y1 > area.y0 && o.y0 < area.y1) { obst.push(o); domObst.push(o); }
+      });
+      var kr = keyRect(v); if (kr) { obst.push(kr); domObst.push(kr); }
+      if (box.w < 200 && area.x1 - area.x0 >= 300) { maxN = phone ? 8 : 12; fpx = Math.max(9, TX.font - 1); }   // Q465: a narrow image with margins to label in
       ctx.font = "600 " + fpx + "px system-ui,sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
       var placed = [], hBox = Math.round(fpx * 1.45);
       function free(r) {
-        if (r.x0 < box.x + 2 || r.y0 < box.y + 2 || r.x1 > box.x + box.w - 2 || r.y1 > box.y + box.h - 2) return false;
+        if (r.x0 < area.x0 || r.y0 < area.y0 || r.x1 > area.x1 || r.y1 > area.y1) return false;
         var all = placed.concat(obst);
         for (var i = 0; i < all.length; i++) { var o = all[i]; if (r.x0 < o.x1 + 2 && r.x1 > o.x0 - 2 && r.y0 < o.y1 + 2 && r.y1 > o.y0 - 2) return false; }
+        for (i = 0; i < v.lbl.length; i++) { var p = v.lbl[i]; if (p.lead && p.ax > r.x0 - 4 && p.ax < r.x1 + 4 && p.ay > r.y0 - 4 && p.ay < r.y1 + 4) return false; }   // Q465: never over another label's anchor dot
         return true;
       }
+      function underObst(x, y) { return domObst.some(function (o) { return x > o.x0 - 3 && x < o.x1 + 3 && y > o.y0 - 3 && y < o.y1 + 3; }); }
+      function underLabel(x, y) { return placed.some(function (o) { return x > o.x0 - 4 && x < o.x1 + 4 && y > o.y0 - 4 && y < o.y1 + 4; }); }
       function inside(r, sid) {                                                  // every corner + the middle edges of the box lie on the structure itself
         var pts = [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1], [(r.x0 + r.x1) / 2, r.y0], [(r.x0 + r.x1) / 2, r.y1]];
         return pts.every(function (p) { var ox = Math.floor((p[0] - ib.x) / px2), oy = Math.floor((p[1] - ib.y) / px2); return ox >= 0 && oy >= 0 && ox < q.Wo && oy < q.Ho && q.os[oy * q.Wo + ox] === sid; });
       }
       cands.forEach(function (it) {
         if (placed.length >= maxN) return;
-        var id = recId(it.sid), txt = TX.mode === "abbr" ? abbrName(it.sid) : fullName(it.sid), w = Math.ceil(ctx.measureText(txt).width) + 14, h = hBox;
-        var ax = ib.x + it.ax * px2, ay = ib.y + it.ay * px2;
-        if (ax < box.x || ay < box.y || ax > box.x + box.w || ay > box.y + box.h) return;
-        var r = {x0: ax - w / 2, y0: ay - h / 2, x1: ax + w / 2, y1: ay + h / 2}, lead = false;
-        if (!(inside(r, it.sid) && free(r))) {
-          r = null; var R0 = it.r * px2;
-          for (var di = 0; di < 3 && !r; di++) for (var a = 0; a < 8 && !r; a++) {
-            var ang = [-90, -45, 0, 45, 90, 135, 180, -135][a] * Math.PI / 180, dd = R0 + [10, 26, 46][di], cx = ax + Math.cos(ang) * (dd + w / 2 * Math.abs(Math.cos(ang))), cy = ay + Math.sin(ang) * (dd + h / 2 * Math.abs(Math.sin(ang)));
-            var rr = {x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2}; if (free(rr)) { r = rr; lead = true; }
+        var id = recId(it.sid), gen = TX.mode === "abbr" && genCode(it.sid), txt = TX.mode === "abbr" ? abbrName(it.sid) : fullNameS(it.sid);
+        ctx.font = (gen ? "italic " : "") + "600 " + fpx + "px system-ui,sans-serif";
+        var w = Math.ceil(ctx.measureText(txt).width) + 14, h = hBox;
+        /* Q465: up to four anchors per structure (its deepest pixel, then the deepest ones well away from it): when one is hidden (under a
+           label already placed, or a chip) or no place is free around it, the next is tried */
+        var ANC = [[it.ax, it.ay, it.r]].concat(it.more || []), r = null, lead = false, ax = 0, ay = 0;
+        for (var ai = 0; ai < 2 * ANC.length && !r; ai++) {                     // first the anchors clear of the chips, then (as before) any
+          var A0 = ANC[ai % ANC.length]; ax = ib.x + A0[0] * px2; ay = ib.y + A0[1] * px2;
+          if (ax < box.x || ay < box.y || ax > box.x + box.w || ay > box.y + box.h) continue;
+          if (underLabel(ax, ay) || (ai < ANC.length && underObst(ax, ay))) continue;
+          r = {x0: ax - w / 2, y0: ay - h / 2, x1: ax + w / 2, y1: ay + h / 2}; lead = false;
+          if (!(inside(r, it.sid) && free(r))) {
+            r = null; var R0 = A0[2] * px2;
+            /* three more rings (close to the anchor, and farther out) and 16 directions in the last ones -- a structure >= 1 % of the
+               image went unlabelled in 2 of 16 sites with the first 24 places (measured) */
+            var RINGS = [R0 + 10, R0 + 26, R0 + 46, 14, 30, R0 + 70, R0 + 100], ANG8 = [-90, -45, 0, 45, 90, 135, 180, -135], ANG16 = ANG8.concat([-67.5, -22.5, 22.5, 67.5, 112.5, 157.5, -157.5, -112.5]);
+            for (var di = 0; di < RINGS.length && !r; di++) for (var a = 0, AN = di < 3 ? ANG8 : ANG16; a < AN.length && !r; a++) {
+              var ang = AN[a] * Math.PI / 180, dd = RINGS[di], cx = ax + Math.cos(ang) * (dd + w / 2 * Math.abs(Math.cos(ang))), cy = ay + Math.sin(ang) * (dd + h / 2 * Math.abs(Math.sin(ang)));
+              var rr = {x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2}; if (free(rr)) { r = rr; lead = true; }
+            }
           }
         }
         if (!r) return;
         var g = grpKey(it.sid), col = pinSet[id] ? PIN_COL : (TCOL[g] || "#e8eef5");
-        placed.push(r); v.lbl.push({sid: it.sid, id: id, text: txt, full: fullName(it.sid), x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0, font: fpx, lead: lead, ax: ax, ay: ay, pinned: !!pinSet[id], grp: g});
+        placed.push(r); v.lbl.push({sid: it.sid, id: id, text: txt, full: fullNameS(it.sid), gen: gen, x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0, font: fpx, lead: lead, ax: ax, ay: ay, pinned: !!pinSet[id], grp: g});
         if (lead) {
           var ex = Math.max(r.x0, Math.min(r.x1, ax)), ey = Math.max(r.y0, Math.min(r.y1, ay));
           ctx.strokeStyle = "rgba(0,0,0,.75)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ex, ey); ctx.stroke();
@@ -3483,13 +3552,79 @@
       });
       /* abbreviation mode: the full name of the structure under the pointer as a small tip (the hover readout keeps its own line) */
       if (TX.mode === "abbr" && v.hover && v.hover.fr === fr && v.hover.sid >= 0 && v.hover.sid < 65534) {
-        var t = fullName(v.hover.sid); ctx.font = "600 " + Math.max(11, fpx) + "px system-ui,sans-serif";
+        var t = fullNameS(v.hover.sid); ctx.font = "600 " + Math.max(11, fpx) + "px system-ui,sans-serif";
         var tw = ctx.measureText(t).width + 12, tx = Math.min(box.x + box.w - tw - 4, v.hover.cx + 12), ty = Math.max(box.y + 4, v.hover.cy - 28);
         ctx.fillStyle = "rgba(255,255,255,.94)"; ctx.fillRect(tx, ty, tw, fpx + 8); ctx.fillStyle = "#10161f"; ctx.fillText(t, tx + 6, ty + (fpx + 8) / 2 + 0.5);
         v.txTip = {text: t, x: tx, y: ty};
       }
     }
     function lblAt(v, x, y) { return (v.lbl || []).filter(function (l) { return x >= l.x && x <= l.x + l.w && y >= l.y && y <= l.y + l.h; })[0] || null; }
+    /* ---- Q465: the abbreviation KEY of the image (owner 2026-12-15, "emphasis on the abbreviations during a scan"): code = name for every
+       label drawn, generated codes in italics with the page legend's note. Before, the expansion was only a hover tip (none on a phone)
+       and a tap pinned the structure. In the black margin beside the image when there is room (open by default), else a button at the
+       image's lower left that opens the list over the image (closed by default; the labels keep clear of it). ---- */
+    function keyHidden(v, box) { return TX.mode !== "abbr" || v.idx !== S.sel || !box || box.w < 40 || v.wrap.clientWidth < 220; }   // by the view's width: a deep, narrow image on a phone needs its key most
+    function keyPos(v, box, cw, ch) {
+      if (keyHidden(v, box)) { if (v.key) v.key.hidden = true; return; }
+      if (!v.key) {
+        v.key = el("div", {class: "us-key", dir: "ltr", "data-q465-key": "1"});   // ltr box: the button sits at the image's left edge
+        v.keyB = el("button", {type: "button", class: "us-key-b", dir: "rtl", "data-q465-keyb": "1", "aria-expanded": "false", text: "▸ מקרא קיצורים"});
+        v.keyL = el("div", {class: "us-key-l", role: "list"});
+        v.keyB.addEventListener("click", function (e) { e.stopPropagation(); TX.keyOpen = !keyOpen(v); txSave(); views.forEach(function (w, i) { var f = shownFr(w); if (f && f.sim) annotate(w, f); }); });
+        ["click", "pointerdown", "pointermove", "wheel"].forEach(function (ev) { v.key.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+        v.key.appendChild(v.keyL); v.key.appendChild(v.keyB); v.wrap.appendChild(v.key);
+      }
+      var side = box.x >= 120;                                              // a black margin wide enough for the list (rows wrap below ~200 px)
+      v.keySide = side; v.key.classList.toggle("side", side);
+      v.key.hidden = false; v.keyL.hidden = !keyOpen(v);                   // before the labels are placed: they keep clear of the open list
+      var st = v.key.style; st.left = st.top = st.bottom = st.width = st.maxHeight = "";
+      if (side) { st.left = "6px"; st.top = Math.round(box.y + 8) + "px"; st.width = Math.round(Math.min(280, box.x - 12)) + "px"; st.maxHeight = Math.round(Math.max(80, box.h - 70)) + "px"; }
+      else {
+        var bot = ch - (box.y + box.h) + 8, wr = v.wrap.getBoundingClientRect();
+        Array.prototype.forEach.call(document.querySelectorAll(".mm-badge, .mm-swap-btn"), function (e) {   // stand above the badge / swap button when they sit there
+          if (!e.offsetParent) return; var q = e.getBoundingClientRect(); if (q.width < 2 || q.left - wr.left > box.x + 230 || q.right - wr.left < box.x) return;
+          if (q.bottom - wr.top > box.y + box.h - 80 && q.top - wr.top < box.y + box.h + 4) bot = Math.max(bot, wr.bottom - q.top + 6);
+        });
+        var kl = Math.max(6, box.x + 6); st.left = Math.round(kl) + "px"; st.bottom = Math.round(bot) + "px"; st.width = Math.round(Math.max(140, Math.min(300, cw - kl - 8))) + "px"; st.maxHeight = Math.round(Math.max(90, box.h * 0.55)) + "px";
+      }
+    }
+    function keyOpen(v) { return TX.keyOpen == null ? !!v.keySide : !!TX.keyOpen; }
+    function keyFill(v, box) {
+      if (!v.key) return;
+      var L = v.lbl || [];
+      if (keyHidden(v, box) || !L.length) { v.key.hidden = true; return; }
+      var open = keyOpen(v), sig = L.map(function (l) { return l.text + "=" + l.full + (l.gen ? "*" : ""); }).join("|") + "|" + open;
+      v.key.hidden = false; v.keyB.textContent = (open ? "▾ " : "▸ ") + "מקרא קיצורים (" + L.length + ")"; v.keyB.setAttribute("aria-expanded", String(open));
+      v.keyL.hidden = !open;
+      if (v.keySig === sig) return; v.keySig = sig;
+      v.keyL.innerHTML = "";
+      var seen = {}, anyGen = false;
+      L.forEach(function (l) {
+        if (seen[l.text]) return; seen[l.text] = 1; anyGen = anyGen || l.gen;
+        v.keyL.appendChild(el("div", {class: "us-key-r", role: "listitem", "data-q465-code": l.text, "data-q465-name": l.full}, [el("b", {class: l.gen ? "gen" : "", dir: "ltr", text: l.text}), el("span", {dir: "ltr", text: l.full})]));
+      });
+      if (anyGen) v.keyL.appendChild(el("div", {class: "us-key-n", dir: "rtl", text: "נטוי = קיצור שנוצר לפי כלל (מוסכמה שלנו), לא קיצור מקובל"}));
+    }
+    /* the saved PNG: in abbreviation mode the key (code = name) is written under the image, the picture grows by its lines */
+    function pngWithKey(out, v, s) {
+      var L = TX.mode === "abbr" && v && v.lbl ? v.lbl : []; if (!L.length) return out;
+      var seen = {}, rows = L.filter(function (l) { if (seen[l.text]) return false; seen[l.text] = 1; return true; }), lh = Math.round(15 * s), pad = Math.round(8 * s);
+      var o2 = document.createElement("canvas"); o2.width = out.width; o2.height = out.height + pad * 2 + lh * rows.length + (rows.some(function (l) { return l.gen; }) ? lh : 0);
+      var c = o2.getContext("2d"); c.fillStyle = "#000"; c.fillRect(0, 0, o2.width, o2.height); c.drawImage(out, 0, 0);
+      c.textBaseline = "middle"; c.textAlign = "left"; try { c.direction = "ltr"; } catch (e) {}
+      rows.forEach(function (l, i) {
+        var y = out.height + pad + lh * (i + 0.5);
+        c.font = (l.gen ? "italic " : "") + "700 " + Math.round(12 * s) + "px system-ui,sans-serif"; c.fillStyle = "#ffd37a"; c.fillText(l.text, pad, y);
+        var w = c.measureText(l.text).width; c.font = Math.round(12 * s) + "px system-ui,sans-serif"; c.fillStyle = "#e6edf5"; c.fillText("= " + l.full, pad + w + 6 * s, y);
+      });
+      if (rows.some(function (l) { return l.gen; })) { c.font = "italic " + Math.round(11 * s) + "px system-ui,sans-serif"; c.fillStyle = "#9fb0c2"; c.fillText("italic = generated by the page's rule (our convention), not an established abbreviation", pad, out.height + pad + lh * (rows.length + 0.5)); }
+      return o2;
+    }
+    function keyRect(v) {                                                   // the key's box over the image (an obstacle for the labels); none in the margin
+      if (!v.key || v.key.hidden) return null;                             // Q465: in the margin too, now that labels may stand there
+      var q = v.key.getBoundingClientRect(), w = v.wrap.getBoundingClientRect(); if (q.width < 2) return null;
+      return {x0: q.left - w.left, y0: q.top - w.top, x1: q.right - w.left, y1: q.bottom - w.top};
+    }
     /* ---- pins ---- */
     function setPins(list, quiet) {
       var seen = {}; PINS = (list || []).filter(function (id) { if (typeof id !== "string" || seen[id]) return false; seen[id] = 1; return true; }).slice(0, 12);
@@ -3500,7 +3635,7 @@
     function togglePin(sid) {
       var id = recId(sid); if (!id) return false;
       var on = PINS.indexOf(id) < 0; setPins(on ? PINS.concat([id]) : PINS.filter(function (x) { return x !== id; }));
-      toastAll(on ? "📌 " + fullName(sid) + ": צבוע קבוע בכל מיקום, עד ביטול או איפוס" : "בוטל הצבע הקבוע: " + fullName(sid));
+      toastAll(on ? "📌 " + fullNameS(sid) + ": צבוע קבוע בכל מיקום, עד ביטול או איפוס" : "בוטל הצבע הקבוע: " + fullNameS(sid));
       return on;
     }
     try { if (G.NMSKHistory && G.NMSKHistory.register) G.NMSKHistory.register("us_pins", {get: function () { return PINS.length ? PINS.slice() : null; }, set: function (v) { setPins(v || [], true); }, reset: function () { setPins([], true); }}); } catch (eP) {}
@@ -3524,6 +3659,11 @@
     /* the tap on the image: on a label -> pin / un-pin at once; elsewhere on a structure -> a small card (name, pin) */
     function txTap(v, e) {
       var r = v.wrap.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, l = lblAt(v, x, y);
+      /* Q465: with a mouse the hover tip already gives the full name, so a click on a label pins at once (Q440); a finger has no hover,
+         so a tap on a label opens the structure's card -- its full name (the abbreviation's expansion) and the pin button -- instead of
+         changing the image unasked */
+      var touch = /^(touch|pen)$/.test(e.pointerType || v.lastPT || "");
+      if (l && touch) { hidePop(v); showPop(v, l.sid, x, y); return true; }
       if (l) { togglePin(l.sid); return true; }
       if (fs.on) return false;
       try { var M = G.NMSKMeasure; if (M && M.ctl && M.ctl.state && M.ctl.state().tool) return false; } catch (eM) {}
@@ -3539,7 +3679,8 @@
       }
       var pinned = PINS.indexOf(recId(sid)) >= 0, g = grpKey(sid);
       v.pop.innerHTML = "";
-      v.pop.appendChild(el("b", {text: fullName(sid)}));
+      v.pop.appendChild(el("b", {dir: "ltr", "data-q465-pop": "name", text: abbrName(sid) + " = " + fullNameS(sid)}));   // Q465: the code and its expansion
+      if (genCode(sid)) v.pop.appendChild(el("span", {class: "us-pop-k", text: "קיצור שנוצר לפי כלל (מוסכמה שלנו)"}));
       v.pop.appendChild(el("span", {class: "us-pop-k", text: (TCLS.filter(function (c) { return c[0] === g; })[0] || ["", ""])[1]}));
       var pb = el("button", {type: "button", "data-q440-pop": "pin", "aria-pressed": String(pinned), text: pinned ? "בטל צבע קבוע" : "📌 צבע קבוע לאורך כל המבנה"});
       pb.addEventListener("click", function (e) { e.stopPropagation(); togglePin(sid); hidePop(v); });
@@ -3597,6 +3738,7 @@
     /* warp the drawn image of every artery to the diameter at the current phase: p takes the grey of p - n * disp(p), disp = delta at
        the wall, fading to 0 at the centre line and over one radius outside (the neighbouring tissue moves with the wall) */
     function pulseWarp(v, fr) {
+      if (v && v.fr && v.fr.sim && v.fr !== fr) fr = v.fr;               // Q465: warp the image the view shows, never the previous pass's
       if (!v || !fr || !fr.sim || !v.imgData) return;
       var regs = TX.pulse ? artRegions(fr) : [];
       if (!regs.length) return;
@@ -3755,6 +3897,7 @@
       box.appendChild(el("h3", {text: "Labels, tissue display, pinned tissues, arterial pulse (Q440) -- what is measured, what is our convention"}));
       var ulQ = el("ul"); [
         "Labels: the structure of every image pixel is the one the hover readout reads (this page's own meshes); the abbreviation is the page's abbreviation table (generated where it has none); a label sits inside its structure when it fits, else beside it with a leader line; labels never overlap each other, the header, the depth scale or the badge (those that do not fit are left out).",
+        "Q465 abbreviation key: in abbreviation mode a key beside the image (or behind the 'מקרא קיצורים' button when there is no room) lists code = name for every label drawn; a code in italics was GENERATED by the page's rule (initials / first letters, our convention, as in the page's own abbreviation legend), the others are established abbreviations; the side (R / L) is part of the name as it is of the code. Labels keep clear of the orientation letters, the chips over the image and the key, and never cover another label's anchor dot. Mouse: the hover tip names the structure and a click on a label pins it; touch: a tap on a label opens its card (code = name, pin button).",
         "Tissue display: the groups follow the imaging tissue class of each structure (vessels: the page's calibre table, artery / vein); 'colour' and 'dim' are drawn OVER the computed image, the echo values are unchanged. Pinned tissues (magenta) stay coloured in every later image and in the 3-D view until un-pinned or reset (they are part of Undo / Redo / Reset and of the memory library).",
         "Pulse -- cited: left-ventricular ejection time from heart rate, LVET = 413 - 1.7 HR ms (men), 418 - 1.6 HR ms (women) (Weissler AM, Harris WS, Schoenfeld CD. Systolic time intervals in heart failure in man. Circulation 1968;37:149-59, PMID 5640345, doi:10.1161/01.cir.37.2.149 -- the regression is recalled from the full text; the abstract is not available); the dicrotic notch at the end of ejection; the diameter waveform follows the pressure waveform (Meinders JM, Hoeks AP. Ultrasound Med Biol 2004;30:147-54, PMID 14998666, doi:10.1016/j.ultrasmedbio.2003.10.014).",
         "Pulse -- measured ranges behind our values: systolic relative diameter change dD/D of the common carotid measured by wall tracking, lower with age and in women (Reneman RS et al. Ultrasound Med Biol 1986;12:465-71, PMID 3523921; Van Merode T et al. Ultrasound Med Biol 1988;14:571-4, PMID 3059646); dD/D in the elastic carotid and the muscular femoral and brachial arteries (Kool MJ et al. Cardiovasc Res 1994;28:610-4, PMID 8025904); peak dD/D % along the carotid and femoral bifurcations (Van Merode T et al. J Vasc Res 1996;33:47-52, PMID 8603126). The figures (about 6-12 % carotid in young adults, about 3-7 % muscular arteries) are recalled from the full texts, not stated in the abstracts: UNVERIFIED.",
@@ -3936,6 +4079,7 @@
           var c2 = out.getContext("2d"); c2.fillStyle = "#000"; c2.fillRect(0, 0, out.width, out.height);
           if (v.box) c2.drawImage(v.img, v.box.x * sc, v.box.y * sc, v.box.w * sc, v.box.h * sc); else c2.drawImage(v.img, 0, 0, out.width, out.height);
           if (v.ann) c2.drawImage(v.ann, 0, 0, out.width, out.height);
+          out = pngWithKey(out, v, sc);                                    // Q465
           out.toBlob(function (b) {
             if (!b) { toast("\u05D4\u05E9\u05DE\u05D9\u05E8\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4"); return; }
             if (window.NMSKSave) { window.NMSKSave(b, "nmsk-us-simulation-" + (S.sel + 1) + ".png"); return; }   /* Q433: the viewer's own save path */
@@ -4302,7 +4446,7 @@
         state: function () { var pg = S.open ? pinOverlay() : [], nt = 0; pg.forEach(function (g) { nt += g.count() / 3; });
           return {tx: JSON.parse(JSON.stringify(TX)), pins: PINS.slice(), frozen: pulse.frozen, phase: pulsePhase(), cine: S.cine, pin3dTris: nt, pin3dShown: ovPinKey !== "" && ovPinKey === pinGeoKey}; },
         boxes: function (grp, vi) {                                         // the bounding box (output px) of every structure of a group in the image
-          var fr = frames[vi == null ? S.sel : vi], q = frameTx(fr); if (!q) return [];
+          var fr = hookFr(vi), q = frameTx(fr); if (!q) return [];
           var bx = {}; for (var k = 0; k < q.os.length; k++) { var s = q.os[k]; if (s < 0 || grpKey(s) !== grp) continue; var x = k % q.Wo, y = (k - x) / q.Wo, b = bx[s] || (bx[s] = [x, y, x, y, 0]); if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; b[4]++; }
           return Object.keys(bx).map(function (s) { return {sid: +s, id: recId(+s), box: bx[s].slice(0, 4), n: bx[s][4]}; });
         },
@@ -4311,16 +4455,17 @@
         unpin: function (id) { setPins(PINS.filter(function (z) { return z !== id; })); return PINS.slice(); }, clearPins: function () { setPins([]); return PINS.slice(); },
         labels: function (vi) { var v = views[vi == null ? S.sel : vi]; return v && v.lbl ? v.lbl.map(function (l) { return Object.assign({}, l); }) : []; },
         tip: function (vi) { var v = views[vi == null ? S.sel : vi]; return v ? v.txTip : null; },
-        inImage: function (vi) { var fr = frames[vi == null ? S.sel : vi], q = frameTx(fr); return q ? q.list.map(function (it) { return {sid: it.sid, id: recId(it.sid), n: it.n, grp: grpKey(it.sid), name: fullName(it.sid), abbr: abbrName(it.sid)}; }) : []; },
-        tintStats: function (vi) { var fr = frames[vi == null ? S.sel : vi]; if (!fr) return null; tintCanvas(fr); return fr.q440 && fr.q440.tintN ? Object.assign({}, fr.q440.tintN) : {pin: 0, tint: 0, dim: 0}; },
+        inImage: function (vi) { var fr = hookFr(vi), q = frameTx(fr); return q ? q.list.map(function (it) { return {sid: it.sid, id: recId(it.sid), n: it.n, grp: grpKey(it.sid), name: fullName(it.sid), abbr: abbrName(it.sid)}; }) : []; },
+        tintStats: function (vi) { var fr = hookFr(vi); if (!fr) return null; tintCanvas(fr); return fr.q440 && fr.q440.tintN ? Object.assign({}, fr.q440.tintN) : {pin: 0, tint: 0, dim: 0}; },
         grp: function (sid) { return grpKey(sid); },
         pulse: function (on, hr) { setPulse(on, hr); return {on: TX.pulse, hr: TX.hr}; },
-        pulseState: function (vi) { var fr = frames[vi == null ? S.sel : vi], regs = fr && fr.sim ? artRegions(fr) : [];
+        pulseState: function (vi) { var fr = hookFr(vi), regs = fr && fr.sim ? artRegions(fr) : [];
           return {on: TX.pulse, frozen: pulse.frozen, running: pulseRunning(), hr: TX.hr, phase: pulsePhase(), wave: pulseWave(pulsePhase(), TX.hr), t: pulse.t, lvet: lvetS(TX.hr), female: FEMALE,
             arteries: regs.map(function (R) { return {sid: R.sid, id: R.id, rel: R.rel, D0mm: R.D0mm, R: R.R, box: [R.x0, R.y0, R.w, R.h], last: R.last}; })}; },
         wave: function (ph, hr) { return pulseWave(ph, hr || TX.hr); },
         tap: function (vi, x, y) { var v = views[vi == null ? S.sel : vi]; if (!v) return null; var r = v.wrap.getBoundingClientRect(); return txTap(v, {clientX: r.left + x, clientY: r.top + y}); },
         placeAt: function (id) { var s = sidOfId(id); if (s < 0 || !placeAtStructure(s, "A")) return false; S.sel = 0; refresh(true); return true; },
+        pngKeyPx: function () { var v = views[S.sel], c = document.createElement("canvas"); c.width = 300; c.height = 200; return pngWithKey(c, v, 1).height - 200; },   // Q465: the key's height under a saved PNG
         fsButtons: function () { return {bar: fs.play ? fs.play.textContent : null, pill: fs.p3 ? fs.p3.textContent : null, pillShown: !!(fs.p3 && !fs.p3.hidden && fs.on)}; }
       },
       fsState: function () { return {on: fs.on, lay: fs.el ? fs.el.getAttribute("data-lay") : null, idle: document.body.classList.contains("fs-idle"), sheet: !!(fs.sheet && !fs.sheet.hidden)}; }
