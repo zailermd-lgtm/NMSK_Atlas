@@ -144,6 +144,13 @@ var NMSKQ301 = (function(){
         run:function(){ var b = document.getElementById("t-labels"); if (b) b.click(); },
         avail:function(){ return !!document.getElementById("t-labels"); },
         active:function(){ var p = document.getElementById("lab-panel"); return !!(p && !p.hidden); }},
+      /* Q470, owner: "a convenient and simple access" to myotomes, dermatomes, the nerves of a muscle and the bones with their attachments.
+         One direct entry on the bar (third, so a phone shows it without scrolling the bar): it opens the four-choice window
+         (viewer/attachments/access.js), each choice opening the existing tool in its mode. Base pages only (avail). */
+      {key:"muscles", label:"Muscles & nerves", title:"שרירים ועצבים: myotomes, dermatomes, the nerves of a muscle, and where muscles attach on the bones", members:[],
+        run:function(){ if (window.NMSKMuscleAccess) NMSKMuscleAccess.toggle(); },
+        avail:function(){ return !!(window.NMSKMuscleAccess && NMSKMuscleAccess.avail()); },
+        active:function(){ return !!(window.NMSKMuscleAccess && NMSKMuscleAccess.active()); }},
       {key:"systems", label:"Systems", title:"Which systems are shown, how deep to peel into them, and the fat", members:[
         {el:P && P.state().on ? document.getElementById("pl-box") : null, combo:"peel"},
         {el:F && F.state().on ? document.getElementById("ft-box") : null, combo:"fat"},

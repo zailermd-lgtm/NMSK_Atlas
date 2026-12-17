@@ -62,7 +62,19 @@
 .att-setrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-top:1px solid #E4E7EB;font-size:12.5px}
 .att-cov{border-collapse:collapse;font-size:12px}
 .att-cov td,.att-cov th{border:1px solid #D8DCE2;padding:2px 6px;text-align:center}
+/* Q470: the bone browser, the ligament switch, the hidden-now line, the coverage line */
+.nm-att .att-bones{display:flex;gap:4px;align-items:stretch}
+.nm-att .att-bones select{flex:1 1 auto;min-width:0;min-height:36px;box-sizing:border-box;border:1px solid #2B6CB0;border-radius:8px;padding:4px 6px;font:inherit;background:#fff;color:#20242B}
+.nm-att .att-bstep{flex:0 0 auto;font-weight:600;background:#EEF4FA;border-color:#2B6CB0}
+.nm-att .att-bnow{font-size:13px}
+.nm-att .att-ligsw{display:flex;align-items:center;gap:6px;min-height:36px;padding:2px 8px;border:1px solid #2E86AB;border-radius:8px;background:#EEF6FA;cursor:pointer}
+.nm-att .att-ligsw input{width:20px;height:20px;margin:0;accent-color:#2E86AB}
+.nm-att .att-off{margin:0;font-size:12.5px;background:#FFF1CC;color:#5A3E00;border-radius:8px;padding:4px 8px}
+.nm-att .att-off button{margin-inline-start:6px;min-height:28px}
+.nm-att .att-cov1{margin:0;color:#4A5361;font-size:12px}
 @media (max-width:560px){
   .nm-att{right:8px;left:8px;width:auto;top:auto;bottom:8px;max-height:min(46vh,calc(100vh - 120px))}
-  .nm-att button{min-height:38px}
+  .nm-att button,.nm-att select,.nm-att input[type=search],.nm-att .att-ligsw,.nm-att .att-off button{min-height:40px}   /* Q470: phone tap targets >= 40 px */
+  .nm-att .att-mini,.nm-att .att-x{min-height:40px;width:40px}
+  .nm-att .att-list button{min-height:40px}
 }

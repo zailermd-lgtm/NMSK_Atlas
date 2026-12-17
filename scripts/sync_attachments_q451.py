@@ -20,8 +20,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 TEMPLATES = [REPO / "viewer" / "atlas_viewer.template.html", REPO / "viewer" / "zan_atlas.template.html"]
 D = REPO / "viewer" / "attachments"
-JS = ["attachments.js"]
-CSS = ["attachments.css"]
+JS = ["attachments.js", "access.js"]   # Q470: the Muscles & nerves entry
+CSS = ["attachments.css", "access.css"]
 BEGIN, END = "<!-- Q451 html begin -->", "<!-- Q451 html end -->"
 AFTER = "<!-- Q432 html end -->"
 

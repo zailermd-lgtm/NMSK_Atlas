@@ -16,7 +16,12 @@
    State: an NMSKHistory provider "att451" (filters, search, the structure picked) -- Undo / Q421 keep-discard / the Q432 library carry it;
    the filters are kept in this browser too (localStorage, guarded).
      NMSKAttach.start(E)   E: {api, select(id), selectedId(), isPhone()}   (the engine's glue)
-     .open() .close() .pick(key, side, end) .otherEnd() .consumeClick(ev) .markers() .state() */
+     .open() .close() .pick(key, side, end) .otherEnd() .consumeClick(ev) .markers() .state()
+   Q470 (owner, 2026-12-17: "a convenient and simple access"): a BONE BROWSER on top of the panel -- Previous / Next bone and the bone list
+   (each bone with its count of origins / insertions), the current bone's name and counts, a prominent "Include ligaments" switch (the same
+   state as the ligament chip), the role shapes and the group colours said in one line, the data's coverage read from the sidecar, and a line
+   that says what any filter is hiding (never a silent default). With a bone chosen the list shows what attaches THERE, by role; an end without
+   a placed point is listed greyed.  .openBones(bone) .bones() .stepBone(+1|-1)  (the Muscles & nerves entry, viewer/attachments/access.js) */
 var NMSKAttach = (function(){
   "use strict";
   var URL = "attachments_q451.json", PKEY = "nmsk.att451.v1", CONV_MM = 3, HIT_PX = 14;
@@ -404,6 +409,7 @@ var NMSKAttach = (function(){
   }
   function listHtml(){
     if (st.sc === "sel") return '<p class="att-sub">מוצגים רק הקצוות של המבנה הנבחר. בחרו מבנה ברשימה, במודל, או לחצו על עצם.</p>';
+    if (st.b) return boneListHtml();
     var L = D.items.filter(passes), h = [];
     var nPts = 0; L.forEach(function(it){ it.ends.forEach(function(e){ nPts += Object.keys(e.pts || {}).length; }); });
     h.push('<div class="att-sub" data-att="list-n">' + L.length + " מבנים · " + nPts + " נקודות ממוקמות" + "</div>");
@@ -427,20 +433,28 @@ var NMSKAttach = (function(){
     var gchips = D.groups.map(function(G){
       return '<button type="button" class="att-chip" data-g="' + G.k + '" aria-pressed="true" title="' + esc(G.en) + '"><i style="background:' + esc(G.col) + '"></i>' + esc(G.he) + "<small></small></button>";
     }).join("");
-    var bopts = '<option value="">כל העצמות</option>' + IX.bnames.map(function(b){ return '<option value="' + esc(b) + '">' + esc(pretty(b)) + "</option>"; }).join("");
+    var bopts = '<option value="">כל העצמות · All bones (' + IX.bnames.length + ")</option>" + IX.bnames.map(function(b){ var c = boneCounts(b, true);
+      return '<option value="' + esc(b) + '">' + "\u2068" + esc(pretty(b)) + "\u2069 — " + c.o + " מוצא · " + c.i + " אחיזה" + "</option>"; }).join("");
     var ropts = '<option value="">כל האזורים</option>' + IX.rgs.map(function(b){ return '<option value="' + esc(b) + '">' + esc(pretty(b)) + "</option>"; }).join("");
     panel.innerHTML = '<div class="at-head"><b>מוצא ואחיזה</b><span class="att-en">Attachments</span><button type="button" class="att-x" id="nm-att-x" aria-label="סגור" title="סגור">×</button></div>' +
       '<div class="att-body"><section class="att-ctl">' +
+      '<div class="att-bones" data-att="bones"><button type="button" class="att-bstep" data-a="bprev" title="Previous bone">הקודמת · Prev</button>' +
+      '<select id="att-b" aria-label="עצם · Bone">' + bopts + '</select><button type="button" class="att-bstep" data-a="bnext" title="Next bone">הבאה · Next</button></div>' +
+      '<div class="att-bnow" data-att="bnow"></div>' +
+      '<label class="att-ligsw" data-att="ligsw"><input type="checkbox" id="att-lig" checked> <b>כולל רצועות</b> <span class="att-sub">Include ligaments</span></label>' +
       '<div class="att-legend" data-att="legend">' + gchips + "</div>" +
-      '<div class="att-keys"><span><span class="att-k o"></span>מוצא = עיגול מלא</span><span><span class="att-k i"></span>אחיזה = טבעת</span><span class="att-sub">כתם = גבול השגיאה על העצם</span></div>' +
+      '<div class="att-keys" data-att="keys"><span>צבע = סוג המבנה</span><span><span class="att-k o"></span>עיגול מלא = מוצא (origin)</span><span><span class="att-k i"></span>טבעת = אחיזה (insertion)</span></div>' +
+      '<p class="att-off" data-att="off" hidden></p>' +
       '<div class="att-seg" role="group" data-att="ro"><button type="button" data-ro="both">שניהם</button><button type="button" data-ro="o">מוצאים בלבד</button><button type="button" data-ro="i">אחיזות בלבד</button></div>' +
       '<div class="att-seg" role="group" data-att="sc"><button type="button" data-sc="all">כל המסוננים</button><button type="button" data-sc="sel">רק הנבחר</button></div>' +
-      '<div class="att-f"><input type="search" id="att-q" placeholder="חיפוש לפי שם" aria-label="חיפוש לפי שם"><select id="att-b" aria-label="עצם">' + bopts + '</select><select id="att-rg" aria-label="אזור">' + ropts + "</select></div>" +
-      '<p class="att-hint">לחיצה על נקודת חיבור, על מבנה או על עצם פותחת את הכרטיס. <a href="#" data-a="info">מה נמדד ומה המוסכמה שלנו</a></p></section>' +
+      '<div class="att-f"><input type="search" id="att-q" placeholder="חיפוש לפי שם" aria-label="חיפוש לפי שם"><select id="att-rg" aria-label="אזור">' + ropts + "</select></div>" +
+      '<p class="att-hint">לחיצה על נקודת חיבור, על מבנה או על עצם פותחת את הכרטיס. <a href="#" data-a="info">מה נמדד ומה המוסכמה שלנו</a></p>' +
+      '<p class="att-cov1" data-att="cov">' + covLine() + "</p></section>" +
       '<section class="att-card" data-att="card" aria-live="polite"></section><section class="att-res" data-att="list"></section></div>';
     document.body.appendChild(panel);
     ui = {card:panel.querySelector(".att-card"), list:panel.querySelector(".att-res"), ctl:panel.querySelector(".att-ctl"), q:panel.querySelector("#att-q"),
-          b:panel.querySelector("#att-b"), rg:panel.querySelector("#att-rg"), body:panel.querySelector(".att-body")};
+          b:panel.querySelector("#att-b"), rg:panel.querySelector("#att-rg"), body:panel.querySelector(".att-body"), lig:panel.querySelector("#att-lig"),
+          bnow:panel.querySelector("[data-att=bnow]"), off:panel.querySelector("[data-att=off]")};
     var C = sel(), fb = null; try { fb = C && C.fadeBox ? C.fadeBox({fading:true, cls:"att-fb"}) : null; } catch (e){ fb = null; }
     if (fb) ui.ctl.appendChild(fb);
     panel.querySelector("#nm-att-x").addEventListener("click", function(){ close(); });
@@ -455,6 +469,9 @@ var NMSKAttach = (function(){
       else if (b.getAttribute("data-a") === "frame" && st.pk){ var c = centreOf(meshIds(IX.byKey[st.pk.k], st.pk.s)); if (c) flyTo(c, 420); }
       else if (b.getAttribute("data-a") === "unpick") unpick();
       else if (b.getAttribute("data-a") === "unbone"){ bone = null; render(); }
+      else if (b.getAttribute("data-a") === "bprev") stepBone(-1);
+      else if (b.getAttribute("data-a") === "bnext") stepBone(1);
+      else if (b.getAttribute("data-a") === "unhide"){ ["mus", "ten", "lig", "fas"].forEach(function(k){ st.g[k] = true; }); st.ro = "both"; st.rg = ""; st.q = ""; st.sc = "all"; if (ui.q) ui.q.value = ""; changed(); }
       else if (b.getAttribute("data-a") === "info"){ e.preventDefault(); try { if (window.NMSKInfo && NMSKInfo.open) NMSKInfo.open("att451"); } catch (e2){} }
     });
     ui.card.addEventListener("click", function(e){
@@ -462,7 +479,8 @@ var NMSKAttach = (function(){
       var ab = ends(st.pk), m = ab[li.getAttribute("data-end")]; if (m){ st.pk.end = m.role; flyTo(posOf(m), 300); pulse = {m:m, t0:performance.now()}; redraw(); }
     });
     ui.q.addEventListener("input", function(){ st.q = ui.q.value.trim(); changed(true); });
-    ui.b.addEventListener("change", function(){ st.b = ui.b.value; changed(); });
+    ui.b.addEventListener("change", function(){ st.b = ui.b.value; changed(); flyBone(); });
+    ui.lig.addEventListener("change", function(){ st.g.lig = !!ui.lig.checked; changed(); });
     ui.rg.addEventListener("change", function(){ st.rg = ui.rg.value; changed(); });
     window.addEventListener("keydown", function(e){ if (e.key === "Escape" && panel && !panel.hidden && panel.contains(document.activeElement)) close(); }, true);
     try { if (window.NMSKMove && NMSKMove.add) NMSKMove.add({key:"att451", el:"nm-att", at:"tl", label:"the attachments", first:true, head:".at-head", into:function(){ return panel.querySelector(".at-head"); }}); } catch (e){}
@@ -479,6 +497,83 @@ var NMSKAttach = (function(){
     Array.prototype.forEach.call(panel.querySelectorAll("[data-sc]"), function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-sc") === st.sc)); });
     if (ui.q && ui.q.value.trim() !== st.q && document.activeElement !== ui.q) ui.q.value = st.q;
     if (ui.b) ui.b.value = st.b; if (ui.rg) ui.rg.value = st.rg;
+    if (ui.lig) ui.lig.checked = !!st.g.lig;
+    if (ui.bnow){
+      var k = IX.bnames.indexOf(st.b);
+      if (k < 0) ui.bnow.innerHTML = '<span class="att-sub">בחרו עצם (רשימה, הקודמת / הבאה) או לחצו על עצם במודל · Pick a bone</span>';
+      else { var c = boneCounts(st.b, false);
+        ui.bnow.innerHTML = "<bdi><b>" + esc(pretty(st.b)) + '</b></bdi> <span class="att-sub">(עצם <bdi>' + (k + 1) + "/" + IX.bnames.length + "</bdi>)</span> · <span>" + c.o + " מוצאים</span> · <span>" + c.i + " אחיזות</span>" +
+          (c.grey ? ' · <span class="att-grey">' + c.grey + " ללא נקודה (באפור)</span>" : ""); }
+    }
+    if (ui.off){
+      var hid = [];
+      D.groups.forEach(function(G){ if (!st.g[G.k]) hid.push(G.he + " (" + D.coverage[G.k].structures + ")"); });
+      if (st.ro !== "both") hid.push(st.ro === "o" ? "האחיזות" : "המוצאים");
+      if (st.rg) hid.push("אזורים אחרים מ-" + pretty(st.rg)); if (st.q) hid.push('מה שלא מתאים לחיפוש "' + st.q + '"'); if (st.sc === "sel") hid.push("כל מה שלא נבחר");
+      ui.off.hidden = !hid.length;
+      ui.off.innerHTML = hid.length ? "<b>מוסתרים כעת · Hidden now:</b> " + esc(hid.join(", ")) + ' <button type="button" data-a="unhide">הצג הכל · Show all</button>' : "";
+    }
+  }
+  /* Q470: the bone browser */
+  function boneCounts(b, all){   /* ends on bone b: placed origins / insertions, and ends with no placed point (all = every group, else the groups shown) */
+    var c = {o:0, i:0, grey:0};
+    D.items.forEach(function(it){
+      if (!all && !st.g[it.g]) return;
+      it.ends.forEach(function(e){ if (e.bone !== b) return; if (Object.keys(e.pts || {}).length) c[e.r === "o" ? "o" : "i"]++; else c.grey++; });
+    });
+    return c;
+  }
+  function covLine(){
+    var c = D.coverage, L = D.groups.map(function(G){ var x = c[G.k]; return G.he + " " + x.structures + (G.k === "ten" ? " (" + x.both_placed + " עם שני הקצוות)" : ""); }), grey = 0;
+    D.groups.forEach(function(G){ grey += c[G.k].no_point; });
+    return "<b>בנתונים:</b> " + esc(L.join(" · ")) + ". " + grey + " מבנים ללא נקודה ממוקמת מוצגים באפור, לא מצוירים.";
+  }
+  function flyBone(){
+    if (!st.b || !on) return;
+    var M = IX.mk.filter(function(m){ return boneKey(m) === st.b && st.g[m.g] && project(m); }), R = M.filter(function(m){ return m.s !== "l"; });
+    var P = (R.length ? R : M).map(posOf);   /* one side (the right, or the midline) framed, not both limbs at once */
+    if (!P.length){ msg = "לעצם הזו אין נקודה ממוקמת בקבוצות המוצגות"; render(); return; }
+    msg = "";
+    var lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    P.forEach(function(p){ for (var k = 0; k < 3; k++){ lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); } });
+    flyTo([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2], Math.max(260, 2.4 * d3(lo, hi)));
+  }
+  function stepBone(d){
+    var L = IX.bnames, k = L.indexOf(st.b);
+    k = k < 0 ? (d > 0 ? 0 : L.length - 1) : (k + d + L.length) % L.length;
+    if (st.pk) unpick(); bone = null;
+    st.b = L[k]; changed(); flyBone();
+    return st.b;
+  }
+  function openBones(b){
+    if (!open()) return false;
+    if (st.pk) unpick(); bone = null; st.sc = "all";
+    if (b && IX.bnames.indexOf(b) >= 0) st.b = b;
+    else if (IX.bnames.indexOf(st.b) < 0){ var best = null; IX.bnames.forEach(function(n){ var c = boneCounts(n, true); if (!best || c.o + c.i > best.n) best = {b:n, n:c.o + c.i}; }); st.b = best ? best.b : ""; }
+    changed(); flyBone();
+    try { var s = panel.querySelector("[data-att=bones]"); if (s && s.scrollIntoView) s.scrollIntoView({block:"nearest"}); } catch (e){}
+    return true;
+  }
+  function boneListHtml(){
+    var h = [], tot = 0;
+    D.groups.forEach(function(G){
+      if (!st.g[G.k]) return;
+      var rows = {o:[], i:[]};
+      D.items.forEach(function(it){
+        if (it.g !== G.k || !passes(it)) return;
+        it.ends.forEach(function(e){ if (e.bone === st.b) rows[e.r === "o" ? "o" : "i"].push({it:it, e:e, ok:Object.keys(e.pts || {}).length > 0}); });
+      });
+      var n = rows.o.length + rows.i.length; if (!n) return; tot += n;
+      h.push('<h4><i class="att-dot" style="background:' + esc(G.col) + '"></i>' + esc(G.he) + " (" + n + ")</h4>");
+      ["o", "i"].forEach(function(ro){
+        var L = rows[ro]; if (!L.length) return;
+        L.sort(function(a, b){ return (b.ok ? 1 : 0) - (a.ok ? 1 : 0) || String(a.it.n).localeCompare(String(b.it.n)); });
+        h.push('<div class="att-sub"><span class="att-k ' + ro + '" style="--c:' + esc(G.col) + '"></span>' + RO[ro] + " · " + ROE[ro] + '</div><ul class="att-list" data-att="bl-' + G.k + "-" + ro + '">' + L.map(function(x){
+          return '<li><button type="button" data-pick="' + esc(x.it.k) + '" data-end="' + ro + '"' + (x.ok ? "" : ' class="att-grey" title="' + esc(x.e.why || "אין נקודה ממוקמת") + '"') + ">" + esc(x.it.n) +
+                 ' <span class="att-sub">' + esc(x.e.lm || "") + (x.ok ? "" : " · ללא נקודה") + "</span></button></li>"; }).join("") + "</ul>");
+      });
+    });
+    return '<div class="att-sub" data-att="list-n">' + tot + " קצוות על " + esc(pretty(st.b)) + "</div>" + (tot ? h.join("") : '<p class="att-sub">בקבוצות המוצגות אין מוצא או אחיזה על העצם הזו.</p>');
   }
   function render(){
     if (!panel || panel.hidden) return;
@@ -627,7 +722,7 @@ var NMSKAttach = (function(){
       }).catch(function(){});
       return api0;
     },
-    open:open, close:close, pick:function(k, s, end){ return on ? pick(k, s, end) : false; }, unpick:unpick, otherEnd:otherEnd, consumeClick:consumeClick,
+    open:open, close:close, openBones:openBones, stepBone:function(d){ return on ? stepBone(d) : null; }, bones:function(){ return IX ? IX.bnames.slice() : []; }, pick:function(k, s, end){ return on ? pick(k, s, end) : false; }, unpick:unpick, otherEnd:otherEnd, consumeClick:consumeClick,
     data:function(){ return D; },
     markers:function(){
       if (!on) return [];
@@ -636,7 +731,8 @@ var NMSKAttach = (function(){
     state:function(){
       return {loaded:!!D, started:started, open:on, st:getState(), pick:st.pk ? {k:st.pk.k, s:st.pk.s, end:st.pk.end} : null, bone:bone ? {id:bone.id, p:bone.p} : null, drawn:drawn, line:line,
               pulse:!!pulse, fly:fly ? {to:fly.to, done:!!fly.done, n:flyN} : null, msg:msg, coverage:D ? D.coverage : null,
-              colours:D ? D.groups.map(function(G){ return G.col; }) : null, tags:tags.filter(function(t){ return !t.hidden; }).map(function(t){ return t.textContent; })};
+              colours:D ? D.groups.map(function(G){ return G.col; }) : null, tags:tags.filter(function(t){ return !t.hidden; }).map(function(t){ return t.textContent; }),
+              bone_now:st.b ? {b:st.b, k:IX.bnames.indexOf(st.b), of:IX.bnames.length, counts:boneCounts(st.b, false)} : null};
     }
   };
   function setState0(v){ /* preferences before the data: no pick, no history */ var gs = v.g; if (gs && typeof gs === "object") ["mus", "ten", "lig", "fas"].forEach(function(k){ if (typeof gs[k] === "boolean") st.g[k] = gs[k]; });

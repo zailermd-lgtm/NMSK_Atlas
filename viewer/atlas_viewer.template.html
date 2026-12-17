@@ -5469,6 +5469,13 @@ var NMSKQ301 = (function(){
         run:function(){ var b = document.getElementById("t-labels"); if (b) b.click(); },
         avail:function(){ return !!document.getElementById("t-labels"); },
         active:function(){ var p = document.getElementById("lab-panel"); return !!(p && !p.hidden); }},
+      /* Q470, owner: "a convenient and simple access" to myotomes, dermatomes, the nerves of a muscle and the bones with their attachments.
+         One direct entry on the bar (third, so a phone shows it without scrolling the bar): it opens the four-choice window
+         (viewer/attachments/access.js), each choice opening the existing tool in its mode. Base pages only (avail). */
+      {key:"muscles", label:"Muscles & nerves", title:"שרירים ועצבים: myotomes, dermatomes, the nerves of a muscle, and where muscles attach on the bones", members:[],
+        run:function(){ if (window.NMSKMuscleAccess) NMSKMuscleAccess.toggle(); },
+        avail:function(){ return !!(window.NMSKMuscleAccess && NMSKMuscleAccess.avail()); },
+        active:function(){ return !!(window.NMSKMuscleAccess && NMSKMuscleAccess.active()); }},
       {key:"systems", label:"Systems", title:"Which systems are shown, how deep to peel into them, and the fat", members:[
         {el:P && P.state().on ? document.getElementById("pl-box") : null, combo:"peel"},
         {el:F && F.state().on ? document.getElementById("ft-box") : null, combo:"fat"},
@@ -10849,9 +10856,45 @@ window.NMSKLibrary = NMSKLibrary;
 .att-setrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-top:1px solid #E4E7EB;font-size:12.5px}
 .att-cov{border-collapse:collapse;font-size:12px}
 .att-cov td,.att-cov th{border:1px solid #D8DCE2;padding:2px 6px;text-align:center}
+/* Q470: the bone browser, the ligament switch, the hidden-now line, the coverage line */
+.nm-att .att-bones{display:flex;gap:4px;align-items:stretch}
+.nm-att .att-bones select{flex:1 1 auto;min-width:0;min-height:36px;box-sizing:border-box;border:1px solid #2B6CB0;border-radius:8px;padding:4px 6px;font:inherit;background:#fff;color:#20242B}
+.nm-att .att-bstep{flex:0 0 auto;font-weight:600;background:#EEF4FA;border-color:#2B6CB0}
+.nm-att .att-bnow{font-size:13px}
+.nm-att .att-ligsw{display:flex;align-items:center;gap:6px;min-height:36px;padding:2px 8px;border:1px solid #2E86AB;border-radius:8px;background:#EEF6FA;cursor:pointer}
+.nm-att .att-ligsw input{width:20px;height:20px;margin:0;accent-color:#2E86AB}
+.nm-att .att-off{margin:0;font-size:12.5px;background:#FFF1CC;color:#5A3E00;border-radius:8px;padding:4px 8px}
+.nm-att .att-off button{margin-inline-start:6px;min-height:28px}
+.nm-att .att-cov1{margin:0;color:#4A5361;font-size:12px}
 @media (max-width:560px){
   .nm-att{right:8px;left:8px;width:auto;top:auto;bottom:8px;max-height:min(46vh,calc(100vh - 120px))}
-  .nm-att button{min-height:38px}
+  .nm-att button,.nm-att select,.nm-att input[type=search],.nm-att .att-ligsw,.nm-att .att-off button{min-height:40px}   /* Q470: phone tap targets >= 40 px */
+  .nm-att .att-mini,.nm-att .att-x{min-height:40px;width:40px}
+  .nm-att .att-list button{min-height:40px}
+}
+/* Q470: the Muscles & nerves window (viewer/attachments/access.js): four big plain choices */
+.nm-mxa{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:71;width:min(440px,calc(100vw - 16px));max-height:calc(100vh - 90px);box-sizing:border-box;
+  display:flex;flex-direction:column;background:#FFFFFF;color:#20242B;border:1px solid #C9CED6;border-radius:14px;box-shadow:0 12px 32px rgba(32,36,43,.28);
+  font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.nm-mxa[hidden]{display:none !important}
+.nm-mxa .mx-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #E4E7EB}
+.nm-mxa .mx-head b{font-size:15px}
+.nm-mxa .mx-en{color:#5A6472;font-size:12.5px;flex:1 1 auto}
+.nm-mxa .mx-x{width:40px;height:40px;border:1px solid #C9CED6;border-radius:8px;background:#F3F4F6;color:#20242B;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
+.nm-mxa .mx-list{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;overflow-y:auto}
+.nm-mxa .mx-ch{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:56px;padding:8px 12px;text-align:right;border:1px solid #2B6CB0;
+  border-radius:10px;background:#EEF4FA;color:#20242B;font:inherit;cursor:pointer}
+.nm-mxa .mx-ch:hover,.nm-mxa .mx-ch:focus-visible{background:#DCEAF7}
+.nm-mxa .mx-ch[disabled]{opacity:.5;cursor:default;border-color:#C9CED6;background:#F6F6F4}
+.nm-mxa .mx-t{font-weight:700;font-size:15px}
+.nm-mxa .mx-e{font-size:12.5px;color:#1F4E79;align-self:flex-end}
+.nm-mxa .mx-h{font-size:12.5px;color:#4A5361}
+/* the same entry on the innervation mode's own bar (it covers the page's bar while the mode is on) */
+.mxa-mb{height:40px;padding:0 14px;border-radius:999px;border:1px solid #fff;background:transparent;color:#fff;font:600 14px/1 system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.mxa-mb:hover,.mxa-mb:focus-visible{background:rgba(255,255,255,.14)}
+@media (max-width:560px){
+  .mxa-mb{padding:0 10px;font-size:13px}
+  .nm-mxa{top:auto;bottom:8px;left:8px;right:8px;transform:none;width:auto;max-height:calc(100vh - 80px)}
 }
 </style>
 <script>
@@ -10873,7 +10916,12 @@ window.NMSKLibrary = NMSKLibrary;
    State: an NMSKHistory provider "att451" (filters, search, the structure picked) -- Undo / Q421 keep-discard / the Q432 library carry it;
    the filters are kept in this browser too (localStorage, guarded).
      NMSKAttach.start(E)   E: {api, select(id), selectedId(), isPhone()}   (the engine's glue)
-     .open() .close() .pick(key, side, end) .otherEnd() .consumeClick(ev) .markers() .state() */
+     .open() .close() .pick(key, side, end) .otherEnd() .consumeClick(ev) .markers() .state()
+   Q470 (owner, 2026-12-17: "a convenient and simple access"): a BONE BROWSER on top of the panel -- Previous / Next bone and the bone list
+   (each bone with its count of origins / insertions), the current bone's name and counts, a prominent "Include ligaments" switch (the same
+   state as the ligament chip), the role shapes and the group colours said in one line, the data's coverage read from the sidecar, and a line
+   that says what any filter is hiding (never a silent default). With a bone chosen the list shows what attaches THERE, by role; an end without
+   a placed point is listed greyed.  .openBones(bone) .bones() .stepBone(+1|-1)  (the Muscles & nerves entry, viewer/attachments/access.js) */
 var NMSKAttach = (function(){
   "use strict";
   var URL = "attachments_q451.json", PKEY = "nmsk.att451.v1", CONV_MM = 3, HIT_PX = 14;
@@ -11261,6 +11309,7 @@ var NMSKAttach = (function(){
   }
   function listHtml(){
     if (st.sc === "sel") return '<p class="att-sub">מוצגים רק הקצוות של המבנה הנבחר. בחרו מבנה ברשימה, במודל, או לחצו על עצם.</p>';
+    if (st.b) return boneListHtml();
     var L = D.items.filter(passes), h = [];
     var nPts = 0; L.forEach(function(it){ it.ends.forEach(function(e){ nPts += Object.keys(e.pts || {}).length; }); });
     h.push('<div class="att-sub" data-att="list-n">' + L.length + " מבנים · " + nPts + " נקודות ממוקמות" + "</div>");
@@ -11284,20 +11333,28 @@ var NMSKAttach = (function(){
     var gchips = D.groups.map(function(G){
       return '<button type="button" class="att-chip" data-g="' + G.k + '" aria-pressed="true" title="' + esc(G.en) + '"><i style="background:' + esc(G.col) + '"></i>' + esc(G.he) + "<small></small></button>";
     }).join("");
-    var bopts = '<option value="">כל העצמות</option>' + IX.bnames.map(function(b){ return '<option value="' + esc(b) + '">' + esc(pretty(b)) + "</option>"; }).join("");
+    var bopts = '<option value="">כל העצמות · All bones (' + IX.bnames.length + ")</option>" + IX.bnames.map(function(b){ var c = boneCounts(b, true);
+      return '<option value="' + esc(b) + '">' + "\u2068" + esc(pretty(b)) + "\u2069 — " + c.o + " מוצא · " + c.i + " אחיזה" + "</option>"; }).join("");
     var ropts = '<option value="">כל האזורים</option>' + IX.rgs.map(function(b){ return '<option value="' + esc(b) + '">' + esc(pretty(b)) + "</option>"; }).join("");
     panel.innerHTML = '<div class="at-head"><b>מוצא ואחיזה</b><span class="att-en">Attachments</span><button type="button" class="att-x" id="nm-att-x" aria-label="סגור" title="סגור">×</button></div>' +
       '<div class="att-body"><section class="att-ctl">' +
+      '<div class="att-bones" data-att="bones"><button type="button" class="att-bstep" data-a="bprev" title="Previous bone">הקודמת · Prev</button>' +
+      '<select id="att-b" aria-label="עצם · Bone">' + bopts + '</select><button type="button" class="att-bstep" data-a="bnext" title="Next bone">הבאה · Next</button></div>' +
+      '<div class="att-bnow" data-att="bnow"></div>' +
+      '<label class="att-ligsw" data-att="ligsw"><input type="checkbox" id="att-lig" checked> <b>כולל רצועות</b> <span class="att-sub">Include ligaments</span></label>' +
       '<div class="att-legend" data-att="legend">' + gchips + "</div>" +
-      '<div class="att-keys"><span><span class="att-k o"></span>מוצא = עיגול מלא</span><span><span class="att-k i"></span>אחיזה = טבעת</span><span class="att-sub">כתם = גבול השגיאה על העצם</span></div>' +
+      '<div class="att-keys" data-att="keys"><span>צבע = סוג המבנה</span><span><span class="att-k o"></span>עיגול מלא = מוצא (origin)</span><span><span class="att-k i"></span>טבעת = אחיזה (insertion)</span></div>' +
+      '<p class="att-off" data-att="off" hidden></p>' +
       '<div class="att-seg" role="group" data-att="ro"><button type="button" data-ro="both">שניהם</button><button type="button" data-ro="o">מוצאים בלבד</button><button type="button" data-ro="i">אחיזות בלבד</button></div>' +
       '<div class="att-seg" role="group" data-att="sc"><button type="button" data-sc="all">כל המסוננים</button><button type="button" data-sc="sel">רק הנבחר</button></div>' +
-      '<div class="att-f"><input type="search" id="att-q" placeholder="חיפוש לפי שם" aria-label="חיפוש לפי שם"><select id="att-b" aria-label="עצם">' + bopts + '</select><select id="att-rg" aria-label="אזור">' + ropts + "</select></div>" +
-      '<p class="att-hint">לחיצה על נקודת חיבור, על מבנה או על עצם פותחת את הכרטיס. <a href="#" data-a="info">מה נמדד ומה המוסכמה שלנו</a></p></section>' +
+      '<div class="att-f"><input type="search" id="att-q" placeholder="חיפוש לפי שם" aria-label="חיפוש לפי שם"><select id="att-rg" aria-label="אזור">' + ropts + "</select></div>" +
+      '<p class="att-hint">לחיצה על נקודת חיבור, על מבנה או על עצם פותחת את הכרטיס. <a href="#" data-a="info">מה נמדד ומה המוסכמה שלנו</a></p>' +
+      '<p class="att-cov1" data-att="cov">' + covLine() + "</p></section>" +
       '<section class="att-card" data-att="card" aria-live="polite"></section><section class="att-res" data-att="list"></section></div>';
     document.body.appendChild(panel);
     ui = {card:panel.querySelector(".att-card"), list:panel.querySelector(".att-res"), ctl:panel.querySelector(".att-ctl"), q:panel.querySelector("#att-q"),
-          b:panel.querySelector("#att-b"), rg:panel.querySelector("#att-rg"), body:panel.querySelector(".att-body")};
+          b:panel.querySelector("#att-b"), rg:panel.querySelector("#att-rg"), body:panel.querySelector(".att-body"), lig:panel.querySelector("#att-lig"),
+          bnow:panel.querySelector("[data-att=bnow]"), off:panel.querySelector("[data-att=off]")};
     var C = sel(), fb = null; try { fb = C && C.fadeBox ? C.fadeBox({fading:true, cls:"att-fb"}) : null; } catch (e){ fb = null; }
     if (fb) ui.ctl.appendChild(fb);
     panel.querySelector("#nm-att-x").addEventListener("click", function(){ close(); });
@@ -11312,6 +11369,9 @@ var NMSKAttach = (function(){
       else if (b.getAttribute("data-a") === "frame" && st.pk){ var c = centreOf(meshIds(IX.byKey[st.pk.k], st.pk.s)); if (c) flyTo(c, 420); }
       else if (b.getAttribute("data-a") === "unpick") unpick();
       else if (b.getAttribute("data-a") === "unbone"){ bone = null; render(); }
+      else if (b.getAttribute("data-a") === "bprev") stepBone(-1);
+      else if (b.getAttribute("data-a") === "bnext") stepBone(1);
+      else if (b.getAttribute("data-a") === "unhide"){ ["mus", "ten", "lig", "fas"].forEach(function(k){ st.g[k] = true; }); st.ro = "both"; st.rg = ""; st.q = ""; st.sc = "all"; if (ui.q) ui.q.value = ""; changed(); }
       else if (b.getAttribute("data-a") === "info"){ e.preventDefault(); try { if (window.NMSKInfo && NMSKInfo.open) NMSKInfo.open("att451"); } catch (e2){} }
     });
     ui.card.addEventListener("click", function(e){
@@ -11319,7 +11379,8 @@ var NMSKAttach = (function(){
       var ab = ends(st.pk), m = ab[li.getAttribute("data-end")]; if (m){ st.pk.end = m.role; flyTo(posOf(m), 300); pulse = {m:m, t0:performance.now()}; redraw(); }
     });
     ui.q.addEventListener("input", function(){ st.q = ui.q.value.trim(); changed(true); });
-    ui.b.addEventListener("change", function(){ st.b = ui.b.value; changed(); });
+    ui.b.addEventListener("change", function(){ st.b = ui.b.value; changed(); flyBone(); });
+    ui.lig.addEventListener("change", function(){ st.g.lig = !!ui.lig.checked; changed(); });
     ui.rg.addEventListener("change", function(){ st.rg = ui.rg.value; changed(); });
     window.addEventListener("keydown", function(e){ if (e.key === "Escape" && panel && !panel.hidden && panel.contains(document.activeElement)) close(); }, true);
     try { if (window.NMSKMove && NMSKMove.add) NMSKMove.add({key:"att451", el:"nm-att", at:"tl", label:"the attachments", first:true, head:".at-head", into:function(){ return panel.querySelector(".at-head"); }}); } catch (e){}
@@ -11336,6 +11397,83 @@ var NMSKAttach = (function(){
     Array.prototype.forEach.call(panel.querySelectorAll("[data-sc]"), function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-sc") === st.sc)); });
     if (ui.q && ui.q.value.trim() !== st.q && document.activeElement !== ui.q) ui.q.value = st.q;
     if (ui.b) ui.b.value = st.b; if (ui.rg) ui.rg.value = st.rg;
+    if (ui.lig) ui.lig.checked = !!st.g.lig;
+    if (ui.bnow){
+      var k = IX.bnames.indexOf(st.b);
+      if (k < 0) ui.bnow.innerHTML = '<span class="att-sub">בחרו עצם (רשימה, הקודמת / הבאה) או לחצו על עצם במודל · Pick a bone</span>';
+      else { var c = boneCounts(st.b, false);
+        ui.bnow.innerHTML = "<bdi><b>" + esc(pretty(st.b)) + '</b></bdi> <span class="att-sub">(עצם <bdi>' + (k + 1) + "/" + IX.bnames.length + "</bdi>)</span> · <span>" + c.o + " מוצאים</span> · <span>" + c.i + " אחיזות</span>" +
+          (c.grey ? ' · <span class="att-grey">' + c.grey + " ללא נקודה (באפור)</span>" : ""); }
+    }
+    if (ui.off){
+      var hid = [];
+      D.groups.forEach(function(G){ if (!st.g[G.k]) hid.push(G.he + " (" + D.coverage[G.k].structures + ")"); });
+      if (st.ro !== "both") hid.push(st.ro === "o" ? "האחיזות" : "המוצאים");
+      if (st.rg) hid.push("אזורים אחרים מ-" + pretty(st.rg)); if (st.q) hid.push('מה שלא מתאים לחיפוש "' + st.q + '"'); if (st.sc === "sel") hid.push("כל מה שלא נבחר");
+      ui.off.hidden = !hid.length;
+      ui.off.innerHTML = hid.length ? "<b>מוסתרים כעת · Hidden now:</b> " + esc(hid.join(", ")) + ' <button type="button" data-a="unhide">הצג הכל · Show all</button>' : "";
+    }
+  }
+  /* Q470: the bone browser */
+  function boneCounts(b, all){   /* ends on bone b: placed origins / insertions, and ends with no placed point (all = every group, else the groups shown) */
+    var c = {o:0, i:0, grey:0};
+    D.items.forEach(function(it){
+      if (!all && !st.g[it.g]) return;
+      it.ends.forEach(function(e){ if (e.bone !== b) return; if (Object.keys(e.pts || {}).length) c[e.r === "o" ? "o" : "i"]++; else c.grey++; });
+    });
+    return c;
+  }
+  function covLine(){
+    var c = D.coverage, L = D.groups.map(function(G){ var x = c[G.k]; return G.he + " " + x.structures + (G.k === "ten" ? " (" + x.both_placed + " עם שני הקצוות)" : ""); }), grey = 0;
+    D.groups.forEach(function(G){ grey += c[G.k].no_point; });
+    return "<b>בנתונים:</b> " + esc(L.join(" · ")) + ". " + grey + " מבנים ללא נקודה ממוקמת מוצגים באפור, לא מצוירים.";
+  }
+  function flyBone(){
+    if (!st.b || !on) return;
+    var M = IX.mk.filter(function(m){ return boneKey(m) === st.b && st.g[m.g] && project(m); }), R = M.filter(function(m){ return m.s !== "l"; });
+    var P = (R.length ? R : M).map(posOf);   /* one side (the right, or the midline) framed, not both limbs at once */
+    if (!P.length){ msg = "לעצם הזו אין נקודה ממוקמת בקבוצות המוצגות"; render(); return; }
+    msg = "";
+    var lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    P.forEach(function(p){ for (var k = 0; k < 3; k++){ lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); } });
+    flyTo([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2], Math.max(260, 2.4 * d3(lo, hi)));
+  }
+  function stepBone(d){
+    var L = IX.bnames, k = L.indexOf(st.b);
+    k = k < 0 ? (d > 0 ? 0 : L.length - 1) : (k + d + L.length) % L.length;
+    if (st.pk) unpick(); bone = null;
+    st.b = L[k]; changed(); flyBone();
+    return st.b;
+  }
+  function openBones(b){
+    if (!open()) return false;
+    if (st.pk) unpick(); bone = null; st.sc = "all";
+    if (b && IX.bnames.indexOf(b) >= 0) st.b = b;
+    else if (IX.bnames.indexOf(st.b) < 0){ var best = null; IX.bnames.forEach(function(n){ var c = boneCounts(n, true); if (!best || c.o + c.i > best.n) best = {b:n, n:c.o + c.i}; }); st.b = best ? best.b : ""; }
+    changed(); flyBone();
+    try { var s = panel.querySelector("[data-att=bones]"); if (s && s.scrollIntoView) s.scrollIntoView({block:"nearest"}); } catch (e){}
+    return true;
+  }
+  function boneListHtml(){
+    var h = [], tot = 0;
+    D.groups.forEach(function(G){
+      if (!st.g[G.k]) return;
+      var rows = {o:[], i:[]};
+      D.items.forEach(function(it){
+        if (it.g !== G.k || !passes(it)) return;
+        it.ends.forEach(function(e){ if (e.bone === st.b) rows[e.r === "o" ? "o" : "i"].push({it:it, e:e, ok:Object.keys(e.pts || {}).length > 0}); });
+      });
+      var n = rows.o.length + rows.i.length; if (!n) return; tot += n;
+      h.push('<h4><i class="att-dot" style="background:' + esc(G.col) + '"></i>' + esc(G.he) + " (" + n + ")</h4>");
+      ["o", "i"].forEach(function(ro){
+        var L = rows[ro]; if (!L.length) return;
+        L.sort(function(a, b){ return (b.ok ? 1 : 0) - (a.ok ? 1 : 0) || String(a.it.n).localeCompare(String(b.it.n)); });
+        h.push('<div class="att-sub"><span class="att-k ' + ro + '" style="--c:' + esc(G.col) + '"></span>' + RO[ro] + " · " + ROE[ro] + '</div><ul class="att-list" data-att="bl-' + G.k + "-" + ro + '">' + L.map(function(x){
+          return '<li><button type="button" data-pick="' + esc(x.it.k) + '" data-end="' + ro + '"' + (x.ok ? "" : ' class="att-grey" title="' + esc(x.e.why || "אין נקודה ממוקמת") + '"') + ">" + esc(x.it.n) +
+                 ' <span class="att-sub">' + esc(x.e.lm || "") + (x.ok ? "" : " · ללא נקודה") + "</span></button></li>"; }).join("") + "</ul>");
+      });
+    });
+    return '<div class="att-sub" data-att="list-n">' + tot + " קצוות על " + esc(pretty(st.b)) + "</div>" + (tot ? h.join("") : '<p class="att-sub">בקבוצות המוצגות אין מוצא או אחיזה על העצם הזו.</p>');
   }
   function render(){
     if (!panel || panel.hidden) return;
@@ -11484,7 +11622,7 @@ var NMSKAttach = (function(){
       }).catch(function(){});
       return api0;
     },
-    open:open, close:close, pick:function(k, s, end){ return on ? pick(k, s, end) : false; }, unpick:unpick, otherEnd:otherEnd, consumeClick:consumeClick,
+    open:open, close:close, openBones:openBones, stepBone:function(d){ return on ? stepBone(d) : null; }, bones:function(){ return IX ? IX.bnames.slice() : []; }, pick:function(k, s, end){ return on ? pick(k, s, end) : false; }, unpick:unpick, otherEnd:otherEnd, consumeClick:consumeClick,
     data:function(){ return D; },
     markers:function(){
       if (!on) return [];
@@ -11493,7 +11631,8 @@ var NMSKAttach = (function(){
     state:function(){
       return {loaded:!!D, started:started, open:on, st:getState(), pick:st.pk ? {k:st.pk.k, s:st.pk.s, end:st.pk.end} : null, bone:bone ? {id:bone.id, p:bone.p} : null, drawn:drawn, line:line,
               pulse:!!pulse, fly:fly ? {to:fly.to, done:!!fly.done, n:flyN} : null, msg:msg, coverage:D ? D.coverage : null,
-              colours:D ? D.groups.map(function(G){ return G.col; }) : null, tags:tags.filter(function(t){ return !t.hidden; }).map(function(t){ return t.textContent; })};
+              colours:D ? D.groups.map(function(G){ return G.col; }) : null, tags:tags.filter(function(t){ return !t.hidden; }).map(function(t){ return t.textContent; }),
+              bone_now:st.b ? {b:st.b, k:IX.bnames.indexOf(st.b), of:IX.bnames.length, counts:boneCounts(st.b, false)} : null};
     }
   };
   function setState0(v){ /* preferences before the data: no pick, no history */ var gs = v.g; if (gs && typeof gs === "object") ["mus", "ten", "lig", "fas"].forEach(function(k){ if (typeof gs[k] === "boolean") st.g[k] = gs[k]; });
@@ -11502,6 +11641,123 @@ var NMSKAttach = (function(){
 })();
 window.NMSKAttach = NMSKAttach;
 window.__att451State = function(){ return NMSKAttach.state(); };
+/* Q470: ONE way in to muscles, nerves and attachments (viewer/attachments/access.js, synced with the Attachments panel by
+   scripts/sync_attachments_q451.py). Owner, 2026-12-17 (translated): "In MUSCLE INNERVATION we need myotomes, dermatomes, peripheral
+   innervation, and the option to go through the bones with the attachment points of the muscles by origin and insertion, with the option to
+   add ligaments" -- and, told that all of it exists: "A convenient and simple access."
+   So: one named button on the bar ("Muscles & nerves", the Q301 groups bar, a direct entry -- q301.js) opens one small window with four big
+   plain choices; each opens the EXISTING tool already in the right mode, nothing rebuilt:
+     myo    Myotomes   -> the Muscle innervation mode (viewer/innervation), Show = Muscles, colour by nerve
+     derm   Dermatomes -> the same mode, Show = Skin (dermatomes)
+     nerve  Nerves of a muscle -> the same mode, muscles; the search field takes the cursor (desktop) -- tap or type a muscle
+     bones  Bones: where muscles attach -> the Attachments panel (viewer/attachments) on its bone browser (Q470)
+   The two tools never sit on the screen together: the mode closes the panel, the panel leaves the mode. Undo / the library keep working
+   because both tools are history providers already ("inn", "att451"); this window holds no state of its own.
+     NMSKMuscleAccess.open() .close() .toggle() .go(k) .avail() .isOpen() .state() */
+var NMSKMuscleAccess = (function(){
+  "use strict";
+  var box = null, last = null, lastErr = "";
+  var CH = [
+    {k:"myo", he:"מיוטומים — שרירים לפי עצב", en:"Myotomes (muscles by nerve)", hint:"כל שריר בצבע העצב שלו. לחצו על עצב, שורש או מקלעת לראות אילו שרירים הוא מעצבב."},
+    {k:"derm", he:"דרמטומים — העור לפי עצב", en:"Dermatomes (skin by nerve)", hint:"העור בצבע הדרמטום. לחצו על אזור בעור או על רמה בציר."},
+    {k:"nerve", he:"העצבים של שריר", en:"Nerves of a muscle", hint:"הקלידו שם שריר או לחצו עליו במודל: עצב, שורשים, מסלול במקלעת."},
+    {k:"bones", he:"עצמות: איפה השרירים נאחזים", en:"Bones: where muscles attach", hint:"עוברים עצם-עצם (הקודמת / הבאה): מוצאים ואחיזות של שרירים, גידים, רצועות ופאסיות."}
+  ];
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]; }); }
+  function phone(){ return window.innerWidth <= 560; }
+  function innReady(){ try { return !!(window.NMSKModes && NMSKModes.state().registered.indexOf("inn") >= 0 && window.NMSKInnervation); } catch (e){ return false; } }
+  function dermReady(){ try { var d = NMSKInnervation.data(); return !!(d && d.q450); } catch (e){ return false; } }
+  function attReady(){ try { return !!(window.NMSKAttach && NMSKAttach.data && NMSKAttach.data()); } catch (e){ return false; } }
+  function ok(k){ return k === "bones" ? attReady() : k === "derm" ? innReady() && dermReady() : innReady(); }
+  function avail(){ return attReady(); }   /* the Base pages: only their engine glue starts the Attachments panel (the frozen pages carry this inert) */
+  function front(){
+    var z = 70;
+    Array.prototype.forEach.call(document.body.children, function(e){
+      if (e === box || e.hidden) return; var s = getComputedStyle(e), v = parseInt(s.zIndex, 10);
+      if ((s.position === "fixed" || s.position === "absolute") && s.display !== "none" && v > z && v < 100000) z = v;
+    });
+    box.style.zIndex = String(z + 1);
+  }
+  function build(){
+    if (box) return box;
+    box = document.createElement("div");
+    box.id = "nm-mxa"; box.className = "nm-mxa"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Muscles & nerves"); box.setAttribute("dir", "rtl"); box.hidden = true;
+    box.innerHTML = '<div class="mx-head"><b>שרירים ועצבים</b><span class="mx-en">Muscles &amp; nerves</span><button type="button" class="mx-x" data-mx="x" aria-label="סגור" title="סגור">×</button></div>' +
+      '<div class="mx-list">' + CH.map(function(c){
+        return '<button type="button" class="mx-ch" data-mx="' + c.k + '"><span class="mx-t">' + esc(c.he) + '</span><span class="mx-e" dir="ltr">' + esc(c.en) + '</span><span class="mx-h">' + esc(c.hint) + "</span></button>";
+      }).join("") + "</div>";
+    document.body.appendChild(box);
+    box.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-mx]"); if (!b) return;
+      var k = b.getAttribute("data-mx");
+      if (k === "x") close(); else go(k);
+    });
+    window.addEventListener("keydown", function(e){ if (e.key === "Escape" && box && !box.hidden){ close(); } }, true);
+    return box;
+  }
+  function sync(){
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll(".mx-ch"), function(b){
+      var k = b.getAttribute("data-mx"), on = ok(k);
+      b.disabled = !on; b.title = on ? "" : "Not available on this page";
+    });
+  }
+  function open(){
+    if (!avail()) return false;
+    build(); sync(); box.hidden = false; front();
+    try { var f = box.querySelector(".mx-ch:not([disabled])"); if (f && !phone()) f.focus(); } catch (e){}
+    return true;
+  }
+  function close(){ if (box) box.hidden = true; return true; }
+  function toggle(){ return box && !box.hidden ? close() : open(); }
+  function commit(){ try { if (window.NMSKHistory && NMSKHistory.commit) NMSKHistory.commit(); } catch (e){} }
+  /* the mode may still be on its way in (the engine not ready yet): the choice is applied once it is in */
+  function whenInn(fn, t0){
+    t0 = t0 || Date.now();
+    var cur = null; try { cur = NMSKModes.current(); } catch (e){}
+    if (cur === "inn"){ try { fn(NMSKInnervation); } catch (e2){ lastErr = String(e2); } commit(); return; }
+    if (Date.now() - t0 > 15000){ lastErr = "the innervation mode did not open"; return; }
+    setTimeout(function(){ whenInn(fn, t0); }, 150);
+  }
+  function go(k){
+    if (!ok(k)) return false;
+    close(); last = k; lastErr = "";
+    try { if (window.NMSKGroups && NMSKGroups.close) NMSKGroups.close(); } catch (e){}
+    if (k === "bones"){
+      try { if (window.NMSKModes && NMSKModes.current && NMSKModes.current()) NMSKModes.exit(); } catch (e1){}
+      var r = NMSKAttach.openBones(); commit(); return r;
+    }
+    try { if (window.NMSKAttach && NMSKAttach.state && NMSKAttach.state().open) NMSKAttach.close(); } catch (e3){}
+    NMSKModes.enter("inn");
+    whenInn(function(I){
+      if (k === "derm"){ I.setLayer("derm"); return; }
+      I.setLayer("myo"); I.setBy("nerve");
+      if (k === "nerve"){
+        var q = document.querySelector(".inn-side .inn-q");
+        if (q){ try { q.scrollIntoView({block:"nearest"}); } catch (e4){} if (!phone()){ try { q.focus(); } catch (e5){} } }
+      }
+    });
+    return true;
+  }
+  function isOpen(){ return !!(box && !box.hidden); }
+  /* inside the Muscle innervation mode the page's bar is covered by the mode's own bar: the same entry sits there too (the mode clears its
+     bar on entry, so it is put back while the mode is on), so bones / dermatomes / myotomes stay one tap away from inside the mode */
+  function modeBtn(){
+    var cur = null; try { cur = window.NMSKModes ? NMSKModes.current() : null; } catch (e){}
+    var end = document.getElementById("mb-end"), b = document.getElementById("mxa-mb");
+    if (cur !== "inn" || !end || !avail()){ if (b) b.remove(); return; }
+    if (b && b.parentNode === end) return;
+    b = document.createElement("button"); b.type = "button"; b.id = "mxa-mb"; b.className = "mxa-mb"; b.textContent = "Muscles & nerves";
+    b.title = "שרירים ועצבים: myotomes, dermatomes, the nerves of a muscle, the bones' attachments";
+    b.addEventListener("click", function(e){ e.stopPropagation(); toggle(); });
+    end.insertBefore(b, end.firstChild);
+  }
+  setInterval(modeBtn, 400);
+  return {open:open, close:close, toggle:toggle, go:go, avail:avail, isOpen:isOpen,
+          active:function(){ var a = false; try { a = NMSKModes.current() === "inn" || NMSKAttach.state().open; } catch (e){} return isOpen() || a; },
+          state:function(){ return {open:isOpen(), avail:avail(), last:last, err:lastErr, choices:CH.map(function(c){ return {k:c.k, ok:ok(c.k)}; })}; }};
+})();
+window.NMSKMuscleAccess = NMSKMuscleAccess;
 </script>
 <!-- Q451 html end -->
 <!-- Q386 html begin -->
