@@ -832,7 +832,9 @@
       thickness: false,
       /* Q289: CINE motion types (null = the Q257 continuous behaviour of the current mode) and their playback; extAuto = the 3-D window and
          the "long" sweep span the whole body part (the nearest long bone's length), else extCm (a window length centred on the probe) */
-      fibres3d: true, motion: null, mBack: true, mLoop: true, mRev: false, mSpeed: 3, mPlane: null, extAuto: true, extCm: 30
+      /* Q473: the 3-D fibre lines and the other frames' plane outlines are opt-in (owner 2026-12-18: "many lines on the model, not clear why");
+         by default the 3-D view shows the current image plane only */
+      fibres3d: false, planes3d: false, motion: null, mBack: true, mLoop: true, mRev: false, mSpeed: 3, mPlane: null, extAuto: true, extCm: 30
     };
     var frames = [], views = [], root = null, ui = {}, timers = {}, gen = 0, keySeq = 0, perf = {last: null, hist: []}, axisCache = {}, firing = false, busy = false, overlay = null, lastOverlayKey = "";
     /* Q257: CONTINUOUS cine -- genuinely re-slices at every displayed position (not a snap between the step-cine's N precomputed
@@ -2375,6 +2377,7 @@
         if (!fr) return;
         var out = fanOutline(fr.geom, 14).map(function (p) { return toWorld(fr.O, fr.pf, p[0], p[1] + (fr.sim ? fr.sim.ysk : 0)); }), n = out.length, j;
         var isSel = S.ab || i === S.sel;                                 // Q267 (5): both A and B count as "selected" for the overlay (both are live at once)
+        if (!isSel && !(S.planes3d && !contState.active)) return;      // Q473: the other frames' planes only on request ("all frame planes"), never during a continuous CINE (they are the old step set)
         var target = isSel ? selLine : lineG;
         for (j = 0; j < n; j++) tube(target, out[j], out[(j + 1) % n], isSel ? r * 1.0 : r * 0.55);
         if (isSel || S.mode === "sweep") {
@@ -2466,7 +2469,9 @@
             rt.add(mesh); return mesh;
           });
         },
-        remove: function (name) { (items[name] || []).forEach(function (m) { rt.remove(m); m.geometry.dispose(); m.material.dispose(); }); delete items[name]; }
+        remove: function (name) { (items[name] || []).forEach(function (m) { rt.remove(m); m.geometry.dispose(); m.material.dispose(); }); delete items[name]; },
+        stat: function () { var o = {objects: 0, tris: {}}; Object.keys(items).forEach(function (k) { o.objects += items[k].length; o.tris[k] = items[k].reduce(function (a, m) { return a + m.geometry.index.count / 3; }, 0); });   // Q473 test hook
+          o.inScene = rt.children.filter(function (m) { return m.userData && m.userData.overlay; }).length; return o; }
       };
     }
     function GLOverlay(a) {
@@ -2489,7 +2494,8 @@
             return {vb: buf(gl.ARRAY_BUFFER, new Float32Array(g.pos)), nb: buf(gl.ARRAY_BUFFER, new Float32Array(g.nrm)), ib: buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(g.idx)), count: g.idx.length, spec: spec, rgb: rgb(spec.color)};
           });
         },
-        remove: function (name) { (items[name] || []).forEach(function (b) { gl.deleteBuffer(b.vb); gl.deleteBuffer(b.nb); gl.deleteBuffer(b.ib); }); delete items[name]; }
+        remove: function (name) { (items[name] || []).forEach(function (b) { gl.deleteBuffer(b.vb); gl.deleteBuffer(b.nb); gl.deleteBuffer(b.ib); }); delete items[name]; },
+        stat: function () { var o = {objects: 0, tris: {}}; Object.keys(items).forEach(function (k) { o.objects += items[k].length; o.tris[k] = items[k].reduce(function (a, b) { return a + b.count / 3; }, 0); }); o.inScene = o.objects; return o; }   // Q473 test hook
       };
       function drawItem(b) {
         gl.uniform3f(U.uColor, b.rgb[0], b.rgb[1], b.rgb[2]); gl.uniform1f(U.uAlpha, b.spec.alpha == null ? 1 : b.spec.alpha); gl.uniform1f(U.uLit, b.spec.lit === false ? 0 : 1);
@@ -2955,11 +2961,13 @@
       var im3 = slider("Focus", 0.5, 15, 0.5, "focus", function (v) { return v.toFixed(1) + " cm"; }, function (v) { S.focusCm = v; refresh(); }, "Transmit focus depth");
       var im4 = slider("Dyn. range", 30, 90, 5, "dr", function (v) { return v + " dB"; }, function (v) { S.dr = v; repaintAll(); }, "Display dynamic range");
       ui.togs = {};
-      function tog(key, text, title) { return (ui.togs[key] = btn(text, title, function () { S[key] = !S[key]; syncUi(); if (key === "hidden" || key === "speckle" || key === "textures" || key === "reverb" || key === "noise") refresh(true); if (key === "fibres3d") updateOverlay(); })); }
+      function tog(key, text, title) { return (ui.togs[key] = btn(text, title, function () { S[key] = !S[key]; syncUi(); if (key === "hidden" || key === "speckle" || key === "textures" || key === "reverb" || key === "noise") refresh(true); if (key === "fibres3d" || key === "planes3d") updateOverlay(); })); }
       var im5 = el("div", {class: "us-row"}, [tog("speckle", "speckle", "Synthetic seeded speckle (clearly synthetic; off = smooth tissue levels)"), tog("textures", "muscle / tendon texture", "Documented class textures: muscle septa, tendon fibrils and anisotropy"),
         tog("reverb", "reverberation", "A-line repeats behind air / lung"), tog("noise", "system noise", "Synthetic electronic noise floor (default off)"),
         tog("fibres3d", "fibre lines (3D)", "Faint fibre lines (pennation from the cited architecture table, rule-based layout in the mesh) and documented septa / aponeuroses as thin sheets, for the muscles the selected image cuts"),
+        tog("planes3d", "all frame planes (3D)", "Also outline in the 3-D view the image planes of the other frames of the tilt star / sweep (yellow); off = the current image plane only. Never drawn while a continuous CINE plays."),
         tog("thickness", "tissue thickness", "Opt-in, off by default -- a live readout of the contiguous tissue band under the cursor/cross-hair, measured from this tool's own per-pixel tissue classification (no reference range shown: not citable from this project's own sources). A separate toggle from the source-reliability dots in the main Parts panel.")]);
+      ui.legend3d = el("div", {class: "us-legend3d", style: "font-size:11px;line-height:1.35;opacity:.85;margin:2px 0 4px", text: "3-D view: green outline + blue fill = the plane of the image shown; salmon line = the beam axis; yellow dot = the skin contact point; grey body with a red ridge = the transducer (ridge = marker side). On request: yellow outlines = the other frames' planes, pink lines = muscle fibres."});
       var mo1 = el("div", {class: "us-row"}, [tog("hidden", "hidden structures", "Leave out the structures hidden in the 3D view (virtual dissection; skin always stays). Default: the whole body is imaged, as in a real patient."),
         btn("reset", "Back to defaults (probe stays)", function () { resetDefaults(); })]);
       ui.status = el("div", {class: "us-status", text: ""});
@@ -2967,7 +2975,7 @@
       ui.secs = {};
       ui.sweepOnly = ui.sweepBox; ui.starOnly = ui.starBox;
       ui.txBox = tissueSheet({where: "panel"});                          // Q440
-      [mrow, sec("probe", [r1, r2, r3, rPreset, rExam, r4, rAB, r5]), sec("mode", [ui.starBox, ui.sweepBox, ui.playBox]), sec("image", [im1, im2, im3, im4, im5, ui.txBox]), sec("more", [mo1]), ui.status].forEach(function (x) { ctl.appendChild(x); });
+      [mrow, sec("probe", [r1, r2, r3, rPreset, rExam, r4, rAB, r5]), sec("mode", [ui.starBox, ui.sweepBox, ui.playBox]), sec("image", [im1, im2, im3, im4, im5, ui.legend3d, ui.txBox]), sec("more", [mo1]), ui.status].forEach(function (x) { ctl.appendChild(x); });
       setSec(S.sec);
     }
     function setSec(name) {
@@ -3213,32 +3221,34 @@
         }
         if (line) txt(line, x, yy, "left", col);
       }
-      /* probe footprint (top), marker dot on the LEFT */
+      /* probe footprint (top), marker dot on the LEFT. Q473: the face, the depth scale and the fan outline sit at the frame's skin seat
+         (plane y = ysk), where the image starts -- as the 3-D view draws them; at y = 0 they were off the image by the seat */
+      var ysk0 = sim.ysk || 0; function Ys(y) { return Y(y + ysk0); }
       ctx.fillStyle = "#59636f"; ctx.strokeStyle = "#9aa7b4"; ctx.lineWidth = 1;
       if (g.type === "convex") {
         ctx.beginPath();
-        for (var q = 0; q <= 20; q++) { var th = -g.alpha + 2 * g.alpha * q / 20, px_ = g.R * Math.sin(th), py_ = g.R * Math.cos(th) - g.R; if (q === 0) ctx.moveTo(X(px_), Y(py_)); else ctx.lineTo(X(px_), Y(py_)); }
-        for (q = 20; q >= 0; q--) { var th2 = -g.alpha + 2 * g.alpha * q / 20; ctx.lineTo(X((g.R + 5) * Math.sin(th2)), Y((g.R + 5) * Math.cos(th2) - g.R - 5 - 0)); }
+        for (var q = 0; q <= 20; q++) { var th = -g.alpha + 2 * g.alpha * q / 20, px_ = g.R * Math.sin(th), py_ = g.R * Math.cos(th) - g.R; if (q === 0) ctx.moveTo(X(px_), Ys(py_)); else ctx.lineTo(X(px_), Ys(py_)); }
+        for (q = 20; q >= 0; q--) { var th2 = -g.alpha + 2 * g.alpha * q / 20; ctx.lineTo(X((g.R + 5) * Math.sin(th2)), Ys((g.R + 5) * Math.cos(th2) - g.R - 5 - 0)); }
         ctx.closePath(); ctx.fill(); ctx.stroke();
       } else if (g.type === "sector") {
-        ctx.beginPath(); ctx.moveTo(X(-g.w / 2), Y(-6)); ctx.lineTo(X(g.w / 2), Y(-6)); ctx.lineTo(X(g.w * 0.12), Y(0)); ctx.lineTo(X(-g.w * 0.12), Y(0)); ctx.closePath(); ctx.fill(); ctx.stroke();
-      } else { ctx.fillRect(X(-g.w / 2), Y(-3), g.w * sc, 3 * sc); ctx.strokeRect(X(-g.w / 2), Y(-3), g.w * sc, 3 * sc); }
+        ctx.beginPath(); ctx.moveTo(X(-g.w / 2), Ys(-6)); ctx.lineTo(X(g.w / 2), Ys(-6)); ctx.lineTo(X(g.w * 0.12), Ys(0)); ctx.lineTo(X(-g.w * 0.12), Ys(0)); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else { ctx.fillRect(X(-g.w / 2), Ys(-3), g.w * sc, 3 * sc); ctx.strokeRect(X(-g.w / 2), Ys(-3), g.w * sc, 3 * sc); }
       var mx = g.type === "sector" ? -g.w / 2 + 2 : -g.w / 2 + 3;
-      ctx.fillStyle = "#ff5a3c"; ctx.beginPath(); ctx.arc(X(mx), Y(g.type === "convex" ? g.R * Math.cos(mx / g.R) - g.R - 2 : -3), tiny ? 2.5 : 3.5, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "#ff5a3c"; ctx.beginPath(); ctx.arc(X(mx), Ys(g.type === "convex" ? g.R * Math.cos(mx / g.R) - g.R - 2 : -3), tiny ? 2.5 : 3.5, 0, 6.2832); ctx.fill();
       /* depth scale (right edge, cm) */
       var xs = box.x + box.w - 1, majorCm = g.depth > 80 ? 2 : 1, cm;
       ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1;
       for (cm = 0; cm * 10 <= g.depth + 0.01; cm += 0.5) {
-        var yy = Y(cm * 10), major = Math.abs(cm - Math.round(cm)) < 1e-6 && Math.round(cm) % majorCm === 0;
+        var yy = Ys(cm * 10), major = Math.abs(cm - Math.round(cm)) < 1e-6 && Math.round(cm) % majorCm === 0;
         if (!major && (g.depth > 80 || tiny)) continue;
         if (Math.abs(cm - Math.round(cm)) > 1e-6 && !major && g.depth > 80) continue;
         ctx.beginPath(); ctx.moveTo(xs, yy); ctx.lineTo(xs - (major ? 9 : 5), yy); ctx.stroke();
         if (major && cm > 0 && !(tiny && cm % 2)) txt(String(Math.round(cm)), xs - 12, yy, "right", "#cfe6ff");
       }
-      txt("cm", xs - 3, Y(-3), "right", "#cfe6ff");
+      txt("cm", xs - 3, Ys(-3), "right", "#cfe6ff");
       /* fan outline (faint) */
       ctx.strokeStyle = "rgba(108,180,255,.28)"; ctx.setLineDash([3, 4]); ctx.beginPath();
-      fanOutline(g, 24).forEach(function (p, k2) { if (k2 === 0) ctx.moveTo(X(p[0]), Y(p[1])); else ctx.lineTo(X(p[0]), Y(p[1])); }); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      fanOutline(g, 24).forEach(function (p, k2) { if (k2 === 0) ctx.moveTo(X(p[0]), Ys(p[1])); else ctx.lineTo(X(p[0]), Ys(p[1])); }); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
       try { keyPos(v, box, cw, ch); } catch (eK) { console.error("Q465 key:", eK); }   // Q465: placed first, the labels keep clear of it
       if (txNeeded()) { ctx.save(); try { drawTx(v, fr, ctx, ib, box, sc); } catch (eTx) { console.error("Q440 labels:", eTx); } ctx.restore(); } else { v.lbl = []; v.txTip = null; }   // Q440
       try { keyFill(v, box); } catch (eK2) { console.error("Q465 key:", eK2); }
@@ -3294,7 +3304,7 @@
       var ox = (cx - box.x) / box.w * fr.sim.Wo, oy = (cy - box.y) / box.h * fr.sim.Ho;
       if (ox < 0 || oy < 0 || ox >= fr.sim.Wo || oy >= fr.sim.Ho) return null;
       var pl = fr.plan, x = pl.xo0 + ox * pl.px, y = pl.yo0 + oy * pl.px, db = fr.sim.db[Math.floor(oy) * fr.sim.Wo + Math.floor(ox)];
-      var ry = y + fr.sim.ysk, rx = Math.floor((x - pl.xr0) / pl.px), rY = Math.floor((ry - pl.yr0) / pl.px), cls = "", name = "", sidv = -1;
+      var ry = y, rx = Math.floor((x - pl.xr0) / pl.px), rY = Math.floor((ry - pl.yr0) / pl.px), cls = "", name = "", sidv = -1;
       if (rx >= 0 && rY >= 0 && rx < pl.W && rY < pl.H && fr.lab) {
         var k = rY * pl.W + rx; cls = C.T.classes[fr.lab[k]].label; sidv = fr.sid ? fr.sid[k] : 65535;
         name = sidv === 65535 ? "no structure (baseline fat / outside)" : sidv === 65534 ? "skin rim (modelled)" : geo.names[sidv] + (geo.recs[sidv] ? " [" + geo.recs[sidv].id + "]" : "");
@@ -3417,7 +3427,7 @@
       if (fr.q440) return fr.q440;
       var sim = fr.sim, pl = fr.plan, Wo = sim.Wo, Ho = sim.Ho, os = new Int32Array(Wo * Ho), ox, oy, area = {};
       for (oy = 0; oy < Ho; oy++) {
-        var rY = Math.floor((pl.yo0 + (oy + 0.5) * pl.px + sim.ysk - pl.yr0) / pl.px);
+        var rY = Math.floor((pl.yo0 + (oy + 0.5) * pl.px - pl.yr0) / pl.px);   // Q473: output y IS the plane y (simulate samples raster Y = depth + ysk at output y = depth + ysk); "+ ysk" here shifted every tint / label / pulse region by the seat (measured 12 px = 2.9 mm on a sliding CINE)
         for (ox = 0; ox < Wo; ox++) {
           var k = oy * Wo + ox, rx = Math.floor((pl.xo0 + (ox + 0.5) * pl.px - pl.xr0) / pl.px), s = -1;
           if (rx >= 0 && rY >= 0 && rx < pl.W && rY < pl.H && sim.db[k] > -150) { s = fr.sid[rY * pl.W + rx]; if (s >= 65534) s = -1; }
@@ -4241,7 +4251,7 @@
        first load resets frequency / depth to the probe's defaults, so the values go in after it). The text lists the settings; the image
        is the active frame as the "save image" button draws it. */
     var Q432K = ["mode", "probe", "widths", "freq", "depthCm", "gain", "tgc", "focusCm", "dr", "rot", "tilt", "mTilt", "mTiltDir", "n", "spacing", "byTotal", "total",
-      "centered", "sign", "P", "N", "skinStruct", "sel", "lay", "ab", "P2", "N2", "skinStruct2", "speckle", "textures", "reverb", "noise", "thickness", "fibres3d"];
+      "centered", "sign", "P", "N", "skinStruct", "sel", "lay", "ab", "P2", "N2", "skinStruct2", "speckle", "textures", "reverb", "noise", "thickness", "fibres3d", "planes3d"];
     function q432Get() {
       if (!S.open) return null;
       var o = {}; Q432K.forEach(function (k) { var v = S[k]; o[k] = v == null ? null : JSON.parse(JSON.stringify(v)); });
@@ -4410,6 +4420,7 @@
       /* one-off frame for tests / timing: spec {tilt, dir, off, rot, maxDim} -> Promise(frame) */
       frameNow: function (spec, q) { return loadTable().then(function () { return computeFrame(Object.assign({id: 0, tilt: 0, dir: 0, off: 0, label: "test"}, spec), q || {maxDim: 480, maxLines: 256}, null); }); },
       screenOf: function (p) { return api.toScreen(p); }, focusOn: function (p, d) { api.focus(p, d); }, view: function () { return api.view(); },
+      overlayStats: function () { return overlay && overlay.stat ? overlay.stat() : {objects: 0, tris: {}, inScene: 0}; },   // Q473
       overlayItems: function () { var it = overlayItems(); return it ? it.map(function (x) { return [x[0], x[1].count()]; }) : null; },
       /* Q267 test hooks */
       setAb: function (on) { return loadTable().then(function () { setAb(on); return S.ab; }); },

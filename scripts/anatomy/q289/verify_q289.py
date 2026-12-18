@@ -237,7 +237,7 @@ def section_E(pg, errs, tag):
     wa = sum(fa["f"][i] * w[i] for i in range(3)); wb = sum(fb["f"][i] * w[i] for i in range(3))
     check(f"{tag} E: fibres on the two sides of the central sheet lean opposite ways at the cited angle ({ang(fa):.1f} / {ang(fb):.1f} deg)", wa * wb < 0 and 5 < ang(fa) < 16 and 5 < ang(fb) < 16, errs)
     for ref in ("trans", "long"):
-        pg.evaluate(f"(r) => {U}.set({{refKey: r, rot: 0, depthCm: 5}})", ref); pg.evaluate(f"() => {U}.idle()")
+        pg.evaluate(f"(r) => {U}.set({{refKey: r, rot: 0, depthCm: 5, fibres3d: true}})", ref); pg.evaluate(f"() => {U}.idle()")
         stt = pg.evaluate(f"() => {{ const f = {U}.frames()[0]; return f && f.sim ? f.sim.stats : null; }}")
         check(f"{tag} E: {ref} image: fibre-direction texture samples {stt['archSamples']}, central aponeurosis (hyperechoic) samples {stt['sepSamples']}", stt["archSamples"] > 1000 and stt["sepSamples"] > 0, errs)
     mus = pg.evaluate(f"() => {U}.imageMuscles()")
