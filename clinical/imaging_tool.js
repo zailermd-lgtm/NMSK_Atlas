@@ -723,8 +723,12 @@
       thick: 5, slab: "avg", layout: "mpr", active: "cut", fov: {cut: 450, ax: 450, co: 700, sa: 700}, res: 320,
       P: null, noise: 0, blur: 0, bias: 0, ssCap: 0, cross: true, labels: true, tab: "image", lay: "auto", link: false,
       obl: {base: "ax", tilt: 0, dir: 0},                                     // Q254: oblique Cut-plane dial (item 6)
-      cine: false, fps: 3                                                     // Q254: slice-position cine (item 7)
+      cine: false, fps: 3,                                                    // Q254: slice-position cine (item 7)
+      fillG: null, fillIds: {}, pick: false                                   // Q471: per tissue group 1 = filled (default) / 0 = outline only; per structure overrides (record id -> 0 / 1)
     };
+    var FILL_GROUPS = [["bone", "Bone / cartilage"], ["mus", "Muscle"], ["ten", "Tendon / ligament"], ["vessel", "Vessels"], ["nerve", "Nerve / CNS"], ["organ", "Organs"], ["other", "Other soft tissue"]];
+    function fillDefault() { var o = {}; FILL_GROUPS.forEach(function (g) { o[g[0]] = 1; }); return o; }
+    S.fillG = fillDefault();
     var views = {};
     var VIEWS = [["cut", "Cut plane"], ["ax", "Axial"], ["co", "Coronal"], ["sa", "Sagittal"]];
     var root = null, ui = {}, polling = null, lastPlaneKey = "", timers = {}, lastMark = 0, tablePromise = null;
@@ -1036,6 +1040,67 @@
       if (lutCache.key !== key) { var m = mrTable(C, P); lutCache = {key: key, lut: m.sig, norm: m.norm}; }
       return lutCache;
     }
+    /* Q471, owner: "in MRI / CT -- like in CUT -- allow fill, and leaving the organs 'empty'". Outline only = the structure's own section
+       contour (its pixels that touch another structure in the mid sub-slice of the real mesh cross-section) stays as computed; its interior
+       is drawn with the value this window shows where nothing is (outside the body). Nothing is computed or invented for the interior,
+       and an empty interior is NOT air or a lumen (the image says so). Chosen per tissue group (the structure's own tissue class) and,
+       over that, per structure. Default: everything filled, the image unchanged. */
+    var grpCache = null;
+    function grpOfClass(k) {
+      if (/^bone_|^marrow|^cartilage$|^tooth$|^disc$/.test(k)) return "bone";
+      if (k === "muscle") return "mus";
+      if (k === "tendon_ligament" || k === "fibrocartilage" || k === "synovial") return "ten";
+      if (k.indexOf("blood_") === 0) return "vessel";
+      if (k === "nerve" || k === "spinal_cord" || /^brain/.test(k)) return "nerve";
+      if (/^(liver|spleen|kidney|solid_organ|thyroid|gi_tract|heart|lung|lymph_node)$/.test(k)) return "organ";
+      return "other";
+    }
+    function grpOfSid(s) {
+      if (!geo || s == null || s < 0 || s >= geo.n) return null;
+      if (!grpCache || grpCache.length !== geo.n) { grpCache = []; for (var i = 0; i < geo.n; i++) grpCache.push(grpOfClass(C.T.classes[geo.cls[i]].key || "")); }
+      return grpCache[s];
+    }
+    function recIdOf(s) { return String((geo && geo.recs[s] && geo.recs[s].id) || s); }
+    function isFilled(s) { var o = S.fillIds[recIdOf(s)]; if (o === 0 || o === 1) return o === 1; var g = grpOfSid(s); return g ? S.fillG[g] !== 0 : true; }
+    function fillIsDefault() { return FILL_GROUPS.every(function (g) { return S.fillG[g[0]] !== 0; }) && !Object.keys(S.fillIds).some(function (k) { return S.fillIds[k] === 0; }); }
+    function fillState() { return {groups: JSON.parse(JSON.stringify(S.fillG)), ids: JSON.parse(JSON.stringify(S.fillIds))}; }
+    function emptyMask(v) {
+      var sid = v.sid, W = v.W, H = v.H; if (!sid || !geo || fillIsDefault() || sid.length !== W * H) return null;
+      var n = geo.n, memo = new Int8Array(n), m = new Uint8Array(W * H), any = false, x, y;
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+        var k = y * W + x, s = sid[k]; if (s >= n) continue;
+        var f = memo[s]; if (!f) f = memo[s] = isFilled(s) ? 1 : 2; if (f === 1) continue;
+        if ((x > 0 && sid[k - 1] !== s) || (x < W - 1 && sid[k + 1] !== s) || (y > 0 && sid[k - W] !== s) || (y < H - 1 && sid[k + W] !== s)) continue;   // the contour stays (the image edge is not a contour)
+        m[k] = 1; any = true;
+      }
+      return any ? m : null;
+    }
+    function fillChanged() { syncFill(); rerenderAll(); }
+    function setFillAll(on) { FILL_GROUPS.forEach(function (g) { S.fillG[g[0]] = on ? 1 : 0; }); S.fillIds = {}; fillChanged(); }
+    function setFillGroup(g, on) { if (!(g in S.fillG)) return; S.fillG[g] = on ? 1 : 0; Object.keys(S.fillIds).forEach(function (id) { var s = sidOfRec(id); if (s >= 0 && grpOfSid(s) === g) delete S.fillIds[id]; }); fillChanged(); }
+    function sidOfRec(id) { if (!geo) return -1; for (var i = 0; i < geo.n; i++) if (recIdOf(i) === id) return i; return -1; }
+    function toggleStructFill(s) {
+      if (!geo || s == null || s < 0 || s >= geo.n) return false;
+      var id = recIdOf(s), now = isFilled(s), g = grpOfSid(s), grpOn = g ? S.fillG[g] !== 0 : true;
+      if (now === grpOn) S.fillIds[id] = now ? 0 : 1; else delete S.fillIds[id];   // an override only where it differs from its group
+      fillChanged(); return true;
+    }
+    function applyFill(st) {
+      S.fillG = fillDefault(); S.fillIds = {};
+      if (st && st.groups) FILL_GROUPS.forEach(function (g) { if (st.groups[g[0]] === 0) S.fillG[g[0]] = 0; });
+      if (st && st.ids) Object.keys(st.ids).forEach(function (id) { if (st.ids[id] === 0 || st.ids[id] === 1) S.fillIds[id] = st.ids[id]; });
+      fillChanged();
+    }
+    function syncFill() {
+      if (!ui.fillAll) return;
+      var allOn = FILL_GROUPS.every(function (g) { return S.fillG[g[0]] !== 0; }), allOff = FILL_GROUPS.every(function (g) { return S.fillG[g[0]] === 0; }), nId = Object.keys(S.fillIds).length;
+      ui.fillAll.setAttribute("aria-pressed", allOn && !nId ? "true" : allOff && !nId ? "false" : "mixed");
+      ui.fillAll.textContent = allOn && !nId ? "Fill: on" : allOff && !nId ? "Fill: off (outline only)" : "Fill: mixed";
+      Array.prototype.forEach.call(ui.fillRow.querySelectorAll("[data-fg]"), function (b) { var on = S.fillG[b.dataset.fg] !== 0; b.setAttribute("aria-pressed", String(on)); b.textContent = b.dataset.lb + (on ? ": filled" : ": outline"); });
+      ui.pickBtn.setAttribute("aria-pressed", String(!!S.pick));
+      ui.fillNote.textContent = (nId ? nId + " structure" + (nId > 1 ? "s" : "") + " set one by one (" + Object.keys(S.fillIds).map(function (id) { var s = sidOfRec(id); return (s >= 0 ? geo.names[s] : id) + (S.fillIds[id] ? " filled" : " outline"); }).slice(0, 4).join("; ") + (nId > 4 ? " ..." : "") + "). " : "") +
+        "Outline only: the structure's real section contour stays; its interior is left empty (drawn as where nothing is) -- an empty interior is not air, fluid or a lumen.";
+    }
     function renderView(v) {
       if (!v.img || !v.labels.length) return;
       var W = v.W, H = v.H, N = W * H, k;
@@ -1049,6 +1114,12 @@
       var d = v.imgData.data, lo, sc;
       if (S.modality === "ct") { lo = S.ctL - S.ctW / 2; sc = 255 / S.ctW; } else { lo = S.mrL - S.mrW / 2; sc = 255 / S.mrW; }
       for (k = 0; k < N; k++) { var g = (val[k] - lo) * sc; g = g < 0 ? 0 : g > 255 ? 255 : g; var o = k * 4; d[o] = d[o + 1] = d[o + 2] = g; d[o + 3] = 255; }
+      var em = v.empty = emptyMask(v);                                       // Q471: outline only -- the interior of the chosen structures is not drawn
+      v.emptyN = 0;
+      if (em) {
+        var gB = (currentLut().lut[C.ids.air] - lo) * sc; gB = gB < 0 ? 0 : gB > 255 ? 255 : gB;   // the image's own empty value: what this window shows where nothing is (outside the body, noise off)
+        for (k = 0; k < N; k++) if (em[k]) { var o2 = k * 4; d[o2] = d[o2 + 1] = d[o2 + 2] = gB; v.emptyN++; }
+      }
       ctx.putImageData(v.imgData, 0, 0);
       annotate(v);
       updateReadouts(v);
@@ -1101,6 +1172,7 @@
         txt("FOV " + Math.round(v.px * v.W) + " mm \u00B7 " + v.px.toFixed(2) + " mm/px", box.x + 8, box.y + 38, "left", "#b8c4d2");
         if (S.noise > 0 || S.blur > 0 || (S.bias > 0 && S.modality !== "ct")) txt("synthetic " + (S.noise > 0 ? "noise " : "") + (S.blur > 0 ? "blur " : "") + (S.bias > 0 && S.modality !== "ct" ? "coil bias" : ""), box.x + 8, box.y + 52, "left", "#ff9d8a");
       }
+      if (v.emptyN) txt(tiny ? "outline only (empty ≠ air)" : "Outline only: empty interiors are not drawn – not air, fluid or a lumen", box.x + 8, box.y + (tiny ? 24 : 66), "left", "#ffd37a");   // Q471
       txt("SIMULATED – NOT A SCAN", box.x + box.s - 8, box.y + box.s - 10, "right", "#ff9d8a");
     }
     function imgBox(v, cw, ch) { var s = Math.min(cw, ch); return {x: (cw - s) / 2, y: (ch - s) / 2, s: s}; }
@@ -1127,6 +1199,7 @@
       var p = pointOf(v, ix, iy, v.offs.length ? v.offs[v.mid] : 0), valTxt;
       var val = v.val ? v.val[k] : null;
       if (S.modality === "ct") valTxt = "HU " + Math.round(val) + " (class " + Math.round(c.ct.hu) + ")"; else valTxt = "signal " + (val * 100).toFixed(0) + " % of ref";
+      if (v.empty && v.empty[k]) valTxt += " | outline only: interior not drawn (the value is the computed one)";   // Q471
       return {cls: c, name: name, p: p, text: c.label + " | " + name + " | " + valTxt + " | x " + p[0].toFixed(0) + " y " + p[1].toFixed(0) + " z " + p[2].toFixed(0) + " mm", val: val, clsKey: c.key, sid: sid};
     }
     function updateReadouts(v) { if (ui.readout && v.hover) { var r = readoutAt(v, v.hover[0], v.hover[1]); if (r) ui.readout.textContent = r.text; } }
@@ -1165,6 +1238,7 @@
       "#img-root button{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 9px;cursor:pointer;min-height:30px}",
       "#img-root button:hover{border-color:var(--acc)}",
       "#img-root button[aria-pressed=true],#img-root button.on{background:#1f3b5c;border-color:var(--acc);color:#fff}",
+      "#img-root button.img-fb[aria-pressed=mixed]{border-color:#ffd37a;border-style:dashed}#img-root button.img-fb[aria-pressed=false]{border-style:dashed}@media (pointer:coarse),(max-width:520px),(max-height:520px){#img-root button.img-fb{min-height:40px;min-width:40px}}",   /* Q471 */
       "#img-root select,#img-root input[type=number]{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 6px;min-height:30px}",
       "#img-root input[type=number]{width:70px}",
       "#img-root input[type=range]{width:100%;accent-color:var(--acc);min-height:24px}",
@@ -1287,6 +1361,7 @@
           ctl.classList.add("q393-img");
           L393.accordion(ctl, {key: "img", wrap: [
             {title: "3-D model: Colour / X-ray / CT / MRI", nodes: [ui.modelRow], id: "img-model-sec"},
+            {title: "Fill organs or outline only (empty)", nodes: [ui.fillRow], id: "img-fill-sec"},
             {title: "Sequence timing (TR, TE, TI, flip angle)", nodes: [ui.tr && ui.tr.parentNode]},
             {title: "Slab: thickness and projection", nodes: [ui.slabRow]},
             {title: "Views and field of view", nodes: [ui.lay1 && ui.lay1.parentNode, ui.fovRow]},
@@ -1333,9 +1408,12 @@
     function buildControls(ctl) {
       /* modality + view layout */
       ui.modBtns = {};
+      ui.fillAll = el("button", {type: "button", id: "img-fill", class: "img-fb", "aria-pressed": "true", title: "Fill the cross-section of every structure (on, the default) or leave the organs empty, outline only (off) -- the same choice as the Cut panel's Fill cross-section; by tissue group and one structure under 'Fill organs or outline only'",
+        onclick: function () { setFillAll(!(ui.fillAll.getAttribute("aria-pressed") === "true")); }});   // Q471
       var mrow = el("div", {class: "img-row modrow"}, [
         (ui.modBtns.ct = el("button", {type: "button", text: "CT", onclick: function () { setModality("ct"); }})),
         (ui.modBtns.mr = el("button", {type: "button", text: "MRI", onclick: function () { setModality("mr"); }})),
+        ui.fillAll,
         el("span", {class: "img-sp"}),
         (ui.secTabs = el("div", {class: "sectabs"}, [["contrast", "Contrast"], ["slab", "Slab"], ["view", "View"], ["more", "More"]].map(function (d) {
           return el("button", {type: "button", "data-sec": d[0], text: d[1], onclick: function () { setSec(d[0]); }});
@@ -1414,10 +1492,19 @@
         (ui.crossBtn = el("button", {type: "button", text: "crosshair", "aria-pressed": "true", onclick: function () { S.cross = !S.cross; ui.crossBtn.setAttribute("aria-pressed", String(S.cross)); rerenderAll(); }})),
         (ui.lblBtn = el("button", {type: "button", text: "labels", "aria-pressed": "true", onclick: function () { S.labels = !S.labels; ui.lblBtn.setAttribute("aria-pressed", String(S.labels)); rerenderAll(); }}))
       ]);
+      /* Q471: fill or outline only, worded as the Cut panel's "Fill cross-section"; groups, and one structure picked in the image */
+      ui.fillRow = el("div", {class: "img-row img-fill"}, [
+        el("label", {text: "By tissue"})
+      ].concat(FILL_GROUPS.map(function (g) {
+        return el("button", {type: "button", class: "img-fb", "data-fg": g[0], "data-lb": g[1], "aria-pressed": "true", title: g[1] + ": filled or outline only (the structure's own tissue class decides its group)", onclick: function () { setFillGroup(g[0], S.fillG[g[0]] === 0); }});
+      })).concat([
+        (ui.pickBtn = el("button", {type: "button", class: "img-fb", "aria-pressed": "false", text: "One structure: tap it", title: "Then tap a structure in an image: it switches between filled and outline only (over its group's choice)", onclick: function () { S.pick = !S.pick; syncFill(); setStatus(S.pick ? "Tap a structure in an image to switch it between filled and outline only." : ""); }})),
+        (ui.fillNote = el("div", {class: "img-status", id: "img-fill-note", text: ""}))
+      ]));
       ui.status = el("div", {class: "img-status", text: ""});
       function sec(name, kids) { var d = el("div", {class: "sec", "data-sec": name}, kids); ui.secs[name] = d; return d; }
       ui.secs = {};
-      [mrow, sec("contrast", [ui.ctBox, ui.mrBox]), sec("slab", [ui.slabRow]), sec("view", [r1, ui.fovRow, ui.oblRow, ui.cineRow]), sec("more", [ui.optRow]), ui.status].forEach(function (x) { ctl.appendChild(x); });
+      [mrow, sec("contrast", [ui.ctBox, ui.mrBox]), sec("slab", [ui.slabRow]), sec("view", [r1, ui.fovRow, ui.oblRow, ui.cineRow]), sec("more", [ui.optRow, ui.fillRow]), ui.status].forEach(function (x) { ctl.appendChild(x); });
       setSec(S.sec || "contrast");
     }
     function setSec(name) {
@@ -1476,7 +1563,7 @@
     function syncAll() {
       ui.modBtns.ct.setAttribute("aria-pressed", String(S.modality === "ct")); ui.modBtns.mr.setAttribute("aria-pressed", String(S.modality === "mr"));
       ui.ctBox.style.display = S.modality === "ct" ? "" : "none"; ui.mrBox.style.display = S.modality === "mr" ? "" : "none";
-      syncCt(); syncMr(); syncSlab();
+      syncCt(); syncMr(); syncSlab(); syncFill();
       ui.lay1.setAttribute("aria-pressed", String(S.layout === "mpr"));
       Array.prototype.forEach.call(ui.ctl.querySelectorAll("[data-v]"), function (b) { b.setAttribute("aria-pressed", String(S.layout === "single" && S.active === b.dataset.v)); });
       Array.prototype.forEach.call(ui.fovRow.querySelectorAll("[data-fov]"), function (b) { b.setAttribute("aria-pressed", String(+b.dataset.fov === S.fov[S.active])); });
@@ -1570,6 +1657,12 @@
         touches[e.pointerId] = [e.clientX, e.clientY];
         var ids = Object.keys(touches);
         if (ids.length >= 2) { drag = pinchStart(v); return; }
+        if (S.pick && inside && e.button !== 2) {                            // Q471: a tap picks the structure whose fill switches; the crosshair stays
+          var kP = Math.floor(q[1]) * v.W + Math.floor(q[0]), sP = v.sid ? v.sid[kP] : 65535;
+          S.pick = false; drag = null; delete touches[e.pointerId];
+          if (toggleStructFill(sP)) setStatus(geo.names[sP] + ": " + (isFilled(sP) ? "filled" : "outline only")); else { syncFill(); setStatus("No structure there (baseline tissue / skin rim): nothing changed."); }
+          return;
+        }
         if (e.button === 2 || e.shiftKey || e.button === 1) { drag = {mode: "pan", v: v, x: e.clientX, y: e.clientY, cp: (v.CP || S.P).slice()}; return; }
         if (e.pointerType === "touch") {                                   // Q290: a finger waits for lift-off or a real drag -- a second finger makes it a pinch, not a crosshair jump
           drag = {mode: "cross", v: v, frame0: freezeFrame(v), pend: inside ? q : null, x0: e.clientX, y0: e.clientY}; showReadout(v, q); return;
@@ -1662,6 +1755,7 @@
       var ul2 = el("ul");
       ["Only the outer surface of each structure exists. Cortical vs cancellous bone and the medullary canal are MODELLED from the slice (" + T.bone_model.note + ")",
        "Space inside the skin that no structure covers: " + T.baseline.note,
+       "Fill / outline only (Q471, our display convention): a structure set to outline only keeps its section contour (its own pixels that touch another structure in the middle sub-slice of the cross-section) as computed; its interior is drawn with the value this window gives where nothing is (outside the body, noise off). The interior is not computed as air, fluid or a lumen, and a structure thinner than 3 px stays as it is. The hover readout still gives the computed value.",
        "Thin skin rim: " + T.bone_model.skin_note + ". Meshes with open surfaces can leave a few mis-filled scan lines; they are repaired from the lines above and below (best agreement of the span sets) and counted in the status line.",
        "All structures are included whatever the visibility toggles of the 3D view say.",
        "Slab = sub-slices at <= 1 mm (midpoint rule; fewer for thick slabs and while dragging) combined as average (thick MPR), MIP or MinIP. Orthogonal views use a slab of the same thickness centred on the crosshair; the cut-plane view uses the kept slab behind the plane.",
@@ -1810,7 +1904,7 @@
     function q432Get() {
       if (!S.open) return null;
       return JSON.parse(JSON.stringify({modality: S.modality, ctWin: S.ctWin, seq: S.seq, sp: S.sp, thick: S.thick, slab: S.slab, layout: S.layout, active: S.active, P: S.P,
-        fov: S.fov, res: S.res, noise: S.noise, blur: S.blur, bias: S.bias, obl: S.obl, lay: S.lay}));
+        fov: S.fov, res: S.res, noise: S.noise, blur: S.blur, bias: S.bias, obl: S.obl, lay: S.lay, fill: fillState()}));
     }
     function q432Set(v) {
       if (!v) { if (S.open) setOpen(false); return null; }
@@ -1822,6 +1916,7 @@
         I.set({thick: v.thick}); I.set({slab: v.slab}); I.set({layout: v.layout}); I.set({active: v.active}); I.set({fov: v.fov}); I.set({res: v.res});
         I.set({noise: v.noise}); I.set({blur: v.blur}); I.set({bias: v.bias}); if (v.obl) I.set({oblique: v.obl}); if (v.lay) I.set({lay: v.lay});
         if (v.P) I.set({P: v.P});
+        applyFill(v.fill || null);                                            // Q471 (an older item: everything filled)
         return true;
       });
     }
@@ -1832,6 +1927,7 @@
         "שיטה / Modality: " + (mr ? "MRI, sequence " + v.seq + (v.sp && v.sp.TR != null ? " (TR " + v.sp.TR + " ms, TE " + v.sp.TE + " ms)" : "") : "CT, window " + v.ctWin + " (W " + S.ctW + " / L " + S.ctL + ")") +
           " · עובי פרוסה / Slice thickness: " + v.thick + " mm (" + v.slab + ") · פריסה / Layout: " + v.layout + " · active view: " + v.active,
         "מיקום / Plane point: [" + (v.P || []).map(function (x) { return (+x).toFixed(1); }).join(", ") + "] mm · FOV: " + JSON.stringify(v.fov) + " mm · resolution " + v.res + " px",
+        (v.fill && (FILL_GROUPS.some(function (g) { return v.fill.groups && v.fill.groups[g[0]] === 0; }) || Object.keys(v.fill.ids || {}).length) ? "מילוי / Fill: outline only (empty interiors, not air) for " + FILL_GROUPS.filter(function (g) { return v.fill.groups && v.fill.groups[g[0]] === 0; }).map(function (g) { return g[1]; }).concat(Object.keys(v.fill.ids || {}).map(function (id) { return id + (v.fill.ids[id] ? " (filled)" : " (outline)"); })).join(", ") : "מילוי / Fill: every structure filled"),
         "A simulation computed from the atlas surfaces and this page's private tissue table; not a patient image. The page's own info panel says which numbers are measured and which are its convention."];
     }
     function q432Images() {
@@ -1846,11 +1942,13 @@
       var q432P = {order: 61, get: q432Get, set: q432Set, summary: q432Summary, images: q432Images};
       if (G.NMSKLibrary && G.NMSKLibrary.register) G.NMSKLibrary.register("imaging", q432P); else (G.NMSKLibraryQ = G.NMSKLibraryQ || []).push(["imaging", q432P]);
     } catch (eL) {}
+    /* Q471: the fill / outline choice is page state: Undo / Redo / Reset carry it (null = the default, everything filled) */
+    try { if (G.NMSKHistory && G.NMSKHistory.register) G.NMSKHistory.register("img_fill", {get: function () { return fillIsDefault() && !Object.keys(S.fillIds).length ? null : fillState(); }, set: function (v) { applyFill(v || null); }, reset: function () { applyFill(null); }}); } catch (eH) {}
     G.NMSKImaging = {
       version: VERSION,
       open: function () { setOpen(true); }, close: function () { setOpen(false); },
       ready: function () { return tablePromise.then(function () { return buildGeometry(); }).then(function () { return true; }); },
-      state: function () { return JSON.parse(JSON.stringify({open: S.open, modality: S.modality, seq: S.seq, thick: S.thick, slab: S.slab, layout: S.layout, active: S.active, P: S.P, fov: S.fov, res: S.res, win: [S.ctW, S.ctL], lay: chooseLayout(), oblique: S.obl, cine: S.cine, fps: S.fps})); },
+      state: function () { return JSON.parse(JSON.stringify({open: S.open, modality: S.modality, seq: S.seq, thick: S.thick, slab: S.slab, layout: S.layout, active: S.active, P: S.P, fov: S.fov, res: S.res, win: [S.ctW, S.ctL], lay: chooseLayout(), oblique: S.obl, cine: S.cine, fps: S.fps, fill: fillState()})); },
       set: function (p) {
         Object.keys(p).forEach(function (k) {
           if (k === "thick") setThick(p.thick, true); else if (k === "seq") setSeq(p.seq); else if (k === "modality") setModality(p.modality);
@@ -1864,11 +1962,13 @@
           else if (k === "tab") { S.tab = p.tab; applyLayout(); } else if (k === "lay") { S.lay = p.lay; applyLayout(); updateLayoutUI(); }
           else if (k === "seqParams") { Object.assign(S.sp, p.seqParams); syncMr(); rerenderAll(); }
           else if (k === "oblique") { Object.assign(S.obl, p.oblique); applyOblique(); }
+          else if (k === "fill") { applyFill(p.fill); } else if (k === "fillGroup") { setFillGroup(p.fillGroup[0], !!p.fillGroup[1]); } else if (k === "fillAll") { setFillAll(!!p.fillAll); }   // Q471
           else if (k === "cine") { setCine(!!p.cine); } else if (k === "fps") { S.fps = p.fps; if (ui.cineFps) ui.cineFps.value = String(S.fps); if (S.cine) { setCine(false); setCine(true); } }
         });
       },
       idle: function () { return new Promise(function (res) { var t = setInterval(function () { var busy = pumping || Object.keys(views).some(function (k) { var v = views[k]; return v.dirty && visibleViews().indexOf(k) >= 0; }); if (!busy && Date.now() - lastMark > 900) { clearInterval(t); res(true); } }, 100); }); },
       views: function () { return views; },
+      toggleFillOf: function (recId) { return toggleStructFill(sidOfRec(recId)); }, emptyMaskOf: function (key) { var v = views[key]; return v && v.empty ? v.empty : null; },   // Q471 test hooks
       cineStats: function () { return JSON.parse(JSON.stringify(cineStat)); },
       classOf: function (i) { return geo ? C.T.classes[geo.cls[i]].key : null; },
       geo: function () { return geo; }, table: function () { return T; }, C: function () { return C; },

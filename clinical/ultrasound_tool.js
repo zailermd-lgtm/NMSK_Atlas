@@ -3341,11 +3341,11 @@
     var TCLS = [["mus", "שרירים", "#ff8a4c"], ["ten", "גידים / פסציה / רצועות", "#2fd3b0"], ["art", "עורקים", "#ff3b3b"], ["vein", "ורידים", "#3f8cff"],
       ["nerve", "עצבים", "#ffd23f"], ["bone", "עצם / סחוס", "#c39bff"], ["other", "אחר (איברים, עור, בלוטות)", "#b8c2cc"]];
     var TCOL = {}; TCLS.forEach(function (c) { TCOL[c[0]] = c[2]; });
-    var PIN_COL = "#ff3df2", TX_ST = [["show", "רגיל"], ["tint", "צבע"], ["dim", "עמום"]], LBL_MODES = [["none", "ללא"], ["abbr", "קיצור"], ["full", "שם מלא"]];
+    var PIN_COL = "#ff3df2", TX_ST = [["show", "רגיל"], ["tint", "צבע"], ["dim", "עמום"], ["outline", "קו מתאר"]], LBL_MODES = [["none", "ללא"], ["abbr", "קיצור"], ["full", "שם מלא"]];
     var TX = {mode: "none", font: 12, cls: {}, pulse: false, hr: 70, keyOpen: null};   // Q465: keyOpen null = by room (open in a side margin)
     TCLS.forEach(function (c) { TX.cls[c[0]] = "show"; });
     try { var tx0 = JSON.parse(localStorage.getItem(TXK) || "null"); if (tx0) { if (/^(none|abbr|full)$/.test(tx0.mode)) TX.mode = tx0.mode; if (tx0.font >= 9 && tx0.font <= 22) TX.font = Math.round(tx0.font);
-      if (tx0.cls) Object.keys(TX.cls).forEach(function (k) { if (/^(show|tint|dim)$/.test(tx0.cls[k])) TX.cls[k] = tx0.cls[k]; }); if (tx0.hr >= 40 && tx0.hr <= 160) TX.hr = Math.round(tx0.hr); TX.pulse = !!tx0.pulse; if (typeof tx0.keyOpen === "boolean") TX.keyOpen = tx0.keyOpen; } } catch (eTx) {}
+      if (tx0.cls) Object.keys(TX.cls).forEach(function (k) { if (/^(show|tint|dim|outline)$/.test(tx0.cls[k])) TX.cls[k] = tx0.cls[k]; }); if (tx0.hr >= 40 && tx0.hr <= 160) TX.hr = Math.round(tx0.hr); TX.pulse = !!tx0.pulse; if (typeof tx0.keyOpen === "boolean") TX.keyOpen = tx0.keyOpen; } } catch (eTx) {}
     function txSave() { try { localStorage.setItem(TXK, JSON.stringify(TX)); } catch (e) {} }
     var PINS = [], txSheets = [], pulse = {t: 0, last: 0, timer: 0, frozen: false};
     /* ---- tissue group of a structure: the imaging tissue class (the atlas's own mapping); vessels by the page's calibre table kind ---- */
@@ -3447,11 +3447,11 @@
       var q = frameTx(fr); if (!q) return null;
       var sig = txSig(); if (q.tint && q.tintSig === sig) return q.tint;
       var anyT = PINS.length || TCLS.some(function (c) { return TX.cls[c[0]] !== "show"; });
-      if (!anyT) { q.tint = null; q.tintSig = sig; q.tintN = {pin: 0, tint: 0, dim: 0}; return null; }
+      if (!anyT) { q.tint = null; q.tintSig = sig; q.tintN = {pin: 0, tint: 0, dim: 0, outline: 0}; return null; }
       var pinSet = {}; PINS.forEach(function (id) { var s = sidOfId(id); if (s >= 0) pinSet[s] = 1; });
       var cv = q.tint && q.tint.width === q.Wo && q.tint.height === q.Ho ? q.tint : el("canvas", {width: String(q.Wo), height: String(q.Ho)});
       var c2 = cv.getContext("2d"), im = c2.createImageData(q.Wo, q.Ho), d = im.data, pc = hexRgb(PIN_COL), cols = TCLS.map(function (c) { return hexRgb(c[2]); }), st = TCLS.map(function (c) { return TX.cls[c[0]]; });
-      var cache = {}, n = {pin: 0, tint: 0, dim: 0};
+      var cache = {}, n = {pin: 0, tint: 0, dim: 0, outline: 0}, Wq = q.Wo, Hq = q.Ho, os = q.os;
       for (var k = 0; k < q.os.length; k++) {
         var s = q.os[k]; if (s < 0) continue;
         var o = k * 4;
@@ -3459,6 +3459,11 @@
         var g = cache[s]; if (g === undefined) g = cache[s] = grpOf(s); if (g < 0) continue;
         if (st[g] === "tint") { d[o] = cols[g][0]; d[o + 1] = cols[g][1]; d[o + 2] = cols[g][2]; d[o + 3] = 100; n.tint++; }
         else if (st[g] === "dim") { d[o + 3] = 165; n.dim++; }
+        else if (st[g] === "outline") {                                       // Q471: outline only -- the structure's own edge pixels stay, its interior is left empty (black, NOT an anechoic fluid)
+          var xq = k % Wq, yq = (k - xq) / Wq;
+          if ((xq > 0 && os[k - 1] !== s) || (xq < Wq - 1 && os[k + 1] !== s) || (yq > 0 && os[k - Wq] !== s) || (yq < Hq - 1 && os[k + Wq] !== s)) continue;
+          d[o] = d[o + 1] = d[o + 2] = 0; d[o + 3] = 255; n.outline++;
+        }
       }
       c2.putImageData(im, 0, 0); q.tint = cv; q.tintSig = sig; q.tintN = n;
       return cv;
@@ -3797,7 +3802,7 @@
     /* ---- the controls: one sheet built for the scan menu, the full-screen sheet and the panel; every copy stays in sync ---- */
     function setLblMode(m) { if (!/^(none|abbr|full)$/.test(m)) return; TX.mode = m; txSave(); views.forEach(function (v, i) { if (frames[i]) annotate(v, frames[i]); }); syncTx(); }
     function setFont(px) { TX.font = Math.max(9, Math.min(22, Math.round(+px))); txSave(); views.forEach(function (v, i) { if (frames[i]) annotate(v, frames[i]); }); syncTx(); }
-    function setCls(k, st) { if (!(k in TX.cls) || !/^(show|tint|dim)$/.test(st)) return; TX.cls[k] = st; txSave(); views.forEach(function (v, i) { if (frames[i]) annotate(v, frames[i]); }); syncTx(); }
+    function setCls(k, st) { if (!(k in TX.cls) || !/^(show|tint|dim|outline)$/.test(st)) return; TX.cls[k] = st; txSave(); views.forEach(function (v, i) { if (frames[i]) annotate(v, frames[i]); }); syncTx(); }
     function tissueSheet(o) {
       o = o || {};
       function b(text, attr, fn, title) { var x = el("button", Object.assign({type: "button", text: text, title: title || "", "aria-pressed": "false"}, attr)); x.addEventListener("click", function (e) { e.stopPropagation(); fn(); }); return x; }
@@ -3810,7 +3815,7 @@
           b("A+", {"data-q440-fs": "1", "aria-label": "גופן גדול יותר"}, function () { setFont(TX.font + 1); }), el("output", {"data-q440-fo": "1"})]));
       }
       if (o.classes !== false) {
-        parts.push(el("div", {class: "tx-sub", text: "תצוגה לפי רקמה (רגיל / צבע / עמום)"}));
+        parts.push(el("div", {class: "tx-sub", text: "תצוגה לפי רקמה (רגיל / צבע / עמום / קו מתאר = ריק בפנים, לא נוזל)"}));
         TCLS.forEach(function (c) {
           parts.push(el("div", {class: "tx-row tx-cls", "data-q440-row": c[0]}, [el("span", {class: "tx-sw", style: "background:" + c[2]}), el("span", {class: "tx-nm", text: c[1]})]
             .concat(TX_ST.map(function (s) { return b(s[1], {"data-q440-cls": c[0], "data-st": s[0]}, function () { setCls(c[0], s[0]); }); }))));
@@ -3898,7 +3903,7 @@
       var ulQ = el("ul"); [
         "Labels: the structure of every image pixel is the one the hover readout reads (this page's own meshes); the abbreviation is the page's abbreviation table (generated where it has none); a label sits inside its structure when it fits, else beside it with a leader line; labels never overlap each other, the header, the depth scale or the badge (those that do not fit are left out).",
         "Q465 abbreviation key: in abbreviation mode a key beside the image (or behind the 'מקרא קיצורים' button when there is no room) lists code = name for every label drawn; a code in italics was GENERATED by the page's rule (initials / first letters, our convention, as in the page's own abbreviation legend), the others are established abbreviations; the side (R / L) is part of the name as it is of the code. Labels keep clear of the orientation letters, the chips over the image and the key, and never cover another label's anchor dot. Mouse: the hover tip names the structure and a click on a label pins it; touch: a tap on a label opens its card (code = name, pin button).",
-        "Tissue display: the groups follow the imaging tissue class of each structure (vessels: the page's calibre table, artery / vein); 'colour' and 'dim' are drawn OVER the computed image, the echo values are unchanged. Pinned tissues (magenta) stay coloured in every later image and in the 3-D view until un-pinned or reset (they are part of Undo / Redo / Reset and of the memory library).",
+        "Tissue display: the groups follow the imaging tissue class of each structure (vessels: the page's calibre table, artery / vein); 'colour' and 'dim' are drawn OVER the computed image, the echo values are unchanged. 'Outline' (Q471) keeps each structure's own edge pixels and paints its interior black over the image: an empty interior, NOT an anechoic fluid or a lumen. Pinned tissues (magenta) stay coloured in every later image and in the 3-D view until un-pinned or reset (they are part of Undo / Redo / Reset and of the memory library).",
         "Pulse -- cited: left-ventricular ejection time from heart rate, LVET = 413 - 1.7 HR ms (men), 418 - 1.6 HR ms (women) (Weissler AM, Harris WS, Schoenfeld CD. Systolic time intervals in heart failure in man. Circulation 1968;37:149-59, PMID 5640345, doi:10.1161/01.cir.37.2.149 -- the regression is recalled from the full text; the abstract is not available); the dicrotic notch at the end of ejection; the diameter waveform follows the pressure waveform (Meinders JM, Hoeks AP. Ultrasound Med Biol 2004;30:147-54, PMID 14998666, doi:10.1016/j.ultrasmedbio.2003.10.014).",
         "Pulse -- measured ranges behind our values: systolic relative diameter change dD/D of the common carotid measured by wall tracking, lower with age and in women (Reneman RS et al. Ultrasound Med Biol 1986;12:465-71, PMID 3523921; Van Merode T et al. Ultrasound Med Biol 1988;14:571-4, PMID 3059646); dD/D in the elastic carotid and the muscular femoral and brachial arteries (Kool MJ et al. Cardiovasc Res 1994;28:610-4, PMID 8025904); peak dD/D % along the carotid and femoral bifurcations (Van Merode T et al. J Vasc Res 1996;33:47-52, PMID 8603126). The figures (about 6-12 % carotid in young adults, about 3-7 % muscular arteries) are recalled from the full texts, not stated in the abstracts: UNVERIFIED.",
         "Pulse -- our convention: dD/D = 8 % for elastic arteries (carotid, aorta, brachiocephalic, subclavian, common iliac), 5 % for all other arteries; the waveform shape between the cited times (sinusoidal upstroke to a peak at 1/3 of ejection, fall to 0.52 at the notch, a 0.07 dicrotic wave, a power-law diastolic run-off); the wall moves out by dD/2, the tissue next to it follows and fades to 0 over one radius. Veins are not pulsed (venous / respiratory pulsation not modelled). No Doppler / flow: the image model has none.",
@@ -4456,7 +4461,7 @@
         labels: function (vi) { var v = views[vi == null ? S.sel : vi]; return v && v.lbl ? v.lbl.map(function (l) { return Object.assign({}, l); }) : []; },
         tip: function (vi) { var v = views[vi == null ? S.sel : vi]; return v ? v.txTip : null; },
         inImage: function (vi) { var fr = hookFr(vi), q = frameTx(fr); return q ? q.list.map(function (it) { return {sid: it.sid, id: recId(it.sid), n: it.n, grp: grpKey(it.sid), name: fullName(it.sid), abbr: abbrName(it.sid)}; }) : []; },
-        tintStats: function (vi) { var fr = hookFr(vi); if (!fr) return null; tintCanvas(fr); return fr.q440 && fr.q440.tintN ? Object.assign({}, fr.q440.tintN) : {pin: 0, tint: 0, dim: 0}; },
+        tintStats: function (vi) { var fr = hookFr(vi); if (!fr) return null; tintCanvas(fr); return fr.q440 && fr.q440.tintN ? Object.assign({}, fr.q440.tintN) : {pin: 0, tint: 0, dim: 0, outline: 0}; },
         grp: function (sid) { return grpKey(sid); },
         pulse: function (on, hr) { setPulse(on, hr); return {on: TX.pulse, hr: TX.hr}; },
         pulseState: function (vi) { var fr = hookFr(vi), regs = fr && fr.sim ? artRegions(fr) : [];
