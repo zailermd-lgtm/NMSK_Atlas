@@ -1,0 +1,17 @@
+{
+  "schema": "nmsk.q472.accepted_unmapped.v1",
+  "note": "Q472: structures that no rule of clinical/data/imaging_tissues.json maps and that stay on the fallback class soft_unassigned (generic soft tissue: CT 40 HU, MR T1 1000 / T2 60 ms) ON PURPOSE, because the right class needs an owner / medical decision. They ARE drawn in CT, MR, X-ray and ultrasound (filled, with their own name in the readout); only their tissue values are the generic ones. Every other unmapped structure fails scripts/anatomy/q472/verify_tissue_coverage_q472.py.",
+  "exceptions": [
+    {"id": "zan_gingiva", "pages": ["base_m", "base_f"], "reason": "gum = mucosa over dense connective tissue; no mucosa class in the table. Owner: generic soft tissue, or a new mucosa class?"},
+    {"id": "zan_mucosa_of_nasal_cavity", "pages": ["base_m", "base_f"], "reason": "respiratory mucosa (a lining a few mm thick, enhancing, T2-bright when swollen); no mucosa class. Owner decision."},
+    {"id": "zan_soft_palate", "pages": ["base_m", "base_f"], "reason": "muscle + palatine aponeurosis + glands + mucosa. 'muscle' (as the tongue rule) is plausible but is a medical choice: owner decision."},
+    {"id": "zan_uvula_of_palate", "pages": ["base_m", "base_f"], "reason": "as the soft palate (musculus uvulae + mucosa + glands): owner decision."},
+    {"id": "nipple_l", "pages": ["base_f"], "reason": "skin-covered smooth muscle and ducts. The skin class would merge it into the body envelope (skin_envelope), so it is NOT mapped to skin; owner decision."},
+    {"id": "nipple_r", "pages": ["base_f"], "reason": "as nipple_l"},
+    {"id": "areola_l", "pages": ["base_f"], "reason": "pigmented skin with areolar glands; same skin_envelope problem as the nipple: owner decision."},
+    {"id": "areola_r", "pages": ["base_f"], "reason": "as areola_l"},
+    {"id": "perineal_body", "pages": ["base_f"], "reason": "fibromuscular node (smooth + skeletal muscle and dense connective tissue): muscle or tendon_ligament is a medical choice: owner decision."},
+    {"id": "breast_ct_l", "pages": ["base_f"], "reason": "her breast segmented from her CT = fat plus fibroglandular tissue in an unknown ratio; mapping it whole to fat or to gland would invent a composition. Owner decision (or segment the two from her CT HU)."},
+    {"id": "breast_ct_r", "pages": ["base_f"], "reason": "as breast_ct_l"}
+  ]
+}

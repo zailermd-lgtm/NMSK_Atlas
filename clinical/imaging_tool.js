@@ -223,6 +223,34 @@
         }
       }
     }
+    /* Q472: WHERE THE WINDOW BORDER CROSSES THE BODY. The exterior (air) is a flood from the image border over every pixel no
+       structure covers. The skin meshes are thin closed slabs, so their even-odd fill is only the rim and the body inside it is
+       "uncovered" too: with the whole body in the window the rim stops the flood, but in a zoomed or off-centre view whose border
+       runs through the body the flood started INSIDE the body, and the subcutaneous and intermuscular fat it reached turned into air
+       (black on MR, -1000 HU on CT, and the skin rim pass then painted skin along it). The skin's own segments reach outside the window,
+       so the envelope is rasterised once on a coarse grid that holds the whole of it, flooded from that grid's border, and a window
+       border pixel seeds the exterior only where that coarse flood says it is outside the skin. Returns null (old rule: every
+       uncovered border pixel is exterior) when the whole envelope lies inside the window. ss: sub-pixels per image pixel. */
+    function skinOutside(list, W, H, ss) {
+      var x0 = 1e30, y0 = 1e30, x1 = -1e30, y1 = -1e30, i, k, a;
+      for (i = 0; i < list.length; i++) { a = list[i]; for (k = 0; k < a.length; k += 2) { if (a[k] < x0) x0 = a[k]; if (a[k] > x1) x1 = a[k]; if (a[k + 1] < y0) y0 = a[k + 1]; if (a[k + 1] > y1) y1 = a[k + 1]; } }
+      if (!(x1 >= x0) || (x0 >= 0 && y0 >= 0 && x1 <= W && y1 <= H)) return null;
+      var c = Math.max(ss || 1, Math.max(x1 - x0, y1 - y0) / 480), gx = x0 - 2 * c, gy = y0 - 2 * c, cw = Math.ceil((x1 - gx) / c) + 3, ch = Math.ceil((y1 - gy) / c) + 3, g = new Uint8Array(cw * ch), q;
+      for (i = 0; i < list.length; i++) {
+        a = list[i];
+        for (k = 0; k < a.length; k += 4) {
+          var ax = (a[k] - gx) / c, ay = (a[k + 1] - gy) / c, bx = (a[k + 2] - gx) / c, by = (a[k + 3] - gy) / c, n = Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay)) * 2) + 1;
+          for (q = 0; q <= n; q++) { var f = q / n; g[Math.floor(ay + (by - ay) * f) * cw + Math.floor(ax + (bx - ax) * f)] = 1; }
+        }
+      }
+      var st = [], p, xx, yy;
+      for (k = 0; k < cw; k++) { st.push(k, (ch - 1) * cw + k); } for (k = 0; k < ch; k++) { st.push(k * cw, k * cw + cw - 1); }
+      while (st.length) {
+        p = st.pop(); if (g[p]) continue; g[p] = 2; xx = p % cw; yy = (p - xx) / cw;
+        if (xx > 0) st.push(p - 1); if (xx < cw - 1) st.push(p + 1); if (yy > 0) st.push(p - cw); if (yy < ch - 1) st.push(p + cw);
+      }
+      return function (x, y) { var cx = Math.floor((x + 0.5 - gx) / c), cy = Math.floor((y + 0.5 - gy) / c); return cx < 0 || cy < 0 || cx >= cw || cy >= ch || g[cy * cw + cx] === 2; };
+    }
     function drawOutline(ns, W, H, m) {                                     // 8-connected raster of every segment (skin contour)
       for (var k = 0; k < ns; k++) {
         var x0 = segs[4 * k], y0 = segs[4 * k + 1], x1 = segs[4 * k + 2], y1 = segs[4 * k + 3];
@@ -296,7 +324,7 @@
             var d = nx * X + ny * Y + nz * Z, uu = (ux * X + uy * Y + uz * Z - R.u0) / px, vv = (R.v0 - (vx * X + vy * Y + vz * Z)) / px;
             if (d < dmn) dmn = d; if (d > dmx) dmx = d; if (uu < xmn) xmn = uu; if (uu > xmx) xmx = uu; if (vv < ymn) ymn = vv; if (vv > ymx) ymx = vv;
           }
-          if (dmx <= smin || dmn > smax || xmx < 0 || xmn > W || ymx < 0 || ymn > H) continue;
+          if (dmx <= smin || dmn > smax || (!g.skin[st] && (xmx < 0 || xmn > W || ymx < 0 || ymn > H))) continue;   // Q472: skin outside the window is kept -- skinOutside() needs the whole envelope
           keep.push(st); tot += g.vStart[st + 1] - g.vStart[st];
         }
         if (VX.length < tot) { VX = new Float32Array(tot); VY = new Float32Array(tot); VD = new Float32Array(tot); }
@@ -369,9 +397,9 @@
       }
       /* body = skin fill + outline + everything painted; exterior = flood from the border over the rest */
       for (k = 0; k < N; k++) if (lab[k] !== 255) body[k] = 1;
-      var ext = new Uint8Array(N), stack = new Int32Array(N), sp2 = 0;
-      for (i = 0; i < W; i++) { if (!body[i]) { ext[i] = 1; stack[sp2++] = i; } var bi = (H - 1) * W + i; if (!R.extTop && !body[bi] && !ext[bi]) { ext[bi] = 1; stack[sp2++] = bi; } }
-      if (!R.extTop) for (j = 1; j < H - 1; j++) { var l0 = j * W, r0 = j * W + W - 1; if (!body[l0] && !ext[l0]) { ext[l0] = 1; stack[sp2++] = l0; } if (!body[r0] && !ext[r0]) { ext[r0] = 1; stack[sp2++] = r0; } }   // Q246 R.extTop (ultrasound window: the image top is the outside): only the top edge seeds the exterior, the body that runs out of the window at the sides / bottom is not mistaken for air
+      var ext = new Uint8Array(N), stack = new Int32Array(N), sp2 = 0, outS = !R.extTop && skSegs ? skinOutside(skSegs, W, H, ss) : null;   // Q472: a window border inside the body seeds no exterior
+      for (i = 0; i < W; i++) { if (!body[i] && (!outS || outS(i, 0))) { ext[i] = 1; stack[sp2++] = i; } var bi = (H - 1) * W + i; if (!R.extTop && !body[bi] && !ext[bi] && (!outS || outS(i, H - 1))) { ext[bi] = 1; stack[sp2++] = bi; } }
+      if (!R.extTop) for (j = 1; j < H - 1; j++) { var l0 = j * W, r0 = j * W + W - 1; if (!body[l0] && !ext[l0] && (!outS || outS(0, j))) { ext[l0] = 1; stack[sp2++] = l0; } if (!body[r0] && !ext[r0] && (!outS || outS(W - 1, j))) { ext[r0] = 1; stack[sp2++] = r0; } }   // Q246 R.extTop (ultrasound window: the image top is the outside): only the top edge seeds the exterior, the body that runs out of the window at the sides / bottom is not mistaken for air
       while (sp2) {
         var p = stack[--sp2], xx = p % W, yy = (p - xx) / W, nb;
         if (xx > 0) { nb = p - 1; if (!body[nb] && !ext[nb]) { ext[nb] = 1; stack[sp2++] = nb; } }
@@ -467,6 +495,26 @@
   /* ========================================================================================================
    * 2. PURE HELPERS
    * ====================================================================================================== */
+  /* Q472: a mesh stored DOUBLED (every triangle twice, e.g. once per winding -- the knee's anterior cruciate ligaments on the Base
+     pages) crosses every scan line an even number of times in identical pairs, so the even-odd fill paints nothing and the
+     structure vanished from CT, MR and ultrasound. Only a mesh with clearly more triangles than a closed surface can have
+     (T > 2V + 8) is checked; repeated triangles (same three vertices, any order) are dropped, so the drawing is unchanged. */
+  function dedupTris(g) {
+    var ix = g.idx, nt = ix.length / 3, nv = g.pos.length / 3;
+    if (nt <= 2 * nv + 8) return g;
+    var seen = new Set(), keep = [], t, a, b, c, x;
+    for (t = 0; t < nt; t++) {
+      a = ix[3 * t]; b = ix[3 * t + 1]; c = ix[3 * t + 2];
+      if (a > b) { x = a; a = b; b = x; } if (b > c) { x = b; b = c; c = x; } if (a > b) { x = a; a = b; b = x; }
+      var key = (a * nv + b) * nv + c;
+      if (seen.has(key)) continue;
+      seen.add(key); keep.push(t);
+    }
+    if (keep.length === nt) return g;
+    var out = new Uint32Array(keep.length * 3);
+    for (t = 0; t < keep.length; t++) { out[3 * t] = ix[3 * keep[t]]; out[3 * t + 1] = ix[3 * keep[t] + 1]; out[3 * t + 2] = ix[3 * keep[t] + 2]; }
+    return {pos: g.pos, idx: out};
+  }
   function compileTable(T) {
     var by = {}, i;
     T.classes.forEach(function (c, ix) { c._i = ix; by[c.key] = c; });
@@ -753,6 +801,7 @@
           var t0 = Date.now();
           while (i < n && Date.now() - t0 < 40) {
             var g = null; try { g = api.geometry(i); } catch (e) { g = null; }
+            if (g && g.pos && g.idx) g = dedupTris(g);                        // Q472
             if (!g || !g.pos || !g.idx) { none++; geoms[i] = null; } else { geoms[i] = g; nv += g.pos.length / 3; nt += g.idx.length / 3; }
             i++;
           }
@@ -1003,7 +1052,7 @@
       var key = [spec.O.map(function (x) { return x.toFixed(3); }).join(","), spec.n.map(function (x) { return x.toFixed(5); }).join(","), u0.toFixed(2), v0.toFixed(2), px.toFixed(4), W, offs[0].toFixed(3), offs[offs.length - 1].toFixed(3), ++msgSeq].join("|");
       var ssN = chooseSS(offs.length, tier, S.ssCap || 0);                       // Q246: 1 while dragging, then area-coverage supersampling within a fixed budget
       var base = {key: key, ss: ssN, W: W, H: H, O: spec.O, u: spec.u, v: spec.v, n: spec.n, u0: u0, v0: v0, px: px, smin: Math.min.apply(null, offs), smax: Math.max.apply(null, offs), skinMm: T.bone_model.skin_thickness_mm, ids: C.ids,
-        bone: boneParams()};
+        bone: boneParams(), sheetMm: sheetMmImg()};                           // Q472: sheets at their physical thickness (>= 1 pixel), as the ultrasound tool
       var mid = Math.floor((offs.length - 1) / 2), labels = [], fines = [], t0 = Date.now(), sidMid = null, st = {nCand: 0, tris: 0, parityBad: 0, holes: 0, rep: 0, ms: 0}, k = 0;
       setStatus("Computing " + v.label + " ...");
       function next() {
@@ -1025,6 +1074,20 @@
           renderView(v);
         }
       });
+    }
+    var sheetArrI = null;
+    function sheetMmImg() {                                                // Q472: mm per sheet structure from the table's sheet_thickness (copied from the ultrasound table; rule-based)
+      var st = T && T.mapping_rules && T.mapping_rules.sheet_thickness;
+      if (sheetArrI || !geo || !st) return sheetArrI;
+      var rules = (st.rules || []).map(function (r) { return {re: new RegExp(r.re, "i"), mm: r.mm}; }), i, k;
+      sheetArrI = new Float32Array(geo.n);
+      for (i = 0; i < geo.n; i++) {
+        if (!geo.render || geo.render[i] !== 1) continue;
+        var nm = (geo.names && geo.names[i]) || "", mm = st.default_mm;
+        for (k = 0; k < rules.length; k++) if (rules[k].re.test(nm)) { mm = rules[k].mm; break; }
+        sheetArrI[i] = mm;
+      }
+      return sheetArrI;
     }
     function boneParams() {
       var out = {};
@@ -1978,7 +2041,7 @@
         var b = basis(spec.n), W = spec.W || 256, H = spec.H || W, px = (spec.fov || 400) / W, cen = spec.center || spec.O;
         var rel = [cen[0] - spec.O[0], cen[1] - spec.O[1], cen[2] - spec.O[2]], cu = dot(b.u, rel), cv = dot(b.v, rel), u0 = cu - W * px / 2, v0 = cv + H * px / 2;
         var offs = spec.offsets || [0], key = "t" + (++msgSeq), out = {labels: [], fine: [], sid: null, ss: spec.ss > 1 ? spec.ss : 1}, k = 0;
-        var ss = spec.ss > 1 ? spec.ss : 1, base = {key: key, ss: ss, W: W, H: H, O: spec.O, u: b.u, v: b.v, n: b.n, u0: u0, v0: v0, px: px, smin: Math.min.apply(null, offs), smax: Math.max.apply(null, offs), skinMm: T.bone_model.skin_thickness_mm, ids: C.ids, bone: boneParams()};
+        var ss = spec.ss > 1 ? spec.ss : 1, base = {key: key, ss: ss, W: W, H: H, O: spec.O, u: b.u, v: b.v, n: b.n, u0: u0, v0: v0, px: px, smin: Math.min.apply(null, offs), smax: Math.max.apply(null, offs), skinMm: T.bone_model.skin_thickness_mm, ids: C.ids, bone: boneParams(), sheetMm: sheetMmImg()};
         function nxt() {
           if (k >= offs.length) { out.px = px; out.basis = b; out.u0 = u0; out.v0 = v0; return out; }
           return runSlice(Object.assign({}, base, {s: offs[k], wantSid: true})).then(function (r) { out.labels.push(r.lab); out.fine.push(r.fine || null); out.sid = r.sid; out.stats = r; k++; return nxt(); });
