@@ -217,3 +217,6 @@ Later reviews (`2026-12-06`, `-07`, `-10`, `-13`) are in `reviews/`; none change
 `delta_suspect`; skill table unchanged); Q461–Q465 all Opus 5.5 high, no rework; Q463 (UI plumbing)
 ran on Opus instead of the row's Sonnet, one unpriced entry, not enough to move the row; watch items:
 UI-plumbing drifting to Opus, `subagent_tokens` missing from notes, `followed` left unset, Haiku never run.
+`reviews/2026-12-19.md` — no routing row changed (0 of 5 window entries priced: 5 `unknown`, 0
+`delta_suspect`; skill table unchanged); Q470–Q473 all Opus 5.5 high as their rows say, no rework; watch
+items: `followed` left unset (4 of 5), `subagent_tokens` missing from notes, UI-plumbing and Haiku rows unexercised.
