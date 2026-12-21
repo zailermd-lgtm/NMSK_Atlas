@@ -992,6 +992,22 @@ details.sskp[open]>summary::before{content:"\25BE "}
 @media (pointer:coarse){.sskp .sskp-p,.sskp .sskp-c,.ssfb .ssfb-a{min-height:38px}.ssfb-num{min-height:34px}}
 .ssp-keyhint{margin:0;font-size:11px;opacity:.7}
 @media not all and (hover:hover) and (pointer:fine){.ssp-keyhint{display:none}}
+/* Q474: the one-tap highlight -- the Search row's button and the box's strip with its add-ons */
+.ss-lrow>.item{flex:1 1 auto;min-width:0}
+.ss-lrow>.ss-q4b{flex:0 0 auto;min-width:52px;border:1px solid #2E89AC;border-radius:6px;background:#1E5F7A;color:#fff;font:600 12.5px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:2px 9px;cursor:pointer;touch-action:manipulation}
+.ss-lrow>.ss-q4b:hover{background:#2E89AC}
+.ss-phone .ss-lrow>.ss-q4b{min-height:44px;min-width:64px;font-size:14px}
+.ssp-q4{margin:0 0 8px;padding:6px 7px;border:1px solid #2E89AC;border-radius:8px;background:rgba(46,137,172,.14)}
+.ssp-q4[hidden]{display:none!important}
+.ssp-q4 .q4-row{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 4px}
+.ssp-q4 .q4-go{flex:1 1 100%;font-weight:700;background:#1E5F7A;border-color:#2E89AC;color:#fff}
+.ssp-q4 .q4-knee,.ssp-q4 .q4-off,.ssp-q4 .q4-env{flex:1 1 30%;font-weight:600}
+.ssp-q4 .q4-t{margin:0 0 5px;font-size:12.5px;line-height:1.35}
+.ssp-q4 .q4-n{direction:ltr;text-align:left;margin:2px 0 4px;font-size:11px;line-height:1.3;opacity:.78}
+.ssp-q4 .q4-adj{display:flex;flex-wrap:wrap;gap:4px;max-height:168px;overflow-y:auto;-webkit-overflow-scrolling:touch;direction:ltr}
+.ssp-q4 .q4-adj .ssp-b{font-size:12px;padding:3px 8px;text-align:left}
+.ss-phone .ssp-q4 .ssp-b{min-height:44px;font-size:13.5px}
+@media (pointer:coarse){.ssp-q4 .ssp-b,.ss-lrow>.ss-q4b{min-height:44px}}
 /* SELECTION css end */
 /* NERVE-GROUPS css begin */
 /* Q262: the "Nerve groups" button itself now lives inside the Nerves system row (host markup, see sync_nerve_groups_q256.py's
@@ -22184,6 +22200,7 @@ function NMSKSelect(E){
     data.hl = hl;                                                                                                    // Q441: and the selection colour
     data.keep = keepList();                                                                                          // Q460: and the systems kept whole
     data.q464 = 1;                                                                                                   // Q464: the floor / fade stored from here on are the user's
+    if (typeof data.q474t === "number") data.q474t = Math.round(data.q474t);                                        // Q474: the one-tap highlight's own level
     storeWrite();
   }
   /* ---- the selection itself: two groups, "selected" (marked) and "others", each with its own display state ---- */
@@ -22205,7 +22222,7 @@ function NMSKSelect(E){
   function ghosting(){ return marks.length > 0 && (ss === "ghost" || os === "ghost"); }
   function translucent(){ return marks.length > 0 && (focN > 0 || [ss, os].some(function(s){ return s === "fade" || s === "ghost" || s === "xray"; })); }
   function activeState(){ return marks.length > 0 || ss !== "show" || os !== "show" || ghostPref; }
-  function tinted(id){ return tintOn && !orig && !inv && ss === "show" && set[id] === 1 && !colOf(id); }          // no amber tint while inverted: the marked set is the whole rest of the body
+  function tinted(id){ return tintOn && !orig && !inv && ss === "show" && set[id] === 1 && !colOf(id) && !(q4 && q4.plain[id] === 1); }          // no amber tint while inverted: the marked set is the whole rest of the body
   function hlHex(){ return parseInt(hl.slice(1), 16); }
   function fixStates(){
     if (!STATES[ss]) ss = "show";
@@ -22284,7 +22301,7 @@ function NMSKSelect(E){
     beginChange(); ss = os = "show"; ghostPref = false; focSet([]); say("Everything drawn normally (the selection stays)."); changed();
   }
   /* Q294: the full state for the page-wide undo / redo (NMSKHistory) */
-  function snapshot(){ return {marks:marks.slice(), inv:inv ? baseIds() : null, ss:ss, os:os, fade:Math.round(fade * 1000) / 1000, flo:Math.round(boneFloor * 1000) / 1000, hl:hl, tint:tintOn, ghost:ghostPref, markMode:markMode, ucol:JSON.parse(JSON.stringify(ucol)), ucolNext:ucolNext, orig:orig, ask:askQ, keep:keepList(), foc:focList(), q464:1}; }
+  function snapshot(){ return {marks:marks.slice(), inv:inv ? baseIds() : null, ss:ss, os:os, fade:Math.round(fade * 1000) / 1000, flo:Math.round(boneFloor * 1000) / 1000, hl:hl, tint:tintOn, ghost:ghostPref, markMode:markMode, ucol:JSON.parse(JSON.stringify(ucol)), ucolNext:ucolNext, orig:orig, ask:askQ, keep:keepList(), foc:focList(), q464:1, q474:q4 ? {base:q4.base.slice(), plain:Object.keys(q4.plain), prev:q4.prev, env:q4.env.slice()} : null}; }
   function restore(o){
     if (!o) return;
     marks = []; set = {};
@@ -22296,6 +22313,7 @@ function NMSKSelect(E){
     if (typeof o.fade === "number") fade = o.fade; if (o.q464 && typeof o.flo === "number" && clamp01(o.flo) !== null) boneFloor = clamp01(o.flo); else if (!o.q464) boneFloor = 0;     /* Q464: an older snapshot's floor was Q300's default, not the user's */ if (typeof o.hl === "string") hl = o.hl; tintOn = o.tint !== false; ghostPref = !!o.ghost; markMode = !!o.markMode;
     if (Array.isArray(o.keep)) keepSet(o.keep);                                 /* Q460: like the fade level, an older snapshot without it leaves it */
     focSet(Array.isArray(o.foc) ? o.foc : []);                                  /* Q464 */
+    q4 = null; if (o.q474 && Array.isArray(o.q474.base)){ q4 = {base:o.q474.base.filter(has), plain:{}, prev:typeof o.q474.prev === "number" ? o.q474.prev : FADE0, env:Array.isArray(o.q474.env) ? o.q474.env.slice() : []}; (o.q474.plain || []).forEach(function(id){ q4.plain[id] = 1; }); }     /* Q474 */
     orig = !!o.orig && marks.length > 0; askQ = !!o.ask && marks.length > 1; askedSel = marks.length > 1;     /* Q441: an Undo / Redo never asks again; it puts the question back as it was */
     if (modeOf() === "only" && E.reveal) E.reveal(marks);
     quietAsk = true; try { changed(); } finally { quietAsk = false; }
@@ -22425,7 +22443,8 @@ function NMSKSelect(E){
   }
   function setFade(v, quiet){
     v = Math.max(0, Math.min(1, +v)); if (!(v === v)) return;
-    fade = v; if (!quiet) say("שקיפות האחרים " + tp() + " % (opacity " + Math.round(v * 100) + " %)" + (v <= 0.005 ? " -- faded structures are not drawn." : "."));
+    fade = v; if (q4On()) data.q474t = tp();                                   /* Q474: the level set while the highlight is on is that action's level */
+    if (!quiet) say("שקיפות האחרים " + tp() + " % (opacity " + Math.round(v * 100) + " %)" + (v <= 0.005 ? " -- faded structures are not drawn." : "."));
     changed();
   }
   /* Q430: how far bone (and, at Q300's ratio, cartilage) may fade. 0 = no floor: everything fades to the fade level. */
@@ -23180,6 +23199,162 @@ function NMSKSelect(E){
       return false;
     });
   }
+  /* ---- Q474, owner (2026-12-21, translated): "Yesterday I tried to show a patient the MCL of the knee and could not. It must be easy: go up
+     in Search, mark the tissue, click 'Highlight, the other tissues half-transparent' -- and that's it. When needed let me emphasise the bony
+     structure of the whole knee, and if I want the sartorius (from the list of adjacent structures)."
+     ONE tap -- the "הדגש" button of a Search row, or the first button of the selection box (one structure selected) -- does it all: that structure alone is selected
+     (the side of the row: a paired structure is never highlighted on both sides silently) and drawn in the selection colour, ALL the others
+     are faded to this action's level (default 50 % transparency = the box's 'שקיפות האחרים'; a level set while it is on is remembered for
+     it), a system emphasis is cleared, the view turns to it (the box's Zoom to), the Search sheet closes and the selection box opens with:
+       + the knee skeleton of the same side (femur, patella, tibia, fibula, knee articular cartilage, whichever the page has) -- rule-based /
+         our convention: offered when the page's own measured adjacency puts the structure on 2 of femur / tibia / patella, or it is one;
+       + each structure of its measured adjacency (NMSKQ298.adjacent: the page's own geometry, not an anatomical claim);
+       ↺ הצג הכל: everything back to normal, the fade level the user had before.
+     The added ones are drawn opaque in their own colours (only the highlighted structure carries the selection colour), the fade is never
+     reset by adding, a second tap or the chip's x removes one, and every tap is one undo step. ---- */
+  var q4 = null, Q4_T0 = 50, q4El = null, q4Sig = "";
+  var KNEE_Q474 = ["femur", "patella", "tibia", "fibula", "knee_articular_cartilage"], Q4_FILL = /^(fat_|soft_unlabelled|zan_skin_|skin_)/;
+  function q4On(){ return !!(q4 && q4.base.length && marks.length && set[q4.base[0]] === 1 && os === "fade" && !inv); }
+  function q4Level(){ var t = +data.q474t; return data.q474t != null && t >= 0 && t <= 100 ? t : Q4_T0; }
+  function q4Adj(id){ var Q = typeof window !== "undefined" ? window.NMSKQ298 : null; try { return Q && Q.adjacent ? Q.adjacent(id) : null; } catch (e){ return null; } }
+  function q4Knee(){
+    if (!q4) return [];
+    var m = /_(l|r)$/.exec(q4.base[0] || ""); if (!m) return [];
+    var s = m[1], K = KNEE_Q474.map(function(b){ return b + "_" + s; }).filter(has), core = ["femur_" + s, "tibia_" + s, "patella_" + s];
+    var hit = q4.base.some(function(id){
+      if (K.indexOf(id) >= 0) return true;
+      var a = q4Adj(id) || []; return core.filter(function(c){ return a.indexOf(c) >= 0; }).length >= 2; });
+    return hit ? K : [];
+  }
+  function q4Near(){                                      /* the measured adjacency of the highlighted, minus itself; skin / fat / unlabelled fill apart */
+    if (!q4) return null;
+    var seen = {}, out = [], fill = 0, any = false;
+    q4.base.forEach(function(b){ seen[b] = 1; });
+    q4.base.forEach(function(b){ var a = q4Adj(b); if (!a) return; any = true;
+      a.forEach(function(id){ if (seen[id] || !has(id)) return; seen[id] = 1; if (Q4_FILL.test(id)) fill++; else out.push(id); }); });
+    return any ? {ids:out, fill:fill} : null;
+  }
+  /* optional, one tap (off by default): the skin and the fat / unlabelled fill -- the envelope every deep structure sits under -- hidden
+     instead of faded (the engine's one-by-one hide, listed in the "hidden" chip; ↺ הצג הכל and Undo bring them back). Our convention.
+     The choice is remembered (browser preferences) for the next highlight. */
+  function q4EnvIds(){ if (!E.idsOfCategory) return []; return E.idsOfCategory("skin").concat(E.idsOfCategory("fat")).filter(function(id){ return set[id] !== 1; }); }
+  function q4EnvSet(on){
+    if (!q4 || !E.hideIds || !E.unhideIds) return 0;
+    if (on){ var ids = q4EnvIds().filter(function(id){ return !(E.isHidden && E.isHidden(id)); }); q4.env = q4.env.concat(ids); return E.hideIds(ids); }
+    var n = q4.env.length ? E.unhideIds(q4.env) : 0; q4.env = []; return n;
+  }
+  function highlight(ids, after){
+    ids = (Array.isArray(ids) ? ids : [ids]).filter(has);
+    if (!ids.length){ say("None of those structures are on this page."); return false; }
+    var r = step(function(){
+      beginChange();
+      var prev = q4On() ? q4.prev : fade;
+      marks = []; set = {}; ids.forEach(function(id){ if (set[id] !== 1){ set[id] = 1; marks.push(id); } });
+      inv = null; ghostPref = false; orig = false; askQ = false; askedSel = true; lastN = marks.length;
+      ss = "show"; os = "fade"; focSet([]);
+      fade = Math.round((1 - q4Level() / 100) * 1000) / 1000;
+      var env0 = q4 ? q4.env : [];
+      q4 = {base:marks.slice(), plain:{}, prev:prev, env:env0};
+      if (data.q474env && !q4.env.length) q4EnvSet(true);                       /* the owner's last choice for the envelope is remembered */
+      panClosed = false; panAsked = true;
+      if (E.reveal) E.reveal(marks);
+      say(marks.map(name).join(", ") + " highlighted; everything else at " + tp() + " % transparency. ↺ הצג הכל brings everything back.");
+      changed();
+      return true;
+    });
+    if (typeof after === "function"){ try { after(); } catch (e0){} }
+    openPanel();
+    if (E.frame){ try { E.frame(ids); } catch (e1){} }
+    return r;
+  }
+  function q4Add(ids, on){
+    if (!q4On()) return 0;
+    ids = ids.filter(has);
+    return step(function(){
+      beginChange();
+      var n = 0;
+      ids.forEach(function(id){
+        if (q4.base.indexOf(id) >= 0) return;
+        if (on){ if (mark(id, true)) n++; q4.plain[id] = 1; }
+        else { if (mark(id, false)) n++; delete q4.plain[id]; }
+      });
+      if (on && E.reveal) E.reveal(ids);
+      say(n ? (on ? "Added " : "Removed ") + (ids.length === 1 ? name(ids[0]) : n + " structures") + "; the others stay at " + tp() + " % transparency." : "Nothing changed.");
+      changed();
+      return n;
+    });
+  }
+  function q4Off(){
+    return step(function(){
+      beginChange();
+      var prev = q4 ? q4.prev : fade;
+      marks = []; set = {}; ss = os = "show"; ghostPref = false; inv = null; orig = false; askQ = false; focSet([]);
+      fade = prev; q4EnvSet(false); q4 = null;
+      say("Everything is drawn normally again (Undo brings the highlight back).");
+      changed();
+      return true;
+    });
+  }
+  function q4Btn(label, attr, val, title, cls){
+    return '<button type="button" class="ssp-b' + (cls ? " " + cls : "") + '" data-q4="' + attr + '"' + (val ? ' data-q4id="' + esc(val) + '"' : "") + (title ? ' title="' + esc(title) + '"' : "") + ">" + label + "</button>";
+  }
+  function q4Paint(){
+    if (!q4El) return;
+    var n = marks.length, on = q4On();
+    if (!n || (n > 1 && !on)){ q4El.hidden = true; q4Sig = ""; return; }      /* several marked without it: the strip's own 'עמעם אחרים' does it (Q409's button budget) */
+    var knee = on ? q4Knee() : [], near = on ? q4Near() : null;
+    var sig = [on, marks.join(","), tp(), knee.join(","), near ? near.ids.join(",") + "|" + near.fill : "-", on ? Object.keys(q4.plain).join(",") + "|" + q4.env.length : ""].join("#");
+    q4El.hidden = false;
+    if (sig === q4Sig) return;
+    q4Sig = sig;
+    var h = "";
+    if (!on){
+      h = '<div class="q4-row">' + q4Btn("הדגש · השאר חצי שקופים", "go", "", "Highlight the selected; every other structure at the one-tap level (" + q4Level() + " % transparency); the view turns to it", "q4-go") + "</div>";
+    } else {
+      var kOn = knee.length && knee.every(function(id){ return set[id] === 1; });
+      h += '<p class="q4-t">מודגש: <b dir="auto">' + esc(q4.base.map(name).join(", ")) + "</b> · השאר ב-" + tp() + " % שקיפות</p>";
+      h += '<div class="q4-row">' + (knee.length ? q4Btn((kOn ? "✓ " : "+ ") + "שלד הברך", "knee", "", "The knee skeleton of the same side, opaque in its own colours: " + knee.map(name).join(", ") + ". Rule-based / our convention (offered because the page's measured adjacency puts this structure on the knee bones). Tap again to remove.", "q4-knee") : "") +
+        q4Btn((q4.env.length ? "✓ " : "") + "בלי עור ושומן", "env", "", "Hide the skin and the fat / unlabelled fill (the envelope over every deep structure) instead of fading them; tap again to fade them like the rest. Our convention.", "q4-env") +
+        q4Btn("↺ הצג הכל", "off", "", "Everything drawn normally again, the selection cleared, your fade level back (Undo brings the highlight back)", "q4-off") + "</div>";
+      if (knee.length) h += '<p class="q4-n">שלד הברך = femur, patella, tibia, fibula + cartilage of the same side · rule-based / our convention</p>';
+      if (near && near.ids.length){
+        h += '<p class="q4-n">סמוכים (נמדד על המודל הזה' + (window.NMSKQ298 && NMSKQ298.adjThreshold && NMSKQ298.adjThreshold() ? ", עד " + (+NMSKQ298.adjThreshold()).toFixed(1) + " מ\"מ" : "") + ") · tap to add / remove:</p><div class=\"q4-adj\">";
+        near.ids.forEach(function(id){ var m = set[id] === 1; h += q4Btn((m ? "✓ " : "+ ") + esc(name(id)), "adj", id, (m ? "Remove " : "Add ") + name(id) + " (measured adjacency on this page's own geometry, not an anatomical claim)", m ? "q4-in" : ""); });
+        h += "</div>";
+        if (near.fill) h += '<p class="q4-n">(' + near.fill + " skin / fat / unlabelled fill pieces of the adjacency not listed)</p>";
+      } else if (!near) h += '<p class="q4-n">The adjacency table is still loading…</p>';
+    }
+    q4El.innerHTML = h;
+    var pb = q4El.querySelectorAll("[data-q4]");
+    for (var i = 0; i < pb.length; i++){ var k = pb[i].getAttribute("data-q4"), id = pb[i].getAttribute("data-q4id");
+      if (k === "knee") pb[i].setAttribute("aria-pressed", String(!!(knee.length && knee.every(function(x){ return set[x] === 1; }))));
+      else if (k === "adj") pb[i].setAttribute("aria-pressed", String(set[id] === 1));
+      else if (k === "env") pb[i].setAttribute("aria-pressed", String(q4.env.length > 0)); }
+  }
+  function q4Box(){
+    var d = document.createElement("div"); d.className = "ssp-q4"; d.id = "ssp-q474"; d.setAttribute("dir", "rtl"); d.hidden = true;
+    d.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-q4]") : null; if (!b || !d.contains(b)) return;
+      ev.stopPropagation();
+      var k = b.getAttribute("data-q4"), id = b.getAttribute("data-q4id");
+      if (k === "go") highlight(marks.slice());
+      else if (k === "off") q4Off();
+      else if (k === "env"){ step(function(){ beginChange(); var on = !q4.env.length, n = q4EnvSet(on); data.q474env = on; say(on ? n + " skin / fat pieces hidden (↺ הצג הכל or Undo brings them back)." : "Skin and fat drawn again, faded like the rest."); changed(); return n; }); }
+      else if (k === "knee"){ var K = q4Knee(); q4Add(K, !K.every(function(x){ return set[x] === 1; })); }
+      else if (k === "adj" && id) q4Add([id], set[id] !== 1);
+    });
+    q4El = d;
+    return d;
+  }
+  /* the one-tap button of a Search row (after = what the page does after it, e.g. close its sheet) */
+  function hlButton(id, after){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "ss-q4b"; b.textContent = "הדגש"; b.setAttribute("data-id", id);
+    b.setAttribute("aria-label", "הדגש " + name(id) + " · השאר חצי שקופים (Highlight, the others half-transparent)");
+    b.title = "הדגש את " + name(id) + ", כל השאר חצי שקופים (" + q4Level() + " %), והמבט עובר אליו · Highlight it, the others half-transparent";
+    b.addEventListener("click", function(e){ e.stopPropagation(); highlight([id], after); });
+    return b;
+  }
   function panelShown(){ return !!(pan && !pan.hidden && !(pan.classList && pan.classList.contains("q406-fold"))); }
   function openPanel(){
     panAsked = true; panClosed = false;
@@ -23286,6 +23461,7 @@ function NMSKSelect(E){
     var empty = document.createElement("p"); empty.className = "ssp-hint"; empty.id = "ssp-empty";
     empty.textContent = "Nothing is selected. Press Select on a structure's card, Shift/Ctrl-click it, or long-press it.";
     body.appendChild(empty);
+    try { body.appendChild(q4Box()); } catch (eQ4){ q4El = null; }     /* Q474: the one-tap highlight and its add-ons, on top */
     if (chipsEl) body.appendChild(chipsEl);                       /* the same chips (and their x / + buttons) the side panel had */
     try { body.appendChild(askBox()); } catch (eA){ askEl = null; }     /* Q441: the multi-selection question, inline */
     var inv0 = B("invert", "Invert", "Invert (key I): the actions below apply to all the OTHER structures instead of the selected. The selection itself does not change; press again to go back.", "ssp-inv");
@@ -23388,6 +23564,7 @@ function NMSKSelect(E){
     }
     pan.style.setProperty("--ss-hl", hl);
     paintAsk(n);
+    q4Paint();
     if (colHost && !colHost.hidden) paintPicker(false);
     pr("clear", false, !n);
   }
@@ -23425,6 +23602,8 @@ function NMSKSelect(E){
   if (stored && (stored.multi === "keep" || stored.multi === "orig")) data.multi = stored.multi;
   if (stored && (stored.mlast === "keep" || stored.mlast === "orig")) data.mlast = stored.mlast;
   if (stored && Array.isArray(stored.keep)) keepSet(stored.keep);                                                  // Q460: the systems kept whole
+  if (stored && stored.q474env === true) data.q474env = true;
+  if (stored && typeof stored.q474t === "number" && stored.q474t >= 0 && stored.q474t <= 100) data.q474t = stored.q474t;   // Q474
   layout(); fillCats(); listSets(); renderChips(); ui();
   if (E.stats && typeof setInterval !== "undefined") setInterval(function(){ if (sec && sec.offsetParent !== null) scene(); }, 1500);   // Q294: layers / card hide change the scene too
   var restored = "";
@@ -23458,7 +23637,9 @@ function NMSKSelect(E){
     setKeep:setKeep, keepPreset:keepPreset, keepOffer:keepOffer, keepBox:keepBox, kept:function(id){ return keptId(id); }, keepOf:function(id){ return subOf(id); },     /* Q460 */
     deleteSelected:delHide, insertBack:insBack,
     setFocus:setFocus, focusPreset:focusPreset, focBox:focBox, focus:focList, transparency:function(){ return 1 - fade; }, setTransparency:function(t, quiet){ return setFade(1 - (+t), quiet); },   /* Q464 */
-    fadeLevel:function(){ return fade; }
+    fadeLevel:function(){ return fade; },
+    highlight:highlight, hlButton:hlButton, highlightAdd:function(ids, on){ return q4Add(ids, on !== false); }, highlightOff:q4Off,     /* Q474 */
+    highlightState:function(){ return {on:q4On(), base:q4 ? q4.base.slice() : [], added:q4 ? Object.keys(q4.plain).filter(function(i){ return set[i] === 1; }) : [], level:q4Level(), prev:q4 ? q4.prev : null, env:q4 ? q4.env.length : 0, knee:q4On() ? q4Knee() : [], near:q4On() ? q4Near() : null}; }
   };
   try { window.NMSKSelectCtl = api; } catch (e2){}          // Q319: the Search group of the top row mounts the colour control from it
   return api;
@@ -26335,7 +26516,9 @@ var coverZ = null;
           o.name+((nameN[o.name]>1&&(o.side==="r"||o.side==="l"))?' <span class="side-lr" title="'+(o.side==="r"?"right":"left")+' side">'+(o.side==="r"?"R":"L")+'</span>':"")+(q8?NMSKQ298.whySuffix(o.id):"")+'</span>'+badge;
         b.title=o.name+(o.side==="r"?" (right)":o.side==="l"?" (left)":"");
         b.onclick=function(){ select(o,true); closeSheet(); };
-        if(selCtl){ var lw=document.createElement("div"); lw.className="ss-lrow"; lw.appendChild(selCtl.markButton(o.id)); lw.appendChild(b); listEl.appendChild(lw); }   // Q227: tick to mark
+        if(selCtl){ var lw=document.createElement("div"); lw.className="ss-lrow"; lw.appendChild(selCtl.markButton(o.id)); lw.appendChild(b);   // Q227: tick to mark
+          if(selCtl.hlButton&&q) lw.appendChild(selCtl.hlButton(o.id, closeSheet));   // Q474: one tap = this structure highlighted, the rest half-transparent, the view on it
+          listEl.appendChild(lw); }
         else listEl.appendChild(b);
       });
       if(!items.length) listEl.innerHTML='<p class="none">No match.</p>';
