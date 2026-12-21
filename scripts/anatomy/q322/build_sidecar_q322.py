@@ -22,6 +22,7 @@ REGISTRY = [REPO / "data" / "nerves" / "brachial_plexus.json", REPO / "data" / "
 # Q450: the committed extension table (face, neck, trunk, pelvis, bladder, sole; plexus hierarchy; dermatomes) and the whole nerve
 # registry for its chains (cranial, cervical, thoracic, dorsal rami, autonomic). The Q322 records keep the two-file registry above.
 DATA450 = REPO / "data" / "anatomy" / "innervation_q450.json"
+DATA475 = REPO / "data" / "anatomy" / "innervation_q475.json"     # Q475: the skin by peripheral cutaneous nerve (scripts/anatomy/q475/build_q475.py)
 REGISTRY_ALL = REGISTRY + [REPO / "data" / "nerves" / f for f in ("cranial_and_cervical_nerves.json", "thoracic_segmental_nerves.json",
                                                                  "dorsal_rami.json", "autonomic_nervous_system.json")]
 NAME = "innervation_q322.json"
@@ -212,6 +213,8 @@ def build(page: str) -> dict:
                                          " (cranial, thoracic ventral rami, dorsal rami, autonomic) have one colour per group.")
         res["q450"] = {k: q450[k] for k in ("regions", "root_order", "root_colours", "cn_order", "cn_colours", "autonomic_colour", "plexus", "outside",
                                            "dermatomes", "not_muscle", "coverage")}
+        if DATA475.exists():          # Q475: the third layer ("cut"), as committed; the page keeps the structure ids it has
+            res["q475"] = json.loads(DATA475.read_text(encoding="utf-8"))
     res = plain(res)
     txt = json.dumps(res, ensure_ascii=False)
     hit = BAN.search(txt)

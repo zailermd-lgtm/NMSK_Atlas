@@ -1,0 +1,2115 @@
+{
+ "schema": "nmsk.innervation.q475.v1",
+ "round": "Q475",
+ "generated": "2026-12-21",
+ "doc": "The skin of the Base pages by peripheral (named) cutaneous nerve; the third layer ('cut') of the Muscle innervation mode. Built by scripts/anatomy/q475/build_q475.py; merged into each Base sidecar (innervation_q322.json, key q475) by build_sidecar_q322.py.",
+ "sources": {
+  "repo_textbook": {
+   "citation": "Repository nerve registry (data/nerves/*.json): Gray's Anatomy for Students 4th ed. (Drake, Vogl, Mitchell); Moore, Dalley, Agur, Clinically Oriented Anatomy 8th ed.",
+   "label": "Textbook registry (this repository's nerve records)",
+   "doi": null,
+   "pmid": null
+  },
+  "textbook_recalled": {
+   "citation": "Gray's Anatomy for Students 4th ed. / Moore, Clinically Oriented Anatomy 8th ed. -- recalled for a nerve without a repository record; page not re-checked this round.",
+   "label": "Textbook, recalled / unverified (page not re-checked)",
+   "doi": null,
+   "pmid": null,
+   "recalled": true
+  },
+  "wludyka2025": {
+   "citation": "Wludyka K, Zielinska N, Tubbs RS, et al. Morphological variability of lateral femoral cutaneous nerve and its potential clinical significance. Folia Morphol (Warsz) 2025;84(2):316-27.",
+   "label": "Wludyka et al. 2025 (LFCN review)",
+   "doi": "10.5603/fm.98624",
+   "pmid": "38757494",
+   "note": "Abstract read on PubMed this round: L2-L3 origin; anterolateral and lateral thigh skin."
+  },
+  "jackson2023": {
+   "citation": "Jackson LJ, Serhal M, Omar IM, et al. Sural nerve: anatomy and pathology (review). Br J Radiol 2023;96(1141):20220336.",
+   "label": "Jackson et al. 2023 (sural nerve review)",
+   "doi": "10.1259/bjr.20220336",
+   "pmid": "36039944",
+   "note": "Abstract read on PubMed this round: cutaneous sensory nerve of the lateral ankle and foot to the base of the fifth metatarsal; formed by contributions of the tibial and common fibular nerves."
+  },
+  "karl2022": {
+   "citation": "Karl HW, Helm S, Trescot AM. Superior and middle cluneal nerve entrapment: a cause of low back and radicular pain. Pain Physician 2022;25(4):E503-21.",
+   "label": "Karl et al. 2022 (cluneal nerves review)",
+   "doi": null,
+   "pmid": "35793175",
+   "note": "Abstract read on PubMed this round: superior and middle cluneal nerves = cutaneous branches of the lateral branches of the dorsal rami of T11-S4."
+  },
+  "cirocchi2024": {
+   "citation": "Cirocchi R, Matteucci M, Randolph J, et al. Anatomical variants of the intercostobrachial nerve and its preservation during surgery, a systematic review and meta-analysis. World J Surg Oncol 2024;22(1):92.",
+   "label": "Cirocchi et al. 2024 (intercostobrachial nerve, meta-analysis)",
+   "doi": "10.1186/s12957-024-03374-w",
+   "pmid": "38605346",
+   "note": "Abstract read on PubMed this round: the nerve is present in 98.9 % of axillae. Its skin territory is NOT in the abstract (that part stays recalled)."
+  }
+ },
+ "nerves": {
+  "supraorbital": {
+   "label": "Supraorbital nerve (V1)",
+   "he": "עצב על-ארובתי",
+   "abbr": [
+    "SON"
+   ],
+   "colour": "#a52727",
+   "roots": "CN V1",
+   "origin": "Frontal nerve <- ophthalmic division (V1) of the trigeminal nerve",
+   "registry_id": "trigeminal_n_v1_supraorbital_branch",
+   "territory": "skin of the forehead and anterior scalp to the vertex; mucosa of the frontal sinus",
+   "structures": [
+    "trigeminal_n_v1_supraorbital_branch",
+    "trigeminal_n_v1_frontal_branch"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "supratrochlear": {
+   "label": "Supratrochlear nerve (V1)",
+   "he": "עצב על-גלגלתי",
+   "abbr": [
+    "STN"
+   ],
+   "colour": "#45d36f",
+   "roots": "CN V1",
+   "origin": "Frontal nerve <- ophthalmic division (V1)",
+   "registry_id": "trigeminal_n_v1_supratrochlear_branch",
+   "territory": "skin of the medial forehead and upper eyelid",
+   "structures": [
+    "trigeminal_n_v1_supratrochlear_branch"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "lacrimal": {
+   "label": "Lacrimal nerve (V1)",
+   "he": "עצב הדמעות",
+   "abbr": [],
+   "colour": "#842ec2",
+   "roots": "CN V1",
+   "origin": "Ophthalmic division (V1)",
+   "registry_id": "trigeminal_n_v1_lacrimal_branch",
+   "territory": "skin and conjunctiva of the lateral upper eyelid; lacrimal gland (secretomotor fibres received via V2)",
+   "structures": [
+    "trigeminal_n_v1_lacrimal_branch"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "infratrochlear": {
+   "label": "Infratrochlear nerve (V1)",
+   "he": "עצב תת-גלגלתי",
+   "abbr": [],
+   "colour": "#a59527",
+   "roots": "CN V1",
+   "origin": "Nasociliary nerve <- ophthalmic division (V1)",
+   "registry_id": "trigeminal_n_v1_infratrochlear_branch",
+   "territory": "skin of the medial eyelids, lacrimal sac and side of the nose",
+   "structures": [
+    "trigeminal_n_v1_infratrochlear_branch"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "external_nasal": {
+   "label": "External nasal branch of the anterior ethmoidal nerve (V1)",
+   "he": "ענף האף החיצוני",
+   "abbr": [],
+   "colour": "#45bcd3",
+   "roots": "CN V1",
+   "origin": "Anterior ethmoidal <- nasociliary nerve <- V1",
+   "registry_id": "trigeminal_n_v1_anterior_ethmoidal_branch",
+   "territory": "mucosa of the anterior nasal septum and lateral wall; skin of the nasal tip (external nasal branch)",
+   "structures": [
+    "trigeminal_n_v1_anterior_ethmoidal_branch"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "infraorbital": {
+   "label": "Infraorbital nerve (V2)",
+   "he": "עצב תת-ארובתי",
+   "abbr": [
+    "ION"
+   ],
+   "colour": "#c22e7e",
+   "roots": "CN V2",
+   "origin": "Maxillary division (V2) of the trigeminal nerve",
+   "registry_id": "trigeminal_n_v2_infraorbital_branch",
+   "territory": "skin of the lower eyelid, lateral nose and upper lip; mucosa and gingiva of the upper incisors",
+   "structures": [
+    "trigeminal_n_v2_infraorbital_branch",
+    "zan_maxillary_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "zygomatic_v2": {
+   "label": "Zygomatic nerve (V2): zygomaticofacial and zygomaticotemporal branches",
+   "he": "עצב הלחי (V2)",
+   "abbr": [],
+   "colour": "#46a527",
+   "roots": "CN V2",
+   "origin": "Maxillary division (V2)",
+   "registry_id": "trigeminal_n_v2_zygomatic_branch",
+   "territory": "skin over the temple and the prominence of the cheek",
+   "structures": [
+    "trigeminal_n_v2_zygomatic_branch"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "auriculotemporal": {
+   "label": "Auriculotemporal nerve (V3)",
+   "he": "עצב אוזן-רקה",
+   "abbr": [
+    "ATN"
+   ],
+   "colour": "#4b45d3",
+   "roots": "CN V3",
+   "origin": "Mandibular division (V3), posterior trunk",
+   "registry_id": "trigeminal_n_v3_auriculotemporal_branch",
+   "territory": "temporomandibular joint capsule; skin of the temple, external auditory meatus and tympanic membrane; parotid gland (secretomotor fibres from the otic ganglion)",
+   "structures": [
+    "trigeminal_n_v3_auriculotemporal_branch",
+    "zan_posterior_division_of_mandibular_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "buccal_v3": {
+   "label": "Buccal nerve (V3)",
+   "he": "עצב הלחי (V3)",
+   "abbr": [],
+   "colour": "#c25f2e",
+   "roots": "CN V3",
+   "origin": "Mandibular division (V3), anterior trunk",
+   "registry_id": "trigeminal_n_v3_buccal_branch",
+   "territory": "skin and mucosa of the cheek",
+   "structures": [
+    "trigeminal_n_v3_buccal_branch",
+    "zan_anterior_division_of_mandibular_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "mental": {
+   "label": "Mental nerve (V3)",
+   "he": "עצב הסנטר",
+   "abbr": [],
+   "colour": "#27a576",
+   "roots": "CN V3",
+   "origin": "Inferior alveolar nerve <- mandibular division (V3)",
+   "registry_id": "trigeminal_n_v3_mental_branch",
+   "territory": "skin of the chin and lower lip",
+   "structures": [
+    "trigeminal_n_v3_mental_branch",
+    "trigeminal_n_v3_inferior_alveolar_branch"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "vagus_auricular": {
+   "label": "Auricular branch of the vagus nerve (Arnold's nerve)",
+   "he": "ענף האוזן של עצב התועה",
+   "abbr": [
+    "ABVN"
+   ],
+   "colour": "#c845d3",
+   "roots": "CN X",
+   "origin": "Vagus nerve (CN X), superior ganglion",
+   "registry_id": null,
+   "territory": null,
+   "structures": [
+    "zan_vagus_nerve_x"
+   ],
+   "src": [
+    "textbook_recalled"
+   ],
+   "recalled": true
+  },
+  "great_auricular": {
+   "label": "Great auricular nerve",
+   "he": "עצב האוזן הגדול",
+   "abbr": [
+    "GAN"
+   ],
+   "colour": "#a3c22e",
+   "roots": "C2-C3",
+   "origin": "Cervical plexus (C2-C3 ventral rami)",
+   "registry_id": "great_auricular_n",
+   "territory": "skin over the parotid gland and ear",
+   "structures": [
+    "great_auricular_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "lesser_occipital": {
+   "label": "Lesser occipital nerve",
+   "he": "עצב העורף הקטן",
+   "abbr": [
+    "LON"
+   ],
+   "colour": "#2766a5",
+   "roots": "C2",
+   "origin": "Cervical plexus (C2 ventral ramus)",
+   "registry_id": "lesser_occipital_n",
+   "territory": "skin over the lateral scalp posterior to the ear",
+   "structures": [
+    "lesser_occipital_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "transverse_cervical": {
+   "label": "Transverse cervical nerve (transverse cutaneous nerve of the neck)",
+   "he": "עצב הצוואר הרוחבי",
+   "abbr": [
+    "TCN"
+   ],
+   "colour": "#d34563",
+   "roots": "C2-C3",
+   "origin": "Cervical plexus (C2-C3 ventral rami)",
+   "registry_id": "transverse_cervical_n",
+   "territory": "skin of the anterior neck",
+   "structures": [
+    "transverse_cervical_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "supraclavicular": {
+   "label": "Supraclavicular nerves",
+   "he": "עצבים על-בריחיים",
+   "abbr": [
+    "SCN"
+   ],
+   "colour": "#2ec23a",
+   "roots": "C3-C4",
+   "origin": "Cervical plexus (C3-C4 ventral rami)",
+   "registry_id": "supraclavicular_n",
+   "territory": "skin over the clavicle, shoulder, and upper chest",
+   "structures": [
+    "supraclavicular_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "greater_occipital": {
+   "label": "Greater occipital nerve",
+   "he": "עצב העורף הגדול",
+   "abbr": [
+    "GON"
+   ],
+   "colour": "#5627a5",
+   "roots": "C2",
+   "origin": "Dorsal ramus of C2 (medial branch)",
+   "registry_id": "greater_occipital_n",
+   "territory": "skin of the posterior scalp as far forward as the vertex",
+   "structures": [
+    "greater_occipital_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "third_occipital": {
+   "label": "Third occipital nerve",
+   "he": "עצב העורף השלישי",
+   "abbr": [
+    "TON"
+   ],
+   "colour": "#d3a445",
+   "roots": "C3",
+   "origin": "Dorsal ramus of C3 (superficial medial branch)",
+   "registry_id": "third_occipital_n",
+   "territory": "skin over the suboccipital region; C2-C3 zygapophysial joint capsule",
+   "structures": [
+    "third_occipital_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "dorsal_rami": {
+   "label": "Posterior cutaneous branches of the dorsal rami (C4-L3)",
+   "he": "ענפים עוריים אחוריים של הרמוסים הגביים",
+   "abbr": [],
+   "colour": "#2ec2bc",
+   "roots": "C2-L5",
+   "origin": "Dorsal rami of the spinal nerves (medial branches above about T6, lateral branches below)",
+   "registry_id": "dorsal_ramus_lateral_branches",
+   "territory": "iliocostalis and longissimus columns of erector spinae; skin of the back, lateral to the midline",
+   "structures": [
+    "thoracic_medial_branch_t4",
+    "thoracic_medial_branch_t2",
+    "lumbar_medial_branch_l1",
+    "zan_posterior_root_of_spinal_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "intercostal_cut": {
+   "label": "Intercostal nerves T2-T6: anterior and lateral cutaneous branches",
+   "he": "עצבים בין-צלעיים T2-T6 (ענפים עוריים)",
+   "abbr": [
+    "ICN"
+   ],
+   "colour": "#a52785",
+   "roots": "T2-T6",
+   "origin": "Ventral rami T2-T6 (intercostal nerves)",
+   "registry_id": "intercostal_n_t4_lateral_cutaneous",
+   "territory": null,
+   "structures": [
+    "zan_intercostal_nerves"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "thoracoabdominal_cut": {
+   "label": "Thoracoabdominal nerves T7-T11: anterior and lateral cutaneous branches",
+   "he": "עצבים חזה-בטניים T7-T11 (ענפים עוריים)",
+   "abbr": [],
+   "colour": "#86d345",
+   "roots": "T7-T11",
+   "origin": "Ventral rami T7-T11 (the lower intercostal nerves continued into the abdominal wall)",
+   "registry_id": "thoracoabdominal_n_t10_anterior_cutaneous",
+   "territory": null,
+   "structures": [
+    "zan_intercostal_nerves"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "subcostal_cut": {
+   "label": "Subcostal nerve T12: anterior and lateral cutaneous branches",
+   "he": "עצב תת-צלעי T12 (ענפים עוריים)",
+   "abbr": [],
+   "colour": "#2e46c2",
+   "roots": "T12",
+   "origin": "Ventral ramus T12",
+   "registry_id": "subcostal_n_lateral_cutaneous",
+   "territory": null,
+   "structures": [
+    "subcostal_n_lateral_cutaneous",
+    "subcostal_n_anterior_cutaneous",
+    "subcostal_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "intercostobrachial": {
+   "label": "Intercostobrachial nerve",
+   "he": "עצב בין-צלעי-זרועי",
+   "abbr": [
+    "ICBN"
+   ],
+   "colour": "#a53727",
+   "roots": "T2",
+   "origin": "Lateral cutaneous branch of the 2nd intercostal nerve",
+   "registry_id": null,
+   "territory": null,
+   "structures": [],
+   "src": [
+    "textbook_recalled",
+    "cirocchi2024"
+   ],
+   "recalled": true
+  },
+  "iliohypogastric": {
+   "label": "Iliohypogastric nerve",
+   "he": "עצב כסל-תת-בטני",
+   "abbr": [
+    "IHN"
+   ],
+   "colour": "#45d381",
+   "roots": "T12-L1",
+   "origin": "Lumbar plexus (T12-L1)",
+   "registry_id": "iliohypogastric_n",
+   "territory": "suprapubic skin",
+   "structures": [
+    "iliohypogastric_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "ilioinguinal": {
+   "label": "Ilioinguinal nerve",
+   "he": "עצב כסל-מפשעתי",
+   "abbr": [
+    "IIN"
+   ],
+   "colour": "#972ec2",
+   "roots": "L1",
+   "origin": "Lumbar plexus (L1)",
+   "registry_id": "ilioinguinal_n",
+   "territory": "inguinal/scrotal-labial skin",
+   "structures": [
+    "ilioinguinal_n",
+    "zan_ilio_inguinal_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "genitofemoral_femoral": {
+   "label": "Genitofemoral nerve, femoral branch",
+   "he": "עצב מין-ירכי, ענף ירכי",
+   "abbr": [
+    "GFN"
+   ],
+   "colour": "#a5a527",
+   "roots": "L1-L2",
+   "origin": "Lumbar plexus (L1-L2), genitofemoral nerve",
+   "registry_id": "genitofemoral_n",
+   "territory": "cremaster (genital branch); skin of femoral triangle (femoral branch)",
+   "structures": [
+    "zan_femoral_branch_of_genitofemoral_nerve",
+    "genitofemoral_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "sup_lat_brachial": {
+   "label": "Superior lateral cutaneous nerve of the arm (axillary nerve)",
+   "he": "עצב עורי צידי עליון של הזרוע",
+   "abbr": [
+    "SLCNA"
+   ],
+   "colour": "#45a9d3",
+   "roots": "C5-C6",
+   "origin": "Axillary nerve <- posterior cord <- brachial plexus",
+   "registry_id": null,
+   "territory": null,
+   "structures": [
+    "zan_superior_lateral_brachial_cutaneous_nerve",
+    "axillary_n"
+   ],
+   "src": [
+    "textbook_recalled"
+   ],
+   "recalled": true
+  },
+  "inf_lat_brachial": {
+   "label": "Inferior lateral cutaneous nerve of the arm (radial nerve)",
+   "he": "עצב עורי צידי תחתון של הזרוע",
+   "abbr": [
+    "ILCNA"
+   ],
+   "colour": "#c22e6b",
+   "roots": "C5-C6",
+   "origin": "Radial nerve <- posterior cord",
+   "registry_id": null,
+   "territory": null,
+   "structures": [
+    "zan_inferior_lateral_brachial_cutaneous_nerve",
+    "radial_n"
+   ],
+   "src": [
+    "textbook_recalled"
+   ],
+   "recalled": true
+  },
+  "post_brachial": {
+   "label": "Posterior cutaneous nerve of the arm (radial nerve)",
+   "he": "עצב עורי אחורי של הזרוע",
+   "abbr": [
+    "PCNA"
+   ],
+   "colour": "#36a527",
+   "roots": "C5-C8",
+   "origin": "Radial nerve <- posterior cord (in the axilla)",
+   "registry_id": null,
+   "territory": null,
+   "structures": [
+    "radial_n"
+   ],
+   "src": [
+    "textbook_recalled"
+   ],
+   "recalled": true
+  },
+  "med_brachial": {
+   "label": "Medial cutaneous nerve of the arm",
+   "he": "עצב עורי מדיאלי של הזרוע",
+   "abbr": [
+    "MBCN"
+   ],
+   "colour": "#5d45d3",
+   "roots": "C8-T1",
+   "origin": "Medial cord <- brachial plexus",
+   "registry_id": "medial_cutaneous_n_arm",
+   "territory": "medial skin of arm",
+   "structures": [
+    "zan_medial_brachial_cutaneous_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "lat_antebrachial": {
+   "label": "Lateral cutaneous nerve of the forearm (musculocutaneous nerve)",
+   "he": "עצב עורי צידי של האמה",
+   "abbr": [
+    "LABCN",
+    "LACN"
+   ],
+   "colour": "#c2722e",
+   "roots": "C5-C6",
+   "origin": "Musculocutaneous nerve (terminal branch) <- lateral cord",
+   "registry_id": null,
+   "territory": null,
+   "structures": [
+    "zan_lateral_antebrachial_cutaneous_nerve",
+    "musculocutaneous_n"
+   ],
+   "src": [
+    "textbook_recalled"
+   ],
+   "recalled": true
+  },
+  "med_antebrachial": {
+   "label": "Medial cutaneous nerve of the forearm",
+   "he": "עצב עורי מדיאלי של האמה",
+   "abbr": [
+    "MABCN",
+    "MACN"
+   ],
+   "colour": "#27a586",
+   "roots": "C8-T1",
+   "origin": "Medial cord <- brachial plexus",
+   "registry_id": "medial_cutaneous_n_forearm",
+   "territory": "medial skin of forearm",
+   "structures": [
+    "zan_medial_antebrachial_cutaneous_nerve",
+    "zan_anterior_branch_of_medial_antebrachial_cutaneous_nerve",
+    "zan_posterior_branch_of_medial_antebrachial_cutaneous_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "post_antebrachial": {
+   "label": "Posterior cutaneous nerve of the forearm (radial nerve)",
+   "he": "עצב עורי אחורי של האמה",
+   "abbr": [
+    "PABCN",
+    "PACN"
+   ],
+   "colour": "#d345cd",
+   "roots": "C5-C8",
+   "origin": "Radial nerve <- posterior cord (in the arm)",
+   "registry_id": null,
+   "territory": null,
+   "structures": [
+    "radial_n"
+   ],
+   "src": [
+    "textbook_recalled"
+   ],
+   "recalled": true
+  },
+  "superficial_radial": {
+   "label": "Superficial branch of the radial nerve",
+   "he": "ענף שטחי של העצב הרדיאלי",
+   "abbr": [
+    "SBRN",
+    "SRN"
+   ],
+   "colour": "#90c22e",
+   "roots": "C6-C8",
+   "origin": "Radial nerve <- posterior cord",
+   "registry_id": "radial_n_superficial_branch",
+   "territory": "dorsum of hand, radial 3.5 digits (dorsal aspect, proximal to nail beds)",
+   "structures": [
+    "radial_n_superficial_branch",
+    "zan_dorsal_digital_branches_of_radial_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "dorsal_ulnar": {
+   "label": "Dorsal (cutaneous) branch of the ulnar nerve",
+   "he": "ענף גבי של העצב האולנרי",
+   "abbr": [
+    "DBUN",
+    "DCBUN"
+   ],
+   "colour": "#2756a5",
+   "roots": "C8-T1",
+   "origin": "Ulnar nerve <- medial cord",
+   "registry_id": "ulnar_n_dorsal_cutaneous_branch",
+   "territory": "dorsal skin, ulnar 1.5 digits",
+   "structures": [
+    "zan_dorsal_branch_of_ulnar_nerve",
+    "zan_dorsal_digital_branches_of_ulnar_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "palmar_median": {
+   "label": "Palmar cutaneous branch of the median nerve",
+   "he": "ענף עורי כפי של העצב המדיאני",
+   "abbr": [
+    "PCBMN"
+   ],
+   "colour": "#d34550",
+   "roots": "C6-C7",
+   "origin": "Median nerve (arises above the wrist, passes superficial to the flexor retinaculum)",
+   "registry_id": null,
+   "territory": null,
+   "structures": [
+    "zan_palmar_branch_of_median_nerve"
+   ],
+   "src": [
+    "textbook_recalled"
+   ],
+   "recalled": true
+  },
+  "palmar_ulnar": {
+   "label": "Palmar cutaneous branch of the ulnar nerve",
+   "he": "ענף עורי כפי של העצב האולנרי",
+   "abbr": [],
+   "colour": "#2ec24d",
+   "roots": "C8-T1",
+   "origin": "Ulnar nerve <- medial cord",
+   "registry_id": null,
+   "territory": null,
+   "structures": [
+    "ulnar_n"
+   ],
+   "src": [
+    "textbook_recalled"
+   ],
+   "recalled": true
+  },
+  "median_digital": {
+   "label": "Palmar digital nerves of the median nerve",
+   "he": "עצבי האצבעות הכפיים של המדיאני",
+   "abbr": [],
+   "colour": "#6727a5",
+   "roots": "C6-T1",
+   "origin": "Median nerve",
+   "registry_id": "median_n_palmar_digital_nn",
+   "territory": "palmar skin digits 1-3 and radial half of digit 4; lumbricals_hand_r (1st and 2nd, via muscular twigs)",
+   "structures": [
+    "zan_proper_palmar_digital_branches_of_median_nerve",
+    "zan_common_palmar_digital_branches_of_median_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "ulnar_superficial": {
+   "label": "Superficial branch of the ulnar nerve (palmar digital nerves)",
+   "he": "ענף שטחי של העצב האולנרי",
+   "abbr": [],
+   "colour": "#d3b645",
+   "roots": "C8-T1",
+   "origin": "Ulnar nerve",
+   "registry_id": "ulnar_n_superficial_branch",
+   "territory": "palmaris brevis (motor, tenses hypothenar skin); palmar skin, ulnar 1.5 digits (sensory)",
+   "structures": [
+    "ulnar_n_superficial_branch",
+    "zan_proper_palmar_digital_branches_of_ulnar_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "cluneal_superior": {
+   "label": "Superior cluneal nerves",
+   "he": "עצבי העכוז העליונים",
+   "abbr": [],
+   "colour": "#2eb5c2",
+   "roots": "L1-L3",
+   "origin": "Lateral branches of the dorsal rami (lumbar)",
+   "registry_id": "cluneal_nn_superior",
+   "territory": "skin of the upper buttock",
+   "structures": [],
+   "src": [
+    "repo_textbook",
+    "karl2022"
+   ],
+   "recalled": false
+  },
+  "cluneal_middle": {
+   "label": "Middle cluneal nerves",
+   "he": "עצבי העכוז האמצעיים",
+   "abbr": [],
+   "colour": "#a52775",
+   "roots": "S1-S3",
+   "origin": "Lateral branches of the dorsal rami (sacral)",
+   "registry_id": "cluneal_nn_middle",
+   "territory": "skin over the sacrum and medial buttock",
+   "structures": [],
+   "src": [
+    "repo_textbook",
+    "karl2022"
+   ],
+   "recalled": false
+  },
+  "perforating_cutaneous": {
+   "label": "Perforating cutaneous nerve",
+   "he": "העצב העורי המנקב",
+   "abbr": [
+    "PCN"
+   ],
+   "colour": "#74d345",
+   "roots": "S2-S3",
+   "origin": "Sacral plexus (S2-S3)",
+   "registry_id": "perforating_cutaneous_n",
+   "territory": "sacrotuberous ligament (pierces it); skin of the inferomedial buttock / gluteal fold",
+   "structures": [
+    "perforating_cutaneous_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "pudendal": {
+   "label": "Pudendal nerve (inferior anal / rectal and perineal nerves)",
+   "he": "עצב הערווה (פודנדלי)",
+   "abbr": [],
+   "colour": "#2e33c2",
+   "roots": "S2-S4",
+   "origin": "Sacral plexus (S2-S4)",
+   "registry_id": "pudendal_n",
+   "territory": "external anal sphincter; external urethral sphincter; perineal skin/genitalia",
+   "structures": [
+    "pudendal_n",
+    "dorsal_n_penis"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "lfcn": {
+   "label": "Lateral femoral cutaneous nerve",
+   "he": "עצב עורי צידי של הירך",
+   "abbr": [
+    "LFCN",
+    "LCNT"
+   ],
+   "colour": "#a54727",
+   "roots": "L2-L3",
+   "origin": "Lumbar plexus (L2-L3 posterior divisions)",
+   "registry_id": "lateral_femoral_cutaneous_n",
+   "territory": "lateral thigh skin",
+   "structures": [
+    "lateral_femoral_cutaneous_n",
+    "lacn_anterior_branch",
+    "lacn_posterior_branch"
+   ],
+   "src": [
+    "repo_textbook",
+    "wludyka2025"
+   ],
+   "recalled": false
+  },
+  "femoral_ant_cut": {
+   "label": "Anterior cutaneous branches of the femoral nerve",
+   "he": "ענפים עוריים קדמיים של העצב הפמורלי",
+   "abbr": [
+    "ACBFN"
+   ],
+   "colour": "#45d393",
+   "roots": "L2-L3",
+   "origin": "Femoral nerve <- lumbar plexus",
+   "registry_id": "femoral_n_anterior_cutaneous_branches",
+   "territory": "skin of the anterior and anteromedial thigh",
+   "structures": [
+    "femoral_n_anterior_cutaneous_branches",
+    "femoral_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "obturator_cut": {
+   "label": "Cutaneous branch of the obturator nerve",
+   "he": "ענף עורי של העצב האובטורטורי",
+   "abbr": [],
+   "colour": "#aa2ec2",
+   "roots": "L2-L4",
+   "origin": "Obturator nerve, anterior division <- lumbar plexus",
+   "registry_id": "obturator_n_cutaneous_branch",
+   "territory": "skin of the medial thigh, distal third",
+   "structures": [
+    "obturator_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "pfcn": {
+   "label": "Posterior femoral cutaneous nerve (posterior cutaneous nerve of the thigh)",
+   "he": "עצב עורי אחורי של הירך",
+   "abbr": [
+    "PFCN",
+    "PCNT"
+   ],
+   "colour": "#95a527",
+   "roots": "S1-S3",
+   "origin": "Sacral plexus (S1-S3)",
+   "registry_id": "posterior_femoral_cutaneous_n",
+   "territory": "posterior thigh skin, perineum",
+   "structures": [
+    "posterior_femoral_cutaneous_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "saphenous": {
+   "label": "Saphenous nerve",
+   "he": "העצב הספנוסי",
+   "abbr": [
+    "SN"
+   ],
+   "colour": "#4597d3",
+   "roots": "L3-L4",
+   "origin": "Femoral nerve <- lumbar plexus",
+   "registry_id": "saphenous_n",
+   "territory": "skin of the anteromedial leg and the medial border of the foot",
+   "structures": [
+    "saphenous_n",
+    "saphenous_n_medial_crural_branches"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "infrapatellar": {
+   "label": "Infrapatellar branch of the saphenous nerve",
+   "he": "ענף תת-פיקתי של העצב הספנוסי",
+   "abbr": [
+    "IPBSN"
+   ],
+   "colour": "#c22e58",
+   "roots": "L3-L4",
+   "origin": "Saphenous nerve <- femoral nerve",
+   "registry_id": "saphenous_n_infrapatellar_branch",
+   "territory": "skin over the patellar tendon and the anteroinferior knee",
+   "structures": [
+    "saphenous_n_infrapatellar_branch"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "lat_sural_cut": {
+   "label": "Lateral sural cutaneous nerve (common fibular nerve)",
+   "he": "עצב עורי צידי של השוק",
+   "abbr": [
+    "LSCN"
+   ],
+   "colour": "#27a528",
+   "roots": "L5-S2",
+   "origin": "Common fibular nerve <- sciatic nerve",
+   "registry_id": "common_fibular_n_lateral_sural_cutaneous_n",
+   "territory": "skin of the upper lateral leg",
+   "structures": [
+    "common_fibular_n"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "sural": {
+   "label": "Sural nerve (with the medial sural cutaneous nerve)",
+   "he": "העצב הסורלי",
+   "abbr": [],
+   "colour": "#7045d3",
+   "roots": "S1-S2",
+   "origin": "Medial sural cutaneous nerve (tibial) + sural communicating branch (common fibular)",
+   "registry_id": "sural_n",
+   "territory": "skin of the posterolateral leg, lateral heel and lateral border of the foot",
+   "structures": [
+    "sural_n",
+    "tibial_n_medial_sural_cutaneous_n",
+    "zan_sural_communicating_branch_of_common_fibular_nerve"
+   ],
+   "src": [
+    "repo_textbook",
+    "jackson2023"
+   ],
+   "recalled": false
+  },
+  "superficial_fibular": {
+   "label": "Superficial fibular (peroneal) nerve: medial and intermediate dorsal cutaneous nerves",
+   "he": "העצב הפיבולרי השטחי",
+   "abbr": [
+    "SFN",
+    "SPN"
+   ],
+   "colour": "#c2852e",
+   "roots": "L5-S1",
+   "origin": "Common fibular nerve <- sciatic nerve",
+   "registry_id": "superficial_fibular_n_medial_dorsal_cutaneous_n",
+   "territory": "skin of the medial dorsum of the foot and the medial great toe; skin of the adjacent sides of the second and third toes",
+   "structures": [
+    "superficial_fibular_n",
+    "superficial_fibular_n_medial_dorsal_cutaneous_n",
+    "superficial_fibular_n_intermediate_dorsal_cutaneous_n",
+    "zan_dorsal_digital_branches_of_superficial_fibular_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "deep_fibular": {
+   "label": "Deep fibular (peroneal) nerve, medial terminal (cutaneous) branch",
+   "he": "העצב הפיבולרי העמוק",
+   "abbr": [
+    "DFN",
+    "DPN"
+   ],
+   "colour": "#27a596",
+   "roots": "L5-S1",
+   "origin": "Common fibular nerve <- sciatic nerve",
+   "registry_id": "deep_fibular_n_medial_terminal_branch",
+   "territory": "skin of the first web space (adjacent sides of the great and second toes)",
+   "structures": [
+    "deep_fibular_n",
+    "zan_dorsal_digital_branches_of_deep_fibular_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "medial_calcaneal": {
+   "label": "Medial calcaneal branches of the tibial nerve",
+   "he": "ענפי העקב המדיאליים",
+   "abbr": [
+    "MCN"
+   ],
+   "colour": "#d345bb",
+   "roots": "S1-S2",
+   "origin": "Tibial nerve <- sciatic nerve",
+   "registry_id": "tibial_n_medial_calcaneal_branches",
+   "territory": "skin of the medial and plantar heel",
+   "structures": [
+    "tibial_n_medial_calcaneal_branches"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "medial_plantar": {
+   "label": "Medial plantar nerve (cutaneous and digital branches)",
+   "he": "העצב הכפי-רגלי המדיאלי",
+   "abbr": [
+    "MPN"
+   ],
+   "colour": "#7dc22e",
+   "roots": "S1-S3",
+   "origin": "Tibial nerve",
+   "registry_id": "medial_plantar_n_digital_branches",
+   "territory": "skin of the medial sole; plantar skin and nail beds of the medial three and a half toes",
+   "structures": [
+    "medial_plantar_n",
+    "zan_proper_plantar_digital_branches_of_medial_plantar_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "lateral_plantar": {
+   "label": "Lateral plantar nerve (superficial branch)",
+   "he": "העצב הכפי-רגלי הצידי",
+   "abbr": [
+    "LPN"
+   ],
+   "colour": "#2745a5",
+   "roots": "S1-S3",
+   "origin": "Tibial nerve",
+   "registry_id": "lateral_plantar_n_superficial_branch",
+   "territory": "skin of the lateral sole; plantar skin of the lateral one and a half toes",
+   "structures": [
+    "lateral_plantar_n",
+    "zan_proper_plantar_digital_branches_of_lateral_plantar_nerve"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  }
+ },
+ "regions": {
+  "frontal_region": {
+   "dom": "supraorbital",
+   "also": [
+    "supratrochlear"
+   ],
+   "status": "mixed",
+   "note": "Supratrochlear medially, supraorbital over the rest of the forehead."
+  },
+  "parietal_region": {
+   "dom": "supraorbital",
+   "also": [
+    "greater_occipital",
+    "auriculotemporal"
+   ],
+   "status": "mixed",
+   "note": "The supraorbital nerve reaches the vertex; behind it the greater occipital."
+  },
+  "temporal_region": {
+   "dom": "auriculotemporal",
+   "also": [
+    "zygomatic_v2"
+   ],
+   "status": "mixed",
+   "note": "Zygomaticotemporal (V2) over the anterior temple."
+  },
+  "occipital_region": {
+   "dom": "greater_occipital",
+   "also": [
+    "lesser_occipital",
+    "third_occipital"
+   ],
+   "status": "mixed"
+  },
+  "eyebrow": {
+   "dom": "supraorbital",
+   "also": [
+    "supratrochlear"
+   ],
+   "status": "mixed"
+  },
+  "orbital_region": {
+   "dom": "lacrimal",
+   "also": [
+    "supraorbital",
+    "infratrochlear",
+    "infraorbital"
+   ],
+   "status": "mixed",
+   "note": "Upper lid V1 (lacrimal laterally, supraorbital / supratrochlear, infratrochlear medially); lower lid infraorbital (V2)."
+  },
+  "infra_orbital_region": {
+   "dom": "infraorbital",
+   "also": [],
+   "status": "single"
+  },
+  "nasal_region": {
+   "dom": "external_nasal",
+   "also": [
+    "infratrochlear",
+    "infraorbital"
+   ],
+   "status": "mixed",
+   "note": "Dorsum and tip V1 (external nasal, infratrochlear); the side of the nose infraorbital (V2)."
+  },
+  "zygomatic_region": {
+   "dom": "zygomatic_v2",
+   "also": [
+    "infraorbital"
+   ],
+   "status": "mixed"
+  },
+  "buccal_region": {
+   "dom": "buccal_v3",
+   "also": [
+    "infraorbital"
+   ],
+   "status": "mixed"
+  },
+  "parotideomasseteric_region": {
+   "dom": "great_auricular",
+   "also": [
+    "auriculotemporal",
+    "buccal_v3"
+   ],
+   "status": "mixed",
+   "note": "Over the parotid and the angle of the mandible: the great auricular nerve (C2-C3), not the trigeminal."
+  },
+  "oral_region": {
+   "dom": "infraorbital",
+   "also": [
+    "mental"
+   ],
+   "status": "mixed",
+   "note": "Upper lip infraorbital (V2), lower lip mental (V3)."
+  },
+  "philtrum": {
+   "dom": "infraorbital",
+   "also": [],
+   "status": "single"
+  },
+  "tubercle_of_upper_lip": {
+   "dom": "infraorbital",
+   "also": [],
+   "status": "single"
+  },
+  "angle_of_mouth": {
+   "dom": "mental",
+   "also": [
+    "infraorbital"
+   ],
+   "status": "mixed"
+  },
+  "labial_commissure": {
+   "dom": "mental",
+   "also": [
+    "infraorbital"
+   ],
+   "status": "mixed"
+  },
+  "nasolabial_sulcus": {
+   "dom": "infraorbital",
+   "also": [],
+   "status": "single"
+  },
+  "mental_region": {
+   "dom": "mental",
+   "also": [],
+   "status": "single"
+  },
+  "mentolabial_sulcus": {
+   "dom": "mental",
+   "also": [],
+   "status": "single"
+  },
+  "tragus": {
+   "dom": "auriculotemporal",
+   "also": [],
+   "status": "single"
+  },
+  "anterior_notch_of_auricle": {
+   "dom": "auriculotemporal",
+   "also": [],
+   "status": "single"
+  },
+  "concha_of_auricle": {
+   "dom": "vagus_auricular",
+   "also": [
+    "great_auricular"
+   ],
+   "status": "mixed"
+  },
+  "cavity_of_concha": {
+   "dom": "vagus_auricular",
+   "also": [
+    "great_auricular"
+   ],
+   "status": "mixed"
+  },
+  "cymba_conchae": {
+   "dom": "vagus_auricular",
+   "also": [
+    "great_auricular"
+   ],
+   "status": "mixed"
+  },
+  "eminentia_conchae": {
+   "dom": "great_auricular",
+   "also": [
+    "vagus_auricular"
+   ],
+   "status": "mixed",
+   "note": "The cranial (back) surface of the concha."
+  },
+  "helix": {
+   "dom": "great_auricular",
+   "also": [
+    "auriculotemporal",
+    "lesser_occipital"
+   ],
+   "status": "mixed"
+  },
+  "antihelix": {
+   "dom": "great_auricular",
+   "also": [
+    "auriculotemporal"
+   ],
+   "status": "mixed"
+  },
+  "crura_of_antihelix": {
+   "dom": "great_auricular",
+   "also": [
+    "auriculotemporal"
+   ],
+   "status": "mixed"
+  },
+  "scapha": {
+   "dom": "great_auricular",
+   "also": [
+    "auriculotemporal"
+   ],
+   "status": "mixed"
+  },
+  "fossa_antihelica": {
+   "dom": "great_auricular",
+   "also": [
+    "auriculotemporal"
+   ],
+   "status": "mixed"
+  },
+  "triangular_fossa": {
+   "dom": "auriculotemporal",
+   "also": [
+    "great_auricular"
+   ],
+   "status": "mixed"
+  },
+  "eminentia_fossae_triangularis": {
+   "dom": "great_auricular",
+   "also": [
+    "auriculotemporal"
+   ],
+   "status": "mixed"
+  },
+  "eminentia_scaphae": {
+   "dom": "great_auricular",
+   "also": [
+    "lesser_occipital"
+   ],
+   "status": "mixed"
+  },
+  "apex_of_auricle": {
+   "dom": "lesser_occipital",
+   "also": [
+    "great_auricular"
+   ],
+   "status": "mixed"
+  },
+  "auricular_tubercle": {
+   "dom": "great_auricular",
+   "also": [
+    "lesser_occipital"
+   ],
+   "status": "mixed"
+  },
+  "antitragus": {
+   "dom": "great_auricular",
+   "also": [],
+   "status": "single"
+  },
+  "intertragic_incisure": {
+   "dom": "great_auricular",
+   "also": [
+    "auriculotemporal",
+    "vagus_auricular"
+   ],
+   "status": "mixed"
+  },
+  "lobule_of_auricle": {
+   "dom": "great_auricular",
+   "also": [],
+   "status": "single"
+  },
+  "auricular_region": {
+   "dom": "great_auricular",
+   "also": [
+    "auriculotemporal",
+    "lesser_occipital",
+    "vagus_auricular"
+   ],
+   "status": "mixed"
+  },
+  "posterior_auricular_groove": {
+   "dom": "great_auricular",
+   "also": [
+    "lesser_occipital",
+    "vagus_auricular"
+   ],
+   "status": "mixed"
+  },
+  "mastoid_region": {
+   "dom": "lesser_occipital",
+   "also": [
+    "great_auricular"
+   ],
+   "status": "mixed"
+  },
+  "submental_triangle": {
+   "dom": "transverse_cervical",
+   "also": [],
+   "status": "single"
+  },
+  "submandibular_triangle": {
+   "dom": "transverse_cervical",
+   "also": [
+    "great_auricular"
+   ],
+   "status": "mixed"
+  },
+  "carotid_triangle": {
+   "dom": "transverse_cervical",
+   "also": [],
+   "status": "single"
+  },
+  "muscular_triangle": {
+   "dom": "transverse_cervical",
+   "also": [
+    "supraclavicular"
+   ],
+   "status": "mixed"
+  },
+  "sternocleidomastoid_region": {
+   "dom": "transverse_cervical",
+   "also": [
+    "great_auricular",
+    "supraclavicular"
+   ],
+   "status": "mixed"
+  },
+  "lateral_region_of_neck": {
+   "dom": "supraclavicular",
+   "also": [
+    "lesser_occipital",
+    "great_auricular"
+   ],
+   "status": "mixed",
+   "note": "The posterior triangle: supraclavicular nerves below, lesser occipital / great auricular above."
+  },
+  "lesser_supraclavicular_fossa": {
+   "dom": "supraclavicular",
+   "also": [],
+   "status": "single"
+  },
+  "greater_supraclavicular_fossa": {
+   "dom": "supraclavicular",
+   "also": [],
+   "status": "single"
+  },
+  "posterior_region_of_neck": {
+   "dom": "dorsal_rami",
+   "also": [
+    "third_occipital",
+    "greater_occipital"
+   ],
+   "status": "mixed",
+   "note": "Dorsal rami C3-C5 (third occipital at the top)."
+  },
+  "infraclavicular_fossa": {
+   "dom": "supraclavicular",
+   "also": [
+    "intercostal_cut"
+   ],
+   "status": "mixed"
+  },
+  "deltopectoral_triangle": {
+   "dom": "supraclavicular",
+   "also": [
+    "intercostal_cut"
+   ],
+   "status": "mixed"
+  },
+  "pectoral_region": {
+   "dom": "intercostal_cut",
+   "also": [
+    "supraclavicular"
+   ],
+   "status": "mixed",
+   "note": "Supraclavicular nerves down to about the 2nd rib, intercostal nerves (anterior / lateral cutaneous) below."
+  },
+  "mammary_region": {
+   "dom": "intercostal_cut",
+   "also": [],
+   "status": "single",
+   "note": "Anterior and lateral cutaneous branches of about T3-T5."
+  },
+  "inframammary_region": {
+   "dom": "intercostal_cut",
+   "also": [
+    "thoracoabdominal_cut"
+   ],
+   "status": "mixed"
+  },
+  "presternal_region": {
+   "dom": "intercostal_cut",
+   "also": [
+    "supraclavicular"
+   ],
+   "status": "mixed",
+   "note": "Anterior cutaneous branches T2-T6."
+  },
+  "epigastric_region": {
+   "dom": "thoracoabdominal_cut",
+   "also": [],
+   "status": "single",
+   "note": "Anterior cutaneous branches T7-T9."
+  },
+  "hypochondriac_region": {
+   "dom": "thoracoabdominal_cut",
+   "also": [],
+   "status": "single",
+   "note": "Anterior and lateral cutaneous branches T7-T9."
+  },
+  "umbilical_region": {
+   "dom": "thoracoabdominal_cut",
+   "also": [],
+   "status": "single",
+   "note": "T10 at the umbilicus."
+  },
+  "umbilicus": {
+   "dom": "thoracoabdominal_cut",
+   "also": [],
+   "status": "single",
+   "note": "T10."
+  },
+  "lateral_region_of_abdomen": {
+   "dom": "thoracoabdominal_cut",
+   "also": [
+    "subcostal_cut"
+   ],
+   "status": "mixed",
+   "note": "Lateral cutaneous branches T10-T12."
+  },
+  "hypogastric_region": {
+   "dom": "iliohypogastric",
+   "also": [
+    "subcostal_cut"
+   ],
+   "status": "mixed",
+   "note": "Suprapubic skin: iliohypogastric (anterior cutaneous branch), subcostal above."
+  },
+  "inguinal_region": {
+   "dom": "ilioinguinal",
+   "also": [
+    "iliohypogastric",
+    "genitofemoral_femoral"
+   ],
+   "status": "mixed"
+  },
+  "lateral_region_of_thorax": {
+   "dom": "intercostal_cut",
+   "also": [
+    "thoracoabdominal_cut",
+    "intercostobrachial"
+   ],
+   "status": "mixed",
+   "note": "Lateral cutaneous branches of the intercostal nerves."
+  },
+  "scapular_region": {
+   "dom": "dorsal_rami",
+   "also": [
+    "intercostal_cut",
+    "supraclavicular"
+   ],
+   "status": "mixed",
+   "note": "Medial part dorsal rami; lateral part lateral cutaneous branches of the intercostal nerves; supraclavicular over the acromion."
+  },
+  "interscapular_region": {
+   "dom": "dorsal_rami",
+   "also": [],
+   "status": "single"
+  },
+  "infrascapular_region": {
+   "dom": "dorsal_rami",
+   "also": [
+    "intercostal_cut"
+   ],
+   "status": "mixed"
+  },
+  "triangle_of_auscultation": {
+   "dom": "dorsal_rami",
+   "also": [],
+   "status": "single"
+  },
+  "vertebral_region": {
+   "dom": "dorsal_rami",
+   "also": [],
+   "status": "single"
+  },
+  "lumbar_region": {
+   "dom": "dorsal_rami",
+   "also": [
+    "cluneal_superior",
+    "subcostal_cut",
+    "iliohypogastric"
+   ],
+   "status": "mixed"
+  },
+  "sacral_region": {
+   "dom": "cluneal_middle",
+   "also": [
+    "dorsal_rami"
+   ],
+   "status": "mixed"
+  },
+  "gluteal_region": {
+   "dom": "cluneal_superior",
+   "also": [
+    "cluneal_middle",
+    "pfcn",
+    "iliohypogastric",
+    "subcostal_cut"
+   ],
+   "status": "mixed",
+   "note": "Superior cluneal (upper), middle cluneal (medial), inferior cluneal branches of the PFCN (lower), lateral cutaneous branches of the iliohypogastric / subcostal (upper lateral)."
+  },
+  "gluteal_fold": {
+   "dom": "pfcn",
+   "also": [
+    "perforating_cutaneous"
+   ],
+   "status": "mixed",
+   "note": "Inferior cluneal branches of the posterior femoral cutaneous nerve."
+  },
+  "anal_region": {
+   "dom": "pudendal",
+   "also": [
+    "perforating_cutaneous"
+   ],
+   "status": "mixed",
+   "note": "Inferior anal (rectal) nerves."
+  },
+  "urogenital_region": {
+   "dom": "pudendal",
+   "also": [
+    "ilioinguinal",
+    "pfcn",
+    "genitofemoral_femoral"
+   ],
+   "status": "mixed",
+   "note": "Posterior perineum pudendal (perineal nerves); anterior: ilioinguinal and the genital branch of the genitofemoral; lateral: perineal branch of the PFCN."
+  },
+  "deltoid_region": {
+   "dom": "sup_lat_brachial",
+   "also": [
+    "supraclavicular"
+   ],
+   "status": "mixed"
+  },
+  "anterior_region_of_arm": {
+   "dom": "med_brachial",
+   "also": [
+    "inf_lat_brachial",
+    "sup_lat_brachial",
+    "intercostobrachial"
+   ],
+   "status": "mixed",
+   "note": "Medial half medial cutaneous nerve of the arm (+ intercostobrachial); lateral half the lateral cutaneous nerves."
+  },
+  "posterior_region_of_arm": {
+   "dom": "post_brachial",
+   "also": [
+    "inf_lat_brachial",
+    "intercostobrachial"
+   ],
+   "status": "mixed"
+  },
+  "lateral_bicipital_groove": {
+   "dom": "inf_lat_brachial",
+   "also": [],
+   "status": "single"
+  },
+  "medial_bicipital_groove": {
+   "dom": "med_brachial",
+   "also": [
+    "intercostobrachial"
+   ],
+   "status": "mixed"
+  },
+  "anterior_region_of_elbow": {
+   "dom": "lat_antebrachial",
+   "also": [
+    "med_antebrachial"
+   ],
+   "status": "mixed",
+   "note": "Lateral half LABCN, medial half MABCN."
+  },
+  "cubital_fossa": {
+   "dom": "lat_antebrachial",
+   "also": [
+    "med_antebrachial"
+   ],
+   "status": "mixed"
+  },
+  "posterior_region_of_elbow": {
+   "dom": "post_antebrachial",
+   "also": [
+    "med_antebrachial"
+   ],
+   "status": "mixed"
+  },
+  "anterior_region_of_forearm": {
+   "dom": "lat_antebrachial",
+   "also": [
+    "med_antebrachial"
+   ],
+   "status": "mixed",
+   "note": "Radial half LABCN, ulnar half MABCN."
+  },
+  "posterior_region_of_forearm": {
+   "dom": "post_antebrachial",
+   "also": [
+    "lat_antebrachial",
+    "med_antebrachial"
+   ],
+   "status": "mixed"
+  },
+  "lateral_border_of_forearm": {
+   "dom": "lat_antebrachial",
+   "also": [],
+   "status": "single"
+  },
+  "medial_border_of_forearm": {
+   "dom": "med_antebrachial",
+   "also": [],
+   "status": "single"
+  },
+  "radial_foveola": {
+   "dom": "superficial_radial",
+   "also": [
+    "lat_antebrachial"
+   ],
+   "status": "mixed",
+   "note": "The anatomical snuffbox."
+  },
+  "anterior_region_of_wrist": {
+   "dom": "palmar_median",
+   "also": [
+    "lat_antebrachial",
+    "med_antebrachial",
+    "palmar_ulnar"
+   ],
+   "status": "mixed"
+  },
+  "posterior_region_of_wrist": {
+   "dom": "superficial_radial",
+   "also": [
+    "dorsal_ulnar",
+    "post_antebrachial"
+   ],
+   "status": "mixed"
+  },
+  "dorsum_of_hand": {
+   "dom": "superficial_radial",
+   "also": [
+    "dorsal_ulnar"
+   ],
+   "status": "mixed",
+   "note": "Radial side superficial radial, ulnar side dorsal branch of the ulnar nerve: about half each (the border varies)."
+  },
+  "palm": {
+   "dom": "palmar_median",
+   "also": [
+    "palmar_ulnar"
+   ],
+   "status": "mixed",
+   "note": "Central / radial palm palmar cutaneous branch of the median; hypothenar the ulnar."
+  },
+  "palmar_surfaces_of_digits_of_hand": {
+   "dom": null,
+   "also": [
+    "median_digital",
+    "ulnar_superficial"
+   ],
+   "status": "not_resolved",
+   "note": "One mesh for all five fingers: median palmar digital nerves (thumb to the radial half of the ring finger) and ulnar (the ulnar one and a half fingers) cannot be told apart on it."
+  },
+  "dorsal_surfaces_of_digits_of_hand": {
+   "dom": null,
+   "also": [
+    "superficial_radial",
+    "dorsal_ulnar",
+    "median_digital"
+   ],
+   "status": "not_resolved",
+   "note": "One mesh for all five fingers: superficial radial, dorsal ulnar, and the median's digital nerves over the distal dorsal phalanges."
+  },
+  "nail_plate": {
+   "dom": null,
+   "also": [
+    "median_digital",
+    "ulnar_superficial"
+   ],
+   "status": "not_resolved",
+   "note": "Nail beds of all fingers in one mesh (mostly palmar digital nerves)."
+  },
+  "perionyx": {
+   "dom": null,
+   "also": [
+    "median_digital",
+    "ulnar_superficial"
+   ],
+   "status": "not_resolved",
+   "note": "Nail folds of all fingers in one mesh."
+  },
+  "anterior_region_of_thigh": {
+   "dom": "femoral_ant_cut",
+   "also": [
+    "lfcn",
+    "obturator_cut",
+    "genitofemoral_femoral"
+   ],
+   "status": "mixed",
+   "note": "Anterior cutaneous branches of the femoral nerve in the middle; LFCN laterally; obturator medially (distal third)."
+  },
+  "femoral_triangle": {
+   "dom": "genitofemoral_femoral",
+   "also": [
+    "ilioinguinal",
+    "femoral_ant_cut"
+   ],
+   "status": "mixed"
+  },
+  "hip_region": {
+   "dom": "lfcn",
+   "also": [
+    "subcostal_cut",
+    "iliohypogastric"
+   ],
+   "status": "mixed"
+  },
+  "posterior_region_of_thigh": {
+   "dom": "pfcn",
+   "also": [
+    "lfcn",
+    "obturator_cut"
+   ],
+   "status": "mixed"
+  },
+  "anterior_region_of_knee": {
+   "dom": "infrapatellar",
+   "also": [
+    "femoral_ant_cut",
+    "lfcn"
+   ],
+   "status": "mixed",
+   "note": "The patellar plexus: infrapatellar branch below and medially, femoral anterior cutaneous branches and LFCN above."
+  },
+  "posterior_region_of_knee": {
+   "dom": "pfcn",
+   "also": [
+    "lat_sural_cut",
+    "sural"
+   ],
+   "status": "mixed"
+  },
+  "popliteal_fossa": {
+   "dom": "pfcn",
+   "also": [],
+   "status": "single"
+  },
+  "anterior_region_of_leg": {
+   "dom": "superficial_fibular",
+   "also": [
+    "saphenous",
+    "lat_sural_cut"
+   ],
+   "status": "mixed",
+   "note": "Lower anterolateral leg superficial fibular; medial (tibial) side saphenous; upper lateral lateral sural cutaneous."
+  },
+  "posterior_region_of_leg": {
+   "dom": "sural",
+   "also": [
+    "saphenous",
+    "pfcn",
+    "lat_sural_cut"
+   ],
+   "status": "mixed"
+  },
+  "anterior_region_of_ankle": {
+   "dom": "superficial_fibular",
+   "also": [
+    "saphenous"
+   ],
+   "status": "mixed"
+  },
+  "medial_malleolus": {
+   "dom": "saphenous",
+   "also": [],
+   "status": "single"
+  },
+  "lateral_malleolus": {
+   "dom": "sural",
+   "also": [],
+   "status": "single"
+  },
+  "medial_retromalleolar_region": {
+   "dom": "saphenous",
+   "also": [
+    "medial_calcaneal"
+   ],
+   "status": "mixed"
+  },
+  "lateral_retromalleolar_region": {
+   "dom": "sural",
+   "also": [],
+   "status": "single"
+  },
+  "dorsum_of_foot": {
+   "dom": "superficial_fibular",
+   "also": [
+    "deep_fibular",
+    "sural",
+    "saphenous"
+   ],
+   "status": "mixed",
+   "note": "Deep fibular only in the first web space; sural on the lateral border; saphenous on the medial border."
+  },
+  "dorsal_surfaces_of_digits_of_foot": {
+   "dom": null,
+   "also": [
+    "superficial_fibular",
+    "deep_fibular",
+    "sural"
+   ],
+   "status": "not_resolved",
+   "note": "One mesh for all five toes: superficial fibular, deep fibular (first web), sural (fifth toe)."
+  },
+  "medial_border_of_foot": {
+   "dom": "saphenous",
+   "also": [
+    "superficial_fibular",
+    "medial_plantar"
+   ],
+   "status": "mixed"
+  },
+  "lateral_border_of_foot": {
+   "dom": "sural",
+   "also": [
+    "lateral_plantar"
+   ],
+   "status": "mixed"
+  },
+  "heel_region": {
+   "dom": "medial_calcaneal",
+   "also": [
+    "sural"
+   ],
+   "status": "mixed"
+  },
+  "sole": {
+   "dom": "medial_plantar",
+   "also": [
+    "lateral_plantar",
+    "medial_calcaneal"
+   ],
+   "status": "mixed",
+   "note": "Medial sole medial plantar, lateral sole lateral plantar, heel medial calcaneal."
+  },
+  "hallucial_eminence": {
+   "dom": "medial_plantar",
+   "also": [],
+   "status": "single"
+  },
+  "metatarsal_region": {
+   "dom": "medial_plantar",
+   "also": [
+    "lateral_plantar",
+    "superficial_fibular"
+   ],
+   "status": "mixed",
+   "note": "This page's mesh wraps the forefoot (plantar and dorsal parts): plantar medial / lateral plantar, dorsal superficial fibular."
+  },
+  "medial_part_of_longitudinal_arch_of_foot": {
+   "dom": "medial_plantar",
+   "also": [
+    "saphenous"
+   ],
+   "status": "mixed"
+  },
+  "lateral_part_of_longitudinal_arch_of_foot": {
+   "dom": "lateral_plantar",
+   "also": [
+    "sural"
+   ],
+   "status": "mixed"
+  },
+  "proximal_transverse_arch_of_foot": {
+   "dom": "medial_plantar",
+   "also": [
+    "lateral_plantar"
+   ],
+   "status": "mixed"
+  },
+  "distal_transverse_arch_of_foot": {
+   "dom": "medial_plantar",
+   "also": [
+    "lateral_plantar"
+   ],
+   "status": "mixed"
+  },
+  "plantar_surfaces_of_digits_of_foot": {
+   "dom": null,
+   "also": [
+    "medial_plantar",
+    "lateral_plantar"
+   ],
+   "status": "not_resolved",
+   "note": "One mesh for all five toes: medial plantar (medial 3.5 toes) and lateral plantar (lateral 1.5)."
+  },
+  "nail_plate_foot": {
+   "dom": null,
+   "also": [
+    "medial_plantar",
+    "lateral_plantar",
+    "superficial_fibular"
+   ],
+   "status": "not_resolved",
+   "note": "Nail beds of all toes in one mesh."
+  },
+  "perionyx_foot": {
+   "dom": null,
+   "also": [
+    "medial_plantar",
+    "lateral_plantar",
+    "superficial_fibular"
+   ],
+   "status": "not_resolved",
+   "note": "Nail folds of all toes in one mesh."
+  }
+ },
+ "not_resolved_colour": "#cfd4d8",
+ "convention": "Each skin region of this page is coloured by ONE peripheral (named) cutaneous nerve: the one judged to cover most of the region (textbook territories: the repository's nerve records, Gray's Anatomy for Students / Moore; a few nerves recalled, badged). A region two or more nerves share is marked 'mixed' and its card lists every nerve; a region whose single mesh joins several separate territories (fingers, toes, nail beds) is NOT resolved and painted neutral. This is our region-level reading of the textbook maps, not a measurement on this body.",
+ "error_bound": "Region-level: a 'mixed' region is coloured by one nerve only (error up to the region's whole extent). Cutaneous territories overlap at their borders and vary between people (e.g. the dorsum of the hand, radial vs ulnar); the territories were not re-read from a figure this round: the textbook ones are recalled except where a repository record or a PubMed abstract states them.",
+ "missing_regions": [
+  {
+   "region": "palmar_surfaces_of_digits_of_hand",
+   "why": "One mesh for all five fingers: median palmar digital nerves (thumb to the radial half of the ring finger) and ulnar (the ulnar one and a half fingers) cannot be told apart on it.",
+   "candidates": [
+    "median_digital",
+    "ulnar_superficial"
+   ]
+  },
+  {
+   "region": "dorsal_surfaces_of_digits_of_hand",
+   "why": "One mesh for all five fingers: superficial radial, dorsal ulnar, and the median's digital nerves over the distal dorsal phalanges.",
+   "candidates": [
+    "superficial_radial",
+    "dorsal_ulnar",
+    "median_digital"
+   ]
+  },
+  {
+   "region": "nail_plate",
+   "why": "Nail beds of all fingers in one mesh (mostly palmar digital nerves).",
+   "candidates": [
+    "median_digital",
+    "ulnar_superficial"
+   ]
+  },
+  {
+   "region": "perionyx",
+   "why": "Nail folds of all fingers in one mesh.",
+   "candidates": [
+    "median_digital",
+    "ulnar_superficial"
+   ]
+  },
+  {
+   "region": "dorsal_surfaces_of_digits_of_foot",
+   "why": "One mesh for all five toes: superficial fibular, deep fibular (first web), sural (fifth toe).",
+   "candidates": [
+    "superficial_fibular",
+    "deep_fibular",
+    "sural"
+   ]
+  },
+  {
+   "region": "plantar_surfaces_of_digits_of_foot",
+   "why": "One mesh for all five toes: medial plantar (medial 3.5 toes) and lateral plantar (lateral 1.5).",
+   "candidates": [
+    "medial_plantar",
+    "lateral_plantar"
+   ]
+  },
+  {
+   "region": "nail_plate_foot",
+   "why": "Nail beds of all toes in one mesh.",
+   "candidates": [
+    "medial_plantar",
+    "lateral_plantar",
+    "superficial_fibular"
+   ]
+  },
+  {
+   "region": "perionyx_foot",
+   "why": "Nail folds of all toes in one mesh.",
+   "candidates": [
+    "medial_plantar",
+    "lateral_plantar",
+    "superficial_fibular"
+   ]
+  }
+ ],
+ "coverage": {
+  "regions": 125,
+  "single": 30,
+  "mixed": 87,
+  "not_resolved": 8,
+  "nerves": 55,
+  "recalled_nerves": [
+   "inf_lat_brachial",
+   "intercostobrachial",
+   "lat_antebrachial",
+   "palmar_median",
+   "palmar_ulnar",
+   "post_antebrachial",
+   "post_brachial",
+   "sup_lat_brachial",
+   "vagus_auricular"
+  ]
+ }
+}

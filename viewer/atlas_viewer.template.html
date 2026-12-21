@@ -11665,6 +11665,7 @@ window.__att451State = function(){ return NMSKAttach.state(); };
    plain choices; each opens the EXISTING tool already in the right mode, nothing rebuilt:
      myo    Myotomes   -> the Muscle innervation mode (viewer/innervation), Show = Muscles, colour by nerve
      derm   Dermatomes -> the same mode, Show = Skin (dermatomes)
+     cut    Cutaneous nerves (Q475) -> the same mode, Show = Skin (cutaneous nerves): the skin by peripheral (named) cutaneous nerve
      nerve  Nerves of a muscle -> the same mode, muscles; the search field takes the cursor (desktop) -- tap or type a muscle
      bones  Bones: where muscles attach -> the Attachments panel (viewer/attachments) on its bone browser (Q470)
    The two tools never sit on the screen together: the mode closes the panel, the panel leaves the mode. Undo / the library keep working
@@ -11676,6 +11677,7 @@ var NMSKMuscleAccess = (function(){
   var CH = [
     {k:"myo", he:"מיוטומים — שרירים לפי עצב", en:"Myotomes (muscles by nerve)", hint:"כל שריר בצבע העצב שלו. לחצו על עצב, שורש או מקלעת לראות אילו שרירים הוא מעצבב."},
     {k:"derm", he:"דרמטומים — העור לפי עצב", en:"Dermatomes (skin by nerve)", hint:"העור בצבע הדרמטום. לחצו על אזור בעור או על רמה בציר."},
+    {k:"cut", he:"עצבים עוריים — העור לפי עצב היקפי", en:"Cutaneous nerves (skin by peripheral nerve)", hint:"העור בצבע העצב העורי (למשל LFCN, סורלי, רדיאלי שטחי). לחצו על אזור: העצב, מוצאו והדרמטום החופף."},
     {k:"nerve", he:"העצבים של שריר", en:"Nerves of a muscle", hint:"הקלידו שם שריר או לחצו עליו במודל: עצב, שורשים, מסלול במקלעת."},
     {k:"bones", he:"עצמות: איפה השרירים נאחזים", en:"Bones: where muscles attach", hint:"עוברים עצם-עצם (הקודמת / הבאה): מוצאים ואחיזות של שרירים, גידים, רצועות ופאסיות."}
   ];
@@ -11683,8 +11685,9 @@ var NMSKMuscleAccess = (function(){
   function phone(){ return window.innerWidth <= 560; }
   function innReady(){ try { return !!(window.NMSKModes && NMSKModes.state().registered.indexOf("inn") >= 0 && window.NMSKInnervation); } catch (e){ return false; } }
   function dermReady(){ try { var d = NMSKInnervation.data(); return !!(d && d.q450); } catch (e){ return false; } }
+  function cutReady(){ try { var d = NMSKInnervation.data(); return !!(d && d.q450 && d.q475); } catch (e){ return false; } }   /* Q475 */
   function attReady(){ try { return !!(window.NMSKAttach && NMSKAttach.data && NMSKAttach.data()); } catch (e){ return false; } }
-  function ok(k){ return k === "bones" ? attReady() : k === "derm" ? innReady() && dermReady() : innReady(); }
+  function ok(k){ return k === "bones" ? attReady() : k === "derm" ? innReady() && dermReady() : k === "cut" ? innReady() && cutReady() : innReady(); }
   function avail(){ return attReady(); }   /* the Base pages: only their engine glue starts the Attachments panel (the frozen pages carry this inert) */
   function front(){
     var z = 70;
@@ -11747,6 +11750,7 @@ var NMSKMuscleAccess = (function(){
     NMSKModes.enter("inn");
     whenInn(function(I){
       if (k === "derm"){ I.setLayer("derm"); return; }
+      if (k === "cut"){ I.setLayer("cut"); return; }     // Q475: the skin by peripheral cutaneous nerve
       I.setLayer("myo"); I.setBy("nerve");
       if (k === "nerve"){
         var q = document.querySelector(".inn-side .inn-q");
@@ -11764,7 +11768,7 @@ var NMSKMuscleAccess = (function(){
     if (cur !== "inn" || !end || !avail()){ if (b) b.remove(); return; }
     if (b && b.parentNode === end) return;
     b = document.createElement("button"); b.type = "button"; b.id = "mxa-mb"; b.className = "mxa-mb"; b.textContent = "Muscles & nerves";
-    b.title = "שרירים ועצבים: myotomes, dermatomes, the nerves of a muscle, the bones' attachments";
+    b.title = "שרירים ועצבים: myotomes, dermatomes, cutaneous nerves, the nerves of a muscle, the bones' attachments";
     b.addEventListener("click", function(e){ e.stopPropagation(); toggle(); });
     end.insertBefore(b, end.firstChild);
   }
@@ -14766,6 +14770,20 @@ body.mode-inn #pl-box,body.mode-inn #rs-box,body.mode-inn #sa-bar{display:none!i
 .inn-head .inn-clear{position:absolute;top:5px;left:6px;height:24px;padding:0 8px;border-radius:999px;border:1px solid #C9CDD5;background:#fff;font-size:12px;cursor:pointer}
 .inn-gap{font-size:11.5px;color:#5B6472;margin:4px 0 0}
 .inn-ax-x .inn-chip[disabled]{opacity:.45;border-style:dashed}
+/* Q475: the cutaneous-nerve layer -- a scrollable legend of nerve rows (colour, name, root origin, source), the card's tags and "Show nerve" */
+.inn-cutl{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow-y:auto;padding-right:2px}
+.inn-cutl .inn-cutc{display:grid;grid-template-columns:14px 1fr auto;grid-template-rows:auto auto auto;column-gap:6px;height:auto;min-height:34px;padding:4px 8px;border-radius:10px;white-space:normal;text-align:left;width:100%}
+.inn-cutl .inn-cutc i{grid-row:1 / span 3;align-self:center}
+.inn-cutl .inn-cutc b{grid-column:2;font-size:12px;white-space:normal}
+.inn-cutl .inn-cutc .inn-cut-o{grid-column:2;font-size:11px;line-height:1.25}
+.inn-cutl .inn-cutc .inn-cut-s{grid-column:2;font-size:10.5px;color:#6B7380;line-height:1.25}
+.inn-cutl .inn-cutc .inn-cut-n{grid-column:3;grid-row:1 / span 3;align-self:center;font-weight:600}
+.inn-cutl .inn-cutc.of-sel{border-color:#C79A00;box-shadow:inset 0 0 0 1px #C79A00}
+.inn-cutt{cursor:pointer;border:0;font:inherit;font-size:12px}
+.inn-cutt .sw,.inn-res .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.inn-shown{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #6B46C1;background:#fff;color:#6B46C1;font-weight:600;font-size:13px}
+.inn-shown[disabled]{border-color:#C9CDD3;color:#8A919C;font-weight:500}
+@media (max-width:760px){ .inn-cutl{max-height:200px} .inn-cutl .inn-cutc{min-height:40px} .inn-shown{min-height:40px} }
 </style>
 <script>
 /* Q322: the MUSCLE INNERVATION mode (viewer/innervation/, synced into both templates by scripts/sync_innervation_q322.py).
@@ -14788,6 +14806,11 @@ var NMSKInnervation = (function(){
   var restoring = false, ptrHooked = false, lastPtr = null;                  // Q453: an Undo / Redo is putting the card back: the marks are the selection provider's, never re-made here
   var GREY = "#9aa3ab", KEEP = {bone:1, cartilage:1, muscle:1, insertion:1, nerve:1};
   function Q(){ return (D && D.q450) || null; }
+  /* Q475: the third layer, st.layer = "cut" -- the skin by PERIPHERAL (named) cutaneous nerve, from the sidecar's q475 block
+     (data/anatomy/innervation_q475.json): one dominant nerve per skin region (our region-level convention), "mixed" regions list every
+     nerve, regions whose one mesh joins several territories (fingers, toes) are "not resolved" and painted neutral. */
+  function C(){ return (Q() && D.q475 && D.q475.regions) ? D.q475 : null; }
+  function skinView(){ return st.layer === "derm" || st.layer === "cut"; }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]; }); }
   function sel(){ try { return (api && api.selection && api.selection()) || window.NMSKSelectCtl || null; } catch (e){ return window.NMSKSelectCtl || null; } }
   function sideOf(id){ var m = /_([lr])$/.exec(id || ""); return m ? m[1] : null; }
@@ -14822,7 +14845,14 @@ var NMSKInnervation = (function(){
         if (m && dr[m[1]]){ skin[r.id] = m[1]; (skinIds[m[1]] = skinIds[m[1]] || []).push(r.id); }
       });
     }
-    IX = {byId:byId, s2m:s2m, nerveIds:nerveIds, chainSet:chainSet, lab:lab, bm:bm, tk:tk, rc:rc, cc:cc, node:node, nodePlex:nodePlex, skin:skin, skinIds:skinIds};
+    /* Q475: each cutaneous nerve's structures on this page (base id, or its _l / _r meshes) -> the nerve; a click on one in the cut view picks it */
+    var cutIds = {}, cutStr = {}, cq = C();
+    if (cq) Object.keys(cq.nerves).forEach(function(k){
+      var L = [];
+      cq.nerves[k].structures.forEach(function(s){ [s, s + "_l", s + "_r"].forEach(function(id){ if (byId[id] && L.indexOf(id) < 0){ L.push(id); (cutIds[id] = cutIds[id] || []).push(k); } }); });
+      cutStr[k] = L;
+    });
+    IX = {byId:byId, s2m:s2m, nerveIds:nerveIds, chainSet:chainSet, lab:lab, bm:bm, tk:tk, rc:rc, cc:cc, node:node, nodePlex:nodePlex, skin:skin, skinIds:skinIds, cutIds:cutIds, cutStr:cutStr};
     return IX;
   }
   /* ---------- Q450 helpers: level colours, kinds, groups ---------- */
@@ -14844,6 +14874,21 @@ var NMSKInnervation = (function(){
     return null;
   }
   function dermOf(base){ var q = Q(); return q && q.dermatomes.regions[base]; }
+  /* ---------- Q475 helpers: the cutaneous-nerve layer ---------- */
+  function cutOf(base){ var c = C(); return c ? c.regions[base] || null : null; }
+  function cutN(k){ var c = C(); return c && c.nerves[k]; }
+  function cutColour(base){ var r = cutOf(base), c = C(); return r && r.dom && cutN(r.dom) ? cutN(r.dom).colour : (c && c.not_resolved_colour) || "#cfd4d8"; }
+  function cutRegions(k, domOnly){ return Object.keys(IX.skinIds).filter(function(b){ var r = cutOf(b); return r && (r.dom === k || (!domOnly && r.also.indexOf(k) >= 0)); }); }
+  function cutUnresolved(){ return Object.keys(IX.skinIds).filter(function(b){ var r = cutOf(b); return !r || r.status === "not_resolved"; }); }
+  function cutSrc(k){ var c = C(); return (c && c.sources[k]) || (D.sources || {})[k] || null; }
+  function cutSrcLink(k){
+    var s = cutSrc(k); if (!s) return esc(k);
+    var href = s.doi ? "https://doi.org/" + s.doi : s.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + s.pmid + "/" : null;
+    return (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(s.citation + (s.note ? " -- " + s.note : "")) + '">' + esc(s.label) + "</a>" : '<span title="' + esc(s.citation) + '">' + esc(s.label) + "</span>") +
+      (s.recalled ? ' <span class="inn-badge q" title="Not re-checked in a source this round">recalled / unverified</span>' : "");
+  }
+  function cutSrcShort(k){ var n = cutN(k); return n ? n.src.map(function(s){ var x = cutSrc(s); return x ? x.label : s; }).join(" + ") : ""; }
+  function cutTag(k){ var n = cutN(k); return n ? '<button type="button" class="inn-tag inn-cutt" data-cutk="' + esc(k) + '" title="Paint this nerve\'s territory"><i class="sw" style="background:' + esc(n.colour) + '"></i>' + esc(n.label) + "</button>" : ""; }
   function skinName(base){ var ids = IX.skinIds[base] || []; return ids.length && IX.byId[ids[0]] ? IX.byId[ids[0]].name : pretty(base); }
   function present(ids){ return ids.filter(function(id){ return !!IX.byId[id]; }); }
   function onSide(ids, s){ return s ? ids.filter(function(id){ return sideOf(id) === s; }) : ids; }
@@ -14868,6 +14913,10 @@ var NMSKInnervation = (function(){
     var map = {};
     if (st.layer === "derm"){            // Q450: each skin region in its dominant dermatome's colour
       Object.keys(IX.skin).forEach(function(id){ map[id] = lvColour(dermOf(IX.skin[id]).dom).toLowerCase(); });
+      return map;
+    }
+    if (st.layer === "cut"){             // Q475: each skin region in its dominant cutaneous nerve's colour; not resolved = neutral
+      Object.keys(IX.skin).forEach(function(id){ map[id] = cutColour(IX.skin[id]).toLowerCase(); });
       return map;
     }
     Object.keys(IX.byId).forEach(function(id){ if (IX.byId[id].cat === "muscle") map[id] = GREY; });
@@ -14955,7 +15004,35 @@ var NMSKInnervation = (function(){
     st.view = {kind:"skin", base:base, id:id, side:side, both:!side};
     return true;
   }
+  /* Q475: a cutaneous nerve (legend chip, search, a card's tag, a click on its structure): its territory -- the regions it dominates and the
+     ones it shares -- marked on both sides, the rest faded; its card opens. Again: off. "nr" = the regions left not resolved. */
+  function pickCut(k){
+    if (st.pick && st.pick.kind === "cut" && st.pick.key === k){ clearPick(); st.view = null; render(); legendSync(); return true; }
+    if (k !== "nr" && !cutN(k)) return false;
+    var sk = k === "nr" ? cutUnresolved() : cutRegions(k), ids = [];
+    sk.forEach(function(b){ ids = ids.concat(IX.skinIds[b]); });
+    var c = sel(), n = c ? c.markIds(ids, true, true, true) : 0;
+    if (n) c.setGroup("oth", "fade", true); else if (c){ try { if (c.state().marks.length) c.markIds([], true, true, true); } catch (e){} }
+    st.pick = {kind:"cut", key:k, muscles:[], skin:sk, dom:k === "nr" ? sk.length : cutRegions(k, true).length};
+    st.view = {kind:"cutn", key:k};
+    render(); legendSync(); if (api && api.redraw) api.redraw();
+    return true;
+  }
+  /* Q475: "Show nerve" -- the nerve's own structures on this page (the side of the card's region, if it has one) marked, the skin faded so
+     they show through; the card stays. A nerve with no structure on this page says so instead (button disabled). */
+  function showNerve(k){
+    var L = (IX.cutStr[k] || []).slice(), s = st.view && st.view.kind === "skin" ? st.view.side : null;
+    if (s){ var one = L.filter(function(id){ var x = sideOf(id); return !x || x === s; }); if (one.length) L = one; }
+    var c = sel(), n = c && L.length ? c.markIds(L, true, true, true) : 0;
+    if (!n) return 0;
+    c.setGroup("oth", "fade", true);
+    st.pick = {kind:"cutnerve", key:k, muscles:[], skin:[], ids:L.length};
+    if (st.view) st.view.shown = k;
+    render(); legendSync(); if (api && api.redraw) api.redraw();
+    return n;
+  }
   function choose(kind, key){              // a search result: mark it, open its card, select it on the model (the quick card opens)
+    if (kind === "c") return pickCut(key);  // Q475: a cutaneous nerve: its territory painted, its card open
     var ok = kind === "s" ? pickSkin(key) : pickMuscle(key);
     if (!ok) return false;
     st.lastSel = st.view.id;
@@ -14975,7 +15052,7 @@ var NMSKInnervation = (function(){
      engine's pick is not one of this mode's structures, the frontmost VISIBLE structure under the pointer, faded ones included (the
      engine's pick with {all:true}), is taken if it is one of the mode's own: a skin region in the dermatome view, a muscle or a nerve in
      the muscle view. */
-  function mine(id){ return st.layer === "derm" ? !!IX.skin[id] : !!(IX.s2m[id] || IX.nerveIds[id] || IX.chainSet[base(id)]); }
+  function mine(id){ return st.layer === "derm" ? !!IX.skin[id] : st.layer === "cut" ? !!(IX.skin[id] || IX.cutIds[id]) : !!(IX.s2m[id] || IX.nerveIds[id] || IX.chainSet[base(id)]); }
   function throughFade(id){
     if (!lastPtr || Date.now() - lastPtr.t > 2000 || !api.pick) return null;
     try {
@@ -14991,9 +15068,16 @@ var NMSKInnervation = (function(){
     if (id === st.lastSel) return;
     st.lastSel = id;
     if (!id){ render(); return; }
-    if (!IX.s2m[id] && !IX.skin[id] && !IX.nerveIds[id] && !IX.chainSet[base(id)]){ var alt = throughFade(id); if (alt){ id = alt; st.lastSel = alt; } }
+    if (!IX.s2m[id] && !IX.skin[id] && !IX.nerveIds[id] && !IX.chainSet[base(id)] && !IX.cutIds[id]){ var alt = throughFade(id); if (alt){ id = alt; st.lastSel = alt; } }
     /* Q450: a click on a muscle (or, in the dermatome view, a skin region) marks it as the search list does */
-    if (IX.s2m[id]){ if (!(st.pick && st.pick.kind === "muscle" && st.pick.key === IX.s2m[id])) pickMuscle(IX.s2m[id], id); st.view = {kind:"muscle", key:IX.s2m[id], id:id, side:sideOf(id)}; }
+    if (st.layer === "cut" && IX.skin[id]){ pickSkin(IX.skin[id], id, true); st.view.shown = null; }        // Q475: a skin region: its nerve card
+    else if (st.layer === "cut" && IX.cutIds[id]){                                                           // Q475: a cutaneous nerve on the model
+      var ks = IX.cutIds[id];
+      if (ks.length === 1){ pickCut(ks[0]); return; }
+      clearPick(); st.view = {kind:"cutmulti", id:id, keys:ks};                                              // a trunk shared by several cutaneous nerves: pick one
+    }
+    else if (st.layer === "cut"){ clearPick(); st.view = {kind:"other", id:id}; }                            // Q475: anything else: nothing of this layer
+    else if (IX.s2m[id]){ if (!(st.pick && st.pick.kind === "muscle" && st.pick.key === IX.s2m[id])) pickMuscle(IX.s2m[id], id); st.view = {kind:"muscle", key:IX.s2m[id], id:id, side:sideOf(id)}; }
     else if (IX.skin[id] && st.layer === "derm") pickSkin(IX.skin[id], id, true);
     else if (IX.nerveIds[id] || IX.chainSet[base(id)]) pickNerve(id);
     else { clearPick(); st.view = {kind:"other", id:id}; }   // Q453: nothing of this mode under the pointer: the old marks go (the card says so)
@@ -15122,6 +15206,73 @@ var NMSKInnervation = (function(){
     h.push('<div class="inn-cite">' + De.src.map(srcLink).join(", ") + ' <span class="inn-badge q" title="The map figure was not opened this round">map recalled / unverified</span></div>');
     return h.join("");
   }
+  /* ---------- Q475: the cutaneous-nerve cards ---------- */
+  var CONV_BADGE = '<span class="inn-badge" data-inn="cut-conv" title="The page\'s skin regions are coarse: which nerve a region is given is our region-level reading of the textbook territories, not a measurement">rule-based / our convention</span>';
+  function showBtn(k){
+    var n = (IX.cutStr[k] || []).length;
+    return '<button type="button" class="inn-shown" data-shownerve="' + esc(k) + '"' + (n ? ' title="Select this nerve on the model (the skin fades so it shows)"' : ' disabled title="This nerve is not modelled as its own structure on this page"') + ">" +
+      (n ? "Show nerve · הצג עצב" : "Not modelled on this page") + "</button>";
+  }
+  function nerveKv(k){
+    var N = cutN(k);
+    return "<dt>Origin</dt><dd data-inn=\"cut-origin\">" + esc(N.origin) + "</dd><dt>Roots</dt><dd data-inn=\"cut-roots\">" + esc(N.roots) + "</dd>";
+  }
+  function cutSkinHtml(v){
+    var r = cutOf(v.base), d = dermOf(v.base), De = Q().dermatomes, Cq = C(), h = [];
+    h.push('<h3 data-inn="skin-name">' + esc(skinName(v.base)) + (sideOf(v.id) ? ' <span class="inn-sub">(' + (sideOf(v.id) === "r" ? "right" : "left") + ")</span>" : "") + "</h3>");
+    h.push('<dl class="inn-kv">');
+    if (!r || r.status === "not_resolved"){
+      h.push('<dt>Nerve</dt><dd data-inn="cut-nerve"><span class="inn-tag" data-inn="cut-nr" style="background:' + esc(cutColour(v.base)) + '">not resolved</span> ' + CONV_BADGE +
+             '<div class="inn-sub">' + esc(r ? r.note : "No entry.") + "</div></dd>");
+      if (r && r.also.length) h.push('<dt>Candidates</dt><dd class="inn-tags" data-inn="cut-also">' + r.also.map(cutTag).join("") + "</dd>");
+    } else {
+      var N = cutN(r.dom);
+      h.push('<dt>Nerve</dt><dd data-inn="cut-nerve"><span class="inn-tags">' + cutTag(r.dom) + "</span> " +
+             (r.status === "mixed" ? '<span class="inn-badge q" data-inn="cut-mixed">mixed</span> ' : "") + CONV_BADGE +
+             '<div class="inn-sub">the colour: the nerve covering most of this region (our reading of the textbook territories)</div>' +
+             (N.he ? '<div class="inn-sub" dir="rtl">' + esc(N.he) + "</div>" : "") + "</dd>");
+      h.push(nerveKv(r.dom));
+      if (r.also.length) h.push('<dt>Shared with</dt><dd class="inn-tags" data-inn="cut-also">' + r.also.map(cutTag).join("") + "</dd>");
+      if (N.territory) h.push('<dt>Territory</dt><dd class="inn-sub" data-inn="cut-territory">' + esc(N.territory) + " (repository record)</dd>");
+      h.push('<dt></dt><dd data-inn="cut-show">' + showBtn(r.dom) + (v.shown ? ' <span class="inn-sub" data-inn="cut-shown">shown: ' + esc(cutN(v.shown).label) + "</span>" : "") + "</dd>");
+    }
+    /* peripheral vs segmental, side by side: the dermatome(s) the same region carries in the dermatome view */
+    h.push('<dt>Dermatome</dt><dd data-inn="cut-derm"><span class="inn-tags"><span class="inn-tag lv" style="background:' + esc(lvColour(d.dom)) + '">' + esc(d.dom) + "</span></span>" +
+           '<span class="inn-tags">' + d.spans.filter(function(l){ return l !== d.dom; }).map(function(l){ return '<span class="inn-tag lv" style="background:' + esc(lvColour(l)) + '">' + esc(l) + "</span>"; }).join("") + "</span>" +
+           '<div class="inn-sub">segmental (root) map of the same region: dominant level, then the others it touches (Lee et al. 2008, map recalled)</div></dd>');
+    h.push("</dl>");
+    if (r && r.note && r.status !== "not_resolved") h.push('<p class="inn-hint" style="font-size:12px" data-inn="cut-note">' + esc(r.note) + "</p>");
+    h.push('<p class="inn-rule" data-inn="conv"><b>Convention.</b> ' + esc(Cq.convention) + "</p>");
+    h.push('<p class="inn-rule" data-inn="bound"><b>Error bound.</b> ' + esc(Cq.error_bound) + "</p>");
+    var srcs = []; (r ? (r.dom ? [r.dom] : []).concat(r.also) : []).forEach(function(k){ (cutN(k) || {src:[]}).src.forEach(function(s){ if (srcs.indexOf(s) < 0) srcs.push(s); }); });
+    h.push('<div class="inn-cite" data-inn="src">' + srcs.map(cutSrcLink).join(", ") + "</div>");
+    return h.join("");
+  }
+  function cutNerveHtml(v){
+    var h = [];
+    if (v.key === "nr"){
+      var U = cutUnresolved();
+      h.push('<h3>Not resolved on this page</h3><div class="inn-sub">' + U.length + " skin regions whose single mesh joins several nerve territories; selected, the rest faded:</div>");
+      h.push('<ul class="inn-list" data-inn="slist">' + U.map(function(b){ var id = onSide(IX.skinIds[b], "r")[0] || IX.skinIds[b][0];
+        return '<li><button type="button" data-sel="' + esc(id) + '">' + esc(skinName(b)) + "</button></li>"; }).join("") + "</ul>");
+      return h.join("");
+    }
+    var N = cutN(v.key), dom = cutRegions(v.key, true), sh = cutRegions(v.key).filter(function(b){ return dom.indexOf(b) < 0; });
+    h.push('<h3 data-inn="cut-name"><i class="sw" style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:' + esc(N.colour) + '"></i>' + esc(N.label) + "</h3>");
+    if (N.he) h.push('<div class="inn-sub" dir="rtl">' + esc(N.he) + "</div>");
+    h.push('<dl class="inn-kv">' + nerveKv(v.key) + (N.abbr.length ? "<dt>Abbrev.</dt><dd>" + esc(N.abbr.join(", ")) + "</dd>" : "") +
+           (N.territory ? '<dt>Territory</dt><dd class="inn-sub">' + esc(N.territory) + " (repository record)</dd>" : "") + '<dt></dt><dd data-inn="cut-show">' + showBtn(v.key) + "</dd></dl>");
+    function li(b){ var id = onSide(IX.skinIds[b], "r")[0] || IX.skinIds[b][0]; return '<li><button type="button" data-sel="' + esc(id) + '">' + esc(skinName(b)) + "</button></li>"; }
+    h.push("<h4>Coloured by it (" + dom.length + ") " + CONV_BADGE + "</h4>" + (dom.length ? '<ul class="inn-list" data-inn="cut-dom">' + dom.map(li).join("") + "</ul>" :
+           '<p class="inn-hint">No region of this page is mainly this nerve\'s; it shares the ones below.</p>'));
+    if (sh.length) h.push("<h4>Shares (" + sh.length + ")</h4><ul class=\"inn-list\" data-inn=\"cut-shared\">" + sh.map(li).join("") + "</ul>");
+    h.push('<div class="inn-cite" data-inn="src">' + N.src.map(cutSrcLink).join(", ") + "</div>");
+    return h.join("");
+  }
+  function cutMultiHtml(v){
+    return "<h3>" + esc((IX.byId[v.id] || {}).name || v.id) + '</h3><p class="inn-hint">This trunk carries ' + v.keys.length + " of the cutaneous nerves of this layer. Pick one to paint its territory:</p>" +
+      '<div class="inn-tags" data-inn="cut-multi">' + v.keys.map(cutTag).join("") + "</div>";
+  }
   /* ---------- Q450: search -- English, Hebrew, abbreviations (the page's own synonym table) and this mode's names ---------- */
   function norm(s){ return String(s || "").toLowerCase().replace(/[_\-().,·]/g, " ").replace(/\s+/g, " ").trim(); }
   function searchIndex(){
@@ -15142,7 +15293,13 @@ var NMSKInnervation = (function(){
     Object.keys(IX.skinIds).forEach(function(b){
       var d = dermOf(b), words = [skinName(b), b, "skin", "dermatome", d.dom].concat(d.spans);
       IX.skinIds[b].forEach(function(id){ words = words.concat(al[id] || []); });
+      var r = cutOf(b); if (r) (r.dom ? [r.dom] : []).concat(r.also).forEach(function(k){ words.push(cutN(k).label); });
       L.push({t:"s", key:b, name:skinName(b), he:"", hay:norm(words.join(" | ")) + " | " + words.join(" | ")});
+    });
+    var cq = C();                                  // Q475: the cutaneous nerves, by name, Hebrew name and abbreviation
+    if (cq) Object.keys(cq.nerves).forEach(function(k){
+      var n = cq.nerves[k], words = [n.label, n.he || "", k, "cutaneous", "nerve", n.origin].concat(n.abbr || []);
+      L.push({t:"c", key:k, name:n.label, he:n.he || "", hay:norm(words.join(" | ")) + " | " + words.join(" | ")});
     });
     SIX = L; return L;
   }
@@ -15150,9 +15307,12 @@ var NMSKInnervation = (function(){
     var n = norm(q); if (!n) return [];
     var toks = n.split(" "), out = [];
     searchIndex().forEach(function(e){
-      if (e.t === "s" && st.layer !== "derm") return;
+      if (e.t === "s" && !skinView()) return;
+      if (e.t === "c" && st.layer !== "cut") return;
       if (!toks.every(function(t){ return e.hay.indexOf(t) >= 0 || e.hay.indexOf(q.trim()) >= 0; })) return;
       var nm = norm(e.name), rank = nm.indexOf(n) === 0 ? 0 : nm.indexOf(n) > 0 ? 1 : 2;
+      if (e.t === "c" && rank === 2 && cutN(e.key).abbr.some(function(a){ return norm(a) === n; })) rank = 0;   // Q475: an exact abbreviation (LFCN) first
+      if (e.t === "c" && rank > 0 && st.layer === "cut") rank -= 0.5;                                               // nerves before regions in their own layer
       out.push({e:e, r:rank});
     });
     out.sort(function(a, b){ return a.r - b.r || a.e.name.localeCompare(b.e.name); });
@@ -15163,10 +15323,13 @@ var NMSKInnervation = (function(){
     if (!list.length) return '<p class="inn-hint" data-inn="nores">Nothing in this mode matches "' + esc(st.q) + '".</p>';
     return '<ul class="inn-res" data-inn="results">' + list.slice(0, 12).map(function(e){
       var info;
-      if (e.t === "s"){ var d = dermOf(e.key); info = "skin · dermatome " + d.dom + (d.spans.length > 1 ? " (" + d.spans.join(", ") + ")" : ""); }
+      if (e.t === "c"){ var cn = cutN(e.key); info = "cutaneous nerve · " + cn.roots + " · " + cn.origin; }
+      else if (e.t === "s" && st.layer === "cut"){ var cr = cutOf(e.key); info = "skin · " + (cr && cr.dom ? cutN(cr.dom).label + (cr.status === "mixed" ? " (mixed)" : "") : "not resolved"); }
+      else if (e.t === "s"){ var d = dermOf(e.key); info = "skin · dermatome " + d.dom + (d.spans.length > 1 ? " (" + d.spans.join(", ") + ")" : ""); }
       else { var m = D.muscles[e.key], lv = m.roots.adopted.length ? (m.roots.range || m.roots.adopted.join("-")) : (m.cranial || []).join(" + ") || (m.kind === "autonomic" ? "autonomic" : "no level");
              info = lv + " · " + m.nerve.map(function(n){ return n.label; }).join(" + "); }
-      return '<li><button type="button" data-res="' + esc(e.t + ":" + e.key) + '"><b>' + esc(e.name) + "</b>" + (e.he ? ' <span dir="rtl">' + esc(e.he) + "</span>" : "") +
+      return '<li><button type="button" data-res="' + esc(e.t + ":" + e.key) + '">' + (e.t === "c" ? '<i class="sw" style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:' + esc(cutN(e.key).colour) + '"></i>' : "") +
+             "<b>" + esc(e.name) + "</b>" + (e.he ? ' <span dir="rtl">' + esc(e.he) + "</span>" : "") +
              '<small>' + esc(info) + "</small></button></li>";
     }).join("") + "</ul>" + (list.length > 12 ? '<p class="inn-sub">' + (list.length - 12) + " more: type more letters.</p>" : "");
   }
@@ -15218,7 +15381,7 @@ var NMSKInnervation = (function(){
     return h.join("");
   }
   function axisSync(){
-    if (!ui.legend) return;
+    if (!ui.legend || st.layer === "cut") return;
     var lv = {};
     if (st.view && st.view.kind === "muscle") levelsOf(st.view.key).forEach(function(l){ lv[l] = 1; });
     if (st.view && st.view.kind === "skin") dermOf(st.view.base).spans.forEach(function(l){ lv[l] = 1; });
@@ -15256,7 +15419,27 @@ var NMSKInnervation = (function(){
       return '<li><button type="button" data-sel="' + esc(id) + '">' + esc(skinName(b)) + ' <span class="inn-sub">(' + esc(dermOf(b).dom) + ")</span></button></li>"; }).join("") + "</ul>");
     return h.join("");
   }
-  function legendSync(){ syncCtl(); axisSync(); }
+  /* Q475: the legend of the cutaneous view -- one chip per nerve: colour, name, root origin, source; then the regions not resolved */
+  function cutLegendHtml(){
+    var cq = C(), keys = Object.keys(cq.nerves), U = cutUnresolved(), h = ['<div class="inn-cutl" data-inn="cut-legend">'];
+    keys.forEach(function(k){
+      var n = cq.nerves[k], dom = cutRegions(k, true).length, all = cutRegions(k).length;
+      h.push('<button type="button" class="inn-chip inn-cutc" data-kind="cut" data-key="' + esc(k) + '" title="' + esc(n.label + " -- " + n.origin + " (" + n.roots + "). Colours " + dom + " region(s), shares " + (all - dom) + ". Source: " + cutSrcShort(k)) + '">' +
+             '<i style="background:' + esc(n.colour) + '"></i><b>' + esc(n.label) + '</b><small class="inn-cut-o" data-inn="cut-origin">' + esc(n.roots) + " · " + esc(n.origin) + "</small>" +
+             '<small class="inn-cut-s" data-inn="cut-src">' + esc(cutSrcShort(k)) + (n.recalled ? " · recalled / unverified" : "") + '</small><small class="inn-cut-n">' + dom + (all > dom ? "+" + (all - dom) : "") + "</small></button>");
+    });
+    h.push('<button type="button" class="inn-chip inn-cutc" data-kind="cut" data-key="nr" data-inn="cut-nr" style="border-style:dashed" title="Regions whose single mesh joins several nerve territories (fingers, toes, nail beds): not resolved, painted neutral">' +
+           '<i style="background:' + esc(cq.not_resolved_colour) + '"></i><b>not resolved</b><small class="inn-cut-o">' + U.map(skinName).join(", ") + '</small><small class="inn-cut-n">' + U.length + "</small></button>");
+    h.push("</div>");
+    return h.join("");
+  }
+  function cutSync(){
+    if (!ui.legend || st.layer !== "cut") return;
+    var on = {}, v = st.view;
+    if (v && v.kind === "skin"){ var r = cutOf(v.base); if (r){ if (r.dom) on[r.dom] = 1; r.also.forEach(function(k){ on[k] = 1; }); if (r.status === "not_resolved") on.nr = 1; } }
+    Array.prototype.forEach.call(ui.legend.querySelectorAll(".inn-cutc"), function(b){ b.classList.toggle("of-sel", !!on[b.getAttribute("data-key")]); });
+  }
+  function legendSync(){ syncCtl(); axisSync(); cutSync(); }
   /* ---------- Q453: the card's header -- WHAT is selected and WHY these structures are marked, in one line, and a one-tap clear ---------- */
   var HE_SIDE = {r:"ימין", l:"שמאל"};
   function sideHe(s){ return s ? " (" + HE_SIDE[s] + ")" : ""; }
@@ -15269,6 +15452,19 @@ var NMSKInnervation = (function(){
   function nMarks(){ var c = sel(); try { return c && c.state ? c.state().marks.length : 0; } catch (e){ return 0; } }
   function headOf(v, p){
     var derm = st.layer === "derm";
+    if (st.layer === "cut"){        // Q475
+      if (v && v.kind === "skin"){
+        var r = cutOf(v.base), nm = r && r.dom ? cutN(r.dom).label : "לא מוכרע (not resolved)";
+        return headHtml("אזור עור · עצב עורי", skinName(v.base) + (v.both ? " (שני הצדדים)" : sideHe(sideOf(v.id))), "עצב עורי: " + nm + (r && r.status === "mixed" ? " (משותף עם " + r.also.length + " נוספים)" : "") +
+          " · דרמטום: " + lvName(dermOf(v.base).dom) + (v.shown ? ". מוצג העצב במודל; העור מעומעם." : ". נבחר " + (v.both ? "האזור בשני הצדדים (נמצא בחיפוש)." : "רק האזור שנלחץ, באותו צד.")));
+      }
+      if (v && v.kind === "cutn" && v.key === "nr") return headHtml("לא מוכרע", "אזורים שלא הוכרעו", "נבחרו " + cutUnresolved().length + " אזורי עור שהרשת שלהם מאחדת כמה תחומי עצב (אצבעות, ציפורניים).");
+      if (v && v.kind === "cutn") return headHtml("עצב עורי", cutN(v.key).label, "נבחר התחום שלו: " + cutRegions(v.key, true).length + " אזורים שהוא צובע ו-" + (cutRegions(v.key).length - cutRegions(v.key, true).length) +
+        " שהוא חולק (שני הצדדים, ברמת אזור). מקור: " + cutN(v.key).roots + ".");
+      if (v && v.kind === "cutmulti") return headHtml("גזע עצבי", (IX.byId[v.id] || {}).name || v.id, "גזע שנושא " + v.keys.length + " עצבים עוריים: בחרו אחד.");
+      if (v && v.kind === "other") return headHtml("מבנה", (IX.byId[v.id] || {}).name || v.id, "בתצוגת העצבים העוריים רק אזורי עור ועצבים עוריים נבחרים. לא סומן דבר.");
+      return "";
+    }
     if (v && v.kind === "muscle" && D.muscles[v.key]){
       var m = D.muscles[v.key], lv = levelsOf(v.key);
       return headHtml("שריר", m.name + sideHe(v.side), "נבחר השריר (" + nMarks() + " מבנים, שני הצדדים); השאר מעומעם. שורשים: " + (lv.map(lvName).join(", ") || "אין רמה במקור") +
@@ -15305,6 +15501,16 @@ var NMSKInnervation = (function(){
   function render(){
     if (!on || !ui.panel) return;
     var v = st.view, p = st.pick, h;
+    if (st.layer === "cut"){        // Q475
+      h = v && v.kind === "skin" ? cutSkinHtml(v) : v && v.kind === "cutn" ? cutNerveHtml(v) : v && v.kind === "cutmulti" ? cutMultiHtml(v) :
+          (v && v.kind === "other" ? "<h3>" + esc((IX.byId[v.id] || {}).name || v.id) + '</h3><p class="inn-hint">Not a skin region or a cutaneous nerve of this layer.</p>' : "") +
+          '<p class="inn-hint">Click a skin region for its cutaneous nerve, the nerve\'s origin and the overlapping dermatome; click a nerve in the legend (or search one: name or abbreviation, e.g. LFCN) to paint its territory.</p>';
+      ui.panel.innerHTML = headOf(v, p) + h;
+      syncCtl(); cutSync();
+      var sd0 = ui.side, top0 = ui.panel.offsetTop - sd0.offsetTop, ph0 = ctx && ctx.isPhone && ctx.isPhone();
+      if (sd0 && (v || p) && top0 > sd0.scrollTop + (ph0 ? 8 : sd0.clientHeight - 48)) sd0.scrollTop = top0 - 6;
+      return;
+    }
     if (v && v.kind === "muscle" && D.muscles[v.key]) h = muscleHtml(v);
     else if (v && v.kind === "skin" && st.layer === "derm") h = skinHtml(v);
     else if (v && v.kind === "nerve") h = listHtml(esc((IX.byId[v.id] || {}).name || pretty(base(v.id))) + ' <span class="inn-sub">(nerve)</span>', v.muscles, sideOf(v.id));
@@ -15335,13 +15541,14 @@ var NMSKInnervation = (function(){
       var k = b.getAttribute("data-key"), kind = b.getAttribute("data-kind");
       if (kind) b.setAttribute("aria-pressed", String(!!(st.pick && st.pick.kind === kind && st.pick.key === k)));
     });
-    var derm = st.layer === "derm";             // Q450: the dermatome view colours by level only and has no IZ markers
+    var derm = skinView();                      // Q450: the dermatome view colours by level only and has no IZ markers (Q475: nor the cutaneous one)
     if (ui.byRow) ui.byRow.hidden = derm;
     if (ui.izRow) ui.izRow.hidden = derm;
   }
   function legend(){
     var h = [];
     if (st.layer === "derm" && Q()) h.push(axisHtml());
+    else if (st.layer === "cut" && C()) h.push(cutLegendHtml());
     else if (st.by === "nerve"){
       D.trunks.forEach(function(t){ var n = trunkMuscles(t.key).length; if (!n) return;
         h.push('<button type="button" class="inn-chip" data-kind="trunk" data-key="' + esc(t.key) + '" title="Select the ' + n + " muscles of the " + esc(t.label) + '"><i style="background:' + esc(t.colour) + '"></i><b>' + esc(t.label) + "</b><small>" + n + "</small></button>"); });
@@ -15353,11 +15560,13 @@ var NMSKInnervation = (function(){
         h.push('<button type="button" class="inn-chip" data-kind="root" data-key="' + esc(r.level) + '" title="Select the ' + n + " muscles that " + esc(r.level) + ' supplies"><i style="background:' + esc(r.colour) + '"></i><b>' + esc(r.level) + "</b><small>" + n + "</small></button>"); });
     }
     ui.legend.innerHTML = h.join("");
-    ui.legend.setAttribute("data-show", st.layer === "derm" ? "derm" : st.by);
+    ui.legend.setAttribute("data-show", skinView() ? st.layer : st.by);
     ui.rule.textContent = st.layer === "derm" ? "Dermatomes: each skin region in the colour of its dominant level (face: trigeminal V1-V3). Click a region for every level it touches, the key point and the error bound." :
+      st.layer === "cut" ? "Cutaneous nerves (peripheral): each skin region in the colour of the named nerve covering most of it -- rule-based, our region-level convention; " +
+        "a mixed region lists every nerve; fingers / toes are not resolved (grey). Click a region for its nerve, origin and the overlapping dermatome; click a nerve to paint its territory." :
       (D.colour_rules[st.by] || "") + " Innervation-zone (IZ) markers are rule-based (hover a marker for its rule and source).";
     ui.rule.title = D.rule;
-    syncCtl(); axisSync();
+    syncCtl(); axisSync(); cutSync();
   }
   function setBy(by){
     if (by !== "nerve" && by !== "root" && !(by === "plexus" && Q())) return;
@@ -15385,10 +15594,10 @@ var NMSKInnervation = (function(){
     } catch (e){}
   }
   function setLayer(v){
-    if ((v !== "myo" && v !== "derm") || (v === "derm" && !Q())) return;
+    if ((v !== "myo" && v !== "derm" && v !== "cut") || (v === "derm" && !Q()) || (v === "cut" && !C())) return;
     if (st.layer === v){ legend(); render(); return; }
     clearPick(); st.view = null; st.layer = v; ui.axSig = null;
-    skinLayer(v === "derm");
+    skinLayer(v !== "myo");
     applyColours(); legend(); render(); runSearch();
     if (api && api.redraw) api.redraw();
   }
@@ -15503,6 +15712,8 @@ var NMSKInnervation = (function(){
       "<li><b>Colour by root</b> = the middle level of the muscle's range (our convention); the axis bars show every level. A segmental muscle (erector spinae, intercostals, abdominal wall) spans many levels: one mesh, one record.</li>" +
       "<li><b>Plexus</b> = the textbook hierarchy (roots, trunks, divisions, cords, nerves in exit order, proximal to distal). Lumbar and sacral plexuses have no trunks or cords; their anterior / posterior divisions are named on the nerves.</li>" +
       "<li><b>Dermatomes</b> = one dominant level per skin region of this page (our reading of Lee et al. 2008, with the ISNCSCI key points); error bound: a whole region, plus about one level of overlap and individual variation. The map figure was not opened this round.</li>" +
+      (C() ? "<li><b>Cutaneous nerves</b> (Q475) = one dominant peripheral nerve per skin region of this page: our region-level reading of the textbook territories (the repository's nerve records; " +
+        C().coverage.recalled_nerves.length + " nerves recalled / unverified, badged), 'mixed' where nerves share a region, and " + C().coverage.not_resolved + " regions (fingers, toes, nail beds) not resolved because one mesh joins several territories. Error bound: a whole region.</li>" : "") +
       "<li>Records: " + (c.records || Object.keys(D.muscles).length) + " muscles / structures (" + (c.q450_records || 0) + " added in Q450).</li></ul></details>";
   }
   /* ---------- the provider ---------- */
@@ -15513,8 +15724,10 @@ var NMSKInnervation = (function(){
     stage.appendChild(slot);
     var ctl = c.el("section", {class:"inn-card inn-ctl"});
     var q4 = !!Q();
-    ctl.innerHTML = (q4 ? '<div class="inn-search"><input type="search" class="inn-q" dir="auto" autocomplete="off" spellcheck="false" placeholder="Search a muscle or skin region · חיפוש שריר / אזור עור" aria-label="Search a muscle or skin region (English, Hebrew, abbreviation)"><div class="inn-resbox"></div></div>' +
-      '<div class="inn-row"><span class="inn-lb">Show · תצוגה</span><div class="inn-seg" role="group"><button type="button" data-layer="myo" title="Muscles coloured by their nerve supply (myotomes)">Muscles (myotomes)</button><button type="button" data-layer="derm" title="The skin coloured by dermatome">Skin (dermatomes)</button></div></div>' : "") +
+    var q5 = !!C();
+    ctl.innerHTML = (q4 ? '<div class="inn-search"><input type="search" class="inn-q" dir="auto" autocomplete="off" spellcheck="false" placeholder="Search a muscle, skin region' + (q5 ? " or cutaneous nerve" : "") + ' · חיפוש שריר / אזור עור' + (q5 ? " / עצב עורי" : "") + '" aria-label="Search a muscle, skin region or cutaneous nerve (English, Hebrew, abbreviation)"><div class="inn-resbox"></div></div>' +
+      '<div class="inn-row"><span class="inn-lb">Show · תצוגה</span><div class="inn-seg" role="group"><button type="button" data-layer="myo" title="Muscles coloured by their nerve supply (myotomes)">Muscles (myotomes)</button><button type="button" data-layer="derm" title="The skin coloured by dermatome (root, segmental)">Skin (dermatomes)</button>' +
+      (q5 ? '<button type="button" data-layer="cut" title="The skin coloured by peripheral (named) cutaneous nerve · עור לפי עצב עורי היקפי">Skin (cutaneous nerves) · עצבים עוריים</button>' : "") + '</div></div>' : "") +
       '<div class="inn-row inn-byrow"><span class="inn-lb">Colour by</span><div class="inn-seg" role="group"><button type="button" data-by="nerve">Nerve</button><button type="button" data-by="root">Root level</button>' +
       (q4 ? '<button type="button" data-by="plexus">Plexus</button>' : "") + '</div></div>' +
       '<div class="inn-legend"></div><div class="inn-row inn-izrow"><span class="inn-lb">Innervation zone (IZ) markers</span><div class="inn-seg" role="group"><button type="button" data-iz="sel">Selected</button><button type="button" data-iz="all">All</button><button type="button" data-iz="off">Off</button></div></div>' +
@@ -15544,6 +15757,7 @@ var NMSKInnervation = (function(){
       else if (b.getAttribute("data-kind") === "trunk") pickTrunk(b.getAttribute("data-key"));
       else if (b.getAttribute("data-kind") === "root") pickRoot(b.getAttribute("data-key"));
       else if (b.getAttribute("data-kind") === "node") pickNode(b.getAttribute("data-key"));
+      else if (b.getAttribute("data-kind") === "cut") pickCut(b.getAttribute("data-key"));
       else if (b.hasAttribute("data-layer")) setLayer(b.getAttribute("data-layer"));
     });
     /* hover a level on the axis: its column lights up in every region bar (the click marks its structures) */
@@ -15552,6 +15766,8 @@ var NMSKInnervation = (function(){
     panel.addEventListener("click", function(e){
       if (e.target.closest("[data-inn=clear]")){ clearAll(); return; }
       var n = e.target.closest("button[data-node]"); if (n){ pickNode(n.getAttribute("data-node")); return; }
+      var sn = e.target.closest("button[data-shownerve]"); if (sn){ showNerve(sn.getAttribute("data-shownerve")); return; }   // Q475
+      var ck = e.target.closest("button[data-cutk]"); if (ck){ pickCut(ck.getAttribute("data-cutk")); return; }
       var b = e.target.closest("button[data-sel]"); if (b) ctx.select(b.getAttribute("data-sel"));
     });
   }
@@ -15570,7 +15786,7 @@ var NMSKInnervation = (function(){
   }
   function exit(){
     on = false; tags([]);
-    if (st.layer === "derm") skinLayer(false);  // Q450: the skin layer as it was (the mode's own category restore follows)
+    if (st.layer !== "myo") skinLayer(false);  // Q450: the skin layer as it was (the mode's own category restore follows; Q475: from the cutaneous view too)
     st.layer = "myo"; st.skinSaved = null;
     var C = sel();
     if (C && C.setModeColours) C.setModeColours(null);   // Q329: the mode's colours go; the user's own were never touched
@@ -15599,7 +15815,10 @@ var NMSKInnervation = (function(){
   var libP = {order:60, get:function(){ return hist.get(); }, set:function(){},
     summary:function(v){
       if (!v) return [];
-      var p = st.pick, L = ["== עצבוב שרירים / Muscle innervation mode ==", "View: " + (v.layer === "derm" ? "skin by dermatome (region level; Lee et al. 2008 + ISNCSCI key points)" : "muscles, coloured by " + v.by)];
+      var p = st.pick, L = ["== עצבוב שרירים / Muscle innervation mode ==", "View: " + (v.layer === "derm" ? "skin by dermatome (region level; Lee et al. 2008 + ISNCSCI key points)" :
+        v.layer === "cut" ? "skin by peripheral cutaneous nerve (region level, our convention; Q475)" : "muscles, coloured by " + v.by)];
+      if (st.view && st.view.kind === "cutn" && st.view.key !== "nr") L.push("Cutaneous nerve: " + cutN(st.view.key).label + " (" + cutN(st.view.key).roots + "; " + cutN(st.view.key).origin + ")");
+      if (st.view && st.view.kind === "skin" && v.layer === "cut"){ var cr = cutOf(st.view.base); L.push("Card: " + skinName(st.view.base) + " -- " + (cr && cr.dom ? cutN(cr.dom).label + (cr.also.length ? " (mixed: + " + cr.also.map(function(k){ return cutN(k).label; }).join(", ") + ")" : "") : "not resolved")); }
       if (p) L.push("Selected: " + p.kind + " " + p.key + " (" + (p.skin ? p.skin.length + " skin regions" : p.muscles.length + " muscles") + ")");
       if (st.view && st.view.kind === "muscle"){ var m = D.muscles[st.view.key]; L.push("Card: " + m.name + " -- roots " + (m.roots.adopted.join(", ") || (m.cranial || []).join(", ") || m.kind) + "; nerve " + m.nerve.map(function(n){ return n.label; }).join(" + ")); }
       if (st.view && st.view.kind === "skin"){ var d = dermOf(st.view.base); L.push("Card: " + skinName(st.view.base) + " -- dermatome " + d.dom + " (touches " + d.spans.join(", ") + ")"); }
@@ -15623,8 +15842,18 @@ var NMSKInnervation = (function(){
             view:st.view ? {kind:st.view.kind, key:st.view.key || st.view.base || st.view.id, side:st.view.side || null} : null, drawn:drawn, q:st.q,
             axis:!!(ui.legend && ui.legend.querySelector("[data-inn=axis]")),
             cats:api ? {skin:!!api.categoryOn("skin"), muscle:!!api.categoryOn("muscle"), skinAlpha:api.categoryAlpha ? api.categoryAlpha("skin") : null} : null, plexus:ui.legend ? ui.legend.querySelectorAll(".inn-px").length : 0,
-            tags:mk.filter(function(e){ return !e.hidden; }).length, counts:D ? D.counts : null};
+            tags:mk.filter(function(e){ return !e.hidden; }).length, counts:D ? D.counts : null,
+            cut:C() ? {avail:true, legend:ui.legend ? ui.legend.querySelectorAll(".inn-cutc").length : 0, nerves:Object.keys(C().nerves).length,
+                       regions:IX ? Object.keys(IX.skinIds).length : 0, shown:st.view && st.view.shown || null} : {avail:false}};
   };
+  /* Q475 test hook: the cutaneous layer's data as this page reads it -- every skin region of the page with its nerve / status, and the colour map */
+  function cutState(){
+    if (!C() || !IX) return null;
+    var out = {};
+    Object.keys(IX.skinIds).forEach(function(b){ var r = cutOf(b); out[b] = r ? {dom:r.dom, also:r.also.slice(), status:r.status, colour:cutColour(b), ids:IX.skinIds[b].slice()} : null; });
+    var strs = {}; Object.keys(IX.cutStr).forEach(function(k){ strs[k] = IX.cutStr[k].slice(); });
+    return {regions:out, nerves:JSON.parse(JSON.stringify(C().nerves)), structures:strs, colours:st.layer === "cut" ? colourMap() : null};
+  }
   /* test / harness hooks: the screen point of a structure (its mesh centre, projected) and the page's own select (as the panel's list uses) */
   function screenOf(id){
     if (!api || !IX || !IX.byId[id]) return null;
@@ -15652,7 +15881,7 @@ var NMSKInnervation = (function(){
     return [r.left + x / n * kx, r.top + y / n * ky, P[0][2], m];      // [3] = the same point in the model frame (a test can aim the camera at it)
   }
   return {data:function(){ return D; }, pickTrunk:pickTrunk, pickRoot:pickRoot, setBy:setBy, setIz:setIz, screenOf:screenOf, frontOf:frontOf,
-          setLayer:setLayer, pickNode:pickNode, search:function(q){ return search(q).map(function(e){ return e.t + ":" + e.key; }); }, choose:choose,
+          setLayer:setLayer, pickNode:pickNode, pickCut:pickCut, showNerve:showNerve, cutState:cutState, search:function(q){ return search(q).map(function(e){ return e.t + ":" + e.key; }); }, choose:choose,
           select:function(id){ if (on && ctx) ctx.select(id); }};
 })();
 </script>

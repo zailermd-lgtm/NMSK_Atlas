@@ -109,3 +109,17 @@ body.mode-inn #pl-box,body.mode-inn #rs-box,body.mode-inn #sa-bar{display:none!i
 .inn-head .inn-clear{position:absolute;top:5px;left:6px;height:24px;padding:0 8px;border-radius:999px;border:1px solid #C9CDD5;background:#fff;font-size:12px;cursor:pointer}
 .inn-gap{font-size:11.5px;color:#5B6472;margin:4px 0 0}
 .inn-ax-x .inn-chip[disabled]{opacity:.45;border-style:dashed}
+/* Q475: the cutaneous-nerve layer -- a scrollable legend of nerve rows (colour, name, root origin, source), the card's tags and "Show nerve" */
+.inn-cutl{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow-y:auto;padding-right:2px}
+.inn-cutl .inn-cutc{display:grid;grid-template-columns:14px 1fr auto;grid-template-rows:auto auto auto;column-gap:6px;height:auto;min-height:34px;padding:4px 8px;border-radius:10px;white-space:normal;text-align:left;width:100%}
+.inn-cutl .inn-cutc i{grid-row:1 / span 3;align-self:center}
+.inn-cutl .inn-cutc b{grid-column:2;font-size:12px;white-space:normal}
+.inn-cutl .inn-cutc .inn-cut-o{grid-column:2;font-size:11px;line-height:1.25}
+.inn-cutl .inn-cutc .inn-cut-s{grid-column:2;font-size:10.5px;color:#6B7380;line-height:1.25}
+.inn-cutl .inn-cutc .inn-cut-n{grid-column:3;grid-row:1 / span 3;align-self:center;font-weight:600}
+.inn-cutl .inn-cutc.of-sel{border-color:#C79A00;box-shadow:inset 0 0 0 1px #C79A00}
+.inn-cutt{cursor:pointer;border:0;font:inherit;font-size:12px}
+.inn-cutt .sw,.inn-res .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.inn-shown{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #6B46C1;background:#fff;color:#6B46C1;font-weight:600;font-size:13px}
+.inn-shown[disabled]{border-color:#C9CDD3;color:#8A919C;font-weight:500}
+@media (max-width:760px){ .inn-cutl{max-height:200px} .inn-cutl .inn-cutc{min-height:40px} .inn-shown{min-height:40px} }

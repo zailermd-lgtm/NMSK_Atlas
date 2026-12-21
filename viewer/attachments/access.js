@@ -6,6 +6,7 @@
    plain choices; each opens the EXISTING tool already in the right mode, nothing rebuilt:
      myo    Myotomes   -> the Muscle innervation mode (viewer/innervation), Show = Muscles, colour by nerve
      derm   Dermatomes -> the same mode, Show = Skin (dermatomes)
+     cut    Cutaneous nerves (Q475) -> the same mode, Show = Skin (cutaneous nerves): the skin by peripheral (named) cutaneous nerve
      nerve  Nerves of a muscle -> the same mode, muscles; the search field takes the cursor (desktop) -- tap or type a muscle
      bones  Bones: where muscles attach -> the Attachments panel (viewer/attachments) on its bone browser (Q470)
    The two tools never sit on the screen together: the mode closes the panel, the panel leaves the mode. Undo / the library keep working
@@ -17,6 +18,7 @@ var NMSKMuscleAccess = (function(){
   var CH = [
     {k:"myo", he:"מיוטומים — שרירים לפי עצב", en:"Myotomes (muscles by nerve)", hint:"כל שריר בצבע העצב שלו. לחצו על עצב, שורש או מקלעת לראות אילו שרירים הוא מעצבב."},
     {k:"derm", he:"דרמטומים — העור לפי עצב", en:"Dermatomes (skin by nerve)", hint:"העור בצבע הדרמטום. לחצו על אזור בעור או על רמה בציר."},
+    {k:"cut", he:"עצבים עוריים — העור לפי עצב היקפי", en:"Cutaneous nerves (skin by peripheral nerve)", hint:"העור בצבע העצב העורי (למשל LFCN, סורלי, רדיאלי שטחי). לחצו על אזור: העצב, מוצאו והדרמטום החופף."},
     {k:"nerve", he:"העצבים של שריר", en:"Nerves of a muscle", hint:"הקלידו שם שריר או לחצו עליו במודל: עצב, שורשים, מסלול במקלעת."},
     {k:"bones", he:"עצמות: איפה השרירים נאחזים", en:"Bones: where muscles attach", hint:"עוברים עצם-עצם (הקודמת / הבאה): מוצאים ואחיזות של שרירים, גידים, רצועות ופאסיות."}
   ];
@@ -24,8 +26,9 @@ var NMSKMuscleAccess = (function(){
   function phone(){ return window.innerWidth <= 560; }
   function innReady(){ try { return !!(window.NMSKModes && NMSKModes.state().registered.indexOf("inn") >= 0 && window.NMSKInnervation); } catch (e){ return false; } }
   function dermReady(){ try { var d = NMSKInnervation.data(); return !!(d && d.q450); } catch (e){ return false; } }
+  function cutReady(){ try { var d = NMSKInnervation.data(); return !!(d && d.q450 && d.q475); } catch (e){ return false; } }   /* Q475 */
   function attReady(){ try { return !!(window.NMSKAttach && NMSKAttach.data && NMSKAttach.data()); } catch (e){ return false; } }
-  function ok(k){ return k === "bones" ? attReady() : k === "derm" ? innReady() && dermReady() : innReady(); }
+  function ok(k){ return k === "bones" ? attReady() : k === "derm" ? innReady() && dermReady() : k === "cut" ? innReady() && cutReady() : innReady(); }
   function avail(){ return attReady(); }   /* the Base pages: only their engine glue starts the Attachments panel (the frozen pages carry this inert) */
   function front(){
     var z = 70;
@@ -88,6 +91,7 @@ var NMSKMuscleAccess = (function(){
     NMSKModes.enter("inn");
     whenInn(function(I){
       if (k === "derm"){ I.setLayer("derm"); return; }
+      if (k === "cut"){ I.setLayer("cut"); return; }     // Q475: the skin by peripheral cutaneous nerve
       I.setLayer("myo"); I.setBy("nerve");
       if (k === "nerve"){
         var q = document.querySelector(".inn-side .inn-q");
@@ -105,7 +109,7 @@ var NMSKMuscleAccess = (function(){
     if (cur !== "inn" || !end || !avail()){ if (b) b.remove(); return; }
     if (b && b.parentNode === end) return;
     b = document.createElement("button"); b.type = "button"; b.id = "mxa-mb"; b.className = "mxa-mb"; b.textContent = "Muscles & nerves";
-    b.title = "שרירים ועצבים: myotomes, dermatomes, the nerves of a muscle, the bones' attachments";
+    b.title = "שרירים ועצבים: myotomes, dermatomes, cutaneous nerves, the nerves of a muscle, the bones' attachments";
     b.addEventListener("click", function(e){ e.stopPropagation(); toggle(); });
     end.insertBefore(b, end.firstChild);
   }
