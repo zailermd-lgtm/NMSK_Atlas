@@ -864,8 +864,20 @@ function NMSKPose(E){
       if (c.sec){ if (secs.indexOf(c.sec) < 0){ secs.push(c.sec); c.sec.classList.remove("pz-has"); } if (on) c.sec.classList.add("pz-has"); }
     });
   }
+  /* Q476, owner (2026-12-21, translated): "in POSE mode the application got stuck". A muscle's action (Q462 Play, which loops by
+     default) drives this rig on every frame with apply(); with Pose open on top of it every turn, slider and preset was overwritten
+     at the next frame and the leg kept moving -- Pose looked dead. The pose has one owner at a time: the user taking hold of it
+     (opening Pose, pressing a ring / a joint / a control of the panel) asks whoever animates it to stop FIRST (cancelable event
+     "nmsk-pose-take"; the animator puts its starting pose back and calls preventDefault), then the user's change applies. Returns
+     true when something was stopped. Programmatic calls (api.set / apply) do not take: the animator itself uses them. */
+  function take(keep){      /* keep: the user grabbed the body as it is on the screen (a ring, a joint, a control), so the animator stops
+                               WHERE IT IS; opening Pose (keep false) puts the starting pose back */
+    var ev; try { ev = new CustomEvent("nmsk-pose-take", {cancelable:true, detail:{keep:!!keep}}); } catch (err){ return false; }
+    return !window.dispatchEvent(ev);
+  }
   function open(on){
     st.open = on == null ? !st.open : !!on;
+    if (st.open) take();
     if (panel){ panel.hidden = !st.open; panel.classList.toggle("pz-phone", !!(E.isPhone && E.isPhone())); }
     if (btn) btn.setAttribute("aria-expanded", String(st.open));
     if (st.open && !body.firstChild && st.ready) buildBody();
@@ -1044,6 +1056,7 @@ function NMSKPose(E){
   function hubClick(e){
     var id = e.currentTarget.dataset.j;
     e.preventDefault(); e.stopPropagation();
+    take(true);      // Q476
     hold(rg.held === id ? null : id);
   }
   function dotList(skip){      /* the joints offered as a dot to click: on a touch screen (no hover) every handle that has room, with a mouse only the one the pointer is near while another is held */
@@ -1183,6 +1196,7 @@ function NMSKPose(E){
   }
   function needDraw(){ if (rg.on && (rg.jid || rg.touch) && !rg.raf) rg.raf = requestAnimationFrame(drawRings); }
   function startDrag(e){
+    if (take(true)) flush();      /* Q476: an animation stops before the turn reads its start angle and frame */
     var jid = e.currentTarget.dataset.j || rg.jid;
     var j = jid ? jointOf(jid) : null, f = j ? jointFrame(j) : null;
     if (!f) return;
@@ -1324,7 +1338,11 @@ function NMSKPose(E){
       });
     }
     var ph = panel && panel.querySelector(".pz-head"); if (ph && window.nmskDrag) nmskDrag(panel, ph);
-    var bo = $("pose-banner-reset"); if (bo) bo.addEventListener("click", reset);
+    if (body){      /* Q476: a slider, a number, a preset or Load in the panel takes the pose before its own handler changes it */
+      body.addEventListener("pointerdown", function(){ take(true); }, true);
+      body.addEventListener("keydown", function(){ take(true); }, true);
+    }
+    var bo = $("pose-banner-reset"); if (bo) bo.addEventListener("click", function(){ take(); reset(); });      // Q476: the banner's Reset takes the pose too
     var bp = $("pose-banner-open"); if (bp) bp.addEventListener("click", function(){ open(true); });
   }
   ui();

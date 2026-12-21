@@ -60,4 +60,8 @@ body.q301-on #topright{right:calc(2.9rem + var(--safe-r,0px))}
 #pose-panel .pz-head .q344-tg,#lab-panel .lb-head .q344-tg{font-size:11px;min-height:26px;min-width:0;padding:3px 9px;border:1px solid currentColor;border-radius:999px;background:transparent;line-height:1}
 
 /* a phone panel open at the bottom lifts the chips that sat on it */
-body.q344-lift #sa-bar{bottom:calc(var(--q344-lift,0px) + 8px) !important}
+body.q344-lift #sa-bar{bottom:calc(var(--q344-lift,0px) + 8px) !important;top:auto !important}
+/* Q476: with only `bottom` forced, the chip row kept the inline `top` the layout had given it and was stretched between the two -- on a
+   phone with Pose open (after the innervation mode: 254 px tall, top 295 to 549) an invisible box over the thighs and knees took every
+   touch meant for the model, so Pose (rings, dots, a tap, a drag) did nothing there: "the application got stuck". The lift owns the row's
+   vertical place while it lasts (top:auto), and the row's own box never takes a touch, only its chips do (q300.css). */

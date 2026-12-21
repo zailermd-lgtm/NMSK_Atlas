@@ -585,6 +585,16 @@ function NMSKLearn(api){
     return {ok:true};
   }
   function playStop(){ if (anim && anim.opt && anim.opt.q462) stopAnim(); PL.tok++; PL.on = false; PL.paused = false; PL.phase = null; paint(null); drawHosts(); }
+  /* Q476: the user taking hold of the pose in Pose (open, a ring, a joint, a control of its panel -- viewer/pose/pose.js take()) stops an
+     action that is playing, so the rig has one owner: the starting pose comes back first, then the user's change applies on top of it.
+     Before, a looping Play kept overwriting every turn and slider at the next frame ("in POSE mode the application got stuck"). */
+  window.addEventListener("nmsk-pose-take", function(e){
+    if (!anim) return;
+    var pc = anim.pc, keep = e.detail && e.detail.keep ? pc.pose() : null;      /* a grab of the body keeps it where it is on the screen */
+    if (anim.opt && anim.opt.q462) playStop(); else stopAnim();
+    if (keep) try { pc.apply(keep); } catch (err){}
+    if (e.cancelable) e.preventDefault();
+  });
   /* ---- the UI: a ▶ button beside a muscle's name + the strip (controls, action chips, caption, source) ---- */
   function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function playButton(id){
