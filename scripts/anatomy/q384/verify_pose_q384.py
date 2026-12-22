@@ -277,10 +277,18 @@ def part_d_touch(pl, d, shots=None, tag="", part="d"):
         if "d" not in part:
             ctx.close(); return
         open_pose(pg, panel=False)
-        frame(pg, [-80.0, -250.0, 0.0], 2300.0, az=-1.1)
-        pg.wait_for_timeout(500)
-        s = ring_state(pg)
-        dots = {x[0]: x[1:] for x in s.get("dots", [])}
+        # Q477: on a touch screen two joints within 30 px share one dot, the one nearer the eye keeps it (viewer/pose/pose.js dotList).
+        # From az -1.1 the left hand hangs over the left hip on Base F (its finger joints' dots, nearer the eye, within 30 px of hip_l), so hip_l had no dot there and this
+        # check failed on F for the view, not for the touch handling it tests. The first of a few side views in which both joints have
+        # their own dot is used (M keeps az -1.1).
+        for az in (-1.1, -1.35, -0.85, -1.6):
+            frame(pg, [-80.0, -250.0, 0.0], 2300.0, az=az)
+            pg.wait_for_timeout(500)
+            s = ring_state(pg)
+            dots = {x[0]: x[1:] for x in s.get("dots", [])}
+            if "knee_l" in dots and "hip_l" in dots:
+                break
+            print("   (az %.2f: knee %s, hip %s -- another view)" % (az, "knee_l" in dots, "hip_l" in dots), flush=True)
         check("touch: with the rings on, the joints are offered as dots to tap (%d; knee %s, hip %s)" % (len(dots), "knee_l" in dots, "hip_l" in dots),
               s.get("touch") and "knee_l" in dots and "hip_l" in dots)
         if "knee_l" not in dots or "hip_l" not in dots:

@@ -120,7 +120,9 @@ body [data-q410-room="b"]:not([data-q406-g]){max-height:var(--q410-band) !import
   html body :is(#nm-att,#nm-lib,#q382-panel,#q301-info,.qc,#ss-panel,#q301-sheet) :is(button,summary,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])){min-height:40px;box-sizing:border-box}
   html body #list .item{min-height:44px;box-sizing:border-box}
   /* the marked chip in the control bar: the x and the count side by side, each a full-height target (they were 22 + 18 px stacked) */
-  html body #sel-clear-bar{display:inline-flex !important;flex-direction:row !important;align-items:stretch !important;padding:0 2px !important;gap:2px}
+  /* Q477: not while [hidden] -- this !important display beat selection.css's #sel-clear-bar[hidden]{display:none}, so "× 0 selected"
+     stayed in a phone's bar with nothing selected */
+  html body #sel-clear-bar:not([hidden]){display:inline-flex !important;flex-direction:row !important;align-items:stretch !important;padding:0 2px !important;gap:2px}
   html body #sel-clear-bar .ss-cb-x{min-width:40px !important;min-height:44px !important}
   html body #sel-clear-bar .ss-cb-t{min-height:44px !important;min-width:44px !important;font-size:12px !important}
   /* folded-box tabs: at the right edge just above the bottom band, not in the middle of the figure */

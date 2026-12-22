@@ -5161,6 +5161,16 @@ var NMSKGroups = (function(){
        following the narrowed canvas it moved under and away from the boxes that are placed against it */
     /* Q410: ... and at the top of the screen: the canvas now starts below the bar (the figure window), it must not carry the bar down */
     if (anchor.hasAttribute && anchor.hasAttribute("data-q393")) r = {left:0, top:0, width:window.innerWidth, height:window.innerHeight};
+    /* Q477, owner: "with the CT / MRI window open, it covers the bar's Pose button". A pane docked at the side (the image pane, z 80, over
+       the right 40 % from the top) lay over the right half of the bar (z 62): Pose, Measure, Needle, Favourites and the second row's View,
+       Settings, ... could not be pressed. The bar is centred over the part of the screen the pane leaves. */
+    ["img-root", "us-root"].forEach(function(id){
+      var p = document.getElementById(id); if (!p || p.hidden || !p.getClientRects().length) return;
+      var q = p.getBoundingClientRect();
+      if (q.top > 4 || q.height < window.innerHeight * 0.5 || q.width > window.innerWidth * 0.9) return;   /* stacked below, or full screen: not beside the bar */
+      if (q.left > r.left + 40 && q.left < r.left + r.width) r = {left:r.left, top:r.top, width:q.left - r.left, height:r.height};
+      else if (q.right < r.left + r.width - 40 && q.right > r.left) r = {left:q.right, top:r.top, width:r.left + r.width - q.right, height:r.height};
+    });
     if (!(r.width > 40 && r.height > 40)) return;
     var w = Math.max(220, Math.min(r.width - 16, 760));
     bar.style.width = w + "px";
@@ -8588,7 +8598,9 @@ body [data-q410-room="b"]:not([data-q406-g]){max-height:var(--q410-band) !import
   html body :is(#nm-att,#nm-lib,#q382-panel,#q301-info,.qc,#ss-panel,#q301-sheet) :is(button,summary,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])){min-height:40px;box-sizing:border-box}
   html body #list .item{min-height:44px;box-sizing:border-box}
   /* the marked chip in the control bar: the x and the count side by side, each a full-height target (they were 22 + 18 px stacked) */
-  html body #sel-clear-bar{display:inline-flex !important;flex-direction:row !important;align-items:stretch !important;padding:0 2px !important;gap:2px}
+  /* Q477: not while [hidden] -- this !important display beat selection.css's #sel-clear-bar[hidden]{display:none}, so "× 0 selected"
+     stayed in a phone's bar with nothing selected */
+  html body #sel-clear-bar:not([hidden]){display:inline-flex !important;flex-direction:row !important;align-items:stretch !important;padding:0 2px !important;gap:2px}
   html body #sel-clear-bar .ss-cb-x{min-width:40px !important;min-height:44px !important}
   html body #sel-clear-bar .ss-cb-t{min-height:44px !important;min-width:44px !important;font-size:12px !important}
   /* folded-box tabs: at the right edge just above the bottom band, not in the middle of the figure */
@@ -9048,7 +9060,7 @@ var NMSKLayout = (function(){
      the margin (wide: to the side its middle is on; where the side margin is too narrow the box becomes a docked box and the canvas moves
      aside -- data-q410-room; narrow: into the band under the window) and capped to it, its content scrolling inside. Boxes the user dragged
      are clamped by NMSKMove through keepOut(). Workspace modes (mode-on) lay themselves out and are not touched. */
-  var ALLOW = /^(view|q301-bar|q406-tabs|q406-grow|qi-corner|q339-orient|img-root|us-root|img-tab3d|us-tab3d|boot|lab-layer|mode-switch|us-hdl|abbr-pop)$/;   /* Q412: abbr-pop, the one-line tooltip of a label's abbreviation (it follows the label, goes by itself) */      /* mode-switch: the workspace chooser shown before the page starts; us-hdl: the
+  var ALLOW = /^(view|q301-bar|q406-tabs|q406-grow|qi-corner|q339-orient|img-root|us-root|img-tab3d|us-tab3d|boot|lab-layer|mode-switch|us-hdl|abbr-pop|pose-banner)$/;   /* Q477: pose-banner, the one-line "the pose is changed: Reset / Open" strip -- it appears with the first turn of a joint, and on a phone the guard docked it in the bottom band, so the canvas shrank from 844 to 502 px DURING the drag: the ring moved away under the finger, the chip row jumped to mid-figure and the turn was let go there (q384 touch checks) */   /* Q412: abbr-pop, the one-line tooltip of a label's abbreviation (it follows the label, goes by itself) */      /* mode-switch: the workspace chooser shown before the page starts; us-hdl: the
      probe's rotate / tilt pad, a handle drawn beside the probe tip on the model (like the pose rings), not a menu */
   var GUARD = ["#q301-sheet", ".qc", "#q8-float", "#qc-palmenu", "#qc-addmenu", "#qc-relmenu", "#nm-menu", "#ss-panel", "#hist-msg", "#nmsk-clinical-toast", "#q303-note"];
   var fwNow = null;

@@ -2755,9 +2755,22 @@ TP.renderPlanZone = function (r, zone) {
 TP.applyPosture = function (key, side) {
   var pose = this.api.pose ? this.api.pose() : null, msg = this.$("ncl-plan-pose-msg"), self = this;
   if (!pose || !pose.ready || !pose.ready()) { msg.innerHTML = '<span class="warn">No pose rig is ready on this page: posture preview unavailable.</span>'; return null; }
+  /* Q477: the preview starts from the body's CURRENT pose (a frame of a playing muscle action, or a pose edited in Pose), not from the
+     rest pose: an animator driving the rig is asked to stop where it is first (the page's "nmsk-pose-take" with keep, as a grab in
+     Pose does), the pose found is kept as the base, each pattern goes on top of that base, and "rest" / off puts the base back. */
+  if (POSTURES[key] && !POSTURES[this.plan.posture]) {
+    try { global.dispatchEvent(new CustomEvent("nmsk-pose-take", {cancelable: true, detail: {keep: true}})); } catch (eT) {}
+    this.plan.base = pose.isRest() ? null : JSON.parse(JSON.stringify(pose.pose()));
+  }
+  var base = this.plan.base;
   this.plan.posture = key; this.plan.side = side;
-  if (key === "rest" || !POSTURES[key]) { pose.reset(); msg.textContent = "Pose reset to the model's rest pose."; this.scheduleCorridor(); return {applied: [], skipped: []}; }
-  var pat = POSTURES[key], P = pose.restPose(), rig = pose.rig(), byId = {}, applied = [], skipped = [];
+  if (key === "rest" || !POSTURES[key]) {
+    this.plan.base = null;
+    if (base) { pose.apply(base); msg.textContent = "Posture preview off: the body's pose from before the preview is back."; }
+    else { try { global.dispatchEvent(new CustomEvent("nmsk-pose-take", {cancelable: true, detail: {keep: false}})); } catch (eR) {} pose.reset(); msg.textContent = "Pose reset to the model's rest pose."; }
+    this.scheduleCorridor(); return {applied: [], skipped: []};
+  }
+  var pat = POSTURES[key], P = base ? JSON.parse(JSON.stringify(base)) : pose.restPose(), rig = pose.rig(), byId = {}, applied = [], skipped = [];
   rig.joints.forEach(function (j) { byId[j.id] = j; });
   Object.keys(pat.joints).forEach(function (jn) {
     var id = jn + "_" + side, j = byId[id];
@@ -2985,6 +2998,7 @@ TP.guideScan = function (view, sc) {
 TP.guideShow = function (view, done) {
   var pose = this.api.pose ? this.api.pose() : null, fr = view && view.m.show, self = this;
   if (!pose || !pose.ready || !pose.ready() || !pose.set || !fr || this.guide.busy) return false;
+  try { global.dispatchEvent(new CustomEvent("nmsk-pose-take", {cancelable: true, detail: {keep: true}})); } catch (eT) {}   // Q477: a playing action stops where it is (the demo starts from, and returns to, that pose)
   var P0 = pose.pose(), rest0 = pose.isRest(), byId = {}, touched = [], seen = {};
   pose.rig().joints.forEach(function (j) { byId[j.id] = j; });
   var seq = fr.map(function (f) {

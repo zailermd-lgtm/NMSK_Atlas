@@ -243,6 +243,16 @@ var NMSKGroups = (function(){
        following the narrowed canvas it moved under and away from the boxes that are placed against it */
     /* Q410: ... and at the top of the screen: the canvas now starts below the bar (the figure window), it must not carry the bar down */
     if (anchor.hasAttribute && anchor.hasAttribute("data-q393")) r = {left:0, top:0, width:window.innerWidth, height:window.innerHeight};
+    /* Q477, owner: "with the CT / MRI window open, it covers the bar's Pose button". A pane docked at the side (the image pane, z 80, over
+       the right 40 % from the top) lay over the right half of the bar (z 62): Pose, Measure, Needle, Favourites and the second row's View,
+       Settings, ... could not be pressed. The bar is centred over the part of the screen the pane leaves. */
+    ["img-root", "us-root"].forEach(function(id){
+      var p = document.getElementById(id); if (!p || p.hidden || !p.getClientRects().length) return;
+      var q = p.getBoundingClientRect();
+      if (q.top > 4 || q.height < window.innerHeight * 0.5 || q.width > window.innerWidth * 0.9) return;   /* stacked below, or full screen: not beside the bar */
+      if (q.left > r.left + 40 && q.left < r.left + r.width) r = {left:r.left, top:r.top, width:q.left - r.left, height:r.height};
+      else if (q.right < r.left + r.width - 40 && q.right > r.left) r = {left:q.right, top:r.top, width:r.left + r.width - q.right, height:r.height};
+    });
     if (!(r.width > 40 && r.height > 40)) return;
     var w = Math.max(220, Math.min(r.width - 16, 760));
     bar.style.width = w + "px";
