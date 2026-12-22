@@ -19,12 +19,14 @@ Read this file before dispatching work. It is compared against the real usage lo
 
 ## 1. The models, and what they cost
 
-Prices per million tokens, from the `claude-api` skill's table (cached 2026‑11‑03; re-read
-2026‑12‑01, unchanged). Always re-read that table in a review rather than trusting the copy below.
+Prices per million tokens, from the `claude-api` skill's table (cached 2026‑12‑10; re-read
+2026‑12‑22: Opus 5.6 and Sonnet 5.6 added, prices unchanged). Always re-read that table in a review rather than trusting the copy below.
 
 | Model | id | in | out | cache read | context |
 |---|---|---|---|---|---|
 | Opus 5.5 | `claude-opus-5-5` | $4 | $20 | $0.20 | 1M |
+| Opus 5.6 | `claude-opus-5-6` | $4 | $20 | $0.20 | 1M |
+| Sonnet 5.6 | `claude-sonnet-5-6` | $2 | $10 | $0.10 | 1M |
 | Opus 5 | `claude-opus-5` | $5 | $25 | ~$0.50 | 1M |
 | Sonnet 5.5 | `claude-sonnet-5-5` | $2 | $10 | $0.10 | 1M |
 | Haiku 5.5 | `claude-haiku-5-5` | $0.10 | $0.50 | — | 1M (prompts >100K: $0.50 / $2.50) |
@@ -35,6 +37,12 @@ session on 2026‑11‑11: 155.9 **billion** cache-read tokens against 23 M inpu
 long session re-reads its own context on every turn, so the cache-read price is multiplied by the
 number of turns, while the input price is paid once. Opus 5.5 reads cache at 2.5× less than Opus 5;
 Sonnet 5.5 at 5× less.
+
+**Opus 5.6 / Sonnet 5.6 (new 2026‑12‑22).** Same price and cache-read price as the 5.5 models, so on
+cost alone they are interchangeable; the log has no run on them, so no routing row changes (rows keep
+naming 5.5). They also need 30-day data retention, cannot turn thinking off, and default to `medium`
+effort. If a later review wants to move a row to 5.6, run one round of that row on it first and
+compare its `rework_of` and verifier results with the 5.5 rounds.
 
 **Consequence, and the first rule of this file:** never run this project on Opus 5. Opus 5.5 is both
 newer and cheaper on every axis. There is no task for which Opus 5 is the right answer.
