@@ -11676,7 +11676,7 @@ window.__att451State = function(){ return NMSKAttach.state(); };
    add ligaments" -- and, told that all of it exists: "A convenient and simple access."
    So: one named button on the bar ("Muscles & nerves", the Q301 groups bar, a direct entry -- q301.js) opens one small window with four big
    plain choices; each opens the EXISTING tool already in the right mode, nothing rebuilt:
-     myo    Myotomes   -> the Muscle innervation mode (viewer/innervation), Show = Muscles, colour by nerve
+     myo    Myotomes   -> the Muscle innervation mode (viewer/innervation), Show = Muscles, colour by ROOT (Q480: a myotome is a root)
      derm   Dermatomes -> the same mode, Show = Skin (dermatomes)
      cut    Cutaneous nerves (Q475) -> the same mode, Show = Skin (cutaneous nerves): the skin by peripheral (named) cutaneous nerve
      nerve  Nerves of a muscle -> the same mode, muscles; the search field takes the cursor (desktop) -- tap or type a muscle
@@ -11688,10 +11688,10 @@ var NMSKMuscleAccess = (function(){
   "use strict";
   var box = null, last = null, lastErr = "";
   var CH = [
-    {k:"myo", he:"מיוטומים — שרירים לפי עצב", en:"Myotomes (muscles by nerve)", hint:"כל שריר בצבע העצב שלו. לחצו על עצב, שורש או מקלעת לראות אילו שרירים הוא מעצבב."},
+    {k:"myo", he:"מיוטומים — שרירים לפי שורש", en:"Myotomes (muscles by root)", hint:"כל שריר בצבעי השורשים שלו. משם אפשר לעבור למקלעת (גזע, חלוקה, מיתר) ולעצב הפריפרי."},
     {k:"derm", he:"דרמטומים — העור לפי עצב", en:"Dermatomes (skin by nerve)", hint:"העור בצבע הדרמטום. לחצו על אזור בעור או על רמה בציר."},
     {k:"cut", he:"עצבים עוריים — העור לפי עצב היקפי", en:"Cutaneous nerves (skin by peripheral nerve)", hint:"העור בצבע העצב העורי (למשל LFCN, סורלי, רדיאלי שטחי). לחצו על אזור: העצב, מוצאו והדרמטום החופף."},
-    {k:"nerve", he:"העצבים של שריר", en:"Nerves of a muscle", hint:"הקלידו שם שריר או לחצו עליו במודל: עצב, שורשים, מסלול במקלעת."},
+    {k:"nerve", he:"העצבים של שריר", en:"Nerves of a muscle", hint:"כל שריר בצבע העצב הפריפרי שלו; שריר עם שני עצבים צבוע בשניהם. הקלידו שם שריר או לחצו עליו במודל."},
     {k:"bones", he:"עצמות: איפה השרירים נאחזים", en:"Bones: where muscles attach", hint:"עוברים עצם-עצם (הקודמת / הבאה): מוצאים ואחיזות של שרירים, גידים, רצועות ופאסיות."}
   ];
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]; }); }
@@ -11764,7 +11764,7 @@ var NMSKMuscleAccess = (function(){
     whenInn(function(I){
       if (k === "derm"){ I.setLayer("derm"); return; }
       if (k === "cut"){ I.setLayer("cut"); return; }     // Q475: the skin by peripheral cutaneous nerve
-      I.setLayer("myo"); I.setBy("nerve");
+      I.setLayer("myo"); I.setBy(k === "myo" ? "root" : "nerve");
       if (k === "nerve"){
         var q = document.querySelector(".inn-side .inn-q");
         if (q){ try { q.scrollIntoView({block:"nearest"}); } catch (e4){} if (!phone()){ try { q.focus(); } catch (e5){} } }
@@ -14797,6 +14797,24 @@ body.mode-inn #pl-box,body.mode-inn #rs-box,body.mode-inn #sa-bar{display:none!i
 .inn-shown{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #6B46C1;background:#fff;color:#6B46C1;font-weight:600;font-size:13px}
 .inn-shown[disabled]{border-color:#C9CDD3;color:#8A919C;font-weight:500}
 @media (max-width:760px){ .inn-cutl{max-height:200px} .inn-cutl .inn-cutc{min-height:40px} .inn-shown{min-height:40px} }
+/* Q480: the plexus level, the key of the multi-colour drawing, the muscles with two nerves, the card's part rows */
+.inn-sw{display:inline-block;flex:0 0 auto;width:26px;height:11px;border-radius:3px;border:1px solid rgba(0,0,0,.18);box-sizing:border-box;margin-right:5px;vertical-align:-1px}
+.inn-legend>.inn-key,.inn-legend>.inn-two,.inn-legend>.inn-lvl{flex:1 1 100%;min-width:0}
+.inn-key{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11.5px;color:#3B4250;margin-top:3px}
+.inn-lvl{display:flex;flex-wrap:wrap;gap:4px}
+.inn-subc{border-style:dotted;height:22px;font-size:11px;margin-left:2px}
+.inn-two ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.inn-two button{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;width:100%;min-height:28px;padding:2px 6px;text-align:left;border-radius:8px;border:1px solid #E4E1D8;background:#fff;font-size:12px}
+.inn-two small{color:#5B6472;font-size:11px}
+.inn-dr{display:flex;align-items:flex-start;gap:2px;font-size:12.5px}
+.inn-dr .inn-sw{margin-top:4px}
+.inn-path2{margin-top:2px}
+.inn-byrow .inn-seg,.inn-lvrow .inn-seg{gap:4px}
+.inn-byrow .inn-seg button,.inn-lvrow .inn-seg button{padding:0 9px;font-size:12.5px}
+.inn-px-c{min-width:0}
+.inn-px-t.off .inn-chip>i{opacity:.35}
+.inn-px-t.cur .inn-px-tl{color:#20242B;font-weight:700}
+@media (max-width:760px){ .inn-legend[data-show=nerve]{max-height:150px} .inn-two button{min-height:40px} }
 </style>
 <script>
 /* Q322: the MUSCLE INNERVATION mode (viewer/innervation/, synced into both templates by scripts/sync_innervation_q322.py).
@@ -14814,7 +14832,7 @@ var NMSKInnervation = (function(){
   "use strict";
   var URL = "innervation_q322.json", D = null, ctx = null, api = null, on = false, IX = null, hooked = false;
   /* Q450: st.layer = "myo" (muscles, by nerve / root / plexus) or "derm" (the skin by dermatome); both undoable (history provider "inn") */
-  var st = {by:"nerve", layer:"myo", iz:"sel", pick:null, view:null, lastSel:undefined, saved:null, skinSaved:null, q:""};
+  var st = {by:"nerve", lv:"nerve", layer:"myo", iz:"sel", pick:null, view:null, lastSel:undefined, saved:null, skinSaved:null, q:""};
   var ui = {}, GL = null, drawn = {bands:0, rings:0, dots:0}, mk = [], mkBox = null, SIX = null;
   var restoring = false, ptrHooked = false, lastPtr = null;                  // Q453: an Undo / Redo is putting the card back: the marks are the selection provider's, never re-made here
   var GREY = "#9aa3ab", KEEP = {bone:1, cartilage:1, muscle:1, insertion:1, nerve:1};
@@ -14823,6 +14841,11 @@ var NMSKInnervation = (function(){
      (data/anatomy/innervation_q475.json): one dominant nerve per skin region (our region-level convention), "mixed" regions list every
      nerve, regions whose one mesh joins several territories (fingers, toes) are "not resolved" and painted neutral. */
   function C(){ return (Q() && D.q475 && D.q475.regions) ? D.q475 : null; }
+  /* Q480: st.by = "root" (myotome: roots only) | "plexus" (at the level st.lv: root / trunk / division / cord / nerve) | "nerve" (peripheral).
+     A muscle with several values at the chosen level is drawn in all of them (the sidecar's q480 block + the engine's setModeSplit):
+     fixed parts = solid areas, two nerves without parts = equal stripes, a common variant = thin stripes, roots / trunks / cords = bands. */
+  var LV = [["root", "Root"], ["trunk", "Trunk"], ["division", "Division"], ["cord", "Cord"], ["nerve", "Nerve"]];
+  function E(){ return (Q() && D.q480 && D.q480.muscles) ? D.q480 : null; }
   function skinView(){ return st.layer === "derm" || st.layer === "cut"; }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]; }); }
   function sel(){ try { return (api && api.selection && api.selection()) || window.NMSKSelectCtl || null; } catch (e){ return window.NMSKSelectCtl || null; } }
@@ -14865,6 +14888,10 @@ var NMSKInnervation = (function(){
       cq.nerves[k].structures.forEach(function(s){ [s, s + "_l", s + "_r"].forEach(function(id){ if (byId[id] && L.indexOf(id) < 0){ L.push(id); (cutIds[id] = cutIds[id] || []).push(k); } }); });
       cutStr[k] = L;
     });
+    if (E()){
+      Object.keys(D.q480.sources).forEach(function(k){ if (!D.sources[k]) D.sources[k] = D.q480.sources[k]; });
+      Object.keys(D.q480.structures).forEach(function(id){ var g = D.q480.structures[id], e = D.q480.muscles[s2m[id]]; g.n = e ? e.parts.length : 1; });
+    }
     IX = {byId:byId, s2m:s2m, nerveIds:nerveIds, chainSet:chainSet, lab:lab, bm:bm, tk:tk, rc:rc, cc:cc, node:node, nodePlex:nodePlex, skin:skin, skinIds:skinIds, cutIds:cutIds, cutStr:cutStr};
     return IX;
   }
@@ -14921,6 +14948,110 @@ var NMSKInnervation = (function(){
     (IX.chainSet[b] || []).forEach(function(k){ out[k] = 1; });
     return Object.keys(out);
   }
+  /* ---------- Q480: what a muscle takes at the chosen level, part by part ---------- */
+  function level(){ return st.by === "plexus" ? "px:" + st.lv : st.by; }
+  function partsOf(k){ var e = E() && D.q480.muscles[k]; return e ? e.parts : [{id:"all", label:"Whole muscle", nerves:null}]; }
+  function nerveVal(key){
+    var s = D.q480.sub_nerves[key]; if (s) return {key:key, colour:s.colour, label:s.label};
+    var t = IX.tk[key]; return t ? {key:key, colour:t.colour, label:t.label} : null;
+  }
+  function groupVal(g){ var x = D.q480.groups[g]; return {key:"grp:" + g, colour:x.colour, label:x.label, he:x.he, group:1}; }
+  function nodeVal(id){ var n = IX.node[id]; return n ? {key:id, colour:n.colour, label:n.label} : null; }
+  function uniq(L){ var seen = {}; return L.filter(function(v){ if (!v || seen[v.key]) return false; seen[v.key] = 1; return true; }); }
+  function rootVals(k, p){
+    var m = D.muscles[k], lv = p.roots || (m.roots.adopted.length ? m.roots.adopted : (m.cranial || []).length ? m.cranial : m.kind === "autonomic" ? ["autonomic"] : ["none"]);
+    return lv.map(function(l){ return {key:l, colour:lvColour(l), label:l === "none" ? "no level in source" : l}; });
+  }
+  /* the ancestors of a nerve at one tier of the brachial plexus, only along the muscle's own roots */
+  function above(id, tier, R){
+    function walk(strict){
+      var out = [], front = [id], seen = {};
+      while (front.length){
+        var next = [];
+        front.forEach(function(x){
+          var n = IX.node[x]; if (!n || seen[x]) return; seen[x] = 1;
+          if (n.tier === tier){ out.push(x); return; }
+          (n.parents || []).forEach(function(q){ var P = IX.node[q]; if (P && (!strict || !R.length || !P.roots.length || P.roots.some(function(r){ return R.indexOf(r) >= 0; }))) next.push(q); });
+        });
+        front = next;
+      }
+      return out;
+    }
+    var L = walk(true); return L.length ? L : walk(false);
+  }
+  function tierVals(k, p, tier){
+    if (tier === "root") return rootVals(k, p);
+    var m = D.muscles[k], R = p.roots || m.roots.adopted, out = [];
+    (p.nerves ? p.nerves.map(function(n){ return n.node || m.exit; }) : [m.exit]).forEach(function(id){
+      if (!id) return;
+      if (id.charAt(0) === "@"){ out.push(groupVal(id.slice(1))); return; }
+      var n = IX.node[id]; if (!n) return;
+      if (tier === "nerve" || n.tier === "outside"){ out.push(nodeVal(id)); return; }
+      var px = IX.nodePlex[id];
+      if (px === "brachial"){ var A = above(id, tier, R); if (A.length) A.sort(function(a, b){ return order(a) - order(b); }).forEach(function(x){ out.push(nodeVal(x)); }); else out.push(groupVal("brachial")); return; }
+      if (tier === "division" && px !== "cervical"){            // the lumbosacral divisions are named on the nerves
+        for (var x = n; x; x = IX.node[(x.parents || [])[0]]){ var d = /\((anterior|posterior) divisions\)/.exec(x.label); if (d){ out.push(groupVal(d[1] === "anterior" ? "ls_ant" : "ls_post")); return; } if (x.tier === "root") break; }
+      }
+      out.push(groupVal(px));
+    });
+    return uniq(out);
+  }
+  function order(id){ var L = IX.pos || (IX.pos = (function(){ var o = {}; (Q().plexus || []).forEach(function(p){ p.nodes.forEach(function(n, i){ o[n.id] = i; }); }); return o; })()); return L[id] || 0; }
+  /* one record per part: {part, vals, alt} -- alt = the thin stripes (a common variant, a proprioceptive supply), nerve levels only */
+  function rowsOf(k){
+    var lv = level(), m = D.muscles[k];
+    return partsOf(k).map(function(p){
+      var vals = lv === "root" ? rootVals(k, p) : lv === "nerve" ? (p.nerves ? p.nerves.map(function(n){ return nerveVal(n.key); }) : [nerveVal(m.trunks[0])]) : tierVals(k, p, st.lv);
+      var x = p.variant || p.sensory, alt = null;
+      if (x && lv === "nerve") alt = nerveVal(x.key);
+      else if (x && p.variant && lv === "px:nerve" && x.node) alt = nodeVal(x.node);
+      vals = vals.filter(Boolean);
+      return {part:p, vals:vals.length ? vals : [{key:"none", colour:GREY, label:"no record"}], alt:alt && !vals.some(function(v){ return v.key === alt.key; }) ? alt : null};
+    });
+  }
+  function nerveLevel(){ var l = level(); return l === "nerve" || l === "px:nerve"; }
+  function rgb(h){ var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function structRows(k, id){ var g = D.q480.structures[id], R = rowsOf(k); return g && g.part != null ? [R[g.part]] : R; }
+  function splitMap(){
+    if (!E() || st.layer !== "myo") return null;
+    var map = {};
+    Object.keys(D.muscles).forEach(function(k){
+      present(D.muscles[k].structures).forEach(function(id){
+        var g = D.q480.structures[id]; if (!g) return;
+        var R = structRows(k, id);
+        if (R.every(function(r){ return !r.alt && r.vals.length === 1 && r.vals[0].colour === R[0].vals[0].colour; })) return;
+        var stripes = nerveLevel();
+        map[id] = {g:g, k:Math.max(4, Math.min(22, Math.round((g.hi - g.lo) / 12))), rows:R.map(function(r){
+          if (stripes) return {b:[rgb(r.vals[0].colour)], s:r.vals[1] ? rgb(r.vals[1].colour) : r.alt ? rgb(r.alt.colour) : null, d:r.vals[1] ? 0.5 : 0.28};
+          return {b:r.vals.map(function(v){ return rgb(v.colour); }), s:null, d:0};
+        })};
+      });
+    });
+    return map;
+  }
+  /* every value in use at this level, with its muscles: the legend's chips */
+  function levelValues(){
+    var out = {}, L = [];
+    Object.keys(D.muscles).forEach(function(k){
+      if (!present(D.muscles[k].structures).length) return;
+      uniq([].concat.apply([], rowsOf(k).map(function(r){ return r.vals; }))).forEach(function(v){ if (!out[v.key]){ out[v.key] = {v:v, ms:[]}; L.push(out[v.key]); } out[v.key].ms.push(k); });
+    });
+    return L;
+  }
+  function pickVal(key){
+    if (st.pick && st.pick.kind === "lvl" && st.pick.key === key){ clearPick(); render(); legendSync(); return; }
+    var x = levelValues().filter(function(q){ return q.v.key === key; })[0]; if (!x) return;
+    markMuscles(x.ms, null, [], {kind:"lvl", key:key, label:x.v.label, muscles:x.ms});
+    st.view = null; render(); legendSync();
+  }
+  function setLv(v){
+    if (!LV.some(function(t){ return t[0] === v; }) || !E() || st.lv === v) return;
+    st.lv = v;
+    if (st.by === "plexus"){
+      if (st.pick && st.pick.kind !== "muscle"){ clearPick(); }
+      applyColours(); legend(); render(); if (api && api.redraw) api.redraw();
+    }
+  }
   /* ---------- colour (the controller's own per-structure colours) ---------- */
   function colourMap(){
     var map = {};
@@ -14935,11 +15066,16 @@ var NMSKInnervation = (function(){
     Object.keys(IX.byId).forEach(function(id){ if (IX.byId[id].cat === "muscle") map[id] = GREY; });
     Object.keys(D.muscles).forEach(function(k){
       var m = D.muscles[k], hex = st.by === "nerve" ? (IX.tk[m.trunks[0]] || {}).colour : st.by === "plexus" ? (IX.node[m.exit] || {}).colour : rootColourOf(k);
-      if (hex) present(m.structures).forEach(function(id){ map[id] = hex.toLowerCase(); });
+      if (hex) present(m.structures).forEach(function(id){
+        var h2 = hex, e = E();
+        if (e && (st.by === "plexus" && st.lv !== "nerve")) h2 = structRows(k, id)[0].vals[0].colour;                                   // Q480: the chosen plexus level
+        else if (e && e.muscles[k] && ((e.structures[id] || {}).part != null || e.muscles[k].single)){ var V = structRows(k, id)[0].vals; h2 = V[(V.length - 1) >> 1].colour; }   // a part that is a mesh of its own
+        map[id] = h2.toLowerCase();
+      });
     });
     return map;
   }
-  function applyColours(){ var c = sel(); if (c && c.setModeColours) c.setModeColours(colourMap()); }
+  function applyColours(){ var c = sel(); if (c && c.setModeColours) c.setModeColours(colourMap()); if (api && api.setModeSplit) api.setModeSplit(splitMap()); }
   /* ---------- marking (the controller's marks, the rest faded) ---------- */
   function markMuscles(keys, side, extra, pick){
     var c = sel(); if (!c) return 0;
@@ -15140,6 +15276,7 @@ var NMSKInnervation = (function(){
     h.push('<dt>Roots</dt><dd><span class="inn-tags" data-inn="roots">' + rootTags(R.adopted) + '</span><div class="inn-sub" data-inn="range">adopted ' + esc(R.text || R.adopted.join("-")) +
            " · range across sources " + esc(R.range || "") + (m.segmental ? " · segmental: each part by its own level" : "") + "</div>" +
            ((m.cranial || []).length ? '<div class="inn-sub">With ' + esc(m.cranial.join(", ")) + ".</div>" : "") + "</dd></dl>");
+    if (E()) h.push(drawnHtml(k));
     var path = pathHtml(m);
     if (path) h.push('<div class="inn-path" data-inn="path"><b>Plexus path</b> ' + path + "</div>");
     if (m.q450) h.push('<div class="inn-cite" data-inn="src">Nerve and roots: ' + (m.src || []).map(srcLink).join(", ") +
@@ -15185,8 +15322,8 @@ var NMSKInnervation = (function(){
     return h.join("");
   }
   /* ---------- Q450: the plexus path of a muscle (root -> trunk -> division -> cord -> branch), from the sidecar's plexus tree ---------- */
-  function pathTiers(m){
-    var e = IX.node[m.exit]; if (!e || e.tier === "outside") return null;
+  function pathTiers(m, exit){
+    var e = IX.node[exit || m.exit]; if (!e || e.tier === "outside") return null;
     var tiers = [], front = [e], seen = {}, R = m.roots.adopted;
     while (front.length){
       tiers.unshift(front);
@@ -15201,6 +15338,35 @@ var NMSKInnervation = (function(){
     return tiers;
   }
   function pathHtml(m){
+    var L = [path1(m)], seen = {}; seen[m.exit] = 1;            // Q480: a second nerve has a path of its own
+    if (E()) partsOf(Object.keys(D.muscles).filter(function(k){ return D.muscles[k] === m; })[0]).forEach(function(p){ (p.nerves || []).forEach(function(n){
+      if (!n.node || n.node.charAt(0) === "@" || seen[n.node] || !IX.node[n.node] || (m.exit === "sciatic_n" && partsOf(IX.s2m[m.structures[0]]).length < 2)) return;
+      seen[n.node] = 1; L.push('<div class="inn-path2"><span class="inn-sub">' + esc(n.label) + ":</span> " + path1({exit:n.node, roots:p.roots ? {adopted:p.roots} : m.roots}) + "</div>");
+    }); });
+    return L.join("");
+  }
+  /* Q480: the card's own legend -- each part, its colour(s) at the chosen level, and how it was drawn */
+  function sw(R){
+    var c = R.vals.map(function(v){ return v.colour; }), bg = c[0];
+    if (c.length > 1) bg = nerveLevel() ? "repeating-linear-gradient(90deg," + c[0] + " 0 4px," + c[1] + " 4px 8px)" : "linear-gradient(90deg," + c.map(function(x, i){ return x + " " + (100 * i / c.length) + "% " + (100 * (i + 1) / c.length) + "%"; }).join(",") + ")";
+    else if (R.alt) bg = "repeating-linear-gradient(90deg," + R.alt.colour + " 0 2px," + c[0] + " 2px 8px)";
+    return '<i class="inn-sw" style="background:' + esc(bg) + '"></i>';
+  }
+  function variantText(x){ return x.pct != null ? "common variant, " + x.pct + " %" : "variant reported"; }
+  function drawnHtml(k){
+    var e = D.q480.muscles[k], R = rowsOf(k), nl = nerveLevel(), multi = R.length > 1 || R[0].vals.length > 1 || R[0].alt;
+    if (!multi && !(e && e.rule)) return "";
+    var h = ['<div class="inn-band" data-inn="drawn"><div class="t">Colours on the model · צבעים במודל <span class="inn-badge" title="' + esc(D.q480.convention) + '">rule-based / our convention</span></div>'];
+    R.forEach(function(r){
+      var p = r.part, x = p.variant || p.sensory;
+      h.push('<div class="inn-dr">' + sw(r) + "<span><b>" + esc(p.label) + "</b>: " + (nl && p.nerves ? p.nerves.map(function(n){ return esc(n.label); }).join(" + ") : r.vals.map(function(v){ return esc(v.label); }).join(", ")) +
+        (x && nl ? '<br><span class="inn-sub" data-inn="variant">' + (p.variant ? "<b>" + esc(variantText(x)) + "</b> · " : "") + esc(x.label) + ": " + esc(x.text) + " (" + (x.src || []).map(srcLink).join(", ") + ")</span>" : "") + "</span></div>");
+    });
+    if (e && e.rule && (R.length > 1 || nl)) h.push('<p class="inn-rule"><b>Rule.</b> ' + (R.length > 1 ? esc(D.q480.border) : "") + esc(e.rule) + " <b>Error.</b> " + esc(e.err) + " (" + (e.src || []).map(srcLink).join(", ") + ")</p>");
+    if (!nl && R.some(function(r){ return r.vals.length > 1; })) h.push('<p class="inn-rule">' + (level() === "root" || st.lv === "root" ? esc(D.q480.band_rule) : "Several at this level: equal bands along the muscle in plexus order; the band positions are our convention, not measured territories.") + "</p>");
+    return h.join("") + "</div>";
+  }
+  function path1(m){
     var t = pathTiers(m);
     if (!t){ var o = IX.node[m.exit]; return o ? '<span class="inn-tag"><i class="sw" style="background:' + esc(o.colour) + '"></i>' + esc(o.label) + "</span>" : ""; }
     return t.map(function(tier){ return tier.map(function(n){ return '<button type="button" class="inn-tag inn-pn" data-node="' + esc(n.id) + '" title="Select every muscle downstream of ' + esc(n.label) + '"><i class="sw" style="background:' + esc(n.colour) + '"></i>' + esc(n.label) + "</button>"; }).join(" / "); }).join(' <span class="inn-ar">&rarr;</span> ');
@@ -15416,13 +15582,37 @@ var NMSKInnervation = (function(){
         return '<button type="button" class="inn-px-seg" data-kind="node" data-key="' + esc(n.id) + '" style="background:' + esc(n.colour) + '" title="' + esc(n.label) + '" aria-label="' + esc(n.label) + '"></button>'; }).join("") + "</div>");
       TIERS.forEach(function(t){
         var ns = p.nodes.filter(function(n){ return n.tier === t[0]; }); if (!ns.length) return;
-        h.push('<div class="inn-px-t"><span class="inn-px-tl">' + t[1] + '</span><div class="inn-px-c">' + ns.map(chip).join("") + "</div></div>");
+        h.push('<div class="inn-px-t' + (E() ? (t[0] === st.lv || (st.lv === "nerve" && (t[0] === "branch" || t[0] === "distal")) ? " cur" : " off") : "") + '" data-tier="' + t[0] + '"><span class="inn-px-tl">' + t[1] + '</span><div class="inn-px-c">' + ns.map(chip).join("") + "</div></div>");
       });
       h.push("</div>");
     });
     h.push('<div class="inn-px" data-plexus="outside"><div class="inn-px-h">Outside the plexuses</div><div class="inn-px-c">' +
            (q.outside || []).map(function(o){ return chip(IX.node["outside:" + o.key]); }).join("") + "</div></div>");
     return h.join("");
+  }
+  /* Q480: how to read a muscle in several colours, and the muscles with two nerves (each one tap away) */
+  function keyHtml(){
+    if (!E()) return "";
+    if (!nerveLevel()) return '<div class="inn-key" data-inn="key"><span><i class="inn-sw" style="background:linear-gradient(90deg,#3366cc 0 50%,#2a9d8f 50% 100%)"></i>several ' + (st.by === "root" || st.lv === "root" ? "roots" : st.lv + "s") + " = equal bands (our convention)</span></div>";
+    var L = Object.keys(D.q480.muscles).filter(function(k){ return !D.q480.muscles[k].single && D.muscles[k] && present(D.muscles[k].structures).length; });
+    return '<div class="inn-key" data-inn="key"><span><i class="inn-sw" style="background:linear-gradient(90deg,#e8892b 50%,#8e5bc9 50%)"></i>fixed parts</span>' +
+      '<span><i class="inn-sw" style="background:repeating-linear-gradient(90deg,#e36fa6 0 4px,#8e2f66 4px 8px)"></i>two nerves, no fixed part</span>' +
+      '<span><i class="inn-sw" style="background:repeating-linear-gradient(90deg,#8e5bc9 0 2px,#e8892b 2px 8px)"></i>common variant / proprioceptive</span></div>' +
+      '<details class="inn-two" data-inn="two"' + (st.two ? " open" : "") + "><summary>Muscles with two nerves (" + L.length + ") · שרירים עם שני עצבים</summary><ul>" + L.map(function(k){
+        var R = rowsOf(k), V = R.map(function(r){ return r.part.variant; }).filter(Boolean)[0], S = R.map(function(r){ return r.part.sensory; }).filter(Boolean)[0];
+        return '<li><button type="button" data-two="' + esc(k) + '">' + R.map(sw).join("") + "<b>" + esc(D.muscles[k].name) + "</b> <small>" +
+          esc(R.length > 1 ? "fixed parts" + (V ? "; " + variantText(V) : "") : V ? variantText(V) : S ? "second supply proprioceptive" : "both nerves, no fixed part") + "</small></button></li>"; }).join("") + "</ul></details>";
+  }
+  function subChips(key){
+    if (!E()) return "";
+    return Object.keys(D.q480.sub_nerves).filter(function(s){ return D.q480.sub_nerves[s].trunk === key; }).map(function(s){ var x = D.q480.sub_nerves[s];
+      return '<span class="inn-chip inn-subc" data-sub="' + esc(s) + '"><i style="background:' + esc(x.colour) + '"></i><b>' + esc(x.label) + "</b></span>"; }).join("");
+  }
+  function lvLegendHtml(){
+    if (!E() || st.lv === "nerve" || st.lv === "root") return "";
+    function rank(x){ return x.v.group ? 1 : /^outside:/.test(x.v.key) ? 2 : 0; }
+    var L = levelValues().sort(function(a, b){ return rank(a) - rank(b) || order(a.v.key) - order(b.v.key); });
+    return '<div class="inn-lvl" data-inn="lvl">' + L.map(function(x){ return '<button type="button" class="inn-chip" data-kind="lvl" data-key="' + esc(x.v.key) + '" title="' + esc(x.v.label + (x.v.he ? " · " + x.v.he : "") + ": select the " + x.ms.length + " muscles") + '"><i style="background:' + esc(x.v.colour) + '"></i><b>' + esc(x.v.label) + "</b><small>" + x.ms.length + "</small></button>"; }).join("") + "</div>";
   }
   function skinListHtml(title, bases){
     var h = ["<h3>" + title + "</h3>"];
@@ -15501,6 +15691,7 @@ var NMSKInnervation = (function(){
       return headHtml(cn ? "עצב גולגולתי" : p.key === "autonomic" || p.key === "none" ? "קבוצה" : "שורש (מיוטום)", lvName(p.key),
         "נבחרו " + p.muscles.length + " השרירים " + (p.key === "none" ? "שהמקור לא נותן להם רמה" : p.key === "autonomic" ? "החלקים (אוטונומיים)" : "שהרמה הזו מעצבבת") + (cn ? ", ועצב הגולגולת עצמו." : " (שני הצדדים)."));
     }
+    if (p && p.kind === "lvl") return headHtml("מקלעת", p.label, "נבחרו " + p.muscles.length + " השרירים שמקבלים את הצבע הזה ברמה שנבחרה (שני הצדדים).");
     if (p && p.kind === "node"){
       var nd = IX.node[p.key] || {};
       return headHtml(nd.tier === "outside" ? "מחוץ למקלעות" : "מקלעת · " + (nd.tier || ""), nd.label || p.key, p.empty ?
@@ -15530,6 +15721,7 @@ var NMSKInnervation = (function(){
     else if (p && p.kind === "trunk") h = listHtml(esc(IX.tk[p.key].label), p.muscles);
     else if (p && p.kind === "root" && p.skin) h = skinListHtml((/^CN/.test(p.key) ? "" : "Dermatome ") + esc(p.key), p.skin);
     else if (p && p.kind === "root") h = listHtml(p.key === "none" ? "No level in the source" : p.key === "autonomic" ? "Autonomic (smooth muscle)" : (/^CN/.test(p.key) ? "" : "Root ") + esc(p.key), p.muscles);
+    else if (p && p.kind === "lvl") h = listHtml(esc(p.label), p.muscles);
     else if (p && p.kind === "node") h = listHtml(esc((IX.node[p.key] || {}).label || p.key) + ' <span class="inn-sub">(downstream)</span>', p.muscles);
     else h = (v && v.kind === "other" ? "<h3>" + esc((IX.byId[v.id] || {}).name || v.id) + '</h3><p class="inn-hint">Not one of the ' + Object.keys(D.muscles).length + " muscles with an innervation record" +
              (D.q450 && D.q450.not_muscle[base(v.id)] ? " (" + esc(D.q450.not_muscle[base(v.id)]) + ")" : "") + ".</p>" : "") +
@@ -15556,6 +15748,7 @@ var NMSKInnervation = (function(){
     });
     var derm = skinView();                      // Q450: the dermatome view colours by level only and has no IZ markers (Q475: nor the cutaneous one)
     if (ui.byRow) ui.byRow.hidden = derm;
+    if (ui.lvRow){ ui.lvRow.hidden = derm || st.by !== "plexus"; Array.prototype.forEach.call(ui.lvRow.querySelectorAll("[data-plv]"), function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-plv") === st.lv)); }); }
     if (ui.izRow) ui.izRow.hidden = derm;
   }
   function legend(){
@@ -15564,10 +15757,11 @@ var NMSKInnervation = (function(){
     else if (st.layer === "cut" && C()) h.push(cutLegendHtml());
     else if (st.by === "nerve"){
       D.trunks.forEach(function(t){ var n = trunkMuscles(t.key).length; if (!n) return;
-        h.push('<button type="button" class="inn-chip" data-kind="trunk" data-key="' + esc(t.key) + '" title="Select the ' + n + " muscles of the " + esc(t.label) + '"><i style="background:' + esc(t.colour) + '"></i><b>' + esc(t.label) + "</b><small>" + n + "</small></button>"); });
+        h.push('<button type="button" class="inn-chip" data-kind="trunk" data-key="' + esc(t.key) + '" title="Select the ' + n + " muscles of the " + esc(t.label) + '"><i style="background:' + esc(t.colour) + '"></i><b>' + esc(t.label) + "</b><small>" + n + "</small></button>" + subChips(t.key)); });
       h.push('<span class="inn-chip" style="border-style:dashed" title="Muscles without an innervation record in this mode"><i style="background:' + GREY + '"></i><b>no record</b></span>');
-    } else if (st.by === "plexus" && Q()) h.push(plexusHtml());
-    else if (Q()) h.push(axisHtml());
+      h.push(keyHtml());
+    } else if (st.by === "plexus" && Q()) h.push(keyHtml() + lvLegendHtml() + plexusHtml());
+    else if (Q()) h.push(axisHtml() + keyHtml());
     else {
       D.roots.forEach(function(r){ var n = rootMuscles(r.level).length;
         h.push('<button type="button" class="inn-chip" data-kind="root" data-key="' + esc(r.level) + '" title="Select the ' + n + " muscles that " + esc(r.level) + ' supplies"><i style="background:' + esc(r.colour) + '"></i><b>' + esc(r.level) + "</b><small>" + n + "</small></button>"); });
@@ -15722,7 +15916,9 @@ var NMSKInnervation = (function(){
     return '<details class="inn-info" data-inn="info"><summary>What is measured, what is our convention · מה נמדד ומה מוסכמה</summary><ul>' +
       "<li><b>Nothing is measured on this body</b> for nerves, roots or dermatomes: they are textbook / published-map facts placed on this page's own structures.</li>" +
       "<li><b>Roots</b> = the repository's textbook records (Gray's Anatomy for Students, Moore). A structure with no record has a textbook entry marked <i>recalled / unverified</i>. A cranial-nerve muscle has no spinal root; a smooth (autonomic) muscle is coloured as autonomic; a record whose source gives no level is grey, never guessed.</li>" +
-      "<li><b>Colour by root</b> = the middle level of the muscle's range (our convention); the axis bars show every level. A segmental muscle (erector spinae, intercostals, abdominal wall) spans many levels: one mesh, one record.</li>" +
+      (E() ? "<li><b>Root (myotome)</b> = every spinal root of the muscle as equal bands, the more cranial root at the upper (proximal) end. The bands say WHICH roots, not where in the muscle (our convention).</li>" +
+        "<li><b>Two nerves</b> = both colours: fixed parts as areas, no fixed part as equal stripes, a common variant as thin stripes with its percentage only where a source states it. Where the border runs on the mesh is our rule, given on each card with its error.</li>" :
+      "<li><b>Colour by root</b> = the middle level of the muscle's range (our convention); the axis bars show every level. A segmental muscle (erector spinae, intercostals, abdominal wall) spans many levels: one mesh, one record.</li>") +
       "<li><b>Plexus</b> = the textbook hierarchy (roots, trunks, divisions, cords, nerves in exit order, proximal to distal). Lumbar and sacral plexuses have no trunks or cords; their anterior / posterior divisions are named on the nerves.</li>" +
       "<li><b>Dermatomes</b> = one dominant level per skin region of this page (our reading of Lee et al. 2008, with the ISNCSCI key points); error bound: a whole region, plus about one level of overlap and individual variation. The map figure was not opened this round.</li>" +
       (C() ? "<li><b>Cutaneous nerves</b> (Q475) = one dominant peripheral nerve per skin region of this page: our region-level reading of the textbook territories (the repository's nerve records; " +
@@ -15739,16 +15935,17 @@ var NMSKInnervation = (function(){
     var q4 = !!Q();
     var q5 = !!C();
     ctl.innerHTML = (q4 ? '<div class="inn-search"><input type="search" class="inn-q" dir="auto" autocomplete="off" spellcheck="false" placeholder="Search a muscle, skin region' + (q5 ? " or cutaneous nerve" : "") + ' · חיפוש שריר / אזור עור' + (q5 ? " / עצב עורי" : "") + '" aria-label="Search a muscle, skin region or cutaneous nerve (English, Hebrew, abbreviation)"><div class="inn-resbox"></div></div>' +
-      '<div class="inn-row"><span class="inn-lb">Show · תצוגה</span><div class="inn-seg" role="group"><button type="button" data-layer="myo" title="Muscles coloured by their nerve supply (myotomes)">Muscles (myotomes)</button><button type="button" data-layer="derm" title="The skin coloured by dermatome (root, segmental)">Skin (dermatomes)</button>' +
+      '<div class="inn-row"><span class="inn-lb">Show · תצוגה</span><div class="inn-seg" role="group"><button type="button" data-layer="myo" title="Muscles coloured by root (myotome), plexus level or peripheral nerve">Muscles · שרירים</button><button type="button" data-layer="derm" title="The skin coloured by dermatome (root, segmental)">Skin (dermatomes)</button>' +
       (q5 ? '<button type="button" data-layer="cut" title="The skin coloured by peripheral (named) cutaneous nerve · עור לפי עצב עורי היקפי">Skin (cutaneous nerves) · עצבים עוריים</button>' : "") + '</div></div>' : "") +
-      '<div class="inn-row inn-byrow"><span class="inn-lb">Colour by</span><div class="inn-seg" role="group"><button type="button" data-by="nerve">Nerve</button><button type="button" data-by="root">Root level</button>' +
-      (q4 ? '<button type="button" data-by="plexus">Plexus</button>' : "") + '</div></div>' +
+      '<div class="inn-row inn-byrow"><span class="inn-lb">Colour by</span><div class="inn-seg" role="group"><button type="button" data-by="root" title="Myotome: spinal roots only · מיוטום לפי שורש">Root (myotome)</button>' +
+      (q4 ? '<button type="button" data-by="plexus" title="By plexus level: root, trunk, division, cord or nerve · לפי רמה במקלעת">Plexus</button>' : "") + '<button type="button" data-by="nerve" title="Peripheral innervation: the named nerve · עצבוב פריפרי">Nerve (peripheral)</button></div></div>' +
+      (E() ? '<div class="inn-row inn-lvrow" hidden><span class="inn-lb">Plexus level · רמה</span><div class="inn-seg" role="group">' + LV.map(function(t){ return '<button type="button" data-plv="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div></div>" : "") +
       '<div class="inn-legend"></div><div class="inn-row inn-izrow"><span class="inn-lb">Innervation zone (IZ) markers</span><div class="inn-seg" role="group"><button type="button" data-iz="sel">Selected</button><button type="button" data-iz="all">All</button><button type="button" data-iz="off">Off</button></div></div>' +
       '<p class="inn-rule"></p>' + (q4 ? infoHtml() : "");
     var panel = c.el("section", {class:"inn-card inn-panel", "aria-live":"polite"});
     side.appendChild(ctl); side.appendChild(panel); fill.appendChild(stage); fill.appendChild(side); c.main.appendChild(fill);
     ui = {fill:fill, slot:slot, side:side, ctl:ctl, panel:panel, legend:ctl.querySelector(".inn-legend"), rule:ctl.querySelector(".inn-rule"),
-          q:ctl.querySelector(".inn-q"), res:ctl.querySelector(".inn-resbox"), byRow:ctl.querySelector(".inn-byrow"), izRow:ctl.querySelector(".inn-izrow")};
+          q:ctl.querySelector(".inn-q"), res:ctl.querySelector(".inn-resbox"), byRow:ctl.querySelector(".inn-byrow"), lvRow:ctl.querySelector(".inn-lvrow"), izRow:ctl.querySelector(".inn-izrow")};
     if (ui.q){
       ui.q.value = st.q || "";
       ui.q.addEventListener("input", function(){ st.q = ui.q.value; runSearch(); });
@@ -15766,6 +15963,9 @@ var NMSKInnervation = (function(){
     ctl.addEventListener("click", function(e){
       var b = e.target.closest("button"); if (!b) return;
       if (b.hasAttribute("data-by")) setBy(b.getAttribute("data-by"));
+      else if (b.hasAttribute("data-plv")) setLv(b.getAttribute("data-plv"));
+      else if (b.hasAttribute("data-two")){ st.two = true; choose("m", b.getAttribute("data-two")); }
+      else if (b.getAttribute("data-kind") === "lvl") pickVal(b.getAttribute("data-key"));
       else if (b.hasAttribute("data-iz")) setIz(b.getAttribute("data-iz"));
       else if (b.getAttribute("data-kind") === "trunk") pickTrunk(b.getAttribute("data-key"));
       else if (b.getAttribute("data-kind") === "root") pickRoot(b.getAttribute("data-key"));
@@ -15802,34 +16002,34 @@ var NMSKInnervation = (function(){
     if (st.layer !== "myo") skinLayer(false);  // Q450: the skin layer as it was (the mode's own category restore follows; Q475: from the cutaneous view too)
     st.layer = "myo"; st.skinSaved = null;
     var C = sel();
-    if (C && C.setModeColours) C.setModeColours(null);   // Q329: the mode's colours go; the user's own were never touched
+    if (C && C.setModeColours) C.setModeColours(null); if (api && api.setModeSplit) api.setModeSplit(null);   // Q329: the mode's colours go; the user's own were never touched
     if (C && st.saved) C.restore(st.saved);   // the user's marks back (the controller then restores the rest)
     st.saved = null; st.pick = null; st.view = null; ui = {};
     if (api && api.redraw) api.redraw();
   }
-  function reset(){ if (st.layer !== "myo") setLayer("myo"); st.by = "nerve"; st.iz = "sel"; clearPick(); st.view = null; st.q = ""; if (ui.q) ui.q.value = ""; applyColours(); legend(); render(); runSearch(); }
+  function reset(){ if (st.layer !== "myo") setLayer("myo"); st.by = "nerve"; st.lv = "nerve"; st.two = false; st.iz = "sel"; clearPick(); st.view = null; st.q = ""; if (ui.q) ui.q.value = ""; applyColours(); legend(); render(); runSearch(); }
   /* Q450: the mode's own choices (colour by, muscles / skin) are page state: Undo / Redo restore them (NMSKHistory), a library item
      carries them (its state.json is the history snapshot; the library provider below only adds a line to notes.txt) */
   var hist = {
-    get:function(){ return on ? {by:st.by, layer:st.layer, pk:st.pick ? JSON.parse(JSON.stringify(st.pick)) : null, vw:st.view ? JSON.parse(JSON.stringify(st.view)) : null} : null; },
+    get:function(){ return on ? {by:st.by, lv:st.lv, layer:st.layer, pk:st.pick ? JSON.parse(JSON.stringify(st.pick)) : null, vw:st.view ? JSON.parse(JSON.stringify(st.view)) : null} : null; },
     /* Q453: Undo / Redo also put back what is picked and the card (the marks themselves are the selection provider's, restored before this) */
     set:function(v){
       if (!on || !v) return;
       restoring = true;
       try {
-        if (v.layer && v.layer !== st.layer) setLayer(v.layer); if (v.by && v.by !== st.by) setBy(v.by);
+        if (v.layer && v.layer !== st.layer) setLayer(v.layer); if (v.lv && v.lv !== st.lv) setLv(v.lv); if (v.by && v.by !== st.by) setBy(v.by);
         st.pick = v.pk ? JSON.parse(JSON.stringify(v.pk)) : null; st.view = v.vw ? JSON.parse(JSON.stringify(v.vw)) : null;
         try { st.lastSel = ctx.selectedId(); } catch (e){}
         render(); legendSync();
       } finally { restoring = false; }
     },
-    reset:function(){ if (on){ setLayer("myo"); setBy("nerve"); } }
+    reset:function(){ if (on){ setLayer("myo"); setLv("nerve"); setBy("nerve"); } }
   };
   var libP = {order:60, get:function(){ return hist.get(); }, set:function(){},
     summary:function(v){
       if (!v) return [];
       var p = st.pick, L = ["== עצבוב שרירים / Muscle innervation mode ==", "View: " + (v.layer === "derm" ? "skin by dermatome (region level; Lee et al. 2008 + ISNCSCI key points)" :
-        v.layer === "cut" ? "skin by peripheral cutaneous nerve (region level, our convention; Q475)" : "muscles, coloured by " + v.by)];
+        v.layer === "cut" ? "skin by peripheral cutaneous nerve (region level, our convention; Q475)" : "muscles, coloured by " + (v.by === "root" ? "root (myotome)" : v.by === "plexus" ? "plexus level: " + (v.lv || "nerve") : "peripheral nerve"))];
       if (st.view && st.view.kind === "cutn" && st.view.key !== "nr") L.push("Cutaneous nerve: " + cutN(st.view.key).label + " (" + cutN(st.view.key).roots + "; " + cutN(st.view.key).origin + ")");
       if (st.view && st.view.kind === "skin" && v.layer === "cut"){ var cr = cutOf(st.view.base); L.push("Card: " + skinName(st.view.base) + " -- " + (cr && cr.dom ? cutN(cr.dom).label + (cr.also.length ? " (mixed: + " + cr.also.map(function(k){ return cutN(k).label; }).join(", ") + ")" : "") : "not resolved")); }
       if (p) L.push("Selected: " + p.kind + " " + p.key + " (" + (p.skin ? p.skin.length + " skin regions" : p.muscles.length + " muscles") + ")");
@@ -15851,7 +16051,7 @@ var NMSKInnervation = (function(){
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0);
   window.__innState = function(){
-    return {loaded:!!D, on:on, by:st.by, layer:st.layer, iz:st.iz, pick:st.pick ? {kind:st.pick.kind, key:st.pick.key, n:st.pick.muscles.length, skin:st.pick.skin ? st.pick.skin.length : 0} : null,
+    return {loaded:!!D, on:on, by:st.by, lv:st.lv, splits:api && api.modeSplitN ? api.modeSplitN() : 0, layer:st.layer, iz:st.iz, pick:st.pick ? {kind:st.pick.kind, key:st.pick.key, n:st.pick.muscles.length, skin:st.pick.skin ? st.pick.skin.length : 0} : null,
             view:st.view ? {kind:st.view.kind, key:st.view.key || st.view.base || st.view.id, side:st.view.side || null} : null, drawn:drawn, q:st.q,
             axis:!!(ui.legend && ui.legend.querySelector("[data-inn=axis]")),
             cats:api ? {skin:!!api.categoryOn("skin"), muscle:!!api.categoryOn("muscle"), skinAlpha:api.categoryAlpha ? api.categoryAlpha("skin") : null} : null, plexus:ui.legend ? ui.legend.querySelectorAll(".inn-px").length : 0,
@@ -15867,6 +16067,8 @@ var NMSKInnervation = (function(){
     var strs = {}; Object.keys(IX.cutStr).forEach(function(k){ strs[k] = IX.cutStr[k].slice(); });
     return {regions:out, nerves:JSON.parse(JSON.stringify(C().nerves)), structures:strs, colours:st.layer === "cut" ? colourMap() : null};
   }
+  /* Q480 test hook: what a muscle is drawn with now -- one row per part */
+  function levelOf(k){ if (!IX || !E() || !D.muscles[k]) return null; return rowsOf(k).map(function(r){ return {part:r.part.id, vals:r.vals.map(function(v){ return [v.key, v.colour]; }), alt:r.alt ? [r.alt.key, r.alt.colour] : null}; }); }
   /* test / harness hooks: the screen point of a structure (its mesh centre, projected) and the page's own select (as the panel's list uses) */
   function screenOf(id){
     if (!api || !IX || !IX.byId[id]) return null;
@@ -15894,7 +16096,7 @@ var NMSKInnervation = (function(){
     return [r.left + x / n * kx, r.top + y / n * ky, P[0][2], m];      // [3] = the same point in the model frame (a test can aim the camera at it)
   }
   return {data:function(){ return D; }, pickTrunk:pickTrunk, pickRoot:pickRoot, setBy:setBy, setIz:setIz, screenOf:screenOf, frontOf:frontOf,
-          setLayer:setLayer, pickNode:pickNode, pickCut:pickCut, showNerve:showNerve, cutState:cutState, search:function(q){ return search(q).map(function(e){ return e.t + ":" + e.key; }); }, choose:choose,
+          setLayer:setLayer, pickNode:pickNode, pickCut:pickCut, showNerve:showNerve, cutState:cutState, setLv:setLv, levelOf:levelOf, search:function(q){ return search(q).map(function(e){ return e.t + ":" + e.key; }); }, choose:choose,
           select:function(id){ if (on && ctx) ctx.select(id); }};
 })();
 </script>

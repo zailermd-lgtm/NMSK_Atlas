@@ -123,3 +123,21 @@ body.mode-inn #pl-box,body.mode-inn #rs-box,body.mode-inn #sa-bar{display:none!i
 .inn-shown{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #6B46C1;background:#fff;color:#6B46C1;font-weight:600;font-size:13px}
 .inn-shown[disabled]{border-color:#C9CDD3;color:#8A919C;font-weight:500}
 @media (max-width:760px){ .inn-cutl{max-height:200px} .inn-cutl .inn-cutc{min-height:40px} .inn-shown{min-height:40px} }
+/* Q480: the plexus level, the key of the multi-colour drawing, the muscles with two nerves, the card's part rows */
+.inn-sw{display:inline-block;flex:0 0 auto;width:26px;height:11px;border-radius:3px;border:1px solid rgba(0,0,0,.18);box-sizing:border-box;margin-right:5px;vertical-align:-1px}
+.inn-legend>.inn-key,.inn-legend>.inn-two,.inn-legend>.inn-lvl{flex:1 1 100%;min-width:0}
+.inn-key{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11.5px;color:#3B4250;margin-top:3px}
+.inn-lvl{display:flex;flex-wrap:wrap;gap:4px}
+.inn-subc{border-style:dotted;height:22px;font-size:11px;margin-left:2px}
+.inn-two ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.inn-two button{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;width:100%;min-height:28px;padding:2px 6px;text-align:left;border-radius:8px;border:1px solid #E4E1D8;background:#fff;font-size:12px}
+.inn-two small{color:#5B6472;font-size:11px}
+.inn-dr{display:flex;align-items:flex-start;gap:2px;font-size:12.5px}
+.inn-dr .inn-sw{margin-top:4px}
+.inn-path2{margin-top:2px}
+.inn-byrow .inn-seg,.inn-lvrow .inn-seg{gap:4px}
+.inn-byrow .inn-seg button,.inn-lvrow .inn-seg button{padding:0 9px;font-size:12.5px}
+.inn-px-c{min-width:0}
+.inn-px-t.off .inn-chip>i{opacity:.35}
+.inn-px-t.cur .inn-px-tl{color:#20242B;font-weight:700}
+@media (max-width:760px){ .inn-legend[data-show=nerve]{max-height:150px} .inn-two button{min-height:40px} }

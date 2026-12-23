@@ -4,7 +4,7 @@
    add ligaments" -- and, told that all of it exists: "A convenient and simple access."
    So: one named button on the bar ("Muscles & nerves", the Q301 groups bar, a direct entry -- q301.js) opens one small window with four big
    plain choices; each opens the EXISTING tool already in the right mode, nothing rebuilt:
-     myo    Myotomes   -> the Muscle innervation mode (viewer/innervation), Show = Muscles, colour by nerve
+     myo    Myotomes   -> the Muscle innervation mode (viewer/innervation), Show = Muscles, colour by ROOT (Q480: a myotome is a root)
      derm   Dermatomes -> the same mode, Show = Skin (dermatomes)
      cut    Cutaneous nerves (Q475) -> the same mode, Show = Skin (cutaneous nerves): the skin by peripheral (named) cutaneous nerve
      nerve  Nerves of a muscle -> the same mode, muscles; the search field takes the cursor (desktop) -- tap or type a muscle
@@ -16,10 +16,10 @@ var NMSKMuscleAccess = (function(){
   "use strict";
   var box = null, last = null, lastErr = "";
   var CH = [
-    {k:"myo", he:"מיוטומים — שרירים לפי עצב", en:"Myotomes (muscles by nerve)", hint:"כל שריר בצבע העצב שלו. לחצו על עצב, שורש או מקלעת לראות אילו שרירים הוא מעצבב."},
+    {k:"myo", he:"מיוטומים — שרירים לפי שורש", en:"Myotomes (muscles by root)", hint:"כל שריר בצבעי השורשים שלו. משם אפשר לעבור למקלעת (גזע, חלוקה, מיתר) ולעצב הפריפרי."},
     {k:"derm", he:"דרמטומים — העור לפי עצב", en:"Dermatomes (skin by nerve)", hint:"העור בצבע הדרמטום. לחצו על אזור בעור או על רמה בציר."},
     {k:"cut", he:"עצבים עוריים — העור לפי עצב היקפי", en:"Cutaneous nerves (skin by peripheral nerve)", hint:"העור בצבע העצב העורי (למשל LFCN, סורלי, רדיאלי שטחי). לחצו על אזור: העצב, מוצאו והדרמטום החופף."},
-    {k:"nerve", he:"העצבים של שריר", en:"Nerves of a muscle", hint:"הקלידו שם שריר או לחצו עליו במודל: עצב, שורשים, מסלול במקלעת."},
+    {k:"nerve", he:"העצבים של שריר", en:"Nerves of a muscle", hint:"כל שריר בצבע העצב הפריפרי שלו; שריר עם שני עצבים צבוע בשניהם. הקלידו שם שריר או לחצו עליו במודל."},
     {k:"bones", he:"עצמות: איפה השרירים נאחזים", en:"Bones: where muscles attach", hint:"עוברים עצם-עצם (הקודמת / הבאה): מוצאים ואחיזות של שרירים, גידים, רצועות ופאסיות."}
   ];
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]; }); }
@@ -92,7 +92,7 @@ var NMSKMuscleAccess = (function(){
     whenInn(function(I){
       if (k === "derm"){ I.setLayer("derm"); return; }
       if (k === "cut"){ I.setLayer("cut"); return; }     // Q475: the skin by peripheral cutaneous nerve
-      I.setLayer("myo"); I.setBy("nerve");
+      I.setLayer("myo"); I.setBy(k === "myo" ? "root" : "nerve");
       if (k === "nerve"){
         var q = document.querySelector(".inn-side .inn-q");
         if (q){ try { q.scrollIntoView({block:"nearest"}); } catch (e4){} if (!phone()){ try { q.focus(); } catch (e5){} } }

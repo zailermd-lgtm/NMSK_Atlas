@@ -1,0 +1,847 @@
+{
+ "schema": "nmsk.innervation.levels.v1",
+ "round": "Q480",
+ "convention": "Which nerve or root supplies a muscle is from the cited records. Where the border between two parts runs on this mesh, the equal root bands and the stripes are our drawing rules, not measured territories.",
+ "band_rule": "Roots: equal bands along the muscle, the more cranial root at the proximal (upper) end; every adopted root has one band. Nerves are never shown at this level.",
+ "border": "The border on the mesh is our rule, not a dissected line: ",
+ "sources": {
+  "repo": {
+   "label": "This repository's muscle record"
+  },
+  "xie2013": {
+   "label": "Xie et al. 2012 (PLoS One 7:e51538)",
+   "doi": "10.1371/journal.pone.0051538",
+   "pmid": "23251569"
+  },
+  "belbl2023": {
+   "label": "Belbl et al. 2023",
+   "doi": "10.1016/j.aanat.2023.152065",
+   "pmid": "36754240"
+  },
+  "takizawa2014": {
+   "label": "Takizawa et al. 2014",
+   "doi": "10.1002/ca.22274",
+   "pmid": "23813615"
+  },
+  "mahakkanukrauh2002": {
+   "label": "Mahakkanukrauh & Somsarp 2002",
+   "doi": "10.1002/ca.10014",
+   "pmid": "11948956"
+  }
+ },
+ "sub_nerves": {
+  "lateral_pectoral_n": {
+   "label": "Lateral pectoral n.",
+   "trunk": "pectoral",
+   "colour": "#e36fa6"
+  },
+  "medial_pectoral_n": {
+   "label": "Medial pectoral n.",
+   "trunk": "pectoral",
+   "colour": "#8e2f66"
+  },
+  "upper_subscapular_n": {
+   "label": "Upper subscapular n.",
+   "trunk": "subscapular",
+   "colour": "#b5651d"
+  },
+  "lower_subscapular_n": {
+   "label": "Lower subscapular n.",
+   "trunk": "subscapular",
+   "colour": "#e8b36a"
+  }
+ },
+ "node_colours": {
+  "brachial_trunk_superior": "#e4572e",
+  "brachial_trunk_middle": "#e9b44c",
+  "brachial_trunk_inferior": "#3a7ca5",
+  "brachial_div_superior_ant": "#ef6f4a",
+  "brachial_div_middle_ant": "#f2c14e",
+  "brachial_div_inferior_ant": "#b23a6e",
+  "brachial_div_superior_post": "#1d7874",
+  "brachial_div_middle_post": "#4aa3df",
+  "brachial_div_inferior_post": "#3d4f9f",
+  "brachial_cord_lateral": "#e07a1f",
+  "brachial_cord_posterior": "#2e8b57",
+  "brachial_cord_medial": "#6a4fc4"
+ },
+ "groups": {
+  "cervical": {
+   "label": "Cervical plexus (no trunks / cords)",
+   "he": "מקלעת הצוואר (ללא גזעים / מיתרים)",
+   "colour": "#8a7fc7"
+  },
+  "lumbar": {
+   "label": "Lumbar plexus (no trunks / cords)",
+   "he": "המקלעת המותנית (ללא גזעים / מיתרים)",
+   "colour": "#b08968"
+  },
+  "sacral": {
+   "label": "Sacral plexus (no trunks / cords)",
+   "he": "המקלעת העצית (ללא גזעים / מיתרים)",
+   "colour": "#7f5539"
+  },
+  "brachial": {
+   "label": "Brachial plexus: leaves before this level",
+   "he": "מקלעת הזרוע: יוצא לפני רמה זו",
+   "colour": "#64748b"
+  },
+  "ls_ant": {
+   "label": "Lumbosacral, anterior divisions",
+   "he": "מותני-עצי, חלוקות קדמיות",
+   "colour": "#d1495b"
+  },
+  "ls_post": {
+   "label": "Lumbosacral, posterior divisions",
+   "he": "מותני-עצי, חלוקות אחוריות",
+   "colour": "#00798c"
+  }
+ },
+ "muscles": {
+  "flexor_digitorum_profundus": {
+   "split": "half",
+   "parts": [
+    {
+     "id": "medial",
+     "label": "Medial half (ring, little finger)",
+     "nerves": [
+      {
+       "key": "ulnar",
+       "node": "ulnar_n",
+       "label": "Ulnar n."
+      }
+     ]
+    },
+    {
+     "id": "lateral",
+     "label": "Lateral half (index, middle finger)",
+     "nerves": [
+      {
+       "key": "median",
+       "node": "anterior_interosseous_n",
+       "label": "Anterior interosseous n. (median)"
+      }
+     ]
+    }
+   ],
+   "rule": "belly = equal halves of the cross-section, medial / lateral; hand = between the 2nd and 3rd tendon from the thumb side.",
+   "err": "in the belly the true border can lie a finger's belly (about a quarter of the width) to either side; the tendons are unambiguous.",
+   "src": [
+    "repo"
+   ]
+  },
+  "flexor_pollicis_brevis": {
+   "split": "comp",
+   "order": "z",
+   "parts": [
+    {
+     "id": "deep",
+     "label": "Deep head",
+     "nerves": [
+      {
+       "key": "ulnar",
+       "node": "ulnar_n",
+       "label": "Ulnar n., deep branch"
+      }
+     ]
+    },
+    {
+     "id": "superficial",
+     "label": "Superficial head",
+     "nerves": [
+      {
+       "key": "median",
+       "node": "median_n",
+       "label": "Median n., recurrent branch"
+      }
+     ],
+     "variant": {
+      "key": "ulnar",
+      "node": "ulnar_n",
+      "label": "Ulnar n. as well",
+      "pct": 30,
+      "text": "superficial head with a double (median + ulnar) supply, about 30 %",
+      "src": [
+       "repo"
+      ]
+     }
+    }
+   ],
+   "rule": "the mesh has two separate heads; the more palmar one is taken as the superficial head.",
+   "err": "which piece is which head is read from its depth only, the source mesh does not name them.",
+   "src": [
+    "repo",
+    "xie2013"
+   ]
+  },
+  "lumbricals_hand": {
+   "split": "comp",
+   "order": "lateral",
+   "parts": [
+    {
+     "id": "l1",
+     "label": "1st lumbrical",
+     "nerves": [
+      {
+       "key": "median",
+       "node": "median_n",
+       "label": "Median n."
+      }
+     ]
+    },
+    {
+     "id": "l2",
+     "label": "2nd lumbrical",
+     "nerves": [
+      {
+       "key": "median",
+       "node": "median_n",
+       "label": "Median n."
+      }
+     ]
+    },
+    {
+     "id": "l3",
+     "label": "3rd lumbrical",
+     "nerves": [
+      {
+       "key": "ulnar",
+       "node": "ulnar_n",
+       "label": "Ulnar n."
+      }
+     ],
+     "variant": {
+      "key": "median",
+      "node": "median_n",
+      "label": "Median n.",
+      "pct": 12,
+      "text": "3rd lumbrical with a variable supply, 12 %",
+      "src": [
+       "belbl2023"
+      ]
+     }
+    },
+    {
+     "id": "l4",
+     "label": "4th lumbrical",
+     "nerves": [
+      {
+       "key": "ulnar",
+       "node": "ulnar_n",
+       "label": "Ulnar n."
+      }
+     ]
+    }
+   ],
+   "rule": "the mesh has four separate bellies, counted from the thumb side.",
+   "err": "none expected (separate pieces).",
+   "src": [
+    "repo"
+   ]
+  },
+  "adductor_magnus": {
+   "split": "am",
+   "parts": [
+    {
+     "id": "hamstring",
+     "label": "Hamstring part",
+     "nerves": [
+      {
+       "key": "sciatic",
+       "node": "tibial_n",
+       "label": "Sciatic n., tibial division"
+      }
+     ],
+     "roots": [
+      "L4"
+     ]
+    },
+    {
+     "id": "adductor",
+     "label": "Adductor part",
+     "nerves": [
+      {
+       "key": "obturator",
+       "node": "obturator_n",
+       "label": "Obturator n., posterior branch"
+      }
+     ],
+     "roots": [
+      "L2",
+      "L3",
+      "L4"
+     ]
+    }
+   ],
+   "rule": "a line from the lateral side of the ischial tuberosity to the top of the adductor hiatus; the cord to the adductor tubercle is all hamstring part.",
+   "err": "about 2 cm in the upper half; the border zone itself often has both nerves (95.2 % of 21 limbs, Takizawa 2014).",
+   "src": [
+    "repo",
+    "takizawa2014"
+   ]
+  },
+  "biceps_femoris": {
+   "split": "comp",
+   "order": "big",
+   "parts": [
+    {
+     "id": "long",
+     "label": "Long head",
+     "nerves": [
+      {
+       "key": "sciatic",
+       "node": "tibial_n",
+       "label": "Sciatic n., tibial division"
+      }
+     ]
+    },
+    {
+     "id": "short",
+     "label": "Short head",
+     "nerves": [
+      {
+       "key": "fibular",
+       "node": "common_fibular_n",
+       "label": "Sciatic n., common fibular division"
+      }
+     ]
+    }
+   ],
+   "rule": "the mesh has two separate heads; the larger, more proximal one is the long head.",
+   "err": "none expected (separate pieces).",
+   "src": [
+    "repo"
+   ]
+  },
+  "digastric": {
+   "split": "comp",
+   "order": "z",
+   "parts": [
+    {
+     "id": "posterior",
+     "label": "Posterior belly",
+     "nerves": [
+      {
+       "key": "facial",
+       "node": null,
+       "label": "Facial n., digastric branch"
+      }
+     ],
+     "roots": [
+      "CN VII"
+     ]
+    },
+    {
+     "id": "anterior",
+     "label": "Anterior belly",
+     "nerves": [
+      {
+       "key": "trigeminal",
+       "node": null,
+       "label": "Trigeminal n. (V3), mylohyoid branch"
+      }
+     ],
+     "roots": [
+      "CN V3"
+     ]
+    }
+   ],
+   "rule": "the mesh has two separate bellies, front and back.",
+   "err": "none expected (separate pieces).",
+   "src": [
+    "repo"
+   ]
+  },
+  "pectoralis_major": {
+   "split": "mesh",
+   "parts": [
+    {
+     "id": "clavicular",
+     "label": "Clavicular head",
+     "structures": [
+      "zan_clavicular_head_of_pectoralis_major_muscle"
+     ],
+     "nerves": [
+      {
+       "key": "lateral_pectoral_n",
+       "node": "lateral_pectoral_n",
+       "label": "Lateral pectoral n."
+      }
+     ],
+     "roots": [
+      "C5",
+      "C6"
+     ]
+    },
+    {
+     "id": "sternocostal",
+     "label": "Sternocostal head",
+     "structures": [
+      "zan_sternocostal_head_of_pectoralis_major_muscle"
+     ],
+     "nerves": [
+      {
+       "key": "lateral_pectoral_n",
+       "node": "lateral_pectoral_n",
+       "label": "Lateral pectoral n."
+      },
+      {
+       "key": "medial_pectoral_n",
+       "node": "medial_pectoral_n",
+       "label": "Medial pectoral n."
+      }
+     ],
+     "roots": [
+      "C7",
+      "C8"
+     ]
+    },
+    {
+     "id": "abdominal",
+     "label": "Abdominal part",
+     "structures": [
+      "zan_abdominal_part_of_pectoralis_major_muscle"
+     ],
+     "nerves": [
+      {
+       "key": "medial_pectoral_n",
+       "node": "medial_pectoral_n",
+       "label": "Medial pectoral n."
+      }
+     ],
+     "roots": [
+      "T1"
+     ]
+    }
+   ],
+   "rule": "the three parts are separate meshes; the sternocostal head has both nerves, so it is striped.",
+   "err": "the stripes show only that both nerves supply it, not where.",
+   "src": [
+    "repo"
+   ]
+  },
+  "subscapularis": {
+   "split": "sup",
+   "parts": [
+    {
+     "id": "superior",
+     "label": "Superior part",
+     "nerves": [
+      {
+       "key": "upper_subscapular_n",
+       "node": "upper_subscapular_n",
+       "label": "Upper subscapular n."
+      }
+     ]
+    },
+    {
+     "id": "inferior",
+     "label": "Inferior part",
+     "nerves": [
+      {
+       "key": "lower_subscapular_n",
+       "node": "lower_subscapular_n",
+       "label": "Lower subscapular n."
+      }
+     ]
+    }
+   ],
+   "rule": "equal halves of the surface area, upper / lower.",
+   "err": "the share of each nerve is not in the source; the border may lie anywhere in the middle third.",
+   "src": [
+    "repo"
+   ]
+  },
+  "internal_oblique": {
+   "split": "low",
+   "frac": 0.14285714285714285,
+   "parts": [
+    {
+     "id": "main",
+     "label": "Main part",
+     "nerves": [
+      {
+       "key": "intercostal",
+       "node": "outside:thoracic",
+       "label": "Thoracoabdominal + subcostal nn. (T7-T12)"
+      }
+     ],
+     "roots": [
+      "T7",
+      "T8",
+      "T9",
+      "T10",
+      "T11",
+      "T12"
+     ]
+    },
+    {
+     "id": "inferior",
+     "label": "Lowest fibres",
+     "nerves": [
+      {
+       "key": "ilio",
+       "node": "iliohypogastric_n",
+       "label": "Iliohypogastric + ilioinguinal nn. (L1)"
+      }
+     ],
+     "roots": [
+      "L1"
+     ]
+    }
+   ],
+   "rule": "the lowest seventh of the height (one of its seven segments, T7-L1).",
+   "err": "about one segment.",
+   "src": [
+    "repo"
+   ]
+  },
+  "pectoralis_minor": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "medial_pectoral_n",
+       "node": "medial_pectoral_n",
+       "label": "Medial pectoral n."
+      },
+      {
+       "key": "lateral_pectoral_n",
+       "node": "lateral_pectoral_n",
+       "label": "Lateral pectoral n."
+      }
+     ]
+    }
+   ],
+   "rule": "two nerves, no fixed part in the source: equal stripes.",
+   "err": "the stripes show only that both nerves supply it, not where.",
+   "src": [
+    "repo"
+   ]
+  },
+  "levator_scapulae": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "dorsal_scapular",
+       "node": "dorsal_scapular_n",
+       "label": "Dorsal scapular n. (C5)"
+      },
+      {
+       "key": "cervical",
+       "node": "@cervical",
+       "label": "Cervical plexus, direct branches (C3-C4)"
+      }
+     ]
+    }
+   ],
+   "rule": "two nerves, no fixed part in the source: equal stripes.",
+   "err": "the stripes show only that both nerves supply it, not where.",
+   "src": [
+    "repo"
+   ]
+  },
+  "levator_ani": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "sacral_direct",
+       "node": "@sacral",
+       "label": "Direct sacral branches (S3-S4)"
+      },
+      {
+       "key": "pudendal",
+       "node": "pudendal_n",
+       "label": "Pudendal n."
+      }
+     ]
+    }
+   ],
+   "rule": "two nerves, no part of this page's meshes that the source ties to one of them: equal stripes.",
+   "err": "the stripes show only that both nerves supply it, not where.",
+   "src": [
+    "repo"
+   ]
+  },
+  "quadratus_lumborum": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "intercostal",
+       "node": "outside:thoracic",
+       "label": "Subcostal n. (T12)"
+      },
+      {
+       "key": "lumbar",
+       "node": "@lumbar",
+       "label": "Lumbar plexus, direct branches (L1-L3)"
+      }
+     ]
+    }
+   ],
+   "rule": "two nerves, no fixed part in the source: equal stripes.",
+   "err": "the stripes show only that both nerves supply it, not where.",
+   "src": [
+    "repo"
+   ]
+  },
+  "trapezius": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "accessory",
+       "node": null,
+       "label": "Accessory n. (CN XI), motor"
+      }
+     ],
+     "sensory": {
+      "key": "cervical",
+      "node": null,
+      "label": "Cervical plexus C3-C4",
+      "text": "proprioceptive fibres only, not motor",
+      "src": [
+       "repo"
+      ]
+     }
+    }
+   ],
+   "rule": "motor nerve = the solid colour; the proprioceptive supply = thin stripes.",
+   "err": "the stripes show only that the second supply exists, not where.",
+   "src": [
+    "repo"
+   ]
+  },
+  "sternocleidomastoid": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "accessory",
+       "node": null,
+       "label": "Accessory n. (CN XI), motor"
+      }
+     ],
+     "sensory": {
+      "key": "cervical",
+      "node": null,
+      "label": "Cervical plexus C2-C3",
+      "text": "proprioceptive fibres only, not motor",
+      "src": [
+       "repo"
+      ]
+     }
+    }
+   ],
+   "rule": "motor nerve = the solid colour; the proprioceptive supply = thin stripes.",
+   "err": "the stripes show only that the second supply exists, not where.",
+   "src": [
+    "repo"
+   ]
+  },
+  "teres_major": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "lower_subscapular_n",
+       "node": "lower_subscapular_n",
+       "label": "Lower subscapular n."
+      }
+     ]
+    }
+   ],
+   "single": true
+  },
+  "lumbricals_foot": {
+   "parts": [
+    {
+     "id": "l1",
+     "label": "1st lumbrical",
+     "nerves": [
+      {
+       "key": "tibial",
+       "node": "medial_plantar_n",
+       "label": "Medial plantar n. (tibial)"
+      }
+     ]
+    }
+   ],
+   "single": true,
+   "rule": "this page's mesh is the 1st lumbrical only (it ends at the second toe), so it takes the medial plantar n.; the 2nd-4th (lateral plantar n.) are not modelled.",
+   "err": "read from the mesh's position; the source mesh does not number it.",
+   "src": [
+    "repo"
+   ]
+  },
+  "semitendinosus": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "sciatic",
+       "node": "tibial_n",
+       "label": "Sciatic n., tibial division"
+      }
+     ]
+    }
+   ],
+   "single": true
+  },
+  "semimembranosus": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "sciatic",
+       "node": "tibial_n",
+       "label": "Sciatic n., tibial division"
+      }
+     ]
+    }
+   ],
+   "single": true
+  },
+  "abductor_pollicis_brevis": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "median",
+       "node": "median_n",
+       "label": "Median n."
+      }
+     ],
+     "variant": {
+      "key": "ulnar",
+      "node": "ulnar_n",
+      "label": "Ulnar n.",
+      "pct": 80,
+      "text": "a branch of the ulnar n. to the deep head in 32 of 40 hands (80 %)",
+      "src": [
+       "xie2013"
+      ]
+     }
+    }
+   ],
+   "rule": "the usual nerve = the solid colour; the variant = thin stripes over the whole muscle.",
+   "err": "the stripes show only that the variant exists, not where in the muscle.",
+   "src": [
+    "repo"
+   ]
+  },
+  "opponens_pollicis": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "median",
+       "node": "median_n",
+       "label": "Median n."
+      }
+     ],
+     "variant": {
+      "key": "ulnar",
+      "node": "ulnar_n",
+      "label": "Ulnar n.",
+      "pct": 82.5,
+      "text": "an ulnar branch into the distal third in 33 of 40 hands (82.5 %)",
+      "src": [
+       "xie2013"
+      ]
+     }
+    }
+   ],
+   "rule": "the usual nerve = the solid colour; the variant = thin stripes over the whole muscle.",
+   "err": "the stripes show only that the variant exists, not where in the muscle.",
+   "src": [
+    "repo"
+   ]
+  },
+  "brachialis": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "musculocutaneous",
+       "node": "musculocutaneous_n",
+       "label": "Musculocutaneous n."
+      }
+     ],
+     "variant": {
+      "key": "radial",
+      "node": "radial_n",
+      "label": "Radial n.",
+      "pct": 81.6,
+      "text": "a radial branch, mostly to the inferolateral part, in 81.6 % (76 cadavers)",
+      "src": [
+       "mahakkanukrauh2002"
+      ]
+     }
+    }
+   ],
+   "rule": "the usual nerve = the solid colour; the variant = thin stripes over the whole muscle.",
+   "err": "the stripes show only that the variant exists, not where in the muscle.",
+   "src": [
+    "repo"
+   ]
+  },
+  "pectineus": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "femoral",
+       "node": "femoral_n",
+       "label": "Femoral n."
+      }
+     ],
+     "variant": {
+      "key": "obturator",
+      "node": "obturator_n",
+      "label": "Obturator / accessory obturator n.",
+      "pct": null,
+      "text": "variant reported (no percentage in our source)",
+      "src": [
+       "repo"
+      ]
+     }
+    }
+   ],
+   "rule": "the usual nerve = the solid colour; the variant = thin stripes over the whole muscle.",
+   "err": "the stripes show only that the variant exists, not where in the muscle.",
+   "src": [
+    "repo"
+   ]
+  }
+ }
+}

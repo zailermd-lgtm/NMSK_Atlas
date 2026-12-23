@@ -8,7 +8,7 @@ access."
   A  at load, with no menu opened: the bar's "Muscles & nerves" button is on the screen, whole, inside the viewport (phone: without scrolling
      the bar), tap target >= 40 px;
   B  each of the four choices is reached with TWO real taps (the bar button, the choice) and lands in the right tool and mode:
-       myo   -> Muscle innervation mode, Show = Muscles, colour by nerve
+       myo   -> Muscle innervation mode, Show = Muscles, colour by root (Q480: a myotome is a root)
        derm  -> the same mode, Show = Skin (dermatomes), the skin layer on
        nerve -> the same mode, muscles, the search field on the screen (desktop: it has the cursor)
        bones -> the Attachments panel open on a bone (bone browser), markers drawn on that bone only
@@ -104,7 +104,7 @@ def main():
                 say(okw and not small, f"B {k}: the window opened in the viewport, choices >= 40 px (too small: {small}) {rr and [round(rr[x]) for x in ('l', 't', 'r', 'b')]}")
                 s = ist(); at = pg.evaluate(AST); acc = pg.evaluate("() => NMSKMuscleAccess.state()")
                 if k == "myo":
-                    ok = s["on"] and s["layer"] == "myo" and s["by"] == "nerve" and not at["open"]
+                    ok = s["on"] and s["layer"] == "myo" and s["by"] == "root" and not at["open"]
                     say(ok, f"B myotomes in {taps} taps: innervation mode on={s['on']}, show={s['layer']}, colour by={s['by']}, attachments panel open={at['open']}")
                 elif k == "derm":
                     ok = s["on"] and s["layer"] == "derm" and s["cats"]["skin"] and not at["open"]

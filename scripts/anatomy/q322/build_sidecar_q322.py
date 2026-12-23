@@ -23,6 +23,8 @@ REGISTRY = [REPO / "data" / "nerves" / "brachial_plexus.json", REPO / "data" / "
 # registry for its chains (cranial, cervical, thoracic, dorsal rami, autonomic). The Q322 records keep the two-file registry above.
 DATA450 = REPO / "data" / "anatomy" / "innervation_q450.json"
 DATA475 = REPO / "data" / "anatomy" / "innervation_q475.json"     # Q475: the skin by peripheral cutaneous nerve (scripts/anatomy/q475/build_q475.py)
+DATA480 = REPO / "data" / "anatomy" / "innervation_q480.json"     # Q480: muscles with two nerves, the plexus levels' colours (scripts/anatomy/q480/build_q480.py)
+SPLITS480 = REPO / "data" / "derived" / "Q480_splits_{page}.json"  # Q480: where the parts and bands lie on this page's meshes
 REGISTRY_ALL = REGISTRY + [REPO / "data" / "nerves" / f for f in ("cranial_and_cervical_nerves.json", "thoracic_segmental_nerves.json",
                                                                  "dorsal_rami.json", "autonomic_nervous_system.json")]
 NAME = "innervation_q322.json"
@@ -215,6 +217,22 @@ def build(page: str) -> dict:
                                            "dermatomes", "not_muscle", "coverage")}
         if DATA475.exists():          # Q475: the third layer ("cut"), as committed; the page keeps the structure ids it has
             res["q475"] = json.loads(DATA475.read_text(encoding="utf-8"))
+        g480 = Path(str(SPLITS480).format(page=page))
+        if DATA480.exists() and g480.exists():
+            q8 = json.loads(DATA480.read_text(encoding="utf-8"))
+            q8["structures"] = json.loads(g480.read_text(encoding="utf-8"))["structures"]
+            res["q480"] = q8
+            for p in res["q450"]["plexus"]:
+                for n in p["nodes"]:
+                    n["colour"] = q8["node_colours"].get(n["id"], n["colour"])
+            res["colour_rules"] = {
+                "nerve": "One colour per nerve trunk. A muscle with two nerves carries both colours: fixed parts as solid areas, a double supply without fixed parts as equal stripes,"
+                         " a common variant (or a proprioceptive supply) as thin stripes.",
+                "root": "Myotome: spinal roots only. A muscle with several roots is drawn in equal bands, the more cranial root at the upper (proximal) end; the band positions are our"
+                        " convention, not measured territories. A cranial-nerve muscle takes its cranial nerve, a smooth muscle the autonomic colour, a record without a level is grey.",
+                "plexus": "Each muscle in the colour of the root, trunk, division, cord or nerve its supply runs through (the level chosen above); several = stripes or bands. The lumbar,"
+                          " sacral and cervical plexuses have no trunks or cords: there a muscle takes its plexus' colour (at the division level: anterior / posterior).",
+            }
     res = plain(res)
     txt = json.dumps(res, ensure_ascii=False)
     hit = BAN.search(txt)
