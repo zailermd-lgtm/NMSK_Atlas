@@ -85,6 +85,7 @@ def run(pg, d, check, shots=None, tag=""):
                 check("%s: %s was moved by the pose" % (pn, t), False); continue
             sl, h, L = PM.slabs(rest, x["f"], cluster=x["sys"] != "muscle")
             row[t] = PM.tube(rest, p, sl, h, x["f"])
+            row[t]["sys"] = x["sys"]
         posed = []
         for i, v in parts:
             p = live(pg, idx[S[i]["id"]])
@@ -100,9 +101,13 @@ def run(pg, d, check, shots=None, tag=""):
             check("%s: skin gap at %s <= %.1f mm (max %.2f mm over %d border pairs, %d over)" % (pn, j, LIM["gap"], sk[j]["max"], sk[j]["pairs"], sk[j]["over"]), sk[j]["max"] <= LIM["gap"])
         print("   %s: skin gap anywhere on the body: max %.1f mm, %d of %d pairs over %.1f mm" % (pn, sk["all"]["max"], sk["all"]["over"], sk["all"]["pairs"], LIM["gap"]), flush=True)
         for t, r in row.items():
-            check("%s: %s kink +%.1f deg (<= %.0f; bend %.0f, rest %.0f), cross-section %.2f (>= %.1f), length %+.1f %% (within %.0f)" % (
-                pn, t, r["bend_add"], LIM["bend"], r["bend"], r["bend_rest"], r["xsec"], LIM["xsec"], r["dlen"], LIM["dlen"]),
-                r["bend_add"] <= LIM["bend"] and r["xsec"] >= LIM["xsec"] and abs(r["dlen"]) <= LIM["dlen"])
+            # Owner 2026-12-23: a real muscle shortens by more than 12 %, so the length limit is kept for vessels
+            # and nerves only (as Q400 already does for muscles); kink and cross-section still apply to every tube.
+            lenok = r.get("sys") == "muscle" or abs(r["dlen"]) <= LIM["dlen"]
+            check("%s: %s kink +%.1f deg (<= %.0f; bend %.0f, rest %.0f), cross-section %.2f (>= %.1f), length %+.1f %% (%s)" % (
+                pn, t, r["bend_add"], LIM["bend"], r["bend"], r["bend_rest"], r["xsec"], LIM["xsec"], r["dlen"],
+                "no limit, muscle" if r.get("sys") == "muscle" else "within %.0f" % LIM["dlen"]),
+                r["bend_add"] <= LIM["bend"] and r["xsec"] >= LIM["xsec"] and lenok)
         if shots:
             pg.add_style_tag(content="body.q384shot *{visibility:hidden !important} body.q384shot canvas{visibility:visible !important}")
             pg.evaluate("() => document.body.classList.add('q384shot')")
