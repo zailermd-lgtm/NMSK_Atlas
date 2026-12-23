@@ -288,6 +288,11 @@ def judge_site(r, A, code_owner, cover_min, phone, check, all_codes):
     check(f"{tag}: (c) the image's key lists every label's code with its name ({'no key' if key is None else len(key)})",
           key is not None and r.get("keyShown") and {l["text"] for l in L} <= {k[0] for k in key} and
           all(any(k[0] == l["text"] and strip_side(l["full"]) in k[1] for k in key) for l in L))
+    # Q479: the filler of a place no structure's mesh covers is marked "no mesh", not with a structure's code: checked by verify_us_q479.py
+    marks = [l for l in L if "unlabelled" in l["id"]]
+    check(f"{tag}: (b) places without a mesh are marked 'no mesh' ({len(marks)})", all(l["text"] == "no mesh" for l in marks))
+    L = [l for l in L if l not in marks]
+    F = [l for l in F if "unlabelled" not in l["id"]]
     # (b) codes = the page list; no code for two structures in the image; no unexplained code
     bad = [(l["id"], l["text"], (A.get(l["id"]) or [None])[0]) for l in L if not A.get(l["id"]) or A[l["id"]][0] != l["text"]]
     check(f"{tag}: (b) every label's code is the page-wide list's code for its id (off-list {bad[:5]})", not bad)
@@ -302,7 +307,8 @@ def judge_site(r, A, code_owner, cover_min, phone, check, all_codes):
     # (b)/(e) full-name mode: the same structures, the list's name, and the side where the code has one
     fs_ = {l["sid"]: l for l in F}
     common = [l for l in L if l["sid"] in fs_]
-    wrong = [(l["text"], fs_[l["sid"]]["text"]) for l in common if strip_side(l["full"]) not in fs_[l["sid"]]["text"]]
+    wrong = [(l["text"], fs_[l["sid"]]["text"]) for l in common if strip_side(l["full"]) not in fs_[l["sid"]]["text"]
+             and not (fs_[l["sid"]]["text"] == l["text"])]   # Q479: a structure whose full name finds no room keeps its code
     check(f"{tag}: (e) full-name mode labels {len(F)} structures, the same names as the abbreviations' expansions ({wrong[:4]})", F and not wrong)
     sided = [(l["text"], fs_[l["sid"]]["text"]) for l in common if re.search(r"-[LR]\b", l["text"]) and not re.search(r"\b(R|L|right|left|ימין|שמאל)\b|\((R|L)\)", fs_[l["sid"]]["text"], re.I)]
     names = [strip_side(l["text"]) for l in F]

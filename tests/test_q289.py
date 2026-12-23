@@ -111,7 +111,8 @@ def test_cine_motion_types_extend_the_q257_continuous_cine_not_a_second_loop():
     for k in ("long", "circ", "rot", "tilt", "track"):
         assert f'["{k}", ' in SRC
     # 90 deg to the skin: every path sample's frame is built from its own smoothed skin normal, never a tilt
-    assert "return {id: S.sel, P: q.P, N: q.N, tilt: 0, dir: 0, off: 0, rotOverride: rotFor(q.N, q.u)" in SRC
+    # Q479: + the user's own turn / tilt from the pad (both 0 until it is used)
+    assert "return {id: S.sel, P: q.P, N: q.N, tilt: l3.tilt, dir: l3.dir, off: 0, rotOverride: rotFor(q.N, q.u) + pathTurn()" in SRC
     # the structure path is the mesh's own centreline
     assert "function centreline(sid)" in SRC and "binned along the PCA axis" in SRC
 

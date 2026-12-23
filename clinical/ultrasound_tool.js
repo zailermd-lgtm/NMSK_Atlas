@@ -860,10 +860,15 @@
     }
     function contTick(now) {
       if (!contState.active) return;
-      if (contState.busy || !frames.length) { contState.raf = reqFrame(contTick); return; }
+      if (contState.busy || !S.P || !AC) { contState.raf = reqFrame(contTick); return; }
+      if (!frames.length) ensureViews(frameSpecs());                           // Q479: a CINE started before the first pass was done waited for ever (the pass itself gives way to a playing CINE)
+      if (S.view === "single" && contState.sel !== S.sel) { contState.sel = S.sel; relayoutViews(); }   // Q479: a new seat selects frame 0: show the view that is painted
       var dt = contState.lastT ? Math.min(250, now - contState.lastT) / 1000 : 0; contState.lastT = now;
       var spec, more = true;
-      if (S.motion) {                                                          // Q289: a CINE motion type drives the probe along its mesh-derived path; the two Q257 branches below are untouched
+      var hold = !!drag.on && drag.slot !== "B", sig0 = poseSig();
+      if (!hold && S.motion && mPath && mPath.pk !== pathSig(mPath.kind) && !mBuilding) reseatMotion();   // Q479: the probe was moved / turned while playing
+      if (hold || contState.reseat) spec = heldSpec();                         // Q479: under the finger (and until the new path is ready) the image is the probe's own seat
+      else if (S.motion) {                                                     // Q289: a CINE motion type drives the probe along its mesh-derived path; the two Q257 branches below are untouched
         if (!mPath) { contState.raf = reqFrame(contTick); return; }
         more = motionStep(motionSpeed() * dt); spec = motionSpec(contState.pos);
       } else if (S.mode === "star") {
@@ -874,12 +879,16 @@
         if (contState.pos > half) { contState.pos = half; contState.dir = -1; } else if (contState.pos < -half) { contState.pos = -half; contState.dir = 1; }
         spec = contSpecSweep(contState.pos);
       }
-      contState.busy = true; var t0 = Date.now();
+      contState.busy = true; var t0 = Date.now(), at = hold || contState.reseat ? null : {pos: contState.pos, dir: contState.dir};
       computeFrame(spec, contQuality(), frames[S.sel]).then(function (fr) {
         contState.busy = false; if (!contState.active) return;
+        if (sig0 !== poseSig() && !drag.on) { contState.raf = reqFrame(contTick); return; }   // Q479: computed for the seat the probe has just left: never shown
+        if (!drag.on) livePose = null;
+        if (contState.reseat && fr === frames[S.sel] && contState.heldFr === fr) { contState.raf = reqFrame(contTick); return; }   // the new path is being computed: the same image is not painted (nor the 3-D view redrawn) again
+        contState.heldFr = fr;
         contState.measMs = Date.now() - t0; contState.fpsActual = Math.round((1000 / Math.max(1, contState.measMs)) * 10) / 10;
-        frames[S.sel] = fr; paintView(S.sel, fr); if (S.mode === "star" && !S.motion) drawSchematic(); overlayPaced(); updateContReadout(); syncFsBar();
-        if (S.motion) { drawArrow(fr); if (!more) { motionDone(); return; } }
+        frames[S.sel] = fr; frzNote(at); paintView(S.sel, fr); if (S.mode === "star" && !S.motion) drawSchematic(); overlayPaced(); updateContReadout(); syncFsBar();
+        if (S.motion && mPath) { drawArrow(fr); if (!more) { motionDone(); return; } }
         contState.raf = reqFrame(contTick);
       }, function (err) { contState.busy = false; console.error("continuous cine:", err); contState.raf = reqFrame(contTick); });
     }
@@ -890,6 +899,146 @@
     function overlayPaced() {
       var now = Date.now(); if (now - ovPace.last < Math.max(40, 3 * ovPace.cost)) return;
       ovPace.last = now; updateOverlay(); ovPace.cost = Date.now() - now;
+    }
+    /* ---------- Q479 (owner, 2026-12-23): the probe can be moved, turned and tilted WHILE the CINE plays; the image follows at once and the
+     * CINE goes on from the new seat. Our convention for what "goes on" means:
+     *   under the finger  the run holds still and the live tier re-slices the seat the finger is on (the plane keeps its orientation);
+     *   released          sweep / star: the same run about the new seat; long / circ / track: the path is rebuilt from the new seat and
+     *                     goes on, in the same direction, from the path point nearest to the probe; rot / tilt: about the new seat;
+     *   turn / tilt pad   added to the plane the path prescribes (which was "across" / "along" the part at 90 deg to the skin). ---------- */
+    function poseSig() { return [S.P, S.N, S.rot, S.refKey, S.mTilt ? S.mTilt + "@" + S.mTiltDir : "", S.follow ? S.followSid : -1].join("|"); }
+    function pathSig(kind) {                                                  // what of the pose the PATH depends on
+      var s = [S.P, S.N]; if (kind === "rot" || kind === "tilt") s.push(S.rot, S.refKey, S.follow ? S.followSid : -1); if (kind === "tilt") s.push(S.tilt); return s.join("|");
+    }
+    function leaned(tilt, dir) {                                              // a path's own tilt + the user's (star mode adds the user's itself: basedFrame)
+      if (!(S.mTilt > 0) || starBase()) return {tilt: tilt, dir: dir};
+      var x = tilt * Math.cos(dir * DEG) + S.mTilt * Math.cos(S.mTiltDir * DEG), y = tilt * Math.sin(dir * DEG) + S.mTilt * Math.sin(S.mTiltDir * DEG);
+      return {tilt: Math.hypot(x, y), dir: ((Math.atan2(y, x) / DEG) % 360 + 360) % 360};
+    }
+    function pathTurn() { return mPath && mPath.unit === "mm" ? S.rot - mPath.rot0 : 0; }   // the user's turn since the path was chosen
+    function heldSpec() {
+      var L = "live · probe moved";
+      if (S.motion && mPath) {
+        if (drag.on && !drag.moved) { var s0 = motionSpec(contState.pos); return s0; }
+        if (mPath.unit === "deg") { var s1 = motionSpec(contState.pos); s1.P = S.P; s1.N = S.N; s1.rotOverride += sweepRot(0, 0).rot - mPath.baseRot; return s1; }
+        var u = perpTo(sampleAt(contState.pos).u, S.N); u = len(u) > 1e-3 ? unit(u) : tangentRef(unit(S.N), orientRef());
+        var l0 = leaned(0, 0); return {id: S.sel, P: S.P, N: S.N, tilt: l0.tilt, dir: l0.dir, off: 0, rotOverride: rotFor(S.N, u) + pathTurn(), label: L, short: "live"};
+      }
+      if (S.cineMode !== "continuous") { var q = frameSpecs()[S.sel] || frameSpecs()[0]; if (drag.moved && S.mode !== "star") q.off = 0; return q; }
+      if (S.mode === "star") return contSpecStar(contState.pos);
+      if (drag.moved) { contState.pos = 0; contState.dir = 1; }                // the sweep goes on from the seat itself
+      return contSpecSweep(contState.pos);
+    }
+    function nearestPos(m, P) {                                               // the path coordinate nearest to P (segments between samples; a skipped stretch counts by its ends)
+      var s = m.samples, best = 0, bd = 1e30, k;
+      for (k = 0; k < s.length; k++) {
+        var a = s[k], b = s[k + 1], f = 0, q = a.P;
+        if (b && !b.jump) { var d = sub(b.P, a.P), l2 = dot(d, d); f = l2 > 1e-9 ? Math.max(0, Math.min(1, dot(sub(P, a.P), d) / l2)) : 0; q = lerp3(a.P, b.P, f); }
+        var e = dist3(q, P); if (e < bd) { bd = e; best = a.s + (b && !b.jump ? f * (b.s - a.s) : 0); }
+      }
+      return best;
+    }
+    function reseatMotion() {
+      var kind = S.motion, old = mPath, dir0 = contState.dir, pos0 = contState.pos, sig = pathSig(kind); contState.reseat = true;
+      buildMotion(kind).then(function (p) {
+        contState.reseat = false; if (S.motion !== kind) return;
+        p.rot0 = old.rot0; p.started = true; mPath = p; contState.dir = dir0; contState.lastT = 0;
+        contState.pos = p.unit === "mm" ? nearestPos(p, S.P) : Math.max(0, Math.min(p.total, pos0));
+        setStatus(); syncMotionUi(); if (old.region.name !== p.region.name) frameFs();   // the full-screen camera moves only to another body part
+      }, function (e) {
+        if (String(e && e.message) === "superseded") return;
+        contState.reseat = false; old.pk = sig; setStatus("CINE " + kind + ": " + (e && e.message || e)); toastAll("לא ניתן לחשב מסלול מהמיקום החדש: " + (e && e.message || e));
+        if (S.motion === kind) { S.motion = null; setCine(false); refresh(true); } syncMotionUi();
+      });
+    }
+    /* ---------- Q479 (owner, 2026-12-23: "in the CINE also freeze, and then go back between the images with arrows"): pausing a continuous
+     * CINE freezes it on the image shown; the arrows go through the positions it has played, each re-sliced there (so depth, gain, turn and
+     * tilt changed since are in it: nothing stored is shown). Beyond the first / last played position the run goes on in its own steps.
+     * Moving the probe while frozen re-slices the frozen plane at the new seat, and the arrows go on from there. The step CINE's arrows go
+     * through its planes. Play / pause stays the one S.cine (Q440); `frz` only remembers where it stopped. ---------- */
+    var frz = {on: false, hist: [], i: -1, sig: "", busy: false, again: false, stepT: 0}, FRZ_MAX = 600;
+    function seatSig() { return S.motion ? S.motion + "|" + (mPath ? mPath.pk : "") : S.mode + "|" + S.P + "|" + S.N; }
+    function frzNote(at) {                                                    // a position the CINE has just shown
+      var sg = seatSig(); if (frz.sig !== sg) { frz.sig = sg; frz.hist = []; } if (!at) return;
+      frz.hist.push(at); if (frz.hist.length > FRZ_MAX) frz.hist.shift(); frz.i = frz.hist.length - 1;
+    }
+    function frzStart() {
+      frz.on = true; frz.mode = S.mode; frz.motion = S.motion; frz.sel = S.sel; frz.busy = frz.again = false;
+      if (frz.sig === seatSig() && frz.hist.length) { frz.i = frz.hist.length - 1; contState.pos = frz.hist[frz.i].pos; contState.dir = frz.hist[frz.i].dir; }   // the image on the screen, not the one that was being computed
+    }
+    function frzOn() { return frz.on && !S.cine && S.view === "single" && !S.ab && !clip.on && frz.mode === S.mode && frz.motion === S.motion && frz.sel === S.sel && (!S.motion || !!mPath); }
+    function frzSpec() {
+      if (S.motion) return mPath.pk === pathSig(mPath.kind) ? motionSpec(contState.pos) : heldSpec();
+      return drag.on ? heldSpec() : S.mode === "star" ? contSpecStar(contState.pos) : contSpecSweep(contState.pos);
+    }
+    function frzShow() {                                                      // re-slice the frozen position; only the last one asked for is painted
+      if (frz.busy) { frz.again = true; return; } frz.busy = true; clearTimeout(pumpTimer); pumpPending = false; gen++;   // (a set still being computed is of another position)
+      computeFrame(frzSpec(), contQuality(), frames[S.sel]).then(function (fr) {
+        frz.busy = false; if (!frzOn()) return; if (frz.again) { frz.again = false; return frzShow(); }
+        busy = false; frames[S.sel] = fr; paintView(S.sel, fr); if (S.mode === "star" && !S.motion) drawSchematic(); updateOverlay(); if (S.motion) drawArrow(fr); syncFsBar(); syncStep(); if (modeRefresh) modeRefresh();
+      }, function (e) { frz.busy = false; console.error("frozen frame:", e); });
+    }
+    function stepCine(d) {
+      if (!S.open || !S.P || !AC || S.ab || clip.on) return false;
+      frz.stepT = Date.now(); if (S.cine) setCine(false);                     // an arrow while it plays freezes it first
+      if (!frzOn()) {                                                         // the step CINE / a still set of planes
+        var nF = frames.length; if (nF < 2) return false;
+        if (S.view !== "single") S.view = "single";
+        S.sel = (S.sel + d + nF) % nF; relayoutViews(); if (views[S.sel].fr) annotate(views[S.sel], views[S.sel].fr); syncUi(); updateOverlay(); syncStep(); if (modeRefresh) modeRefresh(); return true;
+      }
+      if (S.motion && mPath.pk !== pathSig(mPath.kind)) {                     // the probe was moved while frozen: the path through the new seat first
+        var old = mPath; buildMotion(S.motion).then(function (p) {
+          if (!frzOn()) return; p.rot0 = old.rot0; p.started = true; mPath = p; contState.pos = p.unit === "mm" ? nearestPos(p, S.P) : Math.max(0, Math.min(p.total, contState.pos)); frz.sig = ""; stepCine(d);
+        }, function (e) { if (String(e && e.message) !== "superseded") toastAll("לא ניתן לחשב מסלול מהמיקום החדש: " + (e && e.message || e)); });
+        return true;
+      }
+      if (frz.sig !== seatSig() || !frz.hist.length) { frz.sig = seatSig(); frz.hist = [{pos: contState.pos, dir: contState.dir}]; frz.i = 0; }
+      var H = frz.hist, k = frz.i + d;
+      if (k < 0 || k >= H.length) {
+        var g = H.slice(1).map(function (h, j) { return Math.abs(h.pos - H[j].pos); }).filter(function (x) { return x > 1e-6 && x < 60; }).sort(function (a, b) { return a - b; }), st = g.length ? g[g.length >> 1] : frzStep(), at = H[k < 0 ? 0 : H.length - 1];
+        contState.pos = at.pos; contState.dir = at.dir; if (mPath) mPath.done = false;
+        if (k >= H.length) { frzAdvance(st); if (Math.abs(contState.pos - at.pos) < 0.25 * st) frzAdvance(st); /* the turning point was a hair away */ if (contState.pos === at.pos && contState.dir === at.dir) return false; H.push({pos: contState.pos, dir: contState.dir}); k = H.length - 1; }
+        else { var b = at.pos - at.dir * st; if (S.motion) b = Math.max(0, Math.min(mPath.total, b)); else if (S.mode === "star") b = (b % 360 + 360) % 360; else { var hf = contRangeMm(); b = Math.max(-hf, Math.min(hf, b)); }
+          if (Math.abs(b - at.pos) < 1e-6) return false; H.unshift({pos: b, dir: at.dir}); k = 0; }
+      }
+      frz.i = k; contState.pos = H[k].pos; contState.dir = H[k].dir; if (mPath) mPath.done = false;
+      frzShow(); return true;
+    }
+    function frzStep() { return S.motion ? motionSpeed() * 0.1 : S.mode === "star" ? 36 / contOneWaySec() : contRangeMm() * 0.2 / Math.max(0.2, contOneWaySec()); }   // a tenth of a second of the run
+    function frzAdvance(st) {
+      if (S.motion) { motionStep(st); return; }
+      if (S.mode === "star") { contState.pos = ((contState.pos + st) % 360 + 360) % 360; return; }
+      var hf = contRangeMm(); contState.pos += contState.dir * st; if (contState.pos > hf) { contState.pos = hf; contState.dir = -1; } else if (contState.pos < -hf) { contState.pos = -hf; contState.dir = 1; }
+    }
+    function frzText() {                                                      // "frozen · image i / n" (n = images played so far)
+      if (S.cine) return ""; if (frzOn()) return "הוקפא · " + (frz.hist.length ? (frz.i + 1) + " / " + frz.hist.length : "");
+      return "";
+    }
+    var stepBtns = [];
+    function stepBtn(d, cls) {
+      var b = el("button", {type: "button", class: cls + " us-stp", "data-q479-step": String(d), text: d < 0 ? "❙◀" : "▶❙", title: d < 0 ? "התמונה הקודמת (חץ שמאלה) – מקפיא את ה-CINE" : "התמונה הבאה (חץ ימינה) – מקפיא את ה-CINE", "aria-label": d < 0 ? "התמונה הקודמת" : "התמונה הבאה"});
+      var rep = 0, t0 = 0;
+      b.addEventListener("click", function (e) { e.stopPropagation(); if (t0) { t0 = 0; return; } stepCine(d); if (fs.on) fsWake(); });
+      b.addEventListener("pointerdown", function () { t0 = 0; clearTimeout(rep); rep = setTimeout(function go() { t0 = 1; if (!frz.busy) stepCine(d); if (fs.on) fsWake(); rep = setTimeout(go, 140); }, 450); });   // held: goes on
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { b.addEventListener(n, function () { clearTimeout(rep); }); });
+      stepBtns.push(b); return b;
+    }
+    function syncStep() { stepBtns.forEach(function (b) { b.disabled = !!(S.ab || clip.on); }); if (fs.frz) { fs.frz.textContent = frzText(); fs.frz.hidden = !fs.frz.textContent; } }
+    window.addEventListener("keydown", function (e) {                         // Left = back, Right = forward (time runs left to right, as in the bar), in the scan mode and its full screen
+      if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !S.open || !S.P) return;
+      if (!fs.on && !document.body.classList.contains("mode-us")) return;
+      var tg = e.target, tn = tg && tg.tagName, own = tn === "INPUT" && (tg === fs.prog || tg.getAttribute("data-q479-scrub"));
+      if (!own && (tn === "INPUT" || tn === "TEXTAREA" || tn === "SELECT" || (tg && tg.isContentEditable))) return;
+      if (!own && tg && tg.closest && tg.closest("[role=menu],[role=slider],[role=tablist],[role=listbox]")) return;
+      e.preventDefault(); e.stopImmediatePropagation(); stepCine(e.key === "ArrowLeft" ? -1 : 1); if (fs.on) fsWake();
+    }, true);
+    /* the step CINE under the finger: one live frame at the probe's seat (the set is recomputed on release) */
+    var stepLive = false;
+    function liveUnderFinger() {
+      if (stepLive || !drag.on || !frames.length) return; stepLive = true; var sig = poseSig();
+      computeFrame(heldSpec(), contQuality(), null).then(function (fr) {
+        stepLive = false; if (!drag.on) return; frames[S.sel] = fr; paintView(S.sel, fr); if (sig !== poseSig()) liveUnderFinger();
+      }, function (e) { stepLive = false; console.error("live frame:", e); });
     }
     function updateContReadout() { if (ui.contOut) ui.contOut.textContent = contState.active ? ("live ≈ " + contState.fpsActual + " fps (" + contState.measMs + " ms/frame)") : ""; }
 
@@ -1026,7 +1175,7 @@
     }
     function motionKey() {
       var sid = S.motion === "track" ? trackSid() : -1;
-      return [S.motion, S.P && S.P.map(function (x) { return x.toFixed(1); }).join(), S.N && S.N.map(function (x) { return x.toFixed(3); }).join(), S.extAuto, S.extCm, S.mPlane || "", sid, S.rot, S.tilt, S.refKey, S.follow ? S.followSid : -1].join("|");
+      return [S.motion, S.P && S.P.map(function (x) { return x.toFixed(1); }).join(), S.N && S.N.map(function (x) { return x.toFixed(3); }).join(), S.extAuto, S.extCm, S.mPlane || "", sid].concat(S.motion === "rot" || S.motion === "tilt" ? [S.rot, S.tilt, S.refKey, S.follow ? S.followSid : -1] : []).join("|");   // Q479: a turn of the probe is added to a sliding path's plane, it does not start the path again
     }
     function planeOf(kind) { return S.mPlane || (kind === "circ" ? "long" : "trans"); }
     function chunked(list, fn, done, my) {                                    // keeps the page responsive while a path is computed
@@ -1034,7 +1183,7 @@
     }
     function buildMotion(kind) {                                              // -> Promise(path) for the current probe / settings
       var my = ++mGen, P = S.P.slice(), N = unit(S.N), reg = bodyRegion(P, N), win = regionWindow(reg, P), base = sweepRot(0, 0).rot;
-      var path = {kind: kind, key: motionKey(), region: reg, win: win, unit: "mm", plane: planeOf(kind), samples: [], total: 0, baseRot: base, P0: P, N0: N, done: false};
+      var path = {kind: kind, key: motionKey(), region: reg, win: win, unit: "mm", plane: planeOf(kind), samples: [], total: 0, baseRot: base, rot0: S.rot, pk: pathSig(kind), P0: P, N0: N, done: false};
       mBuilding = true; syncMotionUi(); setStatus("Computing the " + kind + " path from the meshes ...");
       return new Promise(function (resolve, reject) {
         function finish() {
@@ -1117,12 +1266,12 @@
     function motionSpec(pos) {
       var m = mPath, round = function (x) { return Math.round(x); };
       if (m.unit === "deg") {
-        if (m.kind === "rot") return {id: S.sel, P: m.P0, N: m.N0, tilt: 0, dir: 0, off: 0, rotOverride: m.baseRot + pos, label: "live rotate " + round(pos) + "° of 180°", short: "rot " + round(pos) + "°"};
-        var ang = pos - m.amp;
-        return {id: S.sel, P: m.P0, N: m.N0, tilt: Math.abs(ang), dir: ang >= 0 ? 90 : 270, off: 0, rotOverride: m.baseRot, label: "live fan " + (ang >= 0 ? "heel " : "toe ") + Math.abs(round(ang)) + "°", short: "fan " + round(ang) + "°"};
+        if (m.kind === "rot") { var l1 = leaned(0, 0); return {id: S.sel, P: m.P0, N: m.N0, tilt: l1.tilt, dir: l1.dir, off: 0, rotOverride: m.baseRot + pos, label: "live rotate " + round(pos) + "° of 180°", short: "rot " + round(pos) + "°"}; }
+        var ang = pos - m.amp, l2 = leaned(Math.abs(ang), ang >= 0 ? 90 : 270);
+        return {id: S.sel, P: m.P0, N: m.N0, tilt: l2.tilt, dir: l2.dir, off: 0, rotOverride: m.baseRot, label: "live fan " + (ang >= 0 ? "heel " : "toe ") + Math.abs(round(ang)) + "°", short: "fan " + round(ang) + "°"};
       }
-      var q = sampleAt(pos);
-      return {id: S.sel, P: q.P, N: q.N, tilt: 0, dir: 0, off: 0, rotOverride: rotFor(q.N, q.u), label: "live " + m.kind + " " + round(pos) + " / " + round(m.total) + " mm", short: m.kind + " " + round(pos) + " mm"};
+      var q = sampleAt(pos), l3 = leaned(0, 0);
+      return {id: S.sel, P: q.P, N: q.N, tilt: l3.tilt, dir: l3.dir, off: 0, rotOverride: rotFor(q.N, q.u) + pathTurn(), label: "live " + m.kind + " " + round(pos) + " / " + round(m.total) + " mm", short: m.kind + " " + round(pos) + " mm"};
     }
     function motionStart() { var d0 = S.mRev ? -1 : 1; contState.pos = d0 > 0 ? 0 : mPath.total; contState.dir = d0; mPath.done = false; }
     /* one wall-clock step along the path; false once a run that does not loop has reached its end */
@@ -1139,16 +1288,18 @@
     function motionDone() {                                                  // a one-way / one back-and-forth run finished: keep its last frame on screen
       if (mPath) mPath.done = true;
       contState.active = false; if (contState.raf) { cancelFrame(contState.raf); contState.raf = 0; }
-      S.cine = false; updateOverlay(); updateContReadout(); syncUi(); syncFsBar(); setStatus("CINE run finished (" + (S.mBack ? "back and forth" : "one way") + ").");
+      S.cine = false; frzStart(); updateOverlay(); updateContReadout(); syncUi(); syncFsBar(); syncStep(); setStatus("CINE run finished (" + (S.mBack ? "back and forth" : "one way") + ").");
       if (modeRefresh) modeRefresh();
     }
     function ensureMotion() {                                                // (re)build the path when the probe / settings changed, then (re)start the run
       var key = motionKey();
       if (mPath && mPath.key === key && mPath.kind === S.motion) { if (mPath.done || !mPath.started) { motionStart(); mPath.started = true; } frameFs(); return; }
-      mPath = null; var kind = S.motion;
+      var kind = S.motion, was = mPath && mPath.kind === kind && mPath.started && !mPath.done ? mPath : null, dir0 = contState.dir; mPath = null;
       buildMotion(kind).then(function (p) {
         if (S.motion !== kind) return;
-        mPath = p; mPath.started = true; motionStart(); setStatus(); syncMotionUi(); frameFs();
+        mPath = p; mPath.started = true; motionStart(); setStatus();
+        if (was && was.pk !== p.pk && p.unit === "mm") { p.rot0 = was.rot0; contState.dir = dir0; contState.pos = nearestPos(p, S.P); }   // Q479: moved while paused, then played: from the new seat, not from the path's start
+        syncMotionUi(); frameFs();
       }, function (e) {
         if (String(e && e.message) === "superseded") return;
         setStatus("CINE " + kind + ": " + (e && e.message || e)); toastAll("לא ניתן לחשב מסלול: " + (e && e.message || e));
@@ -1159,6 +1310,7 @@
     function chooseMotion(k) {
       if (!geo || !S.P) { loadTable().then(function () { if (geo && S.P) chooseMotion(k); }); return; }
       if (S.motion === k && S.cine) { setCine(false); S.motion = null; if (mPath) mPath.started = false; syncMotionUi(); return; }   // a second tap on the playing type stops it
+      if (mPath && (S.motion !== k || mPath.pk !== pathSig(k))) mPath.started = false;   // Q479: choosing a type starts its run; only play / pause goes on from the probe
       S.motion = k;
       if (k === "track" && trackSid() < 0) {                                 // nothing chosen yet: the next tap on a structure in the 3D view picks it
         setCine(false); S.pick3d = true; syncUi(); syncMotionUi(); setStatus("Tap the structure to track in the 3D view."); toastAll("הקש על המבנה למעקב במודל התלת-ממדי"); return;
@@ -1255,6 +1407,7 @@
       var pos = +val;
       if (S.motion && mPath) {
         contState.pos = Math.max(0, Math.min(mPath.total, pos));
+        if (frzOn()) { frz.hist = [{pos: contState.pos, dir: contState.dir}]; frz.i = 0; frz.sig = seatSig(); mPath.done = false; frzShow(); return; }   // Q479
         var spec = motionSpec(contState.pos);
         computeFrame(spec, contQuality(), frames[S.sel]).then(function (fr) {
           frames[S.sel] = fr; paintView(S.sel, fr); overlayPaced(); drawArrow(fr);
@@ -1264,6 +1417,7 @@
       } else {
         contState.pos = pos;
       }
+      if (frzOn()) { frz.hist = [{pos: contState.pos, dir: contState.dir}]; frz.i = 0; frz.sig = seatSig(); frzShow(); }   // Q479: the frozen image follows the slider here too
       syncFsBar();
     }
     function buildFs() {
@@ -1278,6 +1432,7 @@
          drive the one S.cine */
       fs.p3 = el("button", {type: "button", class: "fs-p3", "data-q440": "fs-p3", text: "▶ הפעלה", onclick: function (e) { e.stopPropagation(); fsToggle(); }});
       fs.lm = el("button", {type: "button", class: "fs-tb", "data-q440": "fs-lm", title: "תוויות בתמונה: ללא / קיצור / שם מלא", text: "Aa", onclick: function () { var o = ["none", "abbr", "full"]; setLblMode(o[(o.indexOf(TX.mode) + 1) % 3]); fsWake(); }});
+      fs.tp = el("button", {type: "button", class: "fs-tb", "data-q440": "fs-tp", "data-q479-cyc": "1", title: "מיקום הטקסט: על התמונה / מחוץ לתמונה / מוסתר", text: "טקסט", onclick: function () { cyclePlace(); fsWake(); }});
       fs.fm = el("button", {type: "button", class: "fs-tb", "data-q440": "fs-fm", "aria-label": "גופן קטן יותר", text: "A−", onclick: function () { setFont(TX.font - 1); fsWake(); }});
       fs.fp = el("button", {type: "button", class: "fs-tb", "data-q440": "fs-fp", "aria-label": "גופן גדול יותר", text: "A+", onclick: function () { setFont(TX.font + 1); fsWake(); }});
       fs.prog = el("input", {type: "range", class: "fs-prog", min: "0", max: "100", value: "0", step: "1", "aria-label": "מיקום בסריקה"});
@@ -1285,9 +1440,9 @@
       fs.prog.addEventListener("input", function () { fsScrub(fs.prog.value); fsWake(); });
       fs.prog.addEventListener("pointerup", function () { if (fsScrubWas) { S.cineMode = "continuous"; setCine(true); } syncFsBar(); });
       fs.prog.addEventListener("click", function (e) { e.stopPropagation(); });
-      fs.time = el("span", {class: "fs-time", text: "0 / 0"});
+      fs.time = el("span", {class: "fs-time", text: "0 / 0"}); fs.frz = el("span", {class: "fs-frz", dir: "rtl", hidden: true}); fs.sb = stepBtn(-1, "fs-tb"); fs.sf = stepBtn(1, "fs-tb");
       var fsEsc = el("button", {type: "button", class: "fs-esc", "aria-label": "יציאה (Esc)", title: "יציאה ממסך מלא", text: "✕", onclick: function () { setFs(false); }});
-      fs.bar = el("div", {class: "fs-bar"}, [fs.play, fs.prog, fs.time, fs.lm, fs.fm, fs.fp, fsEsc]);
+      fs.bar = el("div", {class: "fs-bar"}, [fs.sb, fs.play, fs.sf, fs.prog, fs.time, fs.frz, fs.lm, fs.tp, fs.fm, fs.fp, fsEsc]);
       fs.el = el("div", {id: "us-cinefs", role: "dialog", "aria-label": "CINE מסך מלא", "data-lay": fsLayout()}, [fs.s3d, fs.sUs]);
       ["pointermove", "pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, fsWake, true); });
       [fs.el, fs.x, fs.more, fs.sheet, fs.bar, fs.p3].forEach(function (x) { document.body.appendChild(x); }); syncTx();
@@ -1462,7 +1617,7 @@
       if (!h) { setStatus(d.label + ": no skin above it (cut away?)."); return false; }
       var u0 = LIB.probeFrame(S.N, LIB.REF.long, 0, 0, 0).u, ud = unit(sub(v.u, mul(S.N, LIB.dot(v.u, S.N))));
       S.refKey = "long"; S.rot = Math.round(((Math.atan2(LIB.dot(LIB.cross(u0, ud), S.N), LIB.dot(u0, ud)) / DEG) + 360) % 360);
-      S.freq = d.freq; S.depthCm = d.depthCm; S.focusCm = d.depthCm * 0.5; S.mTilt = 0; S.exam = key; S.examMode = mode; S.sel = 0; S.view = "single";
+      S.freq = d.freq; S.depthCm = d.depthCm; S.focusCm = d.depthCm * 0.5; S.mTilt = 0; S.exam = key; S.examMode = mode; S.sel = 0; S.view = "single"; frz.on = false;
       /* a tendon is bright only with the beam square to its fibres (crass1988: isoechoic with muscle 2-7 deg off): in the long axis the
          exam rocks the probe in its plane to the tilt (<= 30 deg) that brings the beam closest to square to the tendon's long axis, as a
          sonographer does ("heel-toe"); the user can rock it off again to see the anisotropy. */
@@ -1503,10 +1658,10 @@
     }
     function hideWizard() { if (ui.wizard) ui.wizard.hidden = true; }
     function renderWizard(q) {
-      var ql = String(q || "").trim().toLowerCase(), rows = pendingCands.filter(function (c) { return !ql || c.name.toLowerCase().indexOf(ql) >= 0; }).slice(0, 60);
+      var ql = String(q || "").trim().toLowerCase(), rows = rankStructs(pendingCands.map(function (c) { return {id: recId(c.sid), name: c.name, sid: c.sid}; }), ql).slice(0, 60);   // Q479
       ui.wizRes.innerHTML = "";
       rows.forEach(function (c) {
-        ui.wizRes.appendChild(btn(c.name.replace(/_/g, " "), "", function () {
+        ui.wizRes.appendChild(btn(c.name.replace(/_/g, " "), abbrName(c.sid), function () {
           placeAtStructure(c.sid, "A"); setStatus("Centred near " + c.name + "."); hideWizard(); refresh(true); setCine(true);
         }));
       });
@@ -1732,6 +1887,7 @@
       var c = structCentroid(sid); if (!c) return false;
       var h = nearestSkin(c); if (!h) return false;
       var nrm = LIB.smoothNormal(geo, h.point, 15, null, h.struct);
+      if (slot !== "B") frz.on = false;                                      // Q479: a new site, not an edit of the frozen plane
       var outward = sub(h.point, c); if (LIB.dot(nrm, outward) < 0) nrm = [-nrm[0], -nrm[1], -nrm[2]];
       if (slot === "B") { S.P2 = h.point; S.N2 = nrm; S.skinStruct2 = h.struct; } else { S.P = h.point; S.N = nrm; S.skinStruct = h.struct; }
       return true;
@@ -1865,8 +2021,14 @@
     try { if (G.NMSKHistory && G.NMSKHistory.register) G.NMSKHistory.register("us_probe", {get: function () { return S.open ? histPose : null; }, set: histApply}); } catch (eReg) {}
     function dragTo(e) {
       var r = api.ray({clientX: e.clientX + drag.ox, clientY: e.clientY + drag.oy}), h = drag.slot === "B" ? placeRay2(r.o, r.d, "B", true) : placeRay(r.o, r.d, true); if (!h) return false;
-      if (drag.slot !== "B") livePose = {O: S.P.slice(), pf: basedFrame(S.N, S.rot, S.mode === "star" ? 0 : S.mTilt, S.mTiltDir), geom: curGeom()};
-      drag.moved++; updateOverlay(); refresh(); return true;
+      drag.moved++;
+      if (drag.slot !== "B") {
+        if (S.cine || frzOn()) { var hp = poseOf(heldSpec()); livePose = {O: hp.O, pf: hp.pf, geom: curGeom()}; }   // Q479: the drawn probe has the plane of the live image
+        else livePose = {O: S.P.slice(), pf: basedFrame(S.N, S.rot, S.mode === "star" ? 0 : S.mTilt, S.mTiltDir), geom: curGeom()};
+      }
+      if (S.cine) overlayPaced(); else updateOverlay();
+      if (S.cine && !contState.active && drag.slot !== "B") liveUnderFinger(); else refresh();
+      return true;
     }
     function onDragDown(e) {
       if (!S.open || !S.P || !geo || drag.on || e.button > 0 || e.target !== api.canvas || S.pick3d) return;
@@ -1889,7 +2051,7 @@
       if (!drag.on || e.pointerId !== drag.id) return;
       e.preventDefault(); e.stopImmediatePropagation();
       if (e.type === "pointerup") dragTo(e);
-      drag.on = false; drag.swallow = Date.now(); S.sel = 0; refresh(true); setStatus();
+      drag.on = false; drag.swallow = Date.now(); if (!contState.active && !frzOn()) S.sel = 0; refresh(true); setStatus();
       if (drag.slot !== "B" && drag.moved) histNote(true);
       placeHandles();
     }
@@ -1922,13 +2084,14 @@
     }
     function placeHandles() {
       if (!hdl) buildHandles();
-      var p = S.open && S.P && !contState.active ? probeTip() : null, cv = api.canvas && api.canvas.getBoundingClientRect ? api.canvas.getBoundingClientRect() : null;
+      var p = S.open && S.P && !drag.on ? probeTip() : null, cv = api.canvas && api.canvas.getBoundingClientRect ? api.canvas.getBoundingClientRect() : null;
       if (!p || !cv || !(cv.width >= 200 && cv.height >= 160) || p[0] < cv.left || p[0] > cv.right || p[1] < cv.top || p[1] > cv.bottom) { hdl.hidden = true; return; }
       hdl.hidden = false; hdl.style.visibility = "hidden";
       var under = document.elementFromPoint(p[0], p[1]);
       if (under !== api.canvas && !(under && hdl.contains(under))) { hdl.hidden = true; hdl.style.visibility = ""; return; }
       var w = hdl.offsetWidth || 120, h = hdl.offsetHeight || 120, x = p[0] + 58, y = p[1] - h / 2;
       if (x + w > cv.right - 4) x = p[0] - 58 - w;
+      if (contState.active && S.motion) { x = cv.left + 6; y = cv.top + 6; }   // Q479: during a travelling CINE the pad stays in the corner of the 3-D view (the probe runs away from under it)
       x = Math.max(cv.left + 4, Math.min(cv.right - w - 4, x)); y = Math.max(cv.top + 4, Math.min(cv.bottom - h - 4, y));
       hdl.style.left = Math.round(x) + "px"; hdl.style.top = Math.round(y) + "px"; hdl.style.visibility = "";
       var tv = document.getElementById("us-h-val"), rv = document.getElementById("us-h-rot");
@@ -1969,6 +2132,7 @@
         var sr = sweepRot(S.mTilt, S.mTiltDir), step = spacing(), offs = LIB.sweepOffsets(S.n, step, S.centered, sr.sign);
         for (i = 0; i < S.n; i++) out.push({id: i, tilt: S.mTilt, dir: S.mTiltDir, off: offs[i], rotOverride: sr.rot, label: "#" + (i + 1) + "  " + (offs[i] >= 0 ? "+" : "−") + Math.abs(Math.round(offs[i] * 10) / 10) + " mm", short: "#" + (i + 1) + " " + (offs[i] >= 0 ? "+" : "\u2212") + Math.abs(Math.round(offs[i])) + " mm"});
       }
+      if (frzOn() && out[S.sel]) { var fz = frzSpec(); fz.id = out[S.sel].id; out[S.sel] = fz; }   // Q479: a new depth, turn or seat re-slices the plane the CINE is frozen on
       return out;
     }
     function spacing() { return S.byTotal ? (S.n > 1 ? S.total / (S.n - 1) : S.total) : S.spacing; }
@@ -2235,9 +2399,9 @@
     }
     function computeFrame(spec, q, prev) {                                    // -> Promise(frame)
       var pose = poseOf(spec), geom = curGeom(), plan = LIB.planRaster(geom, q.maxDim, {maxLines: q.maxLines});
-      var fr = {spec: spec, pf: pose.pf, O: pose.O, shift: pose.shift, geom: geom, plan: plan, lab: null, labA: null, sid: null, rk: rasterKey(spec, q), sim: null, ms: 0, kms: 0};
+      var fr = {spec: spec, pf: pose.pf, O: pose.O, shift: pose.shift, geom: geom, plan: plan, lab: null, labA: null, sid: null, rk: rasterKey(spec, q), pk: poseSig(), sim: null, ms: 0, kms: 0};
       fr.sig = [S.freq, S.depthCm, S.tgc, S.focusCm, S.speckle, S.textures, S.reverb, S.noise, S.seed, S.mode, needleSig()].join("|");
-      if (prev && prev.sim && prev.rk === fr.rk && prev.sig === fr.sig) return Promise.resolve(prev);
+      if (prev && prev.sim && prev.rk === fr.rk && prev.sig === fr.sig) { prev.pk = fr.pk; return Promise.resolve(prev); }
       var t0 = Date.now(), pr;
       if (prev && prev.rk === fr.rk && prev.labA) { fr.labA = prev.labA; fr.sid = prev.sid; pr = Promise.resolve(); }
       else {
@@ -2665,7 +2829,7 @@
       "body.us-fs #app>#stage{grid-column:1!important;grid-row:1!important}",
       ".fs-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:2147482002;align-items:center;gap:10px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px)) 16px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font:500 13px Heebo,system-ui,sans-serif;direction:ltr;transition:opacity .45s}",
       "body.us-fs .fs-bar{display:flex}",
-      "body.us-fs.fs-idle .fs-bar{background:transparent}body.us-fs.fs-idle .fs-bar>*:not(.fs-play){opacity:.25}",   /* Q440: the play / pause never fades */
+      "body.us-fs.fs-idle .fs-bar{background:transparent}body.us-fs.fs-idle .fs-bar>*:not(.fs-play):not(.us-stp){opacity:.25}",   /* Q440: the play / pause never fades */
       ".fs-bar .fs-play{width:36px;height:36px;border-radius:50%;border:none;background:#2979ff;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto;line-height:1;transition:background .15s}",
       ".fs-bar .fs-play:hover{background:#448aff}",
       ".fs-bar .fs-prog{flex:1 1 auto;height:4px;min-width:80px;accent-color:#2979ff;cursor:pointer}",
@@ -2703,8 +2867,9 @@
       ".fs-p3{display:none;position:fixed;z-index:2147482003;transform:translateX(-50%);min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#2979ff;color:#fff;font:700 15px Heebo,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}",
       "body.us-fs .fs-p3:not([hidden]){display:inline-flex;align-items:center}",
       ".fs-p3[aria-pressed=true]{background:#c53030}",
+      ".fs-bar .fs-frz{font-size:11px;white-space:nowrap;color:#ffd37a}.fs-bar .us-stp{width:36px;height:36px;font-size:11px;padding:0;letter-spacing:-1px}",
       ".fs-bar .fs-tb{height:30px;min-width:30px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer;padding:0 8px;flex:0 0 auto}",
-      "@media (max-width:520px){.fs-bar{gap:6px;padding-left:8px;padding-right:8px}.fs-bar .fs-time{min-width:0;font-size:11px}.fs-bar .fs-tb{padding:0 6px;min-width:28px}}",
+      "@media (max-width:520px){.fs-bar{flex-wrap:wrap;row-gap:6px;gap:6px;padding-left:8px;padding-right:8px}.fs-bar .fs-time{min-width:0;font-size:11px}.fs-bar .fs-tb{padding:0 6px;min-width:28px}}",
       ".fs-sheet .us-tx{margin-top:8px;padding-top:8px;border-top:1px solid #2a3646}",
       ".fs-sheet .us-tx button{background:#161d27;border:1px solid #2a3646;color:#e6edf5}.fs-sheet .us-tx button[aria-pressed=true]{background:#1f3b5c;border-color:#6cb4ff}",
       ".fs-bar .fs-esc{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}"
@@ -2757,7 +2922,7 @@
          real question to ask (>=2 candidates for the chosen category). */
       ui.wizard = el("div", {class: "us-wizard", role: "note", hidden: true}, [
         (ui.wizQ = el("span", {class: "wiz-q"})),
-        (ui.wizInput = el("input", {type: "search", placeholder: "type to filter…", "aria-label": "Search", oninput: function () { renderWizard(ui.wizInput.value); }})),
+        (ui.wizInput = el("input", {type: "search", placeholder: "name or abbreviation…", "aria-label": "Search", oninput: function () { renderWizard(ui.wizInput.value); }})),
         (ui.wizRes = el("span", {class: "wiz-res"})),
         btn("✕", "Dismiss (the depth / dynamic range / CINE already set above stay as they are)", hideWizard, {class: "wiz-x"})
       ]);
@@ -3020,7 +3185,7 @@
       if (ui.togs.thickness) ui.togs.thickness.setAttribute("aria-pressed", String(S.thickness));
       if (!S.thickness && ui.thick) ui.thick.hidden = true;
     }
-    function setMode(m) { S.mode = m; S.sel = 0; setCine(false); axisCache = {}; syncUi(); updateLayoutUi(); relayoutViews(); frames = []; refresh(true); }
+    function setMode(m) { frz.on = false; S.mode = m; S.sel = 0; setCine(false); axisCache = {}; syncUi(); updateLayoutUi(); relayoutViews(); frames = []; refresh(true); }
     function mirrorPoint(P) { var bb = geo.bodyBox, cx = (bb.lo[0] + bb.hi[0]) / 2; return [2 * cx - P[0], P[1], P[2]]; }
     function mirrorBtoA() {                                              // Q267 (5): B <- A's point reflected across the body midline (x), re-seated on the real skin there
       if (!S.P) { setStatus("Place A first."); return; }
@@ -3049,20 +3214,24 @@
     function rotateBy(deltaDeg) { S.rot = ((S.rot + deltaDeg) % 360 + 360) % 360; setSlider("rot", S.rot); refresh(); }   // Q255: CW/CCW nudge, wraps 359<->0 (the plain slider only clamps)
     function selectFrame(i) { S.sel = Math.max(0, Math.min(frames.length ? frames.length - 1 : 8, i)); relayoutViews(); syncUi(); updateOverlay(); if (S.mode === "star") refresh(true); }
     function setCine(on) {
-      var wasCine = S.cine;                                                    // Q440: pausing a playing CINE freezes the pulse at its phase; playing releases it
-      clearInterval(timers.cine); contState.active = false; contState.busy = false; if (contState.raf) { cancelFrame(contState.raf); contState.raf = 0; }
-      S.cine = !!on;                                                           // Q253: cine plays in BOTH modes; Q257 adds a genuinely continuous re-slicing mode alongside the step-through one
+      var wasCine = S.cine, wasCont = contState.active, wasFrz = frzOn();        // Q440: pausing a playing CINE freezes the pulse at its phase; playing releases it
+      clearInterval(timers.cine); contState.active = false; contState.busy = false; contState.reseat = false; contState.sel = -1; if (contState.raf) { cancelFrame(contState.raf); contState.raf = 0; }
+      S.cine = !!on; if (S.cine) frz.on = false; else if (wasCont && frames[S.sel]) frzStart();
+                                                                               // Q253: cine plays in BOTH modes; Q257 adds a genuinely continuous re-slicing mode alongside the step-through one
       if (S.cine && S.cineMode === "continuous") {
         if (S.view !== "single") { S.view = "single"; relayoutViews(); }       // a continuously sliding plane is one image, not a matrix of stale neighbours
-        if (!S.motion) { contState.pos = S.mode === "star" ? ((frames[S.sel] && frames[S.sel].spec && frames[S.sel].spec.dir) || 0) : 0; contState.dir = 1; }
+        if (!S.motion && !wasFrz) { contState.pos = S.mode === "star" ? ((frames[S.sel] && frames[S.sel].spec && frames[S.sel].spec.dir) || 0) : 0; contState.dir = 1; }
         contState.lastT = 0; contState.measMs = 0; contState.fpsActual = 0; contState.active = true; contState.raf = reqFrame(contTick);
         if (S.motion) ensureMotion();                                          // Q289: (re)build the motion path if needed, resume or restart the run
       } else if (S.cine) {
-        timers.cine = setInterval(function () { if (!frames.length) return; var nF = S.mode === "star" ? 9 : S.n; S.sel = (S.sel + 1) % nF; relayoutViews(); syncUi(); updateOverlay(); }, 1000 / S.fps);
+        timers.cine = setInterval(function () { if (!frames.length || drag.on) return; var nF = S.mode === "star" ? 9 : S.n; var sg = poseSig(), k, f;
+          for (k = 1; k <= nF; k++) { f = views[(S.sel + k) % nF]; if (f && f.fr && f.fr.pk === sg) break; }   // Q479: only frames of the probe's present seat are played (after a move the old ones wait to be replaced)
+          if (k > nF) return; S.sel = (S.sel + k) % nF; relayoutViews(); annotate(views[S.sel], views[S.sel].fr); syncUi();   /* its text at once, not 30 ms later */ updateOverlay(); }, 1000 / S.fps);
       }
+      if (!S.cine && wasCine && S.open && S.P && !S.motion && frames.length < frameSpecs().length) refresh();   // Q479: the set a CINE started without
       updateContReadout(); syncUi(); syncMotionUi(); if (!S.cine && S.motion && frames.length) updateOverlay();   // Q289: the paced 3-D overlay catches up on pause
       if (S.cine) pulse.frozen = false; else if (wasCine) pulse.frozen = true;
-      pulseKick(); syncTx(); if (modeRefresh) { try { modeRefresh(); } catch (eR) {} }   // Q440: every play / pause button shows the one state
+      pulseKick(); syncTx(); syncStep(); syncFsBar(); if (modeRefresh) { try { modeRefresh(); } catch (eR) {} }   // Q440: every play / pause button shows the one state
     }
     function modeHe() { var b = document.body.classList; return b.contains("mode-us") || b.contains("mode-cmp"); }   // Q273: inside a workspace mode the image's UI labels are Hebrew (the watermark, scale and orientation letters are not translated)
     function setStatus(t) {
@@ -3181,7 +3350,17 @@
       annotate(v, fr);
       if (v.z && v.z.zoomed()) zoomSched(v);                              // Q294: a new frame under a zoom: re-simulate the visible window
     }
+    /* Q479: the room the image has when the text stands outside it: a band above (the parameter lines), a column on each side (the names) */
+    function outRegion(v, cw, ch) {
+      if (TX.place !== "out" || cw < 300 || ch < 240 || !(v.idx === S.sel || S.ab)) return null;
+      var g = TX.mode === "none" ? 0 : TX.mode === "abbr" && cw < 700 ? 66 : Math.round(Math.max(88, Math.min(230, cw * 0.23)));
+      var top = fs.on ? 4 : cw >= 900 ? 48 : 62;
+      return {x: g, y: top, w: cw - 2 * g, h: ch - top - 2, g: g, cw: cw, ch: ch};
+    }
     function boxOf(v, fr, cw, ch) {
+      if (fs.on && fs.bar && fsLayout() === "col") ch = Math.max(ch * 0.6, ch - fs.bar.getBoundingClientRect().height);   // Q479: on a phone the bar has two rows: the image ends above it
+      var rg = v.reg = outRegion(v, cw, ch);
+      if (rg) { var s1 = Math.min(rg.w / fr.sim.Wo, rg.h / fr.sim.Ho); return {x: rg.x + (rg.w - fr.sim.Wo * s1) / 2, y: rg.y, w: fr.sim.Wo * s1, h: fr.sim.Ho * s1, s: s1}; }
       var s = Math.min(cw / fr.sim.Wo, ch / fr.sim.Ho);
       return {x: (cw - fr.sim.Wo * s) / 2, y: (ch - fr.sim.Ho * s) / 2, w: fr.sim.Wo * s, h: fr.sim.Ho * s, s: s};
     }
@@ -3203,7 +3382,9 @@
         var z = v.z.clamp(cw, ch);
         ib = {x: z.k * box.x + z.tx, y: z.k * box.y + z.ty, w: z.k * box.w, h: z.k * box.h, s: z.k * box.s};
         var x0 = Math.max(0, ib.x), y0 = Math.max(0, ib.y);
-        box = {x: x0, y: y0, w: Math.min(cw, ib.x + ib.w) - x0, h: Math.min(ch, ib.y + ib.h) - y0, s: ib.s};
+        if (v.reg) { x0 = Math.max(x0, v.reg.x); y0 = Math.max(y0, v.reg.y); }
+        box = {x: x0, y: y0, w: Math.min(v.reg ? v.reg.x + v.reg.w : cw, ib.x + ib.w) - x0, h: Math.min(v.reg ? v.reg.y + v.reg.h : ch, ib.y + ib.h) - y0, s: ib.s};
+        if (v.reg) { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cw, v.reg.y); ctx.fillRect(0, 0, v.reg.x, ch); ctx.fillRect(v.reg.x + v.reg.w, 0, v.reg.g + 1, ch); }   // the zoomed image stays inside its own room
       }
       v.box = ib; v.vbox = box; placeHi(v, fr);
       v.img.style.left = ib.x + "px"; v.img.style.top = ib.y + "px"; v.img.style.width = ib.w + "px"; v.img.style.height = ib.h + "px";
@@ -3275,15 +3456,20 @@
       var he = modeHe();                                                   // Q273: the UI labels drawn into the image follow the workspace mode's language
       var iso = function (x) { return he ? "\u2066" + x + "\u2069" : x; };   // numbers after a Hebrew word: an isolated LTR run (LRI...PDI), so no bidi reordering of signs / degree marks
       var t1 = (tiny ? "" : g.type + " " + g.w + " mm \u00B7 ") + S.freq + " MHz \u00B7 " + S.depthCm + " cm" + (tiny ? "" : " \u00B7 " + (he ? "\u05D4\u05D2\u05D1\u05E8 " : "gain ") + iso((S.gain >= 0 ? "+" : "") + S.gain + " dB"));
-      if (fs.on) { /* Q289: clean full-screen view -- no header lines */ } else if (box.h > 150) { txt(t1, box.x + 6, box.y + 10, "left"); txt(fr.spec.label, box.x + 6, box.y + (tiny ? 21 : 24), "left", "#9fd0ff"); }
+      var hid = TX.place === "hide", out = !!v.reg; v.info = [];           // Q479
+      if (ui.arrowTxt && v.idx === S.sel) ui.arrowTxt.style.display = hid ? "none" : "";
+      if (ui.arrowBox && v.idx === S.sel) ui.arrowBox.style.bottom = fs.on && fs.bar ? Math.max(8, Math.round(v.wrap.getBoundingClientRect().bottom - fs.bar.getBoundingClientRect().top + 4)) + "px" : "";
+      if (ui.arrowBox && v.idx === S.sel) ui.arrowBox.style.maxWidth = out && box.x > 120 ? Math.round(box.x - 12) + "px" : "";
+      if (fs.on || hid) { /* Q289: clean full-screen view -- no header lines; Q479: hidden on request */ } else if (out) outInfo(v, ctx, cw, [t1, fr.spec.label], he, fr, sim);
+      else if (box.h > 150) { txt(t1, box.x + 6, box.y + 10, "left"); txt(fr.spec.label, box.x + 6, box.y + (tiny ? 21 : 24), "left", "#9fd0ff"); }
       else txt(fr.spec.short || fr.spec.label, box.x + 4, box.y + 8, "left", "#9fd0ff");
       if (!tiny) {
         var tiltS = (Math.round(fr.pf.tilt * 10) / 10) + "\u00B0", normS = fr.pf.N.map(function (x) { return x.toFixed(2); }).join(",");
-        if (fs.on) { /* Q289 */ } else if (he) txtSeq(["\u05D4\u05D8\u05D9\u05D4 ", tiltS, " \u00B7 ", "\u05E0\u05D5\u05E8\u05DE\u05DC ", normS], box.x + 6, box.y + 38, "#b8c4d2");
+        if (fs.on || hid || out) { /* Q289 */ } else if (he) txtSeq(["\u05D4\u05D8\u05D9\u05D4 ", tiltS, " \u00B7 ", "\u05E0\u05D5\u05E8\u05DE\u05DC ", normS], box.x + 6, box.y + 38, "#b8c4d2");
         else txt("tilt " + tiltS + " \u00B7 normal " + normS, box.x + 6, box.y + 38, "left", "#b8c4d2");
-        if (!fs.on && (S.speckle || S.noise || S.textures)) txt((he ? "\u200E\u05E1\u05D9\u05E0\u05EA\u05D8\u05D9: " : "synthetic: ") + [S.speckle ? (he ? "\u05E1\u05E4\u05E7\u05DC" : "speckle") : "", S.textures ? (he ? "\u05DE\u05E8\u05E7\u05DE\u05D9\u05DD" : "textures") : "", S.noise ? (he ? "\u05E8\u05E2\u05E9" : "noise") : ""].filter(Boolean).join(", "), box.x + 6, box.y + 52, "left", "#ff9d8a");
+        if (!fs.on && !hid && !out && (S.speckle || S.noise || S.textures)) txt((he ? "\u200E\u05E1\u05D9\u05E0\u05EA\u05D8\u05D9: " : "synthetic: ") + [S.speckle ? (he ? "\u05E1\u05E4\u05E7\u05DC" : "speckle") : "", S.textures ? (he ? "\u05DE\u05E8\u05E7\u05DE\u05D9\u05DD" : "textures") : "", S.noise ? (he ? "\u05E8\u05E2\u05E9" : "noise") : ""].filter(Boolean).join(", "), box.x + 6, box.y + 52, "left", "#ff9d8a");
         if (!sim.contact) txt(he ? "\u05D0\u05D9\u05DF \u05DE\u05D2\u05E2 \u05E2\u05DD \u05D4\u05E2\u05D5\u05E8" : "NO SKIN CONTACT", box.x + box.w / 2, box.y + box.h / 2, "center", "#ff6a5a");
-        if (v.idx === S.sel) {
+        if (v.idx === S.sel && !hid && !out) {
           var mm = US && LIB.probeMismatch(S.freq, S.depthCm, US.global && US.global.tgc_alpha_ref_db_cm_mhz);
           if (mm) wrapTxt((he ? "\u05D0\u05D9-\u05D4\u05EA\u05D0\u05DE\u05D4 \u05DE\u05EA\u05DE\u05E8/\u05E2\u05D5\u05DE\u05E7: " : "PROBE/DEPTH MISMATCH: ") + mm.text, box.x + 6, box.y + 66, box.w - 12, "#ffb13c");
         }
@@ -3296,6 +3482,22 @@
       else { txt("SIMULATED \u2013", box.x + box.w - 4, box.y + box.h - 17, "right", "#ff9d8a"); txt("NOT AN ULTRASOUND", box.x + box.w - 4, box.y + box.h - 7, "right", "#ff9d8a"); }
       /* cursor */
       if (v.hover && v.hover.fr === fr) { ctx.strokeStyle = "rgba(255,80,60,.9)"; ctx.beginPath(); ctx.arc(v.hover.cx, v.hover.cy, 6, 0, 6.2832); ctx.stroke(); }
+    }
+    /* Q479: the parameter lines in the band above the image: the same facts, one item after the other, wrapped to the view's width (4 lines) */
+    function outInfo(v, ctx, cw, first, he, fr, sim) {
+      var it = [[[first[0]], "#e8eef5"], [[first[1]], "#9fd0ff"], [[he ? "הטיה " : "tilt ", Math.round(fr.pf.tilt * 10) / 10 + "°", " · ", he ? "נורמל " : "normal ", fr.pf.N.map(function (x) { return x.toFixed(2); }).join(",")], "#b8c4d2"]];
+      var syn = [S.speckle ? (he ? "ספקל" : "speckle") : "", S.textures ? (he ? "מרקמים" : "textures") : "", S.noise ? (he ? "רעש" : "noise") : ""].filter(Boolean).join(", ");
+      if (syn) it.push([[(he ? "\u200Eסינתטי: " : "synthetic: ") + syn], "#ff9d8a"]);
+      var mm = v.idx === S.sel && US ? LIB.probeMismatch(S.freq, S.depthCm, US.global && US.global.tgc_alpha_ref_db_cm_mhz) : null; if (mm) it.push([[(he ? "אי-התאמה מתמר/עומק: " : "PROBE/DEPTH MISMATCH: ") + mm.text], "#ffb13c"]);
+      ctx.save(); ctx.font = "600 " + (cw < 520 ? 10 : 11.5) + "px system-ui,sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      var x = 8, y = 9, top = v.reg.y - 6, W = function (s) { return ctx.measureText(s).width; };
+      it.forEach(function (q) {
+        var w = q[0].reduce(function (a, s) { return a + W(s); }, 0); if (x > 8 && x + w > cw - 8) { x = 8; y += 14; } if (y > top) return;
+        ctx.fillStyle = q[1]; v.info.push(q[0].join(""));
+        if (w > cw - 16 && q[0].length === 1) { var ws = q[0][0].split(" "), ln = ""; ws.forEach(function (z) { if (W(ln + " " + z) > cw - 16 && ln) { if (y <= top) ctx.fillText(ln, x, y); y += 14; ln = z; } else ln = ln ? ln + " " + z : z; }); if (y <= top) ctx.fillText(ln, x, y); x = cw; return; }
+        q[0].forEach(function (s) { ctx.fillText(s, x, y); x += W(s); }); x += 18;
+      });
+      ctx.restore();
     }
     function LIB_dirLabel(d, neg) { var x = neg ? [-d[0], -d[1], -d[2]] : d; return sh.lib.dirLabel(x); }
     function hoverAt(v, e) {
@@ -3327,7 +3529,7 @@
         } else ui.thick.hidden = true;
       }
       requestAnimationFrame(function () { annotate(v, fr); });
-      return {fr: fr, cx: cx, cy: cy, sid: sidv};
+      return {fr: fr, cx: cx, cy: cy, sid: sidv, ox: ox, oy: oy};
     }
     function savePng() {
       var v = views[S.sel], fr = frames[S.sel]; if (!v || !fr || !fr.sim) return;
@@ -3352,10 +3554,11 @@
       ["nerve", "עצבים", "#ffd23f"], ["bone", "עצם / סחוס", "#c39bff"], ["other", "אחר (איברים, עור, בלוטות)", "#b8c2cc"]];
     var TCOL = {}; TCLS.forEach(function (c) { TCOL[c[0]] = c[2]; });
     var PIN_COL = "#ff3df2", TX_ST = [["show", "רגיל"], ["tint", "צבע"], ["dim", "עמום"], ["outline", "קו מתאר"]], LBL_MODES = [["none", "ללא"], ["abbr", "קיצור"], ["full", "שם מלא"]];
-    var TX = {mode: "none", font: 12, cls: {}, pulse: false, hr: 70, keyOpen: null};   // Q465: keyOpen null = by room (open in a side margin)
+    var PLACES = [["in", "על התמונה"], ["out", "מחוץ לתמונה"], ["hide", "מוסתר"]];   // Q479
+    var TX = {mode: "none", font: 12, cls: {}, pulse: false, hr: 70, keyOpen: null, place: "in"};   // Q465: keyOpen null = by room (open in a side margin)
     TCLS.forEach(function (c) { TX.cls[c[0]] = "show"; });
     try { var tx0 = JSON.parse(localStorage.getItem(TXK) || "null"); if (tx0) { if (/^(none|abbr|full)$/.test(tx0.mode)) TX.mode = tx0.mode; if (tx0.font >= 9 && tx0.font <= 22) TX.font = Math.round(tx0.font);
-      if (tx0.cls) Object.keys(TX.cls).forEach(function (k) { if (/^(show|tint|dim|outline)$/.test(tx0.cls[k])) TX.cls[k] = tx0.cls[k]; }); if (tx0.hr >= 40 && tx0.hr <= 160) TX.hr = Math.round(tx0.hr); TX.pulse = !!tx0.pulse; if (typeof tx0.keyOpen === "boolean") TX.keyOpen = tx0.keyOpen; } } catch (eTx) {}
+      if (tx0.cls) Object.keys(TX.cls).forEach(function (k) { if (/^(show|tint|dim|outline)$/.test(tx0.cls[k])) TX.cls[k] = tx0.cls[k]; }); if (tx0.hr >= 40 && tx0.hr <= 160) TX.hr = Math.round(tx0.hr); TX.pulse = !!tx0.pulse; if (typeof tx0.keyOpen === "boolean") TX.keyOpen = tx0.keyOpen; if (/^(in|out|hide)$/.test(tx0.place)) TX.place = tx0.place; } } catch (eTx) {}
     function txSave() { try { localStorage.setItem(TXK, JSON.stringify(TX)); } catch (e) {} }
     var PINS = [], txSheets = [], pulse = {t: 0, last: 0, timer: 0, frozen: false};
     /* ---- tissue group of a structure: the imaging tissue class (the atlas's own mapping); vessels by the page's calibre table kind ---- */
@@ -3387,14 +3590,62 @@
       return w.length === 1 ? w[0].charAt(0).toUpperCase() + w[0].slice(1, 3).toLowerCase() : w.slice(0, 5).map(function (x) { return x.charAt(0).toUpperCase(); }).join("");
     }
     function sideOf(sid) { var id = recId(sid); return /_r$/.test(id) || /^right\b/i.test(geo.names[sid] || "") ? "R" : /_l$/.test(id) || /^left\b/i.test(geo.names[sid] || "") ? "L" : ""; }
-    function fullName(sid) { if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; return String((t && t[2]) || geo.names[sid] || recId(sid)).replace(/\s*\((?:left|right)\)\s*$/i, ""); }
-    function abbrName(sid) { if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; if (t && t[0]) return t[0]; var s = sideOf(sid); return fbAbbr(geo.names[sid]) + (s ? "-" + s : ""); }
+    /* Q479 (owner, 2026-12-23: "muscles that are not marked"): the `soft_unlabelled_*` pieces are not a structure. They fill the space where
+       the body's own imaging shows soft tissue (not fat) and NO structure of this page has a mesh (Q295), i.e. a gap in the model, mostly
+       between muscles that are thinner here than in the imaging. They are named as that, with the nearest muscle beside them */
+    function isGap(sid) { return /^soft_unlabelled_/.test(recId(sid)); }
+    function nearMuscle(fr, x, y) {                                          // the muscle nearest to an output pixel IN this image: {sid, mm}
+      var q = frameTx(fr); if (!q) return null; var b = 1e9, s = -1, M = {};
+      for (var k = 0; k < q.os.length; k++) { var z = q.os[k]; if (z < 0) continue; if (M[z] === undefined) M[z] = grpKey(z) === "mus"; if (!M[z]) continue; var dx = k % q.Wo + 0.5 - x, dy = Math.floor(k / q.Wo) + 0.5 - y, d = dx * dx + dy * dy; if (d < b) { b = d; s = z; } }
+      return s < 0 ? null : {sid: s, mm: Math.sqrt(b) * fr.plan.px};
+    }
+    function gapNear(h) { var n = h && h.fr && h.ox != null ? nearMuscle(h.fr, h.ox, h.oy) : null; return n ? fullNameS(n.sid) + " " + n.mm.toFixed(1) + " mm" : ""; }
+    function fullName(sid) { if (isGap(sid)) return "No mesh here: soft tissue, " + String(geo.names[sid] || "").replace(/^.*?,\s*/, "").replace(/\s*\((?:left|right)\)\s*$/i, ""); if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; return String((t && t[2]) || geo.names[sid] || recId(sid)).replace(/\s*\((?:left|right)\)\s*$/i, ""); }
+    function abbrName(sid) { if (isGap(sid)) return "no mesh"; if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; if (t && t[0]) return t[0]; var s = sideOf(sid); return fbAbbr(geo.names[sid]) + (s ? "-" + s : ""); }
     /* Q465: the side is part of the name wherever the code carries it ('RA-R' = Rectus abdominis (R)): in full-name mode two sides in one
        image (abdominal wall, neck) were two identical labels. Generated codes (the page list's g = 1, or none in the list) are drawn in
        italics, as in the page's own abbreviation legend. */
-    function sideTag(sid) { var m = /-([LR])(?=$|[\s.(])/.exec(abbrName(sid)); return m ? m[1] : sideOf(sid); }
+    function sideTag(sid) { var m = /-([LR])(?=$|[\s.(])/.exec(abbrName(sid)); return m ? m[1] : isGap(sid) && /_[lr]$/.test(recId(sid)) ? recId(sid).slice(-1).toUpperCase() : sideOf(sid); }
     function fullNameS(sid) { var s = sideTag(sid); return fullName(sid) + (s ? " (" + s + ")" : ""); }
-    function genCode(sid) { if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; return !t || !t[0] || !!t[1]; }
+    function genCode(sid) { if (isGap(sid)) return false; if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; return !t || !t[0] || !!t[1]; }
+    /* ---------- Q479 (owner, 2026-12-23): the structure searches of the scan mode (pinned tissue, landmark wizard, and through
+     * NMSKUltrasound.rankStructs the injection section's three) also match the page's abbreviations, and put the probe's side first.
+     * Rule-based, our convention. A hit's class: 0 the whole abbreviation, 1 its beginning (0.5 later when the page GENERATED the code),
+     * 2 the name begins with the text, 3 a word in it does, 4 anywhere in the name / id. Then, inside a class: the side the probe is on and
+     * midline structures before the other side, then the nearer to the probe. The side: that of most of the sided tissue in the image shown,
+     * else which half of the body the seat is in; within 8 mm of the midline without such an image there is no preferred side. ---------- */
+    var xSign = null;
+    function probeSide() {
+      if (!S.open || !geo || !S.P) return "";
+      var v = views[S.sel], fr = v && shownFr(v), n = {R: 0, L: 0};
+      if (fr && fr.sim && fr.pk === poseSig()) { var q = frameTx(fr); if (q) q.list.forEach(function (it) { var s = sideOf(it.sid); if (s) n[s] += it.n; }); }
+      if (n.R + n.L > 0 && Math.max(n.R, n.L) >= 0.6 * (n.R + n.L)) return n.R > n.L ? "R" : "L";
+      var mid = mirrorPoint([0, 0, 0])[0] / 2, i;
+      if (xSign == null) { var c = 0; for (i = 0; i < geo.n; i++) { var sd = sideOf(i); if (sd) c += ((geo.bbox[6 * i] + geo.bbox[6 * i + 3]) / 2 - mid > 0) === (sd === "R") ? 1 : -1; } xSign = c >= 0 ? 1 : -1; }
+      var x = (S.P[0] - mid) * xSign; return Math.abs(x) < 8 ? "" : x > 0 ? "R" : "L";
+    }
+    function idSide(id, nm) { return /_r$/.test(id) || /^right\b/i.test(nm || "") ? "R" : /_l$/.test(id) || /^left\b/i.test(nm || "") ? "L" : ""; }
+    /* items [{id, name}] -> those that match q, best first; an empty q keeps every item (side, then distance, only) */
+    function rankStructs(items, q) {
+      q = String(q || "").trim().toLowerCase().replace(/\s+/g, " "); if (!ABT) ABT = pageTable("nmsk-abbrev", "a");
+      var ps = probeSide(), sidBy = {}, i, out = [];
+      if (S.open && geo && S.P) for (i = 0; i < geo.n; i++) sidBy[recId(i)] = i;
+      items.forEach(function (it, k) {
+        var id = String(it.id || ""), nm = String(it.name || "").toLowerCase().replace(/_/g, " "), t = ABT[id], full = String((t && t[2]) || "").toLowerCase(), code = String((t && t[0]) || fbAbbr(it.name)).toLowerCase(),
+          bare = code.replace(/-[lr](?=$|[\s.(])/, ""), gen = !t || !t[0] || t[1] ? 0.5 : 0, c = q ? 9 : 0;
+        if (q) {
+          if (code === q || bare === q) c = gen; else if (code.indexOf(q) === 0) c = 1 + gen;
+          else if (nm.indexOf(q) === 0 || full.indexOf(q) === 0) c = 2; else if ((" " + nm.replace(/[^a-z0-9]+/g, " ")).indexOf(" " + q) >= 0) c = 3;
+          else if (nm.indexOf(q) >= 0 || full.indexOf(q) >= 0 || id.toLowerCase().indexOf(q) >= 0) c = 4;
+        }
+        if (c === 9) return;
+        var sd = idSide(id, it.name), s = sidBy[id], d = 0, a;
+        if (s != null) for (a = 0; a < 3; a++) { var g = Math.max(0, geo.bbox[6 * s + a] - S.P[a], S.P[a] - geo.bbox[6 * s + 3 + a]); d += g * g; }
+        out.push({it: it, c: c, o: ps && sd && sd !== ps ? 1 : 0, d: Math.sqrt(d), k: k});
+      });
+      out.sort(function (x, y) { return x.c - y.c || x.o - y.o || x.d - y.d || x.k - y.k; });
+      return out.map(function (x) { return x.it; });
+    }
     function sidOfId(id) { if (!geo) return -1; for (var i = 0; i < geo.n; i++) if (recId(i) === id) return i; return -1; }
     function txSig() { return [TX.mode, TX.font, TCLS.map(function (c) { return TX.cls[c[0]]; }).join(""), PINS.join(",")].join("|"); }
     function txNeeded() { return TX.mode !== "none" || PINS.length > 0 || TX.pulse || TCLS.some(function (c) { return TX.cls[c[0]] !== "show"; }); }
@@ -3480,18 +3731,48 @@
     }
     /* ---- labels: placed in the visible image, pinned tissues first, then by area; inside the structure when the box fits there,
        else beside it with a leader line (8 directions, three distances); never over another label, the header, the scale or the badge ---- */
+    /* ---- Q479 (owner, 2026-12-23: "in cine keep the place of the full or short name as constant as possible, with fewer jumps between the
+       sections"): each view remembers where every name stood. While a CINE plays or the probe is dragged a name keeps its SCREEN place and
+       only its leader line follows the structure; it moves only when the structure is out of the leader's reach (its depth + 30 % of the image's width, 90-180 px),
+       and then by at most LBL_STEP px per image, never through another name; one that leaves the image and comes back takes its old place
+       again if it is free; the names on show go before new ones (their area counts double, and they stay down to half the area a new name
+       needs). A still image is laid out afresh. Rule-based, our convention. ---- */
+    var LBL_STEP = 12, sharedLm = {};
+    function reachOf(box) { return Math.max(90, Math.min(180, 0.3 * box.w)); }
+    function lblMem(v, ib, fpx) {
+      var h = S.view === "single" && !S.ab ? sharedLm : v, m = h.lm, k = [TX.mode, TX.place, fpx, fs.on].join("|"), cs = JSON.stringify(TX.cls) + PINS.join(), g = [ib.x, ib.y, ib.w, ib.h];
+      if (!m || m.k !== k || m.g.some(function (a, i) { return Math.abs(a - g[i]) > 6; }) || (m.cs !== cs && !S.cine && !drag.on && !frzOn())) m = h.lm = {k: k, g: g, pos: {}, fr: null, keys: []};
+      m.cs = cs;                                                             // a still image is laid out afresh when a tissue class or a pin changes, so its layout never depends on what was tried before
+      return m;
+    }
+    function boxDist(r, x, y) { return Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.y0 - y, 0, y - r.y1)); }
+    /* the point a leader ended on in the last image, still well on the same structure: it stays (the whole line then stands still) */
+    function stillOn(q, ib, px2, x, y, sid, depth) {
+      var ox = Math.floor((x - ib.x) / px2), oy = Math.floor((y - ib.y) / px2), n = 0;
+      if (ox < 2 || oy < 2 || ox >= q.Wo - 2 || oy >= q.Ho - 2 || q.os[oy * q.Wo + ox] !== sid) return false;
+      [[2, 0], [-2, 0], [0, 2], [0, -2]].forEach(function (d) { if (q.os[(oy + d[1]) * q.Wo + ox + d[0]] === sid) n++; });
+      return n >= 3 || depth < 4;
+    }
+    function hits(r, o, p) { return r.x0 < o.x1 + p && r.x1 > o.x0 - p && r.y0 < o.y1 + p && r.y1 > o.y0 - p; }
     function drawTx(v, fr, ctx, ib, box, sc) {
       v.lbl = []; v.txTip = null;
       placePc(v);
       var q = frameTx(fr); if (!q) return;
       var tc = tintCanvas(fr);
       if (tc) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(tc, ib.x, ib.y, ib.w, ib.h); ctx.restore(); }
-      if (TX.mode === "none") return;
+      if (TX.mode === "none" || TX.place === "hide" || box.w < 30) return;   // (a view that is not on screen has no size: it must not disturb the names' memory)
+                    // Q479: hidden text; the tints above stay
       var px2 = ib.w / q.Wo, phone = Math.min(window.innerWidth, window.innerHeight) < 520, maxN = box.w < 200 ? 6 : phone ? 10 : 16, fpx = box.w < 200 ? Math.max(8, TX.font - 3) : TX.font;
       var pinSet = {}; PINS.forEach(function (id, i) { pinSet[id] = i + 1; });
       var minN = Math.max(30, q.Wo * q.Ho * 0.003);
-      var cands = q.list.filter(function (it) { var g = grpKey(it.sid); return pinSet[recId(it.sid)] || (it.n >= minN && g && TX.cls[g] !== "dim" && !/unlabel/i.test(recId(it.sid))); })
-        .sort(function (a, b) { return (pinSet[recId(b.sid)] ? 1 : 0) - (pinSet[recId(a.sid)] ? 1 : 0) || b.n - a.n; }).slice(0, maxN * 2);
+      var narrow = box.w < 200 && !v.reg; if (narrow && v.wrap.clientWidth >= 304) fpx = Math.max(9, TX.font - 1);
+      var mem = lblMem(v, ib, fpx), same = mem.fr === fr, live = same || S.cine || drag.on || frzOn() || Date.now() - frz.stepT < 1500; if (!live) { mem.pos = {}; mem.keys = []; }
+      var on0 = function (sid) { var m = mem.pos[sid]; return !!(m && m.on); }, wt = function (it) { return it.n * (on0(it.sid) ? 2 : 1); };
+      /* Q479: every muscle that is at least 1 % of the image gets its name: they come first, are not cut by the number limit, and where the
+         full name finds no room the abbreviation is written, then a smaller one; one with no room at all is in v.miss (the key lists it) */
+      var bodyN = q.list.reduce(function (a, it) { return a + it.n; }, 0), isM = function (it) { return it.n >= 0.01 * bodyN && grpKey(it.sid) === "mus" && TX.cls.mus !== "dim"; }, isF = function (it) { return isM(it) || it.n >= 0.02 * bodyN; }, isP = function (it) { return isM(it) || it.n >= 0.05 * bodyN; }; v.miss = [];   // isF: named beyond the count limit (a muscle of 1 %, anything of 2 %); isP: placed first (a muscle, anything of 5 %)
+      var cands = q.list.filter(function (it) { var g = grpKey(it.sid); return pinSet[recId(it.sid)] || (it.n >= minN * (on0(it.sid) ? 0.5 : 1) && g && TX.cls[g] !== "dim" && !/unlabel/i.test(recId(it.sid))); })
+        .sort(function (a, b) { return (pinSet[recId(b.sid)] ? 1 : 0) - (pinSet[recId(a.sid)] ? 1 : 0) || (isP(b) ? 1 : 0) - (isP(a) ? 1 : 0) || wt(b) - wt(a); }).slice(0, maxN * 2);
       var obst = [{x0: box.x, y0: box.y, x1: box.x + Math.max(box.w * 0.72, fs.on ? 0 : 300), y1: box.y + (fs.on ? 18 : box.h > 150 ? 62 : 14)}, {x0: box.x + box.w - 26, y0: box.y, x1: box.x + box.w, y1: box.y + box.h},
         {x0: box.x + box.w - 200, y0: box.y + box.h - 18, x1: box.x + box.w, y1: box.y + box.h}, {x0: box.x + box.w - 140, y0: box.y, x1: box.x + box.w, y1: box.y + 42}];
       if (fs.on && fs.bar) { var fb = fs.bar.getBoundingClientRect(), wr = v.wrap.getBoundingClientRect(); obst.push({x0: -999, y0: fb.top - wr.top - 4, x1: 99999, y1: box.y + box.h + 999}); }   // the full-screen bar (Q465: the whole width, labels may sit in the margins)
@@ -3511,9 +3792,12 @@
         if (o.x1 > area.x0 && o.x0 < area.x1 && o.y1 > area.y0 && o.y0 < area.y1) { obst.push(o); domObst.push(o); }
       });
       var kr = keyRect(v); if (kr) { obst.push(kr); domObst.push(kr); }
-      if (box.w < 200 && area.x1 - area.x0 >= 300) { maxN = phone ? 8 : 12; fpx = Math.max(9, TX.font - 1); }   // Q465: a narrow image with margins to label in
+      if (box.w < 200 && area.x1 - area.x0 >= 300) maxN = phone ? 8 : 12;   // Q465: a narrow image with margins to label in
+      var nM = cands.filter(function (it) { return isP(it) || pinSet[recId(it.sid)]; }).length;
+      Array.prototype.splice.apply(cands, [nM, 0].concat(q.list.filter(function (it) { return isGap(it.sid) && !pinSet[recId(it.sid)] && it.n >= 0.04 * bodyN && TX.cls.other !== "dim"; })));   // a large gap says so itself, after the muscles
+      if (v.reg) { v.reg.q = q; outLabels(v, ctx, ib, box, cands, mem, pinSet, px2, domObst, wr0); mem.fr = fr; var got = {}; v.lbl.forEach(function (l) { got[l.sid] = 1; }); v.miss = cands.filter(function (it) { return isM(it) && !got[it.sid]; }).map(function (it) { return it.sid; }); return hoverTip(v, fr, ctx, box, fpx); }   // Q479
       ctx.font = "600 " + fpx + "px system-ui,sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-      var placed = [], hBox = Math.round(fpx * 1.45);
+      var placed = [], hBox = Math.round(fpx * 1.45), nowOn = {};
       function free(r) {
         if (r.x0 < area.x0 || r.y0 < area.y0 || r.x1 > area.x1 || r.y1 > area.y1) return false;
         var all = placed.concat(obst);
@@ -3527,47 +3811,171 @@
         var pts = [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1], [(r.x0 + r.x1) / 2, r.y0], [(r.x0 + r.x1) / 2, r.y1]];
         return pts.every(function (p) { var ox = Math.floor((p[0] - ib.x) / px2), oy = Math.floor((p[1] - ib.y) / px2); return ox >= 0 && oy >= 0 && ox < q.Wo && oy < q.Ho && q.os[oy * q.Wo + ox] === sid; });
       }
-      cands.forEach(function (it) {
-        if (placed.length >= maxN) return;
-        var id = recId(it.sid), gen = TX.mode === "abbr" && genCode(it.sid), txt = TX.mode === "abbr" ? abbrName(it.sid) : fullNameS(it.sid);
-        ctx.font = (gen ? "italic " : "") + "600 " + fpx + "px system-ui,sans-serif";
-        var w = Math.ceil(ctx.measureText(txt).width) + 14, h = hBox;
+      function hOf(T) { return T.tv === 2 ? Math.round(T.f * 1.35) : hBox; }
+      function textOf(sid, tv) {
+        var ab = TX.mode === "abbr" || tv > 0, gen = ab && genCode(sid), txt = ab ? abbrName(sid) : isGap(sid) ? "No mesh (soft tissue)" : fullNameS(sid), f = tv === 2 ? Math.max(8, fpx - 3) : fpx;
+        ctx.font = (gen ? "italic " : "") + "600 " + f + "px system-ui,sans-serif"; return {gen: gen, txt: txt, f: f, tv: tv || 0, w: Math.ceil(ctx.measureText(txt).width) + (tv === 2 ? 11 : 14)};
+      }
+      function anchors(it) { return [[it.ax, it.ay, it.r]].concat(it.more || []).map(function (A) { return [ib.x + A[0] * px2, ib.y + A[1] * px2, A[2] * px2]; }).filter(function (A) { return !(A[0] < box.x || A[1] < box.y || A[0] > box.x + box.w || A[1] > box.y + box.h); }); }
+      function put(it, T, r, lead, ax, ay, mv) {
+        var id = recId(it.sid);
+        placed.push(r); nowOn[it.sid] = 1; mem.pos[it.sid] = {x0: r.x0, y0: r.y0, ax: ax, ay: ay, on: true, mv: !!mv, tv: T.tv};
+        v.lbl.push({sid: it.sid, id: id, text: T.txt, full: fullNameS(it.sid), gen: T.gen, x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0, font: T.f, lead: lead, ax: ax, ay: ay, pinned: !!pinSet[id], grp: grpKey(it.sid)});
+      }
+      /* Q479, first the names already on show, each at its own place */
+      var kept = live ? cands.filter(function (it) { return on0(it.sid); }).filter(function (it, i) { return i < maxN || isF(it) || isGap(it.sid); }).map(function (it) {
+        var m = mem.pos[it.sid], T = textOf(it.sid, m.tv), r = {x0: m.x0, y0: m.y0, x1: m.x0 + T.w, y1: m.y0 + hOf(T)}, A = anchors(it);
+        var bad = !A.length || r.x0 < area.x0 || r.y0 < area.y0 || r.x1 > area.x1 || r.y1 > area.y1 || obst.some(function (o) { return hits(r, o, 0); });
+        if (bad) nowOn[it.sid] = 0;
+        return bad ? null : {it: it, T: T, r: r, m: m, A: A};
+      }).filter(Boolean) : [];
+      function nearPix(sid, r, no) {                                         // the visible pixel of a structure nearest to a name's box
+        var bd = 1e9, b = null; for (var oy = 1; oy < q.Ho; oy += 3) for (var ox = 1; ox < q.Wo; ox += 3) {
+          if (q.os[oy * q.Wo + ox] !== sid) continue; var X0 = ib.x + (ox + 0.5) * px2, Y0 = ib.y + (oy + 0.5) * px2, d = boxDist(r, X0, Y0);
+          if (d < bd && X0 > box.x && Y0 > box.y && X0 < box.x + box.w && Y0 < box.y + box.h && !no(X0, Y0)) { bd = d; b = [X0, Y0, 0]; }
+        }
+        return b;
+      }
+      kept.forEach(function (K) {
+        var r = K.r, best = null, bd = 1e9; K.in_ = inside(r, K.it.sid);
+        var R0 = K.it.r * px2, reach = R0 + reachOf(box);
+        if (stillOn(q, ib, px2, K.m.ax, K.m.ay, K.it.sid, K.it.r) && boxDist(r, K.m.ax, K.m.ay) <= reach) best = [K.m.ax, K.m.ay, R0];
+        else K.A.forEach(function (A) { var d = boxDist(r, A[0], A[1]) + 0.5 * Math.hypot(A[0] - K.m.ax, A[1] - K.m.ay); if (d < bd) { bd = d; best = A; } });
+        if (!K.in_ && boxDist(r, best[0], best[1]) > reach * 0.75) best = nearPix(K.it.sid, r, function () { return false; }) || best;   // its deepest points are far, another part of it is near
+        K.a = best; var dd = boxDist(r, best[0], best[1]); K.mv = !K.in_ && (dd > reach || (K.m.mv && dd > reach * 0.75));
+        if (!K.mv || same) return;
+        var dir = Math.atan2(best[1] - (r.y0 + r.y1) / 2, best[0] - (r.x0 + r.x1) / 2), st = Math.min(LBL_STEP, dd);
+        [0, 30, -30, 60, -60, 90, -90].some(function (da) {
+          var ux = Math.cos(dir + da * DEG) * st, uy = Math.sin(dir + da * DEG) * st, n = {x0: r.x0 + ux, y0: r.y0 + uy, x1: r.x1 + ux, y1: r.y1 + uy};
+          if (n.x0 < area.x0 || n.y0 < area.y0 || n.x1 > area.x1 || n.y1 > area.y1 || obst.some(function (o) { return hits(n, o, 2); }) || kept.some(function (Q) { return Q !== K && hits(n, Q.r, 2); })) return false;
+          K.r = n; K.in_ = inside(n, K.it.sid); return true;
+        });
+      });
+      var under = function (x, y) { return kept.some(function (Q) { return !Q.off && x > Q.r.x0 - 4 && x < Q.r.x1 + 4 && y > Q.r.y0 - 4 && y < Q.r.y1 + 4; }) || underObst(x, y); };
+      kept.forEach(function (K) {                                            // a leader's dot never lies under a name: another of the structure's anchors, else its nearest free pixel
+        if (K.in_ || !under(K.a[0], K.a[1])) return;
+        var alt = K.A.filter(function (A) { return !under(A[0], A[1]); }).sort(function (p, z) { return boxDist(K.r, p[0], p[1]) - boxDist(K.r, z[0], z[1]); })[0];
+        if (!alt) alt = nearPix(K.it.sid, K.r, under);
+        if (alt) K.a = alt; else { K.off = true; nowOn[K.it.sid] = 0; }
+      });
+      kept.forEach(function (K) { if (!K.off) put(K.it, K.T, K.r, !K.in_, K.in_ ? (K.r.x0 + K.r.x1) / 2 : K.a[0], K.in_ ? (K.r.y0 + K.r.y1) / 2 : K.a[1], K.mv); });
+      function nPut() { return v.lbl.filter(function (l) { return !isGap(l.sid); }).length; }   // the marks of a gap do not take the place of a structure's name
+      function lay(tv0) {
+        cands.forEach(function (it) {
+          if ((nPut() >= maxN && !isF(it) && !isGap(it.sid)) || nowOn[it.sid] || (nowOn[it.sid] === 0 && !same)) return;   // 0: it has just lost its place; it comes back in the next image, it does not jump
+          for (var tv = isGap(it.sid) || !isF(it) ? 0 : Math.max(isM(it) ? tv0 : 0, TX.mode === "abbr" ? 1 : 0); tv < (isF(it) || isGap(it.sid) ? 3 : 1); tv++) if (tryPut(it, textOf(it.sid, tv))) return;
+          if (isM(it)) v.miss.push(it.sid);
+        });
+      }
+      lay(0);
+      for (var tvm = 1; tvm < 3 && v.miss.length && !kept.length; tvm++) { placed.length = 0; v.lbl.length = 0; nowOn = {}; mem.pos = {}; v.miss = []; lay(tvm); }   // a muscle found no room among the full names: all the muscles in their abbreviations
+      function openPix(sid) {                                                // Q479: up to 12 pixels of a structure, spread over it, that no name or chip covers (its deepest ones are)
+        var P = [], out = []; for (var oy = 1; oy < q.Ho; oy += 4) for (var ox = 1; ox < q.Wo; ox += 4) {
+          if (q.os[oy * q.Wo + ox] !== sid) continue; var X0 = ib.x + (ox + 0.5) * px2, Y0 = ib.y + (oy + 0.5) * px2;
+          if (X0 > box.x + 3 && Y0 > box.y + 3 && X0 < box.x + box.w - 3 && Y0 < box.y + box.h - 3 && !underLabel(X0, Y0) && !underObst(X0, Y0)) P.push([X0, Y0, 3]);
+        }
+        for (var i = 0, st = Math.max(1, P.length / 12); i < P.length; i += st) out.push(P[Math.floor(i)]);
+        return out;
+      }
+      function tryPut(it, T) {
+        var w = T.w, h = hOf(T), m0 = live ? mem.pos[it.sid] : null;
         /* Q465: up to four anchors per structure (its deepest pixel, then the deepest ones well away from it): when one is hidden (under a
            label already placed, or a chip) or no place is free around it, the next is tried */
-        var ANC = [[it.ax, it.ay, it.r]].concat(it.more || []), r = null, lead = false, ax = 0, ay = 0;
+        var ANC = T.tv === 2 ? anchors(it).concat(openPix(it.sid)) : anchors(it), r = null, lead = false, ax = 0, ay = 0;
+        if (m0) {                                                            // Q479: back in the image: its old place, when that is still near it
+          var r0 = {x0: m0.x0, y0: m0.y0, x1: m0.x0 + w, y1: m0.y0 + h};
+          if (free(r0)) ANC.some(function (A) {
+            if (underLabel(A[0], A[1]) || underObst(A[0], A[1]) || boxDist(r0, A[0], A[1]) > A[2] + reachOf(box)) return false;
+            var inn = inside(r0, it.sid); if (!inn && A[0] > r0.x0 - 4 && A[0] < r0.x1 + 4 && A[1] > r0.y0 - 4 && A[1] < r0.y1 + 4) return false;
+            r = r0; lead = !inn; ax = inn ? (r0.x0 + r0.x1) / 2 : A[0]; ay = inn ? (r0.y0 + r0.y1) / 2 : A[1]; return true;
+          });
+        }
         for (var ai = 0; ai < 2 * ANC.length && !r; ai++) {                     // first the anchors clear of the chips, then (as before) any
-          var A0 = ANC[ai % ANC.length]; ax = ib.x + A0[0] * px2; ay = ib.y + A0[1] * px2;
-          if (ax < box.x || ay < box.y || ax > box.x + box.w || ay > box.y + box.h) continue;
+          var A0 = ANC[ai % ANC.length]; ax = A0[0]; ay = A0[1];
           if (underLabel(ax, ay) || (ai < ANC.length && underObst(ax, ay))) continue;
           r = {x0: ax - w / 2, y0: ay - h / 2, x1: ax + w / 2, y1: ay + h / 2}; lead = false;
           if (!(inside(r, it.sid) && free(r))) {
-            r = null; var R0 = A0[2] * px2;
+            r = null; var R0 = A0[2];
             /* three more rings (close to the anchor, and farther out) and 16 directions in the last ones -- a structure >= 1 % of the
                image went unlabelled in 2 of 16 sites with the first 24 places (measured) */
-            var RINGS = [R0 + 10, R0 + 26, R0 + 46, 14, 30, R0 + 70, R0 + 100], ANG8 = [-90, -45, 0, 45, 90, 135, 180, -135], ANG16 = ANG8.concat([-67.5, -22.5, 22.5, 67.5, 112.5, 157.5, -157.5, -112.5]);
+            var RINGS = [R0 + 10, R0 + 26, R0 + 46, 14, 30, R0 + 70, R0 + 100].concat(T.tv === 2 ? [R0 + 130, R0 + 165, R0 + 200] : []), ANG8 = [-90, -45, 0, 45, 90, 135, 180, -135], ANG16 = ANG8.concat([-67.5, -22.5, 22.5, 67.5, 112.5, 157.5, -157.5, -112.5]);
             for (var di = 0; di < RINGS.length && !r; di++) for (var a = 0, AN = di < 3 ? ANG8 : ANG16; a < AN.length && !r; a++) {
               var ang = AN[a] * Math.PI / 180, dd = RINGS[di], cx = ax + Math.cos(ang) * (dd + w / 2 * Math.abs(Math.cos(ang))), cy = ay + Math.sin(ang) * (dd + h / 2 * Math.abs(Math.sin(ang)));
               var rr = {x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2}; if (free(rr)) { r = rr; lead = true; }
             }
           }
         }
+        if (r) put(it, T, r, lead, ax, ay, false);
+        return !!r;
+      }
+      Object.keys(mem.pos).forEach(function (s) { if (!nowOn[s]) mem.pos[s].on = false; }); mem.fr = fr;
+      v.lbl.forEach(function (l) {                                             // the leaders under all the names
+        if (!l.lead) return; var col = l.pinned ? PIN_COL : (TCOL[l.grp] || "#e8eef5"); leader(ctx, l.ax, l.ay, Math.max(l.x, Math.min(l.x + l.w, l.ax)), Math.max(l.y, Math.min(l.y + l.h, l.ay)), col);
+      });
+      v.lbl.forEach(function (l) {
+        var col = l.pinned ? PIN_COL : (TCOL[l.grp] || "#e8eef5");
+        ctx.fillStyle = "rgba(8,12,18,.72)"; ctx.fillRect(l.x, l.y, l.w, l.h);
+        ctx.fillStyle = col; ctx.fillRect(l.x, l.y, 4, l.h);                                 // the "marking": the label's own tissue colour (pin magenta)
+        if (l.pinned) { ctx.strokeStyle = PIN_COL; ctx.lineWidth = 1.2; ctx.strokeRect(l.x + 0.5, l.y + 0.5, l.w - 1, l.h - 1); }
+        ctx.font = (l.gen ? "italic " : "") + "600 " + l.font + "px system-ui,sans-serif"; ctx.fillStyle = "#ffffff"; ctx.fillText(l.text, l.x + (l.w > 0 && l.font < fpx ? 7 : 9), l.y + l.h / 2 + 0.5);
+      });
+      hoverTip(v, fr, ctx, box, fpx);
+    }
+    function leader(ctx, ax, ay, ex, ey, col) {
+      ctx.strokeStyle = "rgba(0,0,0,.75)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ax, ay, 2.4, 0, 6.2832); ctx.fill();
+    }
+    /* Q479, text outside: the names in the two columns beside the image. A new name takes the free place nearest its structure's height, on the
+       structure's side (else the other); it then stays exactly there for as long as the CINE runs, only the leader moves */
+    function outLabels(v, ctx, ib, box, cands, mem, pinSet, px2, domObst, wr0) {
+      var rg = v.reg, wide = rg.g > 100, f = Math.min(TX.font, wide ? 16 : 11), lh = Math.round(f * 1.25), tw = rg.g - 18, taken = [], nowOn = {}, ob = domObst.slice();
+      if (ui.arrowBox && !ui.arrowBox.hidden) { var qa = ui.arrowBox.getBoundingClientRect(); if (qa.width > 2) ob.push({x0: qa.left - wr0.left, y0: qa.top - wr0.top, x1: qa.right - wr0.left, y1: qa.bottom - wr0.top}); }
+      if (fs.on && fs.bar) { var fb = fs.bar.getBoundingClientRect(); ob.push({x0: -999, y0: fb.top - wr0.top - 4, x1: 99999, y1: 99999}); }
+      if (TX.pulse) ob.push({x0: box.x + 4, y0: box.y + pcTop(box) - 2, x1: box.x + 120, y1: box.y + pcTop(box) + 34});
+      ctx.textBaseline = "middle";
+      function wrap(s, font, max) {                                          // word wrap to the column, a longer word is cut with an ellipsis
+        ctx.font = font; var out = [], ln = ""; s.split(" ").forEach(function (z) { var tt = ln ? ln + " " + z : z; if (ctx.measureText(tt).width > tw && ln) { out.push(ln); ln = z; } else ln = tt; }); if (ln) out.push(ln);
+        if (out.length > max) { out = out.slice(0, max); out[max - 1] += " …"; }
+        return out.map(function (z) { while (z.length > 2 && ctx.measureText(z).width > tw) z = z.replace(/.…?$/, "") + "…"; return z; });
+      }
+      function free(r) { return r.y0 >= rg.y && r.y1 <= rg.ch - 3 && !taken.concat(ob).some(function (o) { return hits(r, o, 1); }); }
+      function at(side, y, h) { return side === "L" ? {x0: 3, y0: y, x1: rg.g - 6, y1: y + h} : {x0: rg.cw - rg.g + 6, y0: y, x1: rg.cw - 3, y1: y + h}; }
+      cands.map(function (it) { return {it: it, m: mem.pos[it.sid]}; }).sort(function (a, b) { return (b.m && b.m.on ? 1 : 0) - (a.m && a.m.on ? 1 : 0); }).forEach(function (c) {
+        var it = c.it, id = recId(it.sid), m = c.m, A = null, bd = 1e9, gen = TX.mode === "abbr" && genCode(it.sid), code = abbrName(it.sid), full = isGap(it.sid) ? "No mesh (soft tissue)" : fullNameS(it.sid), r = null, side = null;
+        [[it.ax, it.ay, it.r]].concat(it.more || []).forEach(function (a, i) {
+          var X0 = ib.x + a[0] * px2, Y0 = ib.y + a[1] * px2; if (X0 < box.x || Y0 < box.y || X0 > box.x + box.w || Y0 > box.y + box.h) return;
+          var d = m ? Math.hypot(X0 - m.ax, Y0 - m.ay) : i; if (d < bd) { bd = d; A = [X0, Y0]; }
+        });
+        if (m && m.on && stillOn(v.reg.q, ib, px2, m.ax, m.ay, it.sid, it.r) && m.ax > box.x && m.ay > box.y && m.ax < box.x + box.w && m.ay < box.y + box.h) A = [m.ax, m.ay];
+        if (!A) return;
+        var bold = (gen ? "italic " : "") + "700 " + f + "px system-ui,sans-serif", reg = "600 " + (TX.mode === "abbr" ? Math.max(9, f - 1) : f) + "px system-ui,sans-serif";
+        var L = TX.mode === "abbr" ? wrap(code, bold, 1).map(function (z) { return [z, bold, "#ffd37a"]; }).concat(wide ? wrap(full, reg, 2).map(function (z) { return [z, reg, "#e6edf5"]; }) : []) : wrap(full, reg, wide ? 2 : 3).map(function (z) { return [z, reg, "#ffffff"]; });
+        var h = L.length * lh + 4;
+        if (m) { r = at(m.side, m.y0, h); side = m.side; if (!free(r)) r = null; }
+        if (!r) {
+          var s1 = A[0] < box.x + box.w / 2 ? "L" : "R", y0 = Math.round(A[1] - h / 2);
+          [s1, s1 === "L" ? "R" : "L"].some(function (s) {
+            for (var d = 0; d < rg.ch; d += 4) for (var sg = 1; sg >= -1; sg -= 2) { var rr = at(s, y0 + sg * d, h); if (free(rr)) { r = rr; side = s; return true; } }
+            return false;
+          });
+        }
         if (!r) return;
         var g = grpKey(it.sid), col = pinSet[id] ? PIN_COL : (TCOL[g] || "#e8eef5");
-        placed.push(r); v.lbl.push({sid: it.sid, id: id, text: txt, full: fullNameS(it.sid), gen: gen, x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0, font: fpx, lead: lead, ax: ax, ay: ay, pinned: !!pinSet[id], grp: g});
-        if (lead) {
-          var ex = Math.max(r.x0, Math.min(r.x1, ax)), ey = Math.max(r.y0, Math.min(r.y1, ay));
-          ctx.strokeStyle = "rgba(0,0,0,.75)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ex, ey); ctx.stroke();
-          ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ex, ey); ctx.stroke();
-          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ax, ay, 2.4, 0, 6.2832); ctx.fill();
-        }
-        ctx.fillStyle = "rgba(8,12,18,.72)"; ctx.fillRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0);
-        ctx.fillStyle = col; ctx.fillRect(r.x0, r.y0, 4, r.y1 - r.y0);                       // the "marking": the label's own tissue colour (pin magenta)
-        if (pinSet[id]) { ctx.strokeStyle = PIN_COL; ctx.lineWidth = 1.2; ctx.strokeRect(r.x0 + 0.5, r.y0 + 0.5, r.x1 - r.x0 - 1, r.y1 - r.y0 - 1); }
-        ctx.fillStyle = "#ffffff"; ctx.fillText(txt, r.x0 + 9, (r.y0 + r.y1) / 2 + 0.5);
+        taken.push(r); nowOn[it.sid] = 1; mem.pos[it.sid] = {side: side, x0: r.x0, y0: r.y0, ax: A[0], ay: A[1], on: true};
+        v.lbl.push({sid: it.sid, id: id, text: TX.mode === "abbr" ? code : full, full: full, gen: gen, x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0, font: f, lead: true, ax: A[0], ay: A[1], pinned: !!pinSet[id], grp: g, side: side});
+        leader(ctx, A[0], A[1], side === "L" ? r.x1 : r.x0, (r.y0 + r.y1) / 2, col);
+        ctx.fillStyle = col; ctx.fillRect(side === "L" ? r.x1 - 3 : r.x0, r.y0, 3, h);
+        ctx.textAlign = side === "L" ? "right" : "left";
+        L.forEach(function (z, i) { ctx.font = z[1]; ctx.fillStyle = z[2]; ctx.fillText(z[0], side === "L" ? r.x1 - 7 : r.x0 + 7, r.y0 + 2 + lh * (i + 0.5)); });
       });
+      Object.keys(mem.pos).forEach(function (s) { if (!nowOn[s]) mem.pos[s].on = false; });
+    }
+    function hoverTip(v, fr, ctx, box, fpx) {
+      ctx.textAlign = "left";
       /* abbreviation mode: the full name of the structure under the pointer as a small tip (the hover readout keeps its own line) */
       if (TX.mode === "abbr" && v.hover && v.hover.fr === fr && v.hover.sid >= 0 && v.hover.sid < 65534) {
-        var t = fullNameS(v.hover.sid); ctx.font = "600 " + Math.max(11, fpx) + "px system-ui,sans-serif";
+        var t = fullNameS(v.hover.sid), gn = isGap(v.hover.sid) ? gapNear(v.hover) : ""; if (gn) t = "No mesh here · nearest: " + gn; ctx.font = "600 " + Math.max(11, fpx) + "px system-ui,sans-serif";
         var tw = ctx.measureText(t).width + 12, tx = Math.min(box.x + box.w - tw - 4, v.hover.cx + 12), ty = Math.max(box.y + 4, v.hover.cy - 28);
         ctx.fillStyle = "rgba(255,255,255,.94)"; ctx.fillRect(tx, ty, tw, fpx + 8); ctx.fillStyle = "#10161f"; ctx.fillText(t, tx + 6, ty + (fpx + 8) / 2 + 0.5);
         v.txTip = {text: t, x: tx, y: ty};
@@ -3578,7 +3986,7 @@
        label drawn, generated codes in italics with the page legend's note. Before, the expansion was only a hover tip (none on a phone)
        and a tap pinned the structure. In the black margin beside the image when there is room (open by default), else a button at the
        image's lower left that opens the list over the image (closed by default; the labels keep clear of it). ---- */
-    function keyHidden(v, box) { return TX.mode !== "abbr" || v.idx !== S.sel || !box || box.w < 40 || v.wrap.clientWidth < 220; }   // by the view's width: a deep, narrow image on a phone needs its key most
+    function keyHidden(v, box) { return TX.mode !== "abbr" || TX.place === "hide" || (v.reg && v.reg.g > 100) ||   /* Q479: hidden, or the names stand beside the image already */ v.idx !== S.sel || !box || box.w < 40 || v.wrap.clientWidth < 220; }   // by the view's width: a deep, narrow image on a phone needs its key most
     function keyPos(v, box, cw, ch) {
       if (keyHidden(v, box)) { if (v.key) v.key.hidden = true; return; }
       if (!v.key) {
@@ -3600,13 +4008,14 @@
           if (!e.offsetParent) return; var q = e.getBoundingClientRect(); if (q.width < 2 || q.left - wr.left > box.x + 230 || q.right - wr.left < box.x) return;
           if (q.bottom - wr.top > box.y + box.h - 80 && q.top - wr.top < box.y + box.h + 4) bot = Math.max(bot, wr.bottom - q.top + 6);
         });
+        if (fs.on && fs.bar) { var qf = fs.bar.getBoundingClientRect(); if (qf.height > 2) bot = Math.max(bot, wr.bottom - qf.top + 4); }   // Q479: above the full-screen bar (two rows on a phone)
         var kl = Math.max(6, box.x + 6); st.left = Math.round(kl) + "px"; st.bottom = Math.round(bot) + "px"; st.width = Math.round(Math.max(140, Math.min(300, cw - kl - 8))) + "px"; st.maxHeight = Math.round(Math.max(90, box.h * 0.55)) + "px";
       }
     }
     function keyOpen(v) { return TX.keyOpen == null ? !!v.keySide : !!TX.keyOpen; }
     function keyFill(v, box) {
       if (!v.key) return;
-      var L = v.lbl || [];
+      var L = (v.lbl || []).concat((v.miss || []).map(function (s) { return {sid: s, text: abbrName(s), full: fullNameS(s) + " (no room on the image)", gen: genCode(s)}; }));
       if (keyHidden(v, box) || !L.length) { v.key.hidden = true; return; }
       var open = keyOpen(v), sig = L.map(function (l) { return l.text + "=" + l.full + (l.gen ? "*" : ""); }).join("|") + "|" + open;
       v.key.hidden = false; v.keyB.textContent = (open ? "▾ " : "▸ ") + "מקרא קיצורים (" + L.length + ")"; v.keyB.setAttribute("aria-expanded", String(open));
@@ -3614,8 +4023,17 @@
       if (v.keySig === sig) return; v.keySig = sig;
       v.keyL.innerHTML = "";
       var seen = {}, anyGen = false;
+      /* Q479: in a CINE every row keeps its line; a new name takes the line of one that left the image, else a new line at the end */
+      var mk = (S.view === "single" && !S.ab ? sharedLm : v).lm;
+      if (mk) {
+        var by = {}, rows = mk.keys; L.forEach(function (l) { by[l.sid] = l; });
+        for (var ki = 0; ki < rows.length; ki++) if (by[rows[ki]]) seen[rows[ki]] = 1;
+        L.forEach(function (l) { if (seen[l.sid]) return; for (var j = 0; j < rows.length; j++) if (!by[rows[j]]) { rows[j] = l.sid; return; } rows.push(l.sid); });
+        L = rows.map(function (s) { return by[s]; }); while (L.length && !L[L.length - 1]) L.pop(); seen = {};
+      }
       L.forEach(function (l) {
-        if (seen[l.text]) return; seen[l.text] = 1; anyGen = anyGen || l.gen;
+        if (!l) { v.keyL.appendChild(el("div", {class: "us-key-r", "aria-hidden": "true", style: "visibility:hidden", text: "\u00a0"})); return; }
+        var sk = isGap(l.sid) ? l.text + l.full : l.text; if (seen[sk]) return; seen[sk] = 1; anyGen = anyGen || l.gen;
         v.keyL.appendChild(el("div", {class: "us-key-r", role: "listitem", "data-q465-code": l.text, "data-q465-name": l.full}, [el("b", {class: l.gen ? "gen" : "", dir: "ltr", text: l.text}), el("span", {dir: "ltr", text: l.full})]));
       });
       if (anyGen) v.keyL.appendChild(el("div", {class: "us-key-n", dir: "rtl", text: "נטוי = קיצור שנוצר לפי כלל (מוסכמה שלנו), לא קיצור מקובל"}));
@@ -3683,10 +4101,10 @@
       if (fs.on) return false;
       try { var M = G.NMSKMeasure; if (M && M.ctl && M.ctl.state && M.ctl.state().tool) return false; } catch (eM) {}
       var h = hoverAt(v, e); if (!h || h.sid < 0 || h.sid >= 65534) { hidePop(v); return false; }
-      showPop(v, h.sid, x, y); return true;
+      showPop(v, h.sid, x, y, h); return true;
     }
     function hidePop(v) { if (v && v.pop) v.pop.hidden = true; }
-    function showPop(v, sid, x, y) {
+    function showPop(v, sid, x, y, h) {
       if (!v.pop) {
         v.pop = el("div", {class: "us-pop", role: "dialog", "aria-label": "מבנה בתמונה", dir: "rtl"});
         v.pop.addEventListener("click", function (e) { e.stopPropagation(); }); v.pop.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
@@ -3694,7 +4112,11 @@
       }
       var pinned = PINS.indexOf(recId(sid)) >= 0, g = grpKey(sid);
       v.pop.innerHTML = "";
-      v.pop.appendChild(el("b", {dir: "ltr", "data-q465-pop": "name", text: abbrName(sid) + " = " + fullNameS(sid)}));   // Q465: the code and its expansion
+      v.pop.appendChild(el("b", {dir: "ltr", "data-q465-pop": "name", text: isGap(sid) ? fullNameS(sid) : abbrName(sid) + " = " + fullNameS(sid)}));   // Q465: the code and its expansion
+      if (isGap(sid)) {
+        v.pop.appendChild(el("span", {class: "us-pop-k", "data-q479-gap": "1", text: "פער במודל: בהדמיה של הגוף יש כאן רקמה רכה (לא שומן), אבל אין בעמוד מבנה שמכסה את המקום. לכן אין לו שם."}));
+        var gn = gapNear(h); if (gn) v.pop.appendChild(el("span", {class: "us-pop-k", text: "השריר הקרוב ביותר בתמונה: \u2068" + gn + "\u2069"}));
+      }
       if (genCode(sid)) v.pop.appendChild(el("span", {class: "us-pop-k", text: "קיצור שנוצר לפי כלל (מוסכמה שלנו)"}));
       v.pop.appendChild(el("span", {class: "us-pop-k", text: (TCLS.filter(function (c) { return c[0] === g; })[0] || ["", ""])[1]}));
       var pb = el("button", {type: "button", "data-q440-pop": "pin", "aria-pressed": String(pinned), text: pinned ? "בטל צבע קבוע" : "📌 צבע קבוע לאורך כל המבנה"});
@@ -3811,6 +4233,13 @@
     }
     /* ---- the controls: one sheet built for the scan menu, the full-screen sheet and the panel; every copy stays in sync ---- */
     function setLblMode(m) { if (!/^(none|abbr|full)$/.test(m)) return; TX.mode = m; txSave(); views.forEach(function (v, i) { if (frames[i]) annotate(v, frames[i]); }); syncTx(); }
+    /* ---- Q479 (owner, 2026-12-23): where the text goes. "in" = over the image (as before); "out" = the parameter lines in a band above the
+       image and the structure names in two columns beside it, joined to their structures by leader lines (the image gives up that room; a
+       tile too small for it keeps its text inside); "hide" = no parameter lines, names or key. In every state the image keeps the depth
+       scale, the orientation letters and the "simulated" watermark: they belong to reading the image honestly (our convention). ---- */
+    function setPlace(p) { if (!/^(in|out|hide)$/.test(p)) return; TX.place = p; txSave(); syncPlace(); views.forEach(function (v, i) { v.lm = null; sharedLm.lm = null; if (frames[i]) annotate(v, frames[i]); if (v.z && v.z.zoomed()) zoomSched(v); }); syncTx(); }
+    function syncPlace() { document.body.classList.toggle("us-tx-off", TX.place !== "in"); }
+    function cyclePlace() { var o = PLACES.map(function (x) { return x[0]; }); setPlace(o[(o.indexOf(TX.place) + 1) % 3]); }
     function setFont(px) { TX.font = Math.max(9, Math.min(22, Math.round(+px))); txSave(); views.forEach(function (v, i) { if (frames[i]) annotate(v, frames[i]); }); syncTx(); }
     function setCls(k, st) { if (!(k in TX.cls) || !/^(show|tint|dim|outline)$/.test(st)) return; TX.cls[k] = st; txSave(); views.forEach(function (v, i) { if (frames[i]) annotate(v, frames[i]); }); syncTx(); }
     function tissueSheet(o) {
@@ -3819,6 +4248,7 @@
       var parts = [];
       if (o.labels !== false) {
         parts.push(el("div", {class: "tx-row"}, [el("label", {text: "תוויות בתמונה"})].concat(LBL_MODES.map(function (m) { return b(m[1], {"data-q440-lm": m[0]}, function () { setLblMode(m[0]); }, m[0] === "abbr" ? "קיצור; השם המלא מופיע בריחוף / בנגיעה" : ""); }))));
+        parts.push(el("div", {class: "tx-row"}, [el("label", {text: "מיקום הטקסט"})].concat(PLACES.map(function (m) { return b(m[1], {"data-q479-pl": m[0]}, function () { setPlace(m[0]); }, m[0] === "out" ? "שורות הנתונים מעל התמונה, שמות המבנים בצדדים עם קו מוביל" : m[0] === "hide" ? "ללא שורות נתונים, שמות ומקרא; סולם העומק, אותיות הכיוון וסימון הסימולציה נשארים" : ""); }))));
         var rng = el("input", {type: "range", min: "9", max: "22", step: "1", "data-q440-fr": "1", "aria-label": "גודל גופן התוויות"});
         rng.addEventListener("input", function () { setFont(+rng.value); }); rng.addEventListener("click", function (e) { e.stopPropagation(); });
         parts.push(el("div", {class: "tx-row"}, [el("label", {text: "גודל גופן"}), b("A−", {"data-q440-fs": "-1", "aria-label": "גופן קטן יותר"}, function () { setFont(TX.font - 1); }), rng,
@@ -3834,10 +4264,13 @@
       if (o.pins !== false) {
         parts.push(el("div", {class: "tx-sub", text: "📌 צבע קבוע למבנה (נשאר בכל מיקום, גם בתלת-ממד, עד ביטול / איפוס)"}));
         var sel = el("select", {"data-q440-pinsel": "1", "aria-label": "מבנה בתמונה לצביעה קבועה"});
-        var q = el("input", {type: "search", "data-q440-pinq": "1", placeholder: "חיפוש מבנה…", "aria-label": "חיפוש מבנה לצביעה קבועה"}), res = el("div", {class: "tx-res", "data-q440-pinres": "1"});
+        var q = el("input", {type: "search", "data-q440-pinq": "1", placeholder: "חיפוש מבנה: שם או קיצור…", title: "הצד שעליו המתמר מופיע ראשון (לפי כלל, מוסכמה שלנו)", "aria-label": "חיפוש מבנה לצביעה קבועה, לפי שם או קיצור"}), res = el("div", {class: "tx-res", "data-q440-pinres": "1"});
         q.addEventListener("input", function () {
           res.innerHTML = ""; var t = q.value.trim().toLowerCase(); if (t.length < 2 || !geo) return;
-          var n = 0; for (var i = 0; i < geo.n && n < 8; i++) { var nm = String(geo.names[i] || ""); if (nm.toLowerCase().indexOf(t) >= 0 || recId(i).toLowerCase().indexOf(t) >= 0) { n++; (function (s) { res.appendChild(b("📌 " + fullName(s), {"data-q440-pinadd": recId(s)}, function () { if (PINS.indexOf(recId(s)) < 0) togglePin(s); q.value = ""; res.innerHTML = ""; })); })(i); } }
+          var all = []; for (var i = 0; i < geo.n; i++) all.push({id: recId(i), name: geo.names[i], sid: i});
+          rankStructs(all, t).slice(0, 8).forEach(function (h) { var s = h.sid;   // Q479
+            res.appendChild(b("📌 " + abbrName(s) + " · " + fullNameS(s), {"data-q440-pinadd": recId(s), dir: "ltr"}, function () { if (PINS.indexOf(recId(s)) < 0) togglePin(s); q.value = ""; res.innerHTML = ""; })); });
+          if (!res.firstChild) res.appendChild(el("span", {class: "tx-none", text: "אין התאמה."}));
         });
         q.addEventListener("click", function (e) { e.stopPropagation(); }); sel.addEventListener("click", function (e) { e.stopPropagation(); });
         parts.push(el("div", {class: "tx-row"}, [sel, b("📌 צבע", {"data-q440-pinbtn": "1"}, function () { var s = +sel.value; if (s >= 0 && PINS.indexOf(recId(s)) < 0) togglePin(s); })]));
@@ -3857,11 +4290,13 @@
       txSheets.push(box); syncTx(); return box;
     }
     function syncTx() {
+      syncPlace();
       var inImg = [], fr = frames[S.sel] || frames[0], q = fr ? frameTx(fr) : null;
       if (q) inImg = q.list.slice(0, 40).map(function (it) { return it.sid; }).sort(function (a, b2) { return fullName(a) < fullName(b2) ? -1 : 1; });
       txSheets.forEach(function (box) {
         var A = function (s, f) { Array.prototype.forEach.call(box.querySelectorAll(s), f); };
         A("[data-q440-lm]", function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-q440-lm") === TX.mode)); });
+        A("[data-q479-pl]", function (x) { x.setAttribute("aria-pressed", String(x.getAttribute("data-q479-pl") === TX.place)); });
         A("[data-q440-fr]", function (x) { x.value = String(TX.font); }); A("[data-q440-fo]", function (x) { x.textContent = TX.font + " px"; });
         A("[data-q440-cls]", function (x) { x.setAttribute("aria-pressed", String(TX.cls[x.getAttribute("data-q440-cls")] === x.getAttribute("data-st"))); });
         A("[data-q440-pulse]", function (x) { x.setAttribute("aria-pressed", String(TX.pulse)); x.textContent = TX.pulse ? (pulse.frozen ? "דופק: קפוא (CINE בעצירה)" : "דופק: פועל") : "דופק: כבוי"; });
@@ -3879,6 +4314,7 @@
           var all = el("button", {type: "button", class: "tx-pin", "data-q440-unpin": "*", text: "נקה הכל"}); all.addEventListener("click", function (e) { e.stopPropagation(); setPins([]); }); x.appendChild(all);
         });
       });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-q479-cyc]"), function (x) { x.textContent = "טקסט: " + {"in": "על התמונה", out: "בחוץ", hide: "מוסתר"}[TX.place]; });
       if (fs.lm) { fs.lm.textContent = "Aa: " + (LBL_MODES.filter(function (m) { return m[0] === TX.mode; })[0] || ["", ""])[1]; fs.lm.setAttribute("data-mode", TX.mode); }
     }
     var PULSE_NOTES = [
@@ -3917,6 +4353,12 @@
         "Pulse -- cited: left-ventricular ejection time from heart rate, LVET = 413 - 1.7 HR ms (men), 418 - 1.6 HR ms (women) (Weissler AM, Harris WS, Schoenfeld CD. Systolic time intervals in heart failure in man. Circulation 1968;37:149-59, PMID 5640345, doi:10.1161/01.cir.37.2.149 -- the regression is recalled from the full text; the abstract is not available); the dicrotic notch at the end of ejection; the diameter waveform follows the pressure waveform (Meinders JM, Hoeks AP. Ultrasound Med Biol 2004;30:147-54, PMID 14998666, doi:10.1016/j.ultrasmedbio.2003.10.014).",
         "Pulse -- measured ranges behind our values: systolic relative diameter change dD/D of the common carotid measured by wall tracking, lower with age and in women (Reneman RS et al. Ultrasound Med Biol 1986;12:465-71, PMID 3523921; Van Merode T et al. Ultrasound Med Biol 1988;14:571-4, PMID 3059646); dD/D in the elastic carotid and the muscular femoral and brachial arteries (Kool MJ et al. Cardiovasc Res 1994;28:610-4, PMID 8025904); peak dD/D % along the carotid and femoral bifurcations (Van Merode T et al. J Vasc Res 1996;33:47-52, PMID 8603126). The figures (about 6-12 % carotid in young adults, about 3-7 % muscular arteries) are recalled from the full texts, not stated in the abstracts: UNVERIFIED.",
         "Pulse -- our convention: dD/D = 8 % for elastic arteries (carotid, aorta, brachiocephalic, subclavian, common iliac), 5 % for all other arteries; the waveform shape between the cited times (sinusoidal upstroke to a peak at 1/3 of ejection, fall to 0.52 at the notch, a 0.07 dicrotic wave, a power-law diastolic run-off); the wall moves out by dD/2, the tissue next to it follows and fades to 0 over one radius. Veins are not pulsed (venous / respiratory pulsation not modelled). No Doppler / flow: the image model has none.",
+        "Text place (Q479), our convention: over the image / outside it (the parameter lines above, the names in two columns joined by leader lines; the image gives up that room) / hidden. The depth scale, the orientation letters and the 'simulated' watermark always stay on the image.",
+        "Names during a CINE (Q479), rule-based, our convention: a name keeps its place on the screen and only its leader line follows the structure; it moves only when the structure is farther away than 30 % of the image's width (90-180 px, + the structure's own half-width), by at most " + LBL_STEP + " px per image; outside the image the columns do not move at all while the structure is in the image. A name is therefore not a measurement of where the structure lies: the dot at the end of its line is.",
+        "Search (Q479), rule-based, our convention: names and the page's abbreviations; whole abbreviation, then its beginning, then names; within each, the side the probe is on (the side of most of the sided tissue in the image; else the body half under the probe) and midline structures before the other side, then the nearer to the probe.",
+        "Moving the probe during a CINE (Q479), our convention: while it is held the run waits and the image is the plane under the finger; on release a sliding run is recomputed from the new seat and goes on from the nearest point of its path in the same direction; a turn or tilt from the pad is added to the plane of the path.",
+        "\"No mesh\" (Q479): where the body's own imaging shows soft tissue that is not fat but no structure of this page has a mesh (Q295), the image is drawn as generic soft tissue and says so instead of a name; a tap names the nearest muscle and its distance in the image. It is a gap in the model, not a structure, and the nearest muscle need not own it. Every muscle of at least 1 % of the image is named.",
+        "Freeze and step (Q479), our convention: pause freezes the image shown; the arrows (❙◀ ▶❙ beside play, the Left / Right keys) go back and forward through the positions the CINE has played, each re-sliced there; past either end the run goes on in steps of its own usual size. An arrow while it plays freezes it.",
         "Clock: the CINE's wall clock; pausing a playing CINE freezes the pulse at its phase, playing releases it. Heart rate 40-160 / min, default 70."
       ].forEach(function (t) { ulQ.appendChild(el("li", {text: t})); }); box.appendChild(ulQ);
       box.appendChild(el("h3", {text: "Honest limits"}));
@@ -4014,7 +4456,8 @@
       ".mm-toast[hidden]{display:none}",
       /* Q344: the hero chip and the badge sit on top of the scan image: an opaque dark plate keeps them readable on the bright image */
       "body.mode-us .mm-chip{background:rgba(14,19,26,.9);color:#fff;direction:rtl}body.mode-us .mm-chip b{color:#fff}",
-      "body.mode-us:has(#us-root .us-clip:not([hidden])) .mm-chip{display:none}",   /* Q411: the needle row is at the top of the image: the probe chip (same facts as the image's own header) gives way */
+      "body.mode-us:has(#us-root .us-clip:not([hidden])) .mm-chip,body.mode-us.us-tx-off .mm-chip{display:none}",   /* Q479: the same facts are in the band above the image, or hidden on request */
+      "#us-menu .us-txp{white-space:nowrap;flex:0 0 auto;min-height:34px;padding:2px 12px;border-radius:999px;border:1px solid #CBD5E0;background:#fff;color:#1A202C;font:600 12.5px Heebo,system-ui,sans-serif;cursor:pointer}",   /* Q411: the needle row is at the top of the image: the probe chip (same facts as the image's own header) gives way */
       "body.mode-us .mm-badge{background:rgba(14,19,26,.92);color:#FFC27A}",
       /* Q344: the three orientation buttons (long / transverse / rotate) each took the full card width and the other two ran off the left edge of the
          screen (a white sliver at x = 0): they share the row */
@@ -4044,6 +4487,7 @@
       ".us-mg[open]>summary::after{content:'\\25B4'}",
       ".us-mg>summary:focus-visible{outline:2px solid #2B6CB0;outline-offset:1px}",
       ".us-mg-b{padding:2px 12px 12px;display:flex;flex-direction:column;gap:10px}",
+      "#us-menu .us-mg-b .mm-bar .us-stp{width:40px;height:40px;padding:0;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid #C9CDD3;background:#fff;color:#20242B}#us-menu .us-stpg{display:inline-flex;direction:ltr;align-items:center;gap:6px;flex:0 0 auto}",
       "#us-menu .us-mg-b .mm-bar{height:auto;flex:0 0 auto;flex-wrap:wrap;padding:0;border:0;border-radius:0;gap:8px;background:transparent}",
       "#us-menu .us-mg-b .mm-bar input[type=range]{flex:1 1 100%;min-height:28px}",
       "#us-menu .us-mg-b .mm-bar .mm-tog,#us-menu .us-mg-b .us-chips .mm-tog{margin:0;height:40px}",
@@ -4126,7 +4570,7 @@
         }});
         var hero = ui2.hero = h("div", {class: "mm-hero"}, [ui2.heroSlot, ui2.chip, h("div", {class: "mm-badge", text: "סימולציה מהמשים – לא אולטרסאונד"}), ui2.thumbM, ui2.swap]);
         ui2.play = h("button", {type: "button", class: "mm-play", "aria-label": "הפעל/עצור", onclick: function () { setCine(!S.cine); refreshUi(); }}, [playIcon()]);
-        ui2.scrub = h("input", {type: "range", min: "0", max: "8", step: "1", value: "0", "aria-label": "CINE", oninput: function () { G.NMSKUltrasound.set({sel: +this.value}); refreshUi(); }});
+        ui2.scrub = h("input", {type: "range", min: "0", max: "8", step: "1", value: "0", "aria-label": "CINE", "data-q479-scrub": "1", oninput: function () { G.NMSKUltrasound.set({sel: +this.value}); refreshUi(); }});
         ui2.frame = h("div", {class: "lb fr", text: ""});
         ui2.cont = h("button", {type: "button", class: "mm-tog", "aria-pressed": "false", text: "רציף", onclick: function () { if (S.cineMode !== "continuous") ui.cineModeBtn.click(); refreshUi(); }});
         ui2.step = h("button", {type: "button", class: "mm-tog m-hide", "aria-pressed": "false", text: "צעדים", onclick: function () { if (S.cineMode === "continuous") ui.cineModeBtn.click(); refreshUi(); }});
@@ -4136,7 +4580,7 @@
         ui2.moPop = h("div", {class: "mm-mopop mi", hidden: true}, [motionSheet({open: false})]);
         ui2.moBtn = h("button", {type: "button", class: "mm-tog", "aria-expanded": "false", "aria-pressed": "false", text: "תנועה ▾", onclick: function () { ui2.moPop.hidden = !ui2.moPop.hidden; ui2.moBtn.setAttribute("aria-expanded", String(!ui2.moPop.hidden)); }});
         ui2.fsBtn = h("button", {type: "button", class: "mm-tog", title: "מסך מלא: תלת-ממד | אולטרסאונד (יציאה: ✕ או Esc)", "aria-label": "מסך מלא", text: "⛶", onclick: function () { setFs(true); }});
-        var cine = h("div", {class: "mm-bar mi"}, [ui2.play, h("label", {class: "lb", text: "CINE"}), ui2.moBtn, ui2.fsBtn, ui2.scrub, ui2.frame, ui2.cont, ui2.step]);
+        var cine = h("div", {class: "mm-bar mi"}, [h("span", {class: "us-stpg", dir: "ltr"}, [stepBtn(-1, "us-stpm"), ui2.play, stepBtn(1, "us-stpm")]), h("label", {class: "lb", text: "CINE"}), ui2.moBtn, ui2.fsBtn, ui2.scrub, ui2.frame, ui2.cont, ui2.step]);
         ui2.chipsBox = h("div", {class: "us-chips"}); chipSet(ui2.chipsBox, false, "mm-tog");
         var col = h("div", {class: "mm-col"}, [hero]);
         /* side column */
@@ -4171,7 +4615,7 @@
         }
         ui2.injBox = h("div", {"data-q411": "host"});   // Q411: the injection section (built by the needle tool on entering the mode)
         var card = h("div", {class: "mm-card mi us-menu", id: "us-menu", role: "group", "aria-label": "תפריט הסריקה"}, [
-          h("div", {class: "us-menu-h"}, [h("b", {text: "תפריט הסריקה"}), h("span", {text: "הקש על כותרת לפתיחה"})]),
+          h("div", {class: "us-menu-h"}, [h("b", {text: "תפריט הסריקה"}), h("button", {type: "button", class: "us-txp", "data-q479-cyc": "1", title: "מיקום הטקסט: על התמונה / מחוץ לתמונה / מוסתר", text: "טקסט", onclick: cyclePlace}), h("span", {text: "הקש על כותרת לפתיחה"})]),
           grp("image", "תמונה: עומק · תדר · הגבר", [ui2.depth, ui2.freq, ui2.gain], true),
           grp("tissue", "תוויות, תצוגת רקמות וצבע קבוע", [tissueSheet({where: "menu", pulse: false})]),   // Q440
           grp("pulse", "דופק עורקי (סימולציה)", [tissueSheet({where: "menu-pulse", labels: false, classes: false, pins: false})]),
@@ -4194,7 +4638,7 @@
         var n = Math.max(1, frames.length), cont = S.cineMode === "continuous";
         ui2.play.innerHTML = ""; ui2.play.appendChild(S.cine ? pauseIcon() : playIcon());
         ui2.scrub.max = String(n - 1); ui2.scrub.value = String(Math.min(S.sel, n - 1)); ui2.scrub.disabled = !!(S.cine && cont);
-        ui2.frame.textContent = "פריים " + (Math.min(S.sel, n - 1) + 1) + " / " + n;
+        ui2.frame.textContent = frzText() || "פריים " + (Math.min(S.sel, n - 1) + 1) + " / " + n;
         ui2.cont.setAttribute("aria-pressed", String(cont)); ui2.step.setAttribute("aria-pressed", String(!cont));
         ui2.thick.setAttribute("aria-pressed", String(!!S.thickness)); ui2.thick.textContent = "עובי רקמה: " + (S.thickness ? "פועל" : "כבוי");
         var mo = MOTIONS.filter(function (m) { return m[0] === S.motion; })[0];   // Q289
@@ -4267,7 +4711,7 @@
         G.NMSKUltrasound.set(p);
         S.P = v.P ? v.P.slice() : null; S.N = v.N ? v.N.slice() : null; S.P2 = v.P2 ? v.P2.slice() : null; S.N2 = v.N2 ? v.N2.slice() : null;
         S.skinStruct = v.skinStruct; S.skinStruct2 = v.skinStruct2; axisCache.__follow = null;
-        if (v.q440) { if (v.q440.cls) Object.keys(TX.cls).forEach(function (k) { if (v.q440.cls[k]) TX.cls[k] = v.q440.cls[k]; }); setLblMode(v.q440.mode || "none"); setFont(v.q440.font || 12); setPulse(!!v.q440.pulse, v.q440.hr || 70); }
+        if (v.q440) { if (v.q440.cls) Object.keys(TX.cls).forEach(function (k) { if (v.q440.cls[k]) TX.cls[k] = v.q440.cls[k]; }); setLblMode(v.q440.mode || "none"); setPlace(v.q440.place || "in"); setFont(v.q440.font || 12); setPulse(!!v.q440.pulse, v.q440.hr || 70); }
         if (ui.modeBtn1) syncUi(); refresh(true); try { placeHandles(); } catch (e) {}
         return true;
       });
@@ -4484,6 +4928,10 @@
         pngKeyPx: function () { var v = views[S.sel], c = document.createElement("canvas"); c.width = 300; c.height = 200; return pngWithKey(c, v, 1).height - 200; },   // Q465: the key's height under a saved PNG
         fsButtons: function () { return {bar: fs.play ? fs.play.textContent : null, pill: fs.p3 ? fs.p3.textContent : null, pillShown: !!(fs.p3 && !fs.p3.hidden && fs.on)}; }
       },
+      /* Q479: the ranked structure search (also used by the needle tool's injection section) and test hooks */
+      rankStructs: function (items, q) { return rankStructs(items, q); }, probeSide: function () { return probeSide(); },
+      q479: function () { var v = views[S.sel], f = v && shownFr(v); return {place: TX.place, reseat: !!contState.reseat, building: mBuilding, dragging: drag.on, live: !!livePose, fresh: !!f && f.pk === poseSig(), O: f ? f.O.slice() : null, u: f ? f.pf.u.slice() : null, N: f ? f.pf.N.slice() : null, miss: ((v && v.miss) || []).map(recId), frozen: frzOn(), hist: frz.hist.map(function (h) { return h.pos; }), at: frz.i, frzBusy: frz.busy, region: v && v.reg ? {x: v.reg.x, y: v.reg.y, w: v.reg.w, h: v.reg.h, g: v.reg.g} : null, info: v && v.info ? v.info.slice() : [], vbox: v ? v.vbox : null}; },
+      setTextPlace: function (p) { setPlace(p); return TX.place; },
       fsState: function () { return {on: fs.on, lay: fs.el ? fs.el.getAttribute("data-lay") : null, idle: document.body.classList.contains("fs-idle"), sheet: !!(fs.sheet && !fs.sheet.hidden)}; }
     };
     return {};

@@ -830,7 +830,10 @@
           }
           vStart[n] = vo; tStart[n] = to;
           for (k = 0; k < n; k++) { if (!geoms[k]) continue; if (skin[k]) skinList.push(k); else order.push(k); }
-          order.sort(function (a, b) { return (C.T.classes[cls[a]].priority - C.T.classes[cls[b]].priority) || (a - b); });
+          /* Q479: a `soft_unlabelled_*` mesh marks SPACE no structure covers (Q295), so every structure is painted over it: at its class
+             priority (15) it hid the tendons, ligaments and tendon sheaths (10-12) it overlaps -- a third of its pixels in the palm */
+          var prio = function (k) { return /^soft_unlabelled_/.test(String(recs[k].id)) ? 1.5 : C.T.classes[cls[k]].priority; };
+          order.sort(function (a, b) { return (prio(a) - prio(b)) || (a - b); });
           geo = {n: n, pos: pos, idx: idx, vStart: vStart, tStart: tStart, bbox: bbox, cls: cls, kind: kind, skin: skin, render: render, order: Uint32Array.from(order), skinList: Uint32Array.from(skinList), names: names, recs: recs, nv: nv, nt: nt};
           var lo = [1e30, 1e30, 1e30], hi = [-1e30, -1e30, -1e30], src = skinList.length ? skinList : order;
           src.forEach(function (s) { for (var a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], bbox[s * 6 + a]); hi[a] = Math.max(hi[a], bbox[s * 6 + 3 + a]); } });

@@ -4675,6 +4675,11 @@ var Q411_CSS = ".q411-w{display:flex;flex-direction:column;gap:6px;min-width:0}"
   ".q411-sec{font-weight:700;font-size:13px;color:#20242B;margin-top:4px}" +
   "body.mode-us #needle-panel,body.mode-us .ncl-tip{display:none!important}";
 function q411Css() { if (!document.getElementById("q411-css")) { var st = document.createElement("style"); st.id = "q411-css"; st.textContent = Q411_CSS; document.head.appendChild(st); } }
+/* Q479: the section's searches rank as the scan tool's do (name or abbreviation; the probe's side first, then the nearer) */
+function q479Hits(recs, q) {
+  var U = global.NMSKUltrasound; if (U && U.rankStructs) return U.rankStructs(recs, q);
+  return recs.filter(function (r) { return (r.name + " " + r.id).toLowerCase().indexOf(q) >= 0; });
+}
 function q411Bdi(h, s) { return h("bdi", {dir: "ltr", text: s}); }
 /* o: {btn: class of a secondary button, arm(fn, hint): arm one tap in the model, refresh(): the host's refresh} -> {el, refresh} */
 function keepWidget(tool, h, o) {
@@ -4683,7 +4688,7 @@ function keepWidget(tool, h, o) {
   w.n = h("span", {class: "q411-n", text: ""});
   w.clear = h("button", {type: "button", class: o.btn, text: "נקה", title: "ביטול כל הסימונים", "data-q411": "keep-clear", onclick: function () { tool.keepClear(); o.refresh(); }});
   w.kept = h("div", {class: "q411-chips", "data-q411": "kept"});
-  w.q = h("input", {type: "search", class: "q411-q", placeholder: "חפש רקמה לסימון (גיד, רצועה, עצב…)", "aria-label": "חפש רקמה לסימון בדרך", "data-q411": "keep-q", oninput: function () { renderRes(); }});
+  w.q = h("input", {type: "search", class: "q411-q", placeholder: "חפש רקמה לסימון (שם או קיצור)", "aria-label": "חפש רקמה לסימון בדרך", "data-q411": "keep-q", oninput: function () { renderRes(); }});
   w.res = h("div", {class: "q411-res"});
   w.tap = h("button", {type: "button", class: o.btn, text: "הקש על רקמה במודל", "data-q411": "keep-tap", onclick: function () {
     o.arm(function (hit) { if (hit && hit.i != null && hit.i >= 0) tool.keepMark(hit.i, true); o.refresh(); }, "הקישו על הרקמה במודל: היא תסומן כרקמה שהמסלול צריך להתרחק ממנה.");
@@ -4702,9 +4707,9 @@ function keepWidget(tool, h, o) {
   function renderRes() {
     var q = w.q.value.trim().toLowerCase(); w.res.innerHTML = ""; if (q.length < 2) return;
     var ti = tool.target ? tool.target.i : null;
-    tool.recs.filter(function (r) { return r.i !== ti && r.cat !== "skin" && !KEEP_SKIP_RE.test(r.id) && (r.name + " " + r.id).toLowerCase().indexOf(q) >= 0; }).slice(0, 12).forEach(function (r) {
+    q479Hits(tool.recs.filter(function (r) { return r.i !== ti && r.cat !== "skin" && !KEEP_SKIP_RE.test(r.id); }), q).slice(0, 12).forEach(function (r) {
       w.res.appendChild(h("button", {type: "button", class: o.btn, "data-q411-res": r.id, onclick: function () { tool.keepMark(r.i, true); w.q.value = ""; w.res.innerHTML = ""; o.refresh(); }},
-        [q411Bdi(h, r.name), h("span", {class: "q411-tag", text: " · " + tool.keepKind(r.i, "he") + (tool.isKept(r.i) ? " · מסומן" : "")})]));
+        [q411Bdi(h, r.name + (sideWord(r.side) ? " (" + sideWord(r.side) + ")" : "")), h("span", {class: "q411-tag", text: " · " + tool.keepKind(r.i, "he") + (tool.isKept(r.i) ? " · מסומן" : "")})]));
     });
     if (!w.res.firstChild) w.res.appendChild(h("p", {class: "q411-hint", text: "אין התאמה."}));
   }
@@ -4765,7 +4770,7 @@ function scanInjection(tool, api, h, host) {
   function best() { disarm(); if (!ensureTarget()) { sec.msg = "בחרו שריר או נקודת מטרה תחילה."; refresh(); return; } run(); if (sec.list.length) adopt(0); else refresh(); }
   function suggestOnly() { disarm(); if (!tool.target) { sec.msg = "בחרו נקודת מטרה תחילה."; refresh(); return; } run(); refresh(); }
   function mpLabel(p, k, n) { var l = mpBundleLabel(p); return (l ? l : "נקודה " + (k + 1) + "/" + n) + " · " + (p.kind === "innervation_zone" ? "אזור עצבוב" : "נקודה מוטורית"); }
-  ui.q = h("input", {type: "search", class: "q411-q", placeholder: "חפש שריר להזרקה…", "aria-label": "חפש שריר להזרקה", "data-q411": "target-q", oninput: function () { renderRes(); }});
+  ui.q = h("input", {type: "search", class: "q411-q", placeholder: "חפש שריר להזרקה (שם או קיצור)…", "aria-label": "חפש שריר להזרקה", "data-q411": "target-q", oninput: function () { renderRes(); }});
   ui.res = h("div", {class: "q411-res", "data-q411": "target-res"});
   ui.useSel = h("button", {type: "button", class: host.btn, "data-q411": "use-sel", onclick: function () { var r = selRec(); if (r) pick(r.i); }});
   ui.free = h("button", {type: "button", class: host.btn, text: "נקודה חופשית: הקש במודל", "data-q411": "free", onclick: function () {
@@ -4797,7 +4802,7 @@ function scanInjection(tool, api, h, host) {
   function selRec() { var sid = host.selectedId ? host.selectedId() : null; return sid ? tool.recs.filter(function (r) { return r.id === sid && PLAN_CATS[r.cat]; })[0] || null : null; }
   function renderRes() {
     var q = ui.q.value.trim().toLowerCase(); ui.res.innerHTML = ""; if (q.length < 2) return;
-    var hits = tool.recs.filter(function (r) { return PLAN_CATS[r.cat] && (r.name + " " + r.id).toLowerCase().indexOf(q) >= 0; }).slice(0, 14);
+    var hits = q479Hits(tool.recs.filter(function (r) { return PLAN_CATS[r.cat]; }), q).slice(0, 14);
     hits.forEach(function (r) {
       var n = tool.planMotorPoints(r).length;
       ui.res.appendChild(h("button", {type: "button", class: host.btn, "data-q411-target": r.id, onclick: function () { pick(r.i); }},
@@ -5346,7 +5351,7 @@ function q422Widget(tool, h, o) {
   /* --- the plan (collapsible) --- */
   w.sum = h("summary", {"data-q422": "split-sum", text: "תוכנית הזרקות"});
   w.tis = h("div", {class: "q411-chips", "data-q422": "tis"});
-  w.tq = h("input", {type: "search", class: "q411-q", placeholder: "הוסף רקמת מטרה נוספת…", "aria-label": "הוסף רקמת מטרה נוספת", "data-q422": "tis-q", oninput: function () { renderTq(); }});
+  w.tq = h("input", {type: "search", class: "q411-q", placeholder: "הוסף רקמת מטרה (שם או קיצור)…", "aria-label": "הוסף רקמת מטרה נוספת", "data-q422": "tis-q", oninput: function () { renderTq(); }});
   w.tres = h("div", {class: "q411-res"});
   w.prop = h("div", {class: "q411-w", "data-q422": "prop"});
   w.inj = h("ol", {class: "q422-ol", "data-q422": "inj"});
@@ -5360,7 +5365,7 @@ function q422Widget(tool, h, o) {
   function renderTq() {
     var s = w.tq.value.trim().toLowerCase(); w.tres.innerHTML = ""; if (s.length < 2) return;
     var have = tool.q422Tissues();
-    tool.recs.filter(function (r) { return PLAN_CATS[r.cat] && have.indexOf(r.i) < 0 && (r.name + " " + r.id).toLowerCase().indexOf(s) >= 0; }).slice(0, 10).forEach(function (r) {
+    q479Hits(tool.recs.filter(function (r) { return PLAN_CATS[r.cat] && have.indexOf(r.i) < 0; }), s).slice(0, 10).forEach(function (r) {
       w.tres.appendChild(btn(r.name + (sideWord(r.side) ? " (" + sideWord(r.side) + ")" : ""), function () { tool.q422AddTissue(r.i, true); w.tq.value = ""; w.tres.innerHTML = ""; o.refresh(); }, {"data-q422-addtis": r.id}));
     });
   }
