@@ -3591,16 +3591,22 @@
     }
     function sideOf(sid) { var id = recId(sid); return /_r$/.test(id) || /^right\b/i.test(geo.names[sid] || "") ? "R" : /_l$/.test(id) || /^left\b/i.test(geo.names[sid] || "") ? "L" : ""; }
     /* Q479 (owner, 2026-12-23: "muscles that are not marked"): the `soft_unlabelled_*` pieces are not a structure. They fill the space where
-       the body's own imaging shows soft tissue (not fat) and NO structure of this page has a mesh (Q295), i.e. a gap in the model, mostly
-       between muscles that are thinner here than in the imaging. They are named as that, with the nearest muscle beside them */
+       the source scan, another person's (Visible Human) carried onto this body by its bones, shows soft tissue (not fat) and NO structure of
+       this page has a mesh (Q295). Q481 measured it: in the limbs 75-97 % (M) / 76-86 % (F) of it lies outside the muscle envelope, between
+       this body's muscles and its skin. Named as a gap, with the nearest muscle beside it */
     function isGap(sid) { return /^soft_unlabelled_/.test(recId(sid)); }
-    function nearMuscle(fr, x, y) {                                          // the muscle nearest to an output pixel IN this image: {sid, mm}
-      var q = frameTx(fr); if (!q) return null; var b = 1e9, s = -1, M = {};
-      for (var k = 0; k < q.os.length; k++) { var z = q.os[k]; if (z < 0) continue; if (M[z] === undefined) M[z] = grpKey(z) === "mus"; if (!M[z]) continue; var dx = k % q.Wo + 0.5 - x, dy = Math.floor(k / q.Wo) + 0.5 - y, d = dx * dx + dy * dy; if (d < b) { b = d; s = z; } }
-      return s < 0 ? null : {sid: s, mm: Math.sqrt(b) * fr.plan.px};
+    /* Q481: the filler rule (gapRule, imaging_tool.js) on the shown image: {kind: rule | between | skin | open | none, sid, mm} */
+    function gapAt(fr, x, y) {
+      var q = frameTx(fr), I = G.NMSKImaging; if (!q || !I || !I.gapRule) return {kind: "none", sid: -1, mm: null};
+      if (!q.gapG) q.gapG = {W: q.Wo, H: q.Ho, px: fr.plan.px, top: true, at: function (k) { return fr.sim.db[k] <= -150 ? -2 : q.os[k]; }};
+      return I.gapRule(q.gapG, geo.recs, Math.floor(x) + 0.5, Math.floor(y) + 0.5);
     }
-    function gapNear(h) { var n = h && h.fr && h.ox != null ? nearMuscle(h.fr, h.ox, h.oy) : null; return n ? fullNameS(n.sid) + " " + n.mm.toFixed(1) + " mm" : ""; }
-    function fullName(sid) { if (isGap(sid)) return "No mesh here: soft tissue, " + String(geo.names[sid] || "").replace(/^.*?,\s*/, "").replace(/\s*\((?:left|right)\)\s*$/i, ""); if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; return String((t && t[2]) || geo.names[sid] || recId(sid)).replace(/\s*\((?:left|right)\)\s*$/i, ""); }
+    function gapTip(h) {                                                     // one line for the pointer tip
+      var g = h && h.fr && h.ox != null ? gapAt(h.fr, h.ox, h.oy) : null; if (!g || g.sid < 0) return "";
+      var n = fullNameS(g.sid) + " " + g.mm.toFixed(1) + " mm";
+      return g.kind === "rule" ? "≈ " + fullNameS(g.sid) + " · rule-based, by proximity " + g.mm.toFixed(1) + " mm (no mesh)" : (g.kind === "skin" ? "No mesh, between muscles and skin · nearest: " : "No mesh here · nearest: ") + n;
+    }
+    function fullName(sid) { if (isGap(sid)) return "No mesh here: soft tissue";   /* Q481: without the filler's region name, which is wrong in places (the "pelvis" mesh has parts at the foot) */ if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; return String((t && t[2]) || geo.names[sid] || recId(sid)).replace(/\s*\((?:left|right)\)\s*$/i, ""); }
     function abbrName(sid) { if (isGap(sid)) return "no mesh"; if (!ABT) ABT = pageTable("nmsk-abbrev", "a"); var t = ABT[recId(sid)]; if (t && t[0]) return t[0]; var s = sideOf(sid); return fbAbbr(geo.names[sid]) + (s ? "-" + s : ""); }
     /* Q465: the side is part of the name wherever the code carries it ('RA-R' = Rectus abdominis (R)): in full-name mode two sides in one
        image (abdominal wall, neck) were two identical labels. Generated codes (the page list's g = 1, or none in the list) are drawn in
@@ -3975,7 +3981,7 @@
       ctx.textAlign = "left";
       /* abbreviation mode: the full name of the structure under the pointer as a small tip (the hover readout keeps its own line) */
       if (TX.mode === "abbr" && v.hover && v.hover.fr === fr && v.hover.sid >= 0 && v.hover.sid < 65534) {
-        var t = fullNameS(v.hover.sid), gn = isGap(v.hover.sid) ? gapNear(v.hover) : ""; if (gn) t = "No mesh here · nearest: " + gn; ctx.font = "600 " + Math.max(11, fpx) + "px system-ui,sans-serif";
+        var t = fullNameS(v.hover.sid), gn = isGap(v.hover.sid) ? gapTip(v.hover) : ""; if (gn) t = gn; ctx.font = "600 " + Math.max(11, fpx) + "px system-ui,sans-serif";
         var tw = ctx.measureText(t).width + 12, tx = Math.min(box.x + box.w - tw - 4, v.hover.cx + 12), ty = Math.max(box.y + 4, v.hover.cy - 28);
         ctx.fillStyle = "rgba(255,255,255,.94)"; ctx.fillRect(tx, ty, tw, fpx + 8); ctx.fillStyle = "#10161f"; ctx.fillText(t, tx + 6, ty + (fpx + 8) / 2 + 0.5);
         v.txTip = {text: t, x: tx, y: ty};
@@ -4112,10 +4118,13 @@
       }
       var pinned = PINS.indexOf(recId(sid)) >= 0, g = grpKey(sid);
       v.pop.innerHTML = "";
-      v.pop.appendChild(el("b", {dir: "ltr", "data-q465-pop": "name", text: isGap(sid) ? fullNameS(sid) : abbrName(sid) + " = " + fullNameS(sid)}));   // Q465: the code and its expansion
+      var ga = isGap(sid) && h && h.fr && h.ox != null ? gapAt(h.fr, h.ox, h.oy) : {kind: "none", sid: -1, mm: null};   // Q481
+      v.pop.appendChild(el("b", {dir: "ltr", "data-q465-pop": "name", text: isGap(sid) ? (ga.kind === "rule" ? "≈ " + fullNameS(ga.sid) : fullNameS(sid)) : abbrName(sid) + " = " + fullNameS(sid)}));   // Q465: the code and its expansion
       if (isGap(sid)) {
-        v.pop.appendChild(el("span", {class: "us-pop-k", "data-q479-gap": "1", text: "פער במודל: בהדמיה של הגוף יש כאן רקמה רכה (לא שומן), אבל אין בעמוד מבנה שמכסה את המקום. לכן אין לו שם."}));
-        var gn = gapNear(h); if (gn) v.pop.appendChild(el("span", {class: "us-pop-k", text: "השריר הקרוב ביותר בתמונה: \u2068" + gn + "\u2069"}));
+        if (ga.kind === "rule") v.pop.appendChild(el("span", {class: "us-pop-k", "data-q481-rule": ga.mm.toFixed(1), text: "מבוסס כלל / המוסכמה שלנו: שויך לפי קרבה, " + ga.mm.toFixed(1) + " מ\"מ מהשריר (עד " + G.NMSKImaging.gapMm + " מ\"מ, במקום סגור בין מבנים). לא נמדד."}));
+        v.pop.appendChild(el("span", {class: "us-pop-k", "data-q479-gap": "1", text: "פער במודל: אין כאן מבנה. הרקמה הרכה באה מסריקה של אדם אחר (Visible Human) שהותאמה לפי העצמות, וייתכן שאינה שייכת לגוף הזה."}));
+        if (ga.kind === "skin") v.pop.appendChild(el("span", {class: "us-pop-k", "data-q481-skin": "1", text: "המקום נמצא בין השרירים של הגוף הזה לעור, ולכן לא שויך לשריר."}));
+        if (ga.kind !== "rule" && ga.sid >= 0) v.pop.appendChild(el("span", {class: "us-pop-k", text: "השריר הקרוב ביותר בתמונה: \u2068" + fullNameS(ga.sid) + " " + ga.mm.toFixed(1) + " mm\u2069"}));
       }
       if (genCode(sid)) v.pop.appendChild(el("span", {class: "us-pop-k", text: "קיצור שנוצר לפי כלל (מוסכמה שלנו)"}));
       v.pop.appendChild(el("span", {class: "us-pop-k", text: (TCLS.filter(function (c) { return c[0] === g; })[0] || ["", ""])[1]}));
@@ -4124,7 +4133,8 @@
       var xb = el("button", {type: "button", class: "us-pop-x", "aria-label": "סגור", text: "✕"}); xb.addEventListener("click", function (e) { e.stopPropagation(); hidePop(v); });
       v.pop.appendChild(pb); v.pop.appendChild(xb); v.pop.hidden = false;
       var rw = v.wrap.getBoundingClientRect(), pw = Math.min(260, rw.width - 12);
-      v.pop.style.width = pw + "px"; v.pop.style.left = Math.max(6, Math.min(rw.width - pw - 6, x - pw / 2)) + "px"; v.pop.style.top = Math.max(6, Math.min(rw.height - 96, y + 14)) + "px";
+      v.pop.style.width = pw + "px"; v.pop.style.left = Math.max(6, Math.min(rw.width - pw - 6, x - pw / 2)) + "px"; v.pop.style.maxHeight = Math.max(90, rw.height - 12) + "px"; v.pop.style.overflowY = "auto"; v.pop.style.zIndex = isGap(sid) ? "60" : "";
+      v.pop.style.top = Math.max(6, Math.min(rw.height - Math.max(96, v.pop.offsetHeight + 6), y + 14)) + "px";   // Q481: inside the image at its real height
     }
     /* ---- the arterial pulse --------------------------------------------------------------------------------------------------
        waveform (relative diameter, 0 = end-diastole, 1 = peak systole) over one beat of 60/HR s: the systolic upstroke to the peak at
@@ -4357,7 +4367,7 @@
         "Names during a CINE (Q479), rule-based, our convention: a name keeps its place on the screen and only its leader line follows the structure; it moves only when the structure is farther away than 30 % of the image's width (90-180 px, + the structure's own half-width), by at most " + LBL_STEP + " px per image; outside the image the columns do not move at all while the structure is in the image. A name is therefore not a measurement of where the structure lies: the dot at the end of its line is.",
         "Search (Q479), rule-based, our convention: names and the page's abbreviations; whole abbreviation, then its beginning, then names; within each, the side the probe is on (the side of most of the sided tissue in the image; else the body half under the probe) and midline structures before the other side, then the nearer to the probe.",
         "Moving the probe during a CINE (Q479), our convention: while it is held the run waits and the image is the plane under the finger; on release a sliding run is recomputed from the new seat and goes on from the nearest point of its path in the same direction; a turn or tilt from the pad is added to the plane of the path.",
-        "\"No mesh\" (Q479): where the body's own imaging shows soft tissue that is not fat but no structure of this page has a mesh (Q295), the image is drawn as generic soft tissue and says so instead of a name; a tap names the nearest muscle and its distance in the image. It is a gap in the model, not a structure, and the nearest muscle need not own it. Every muscle of at least 1 % of the image is named.",
+        "\"No mesh\" (Q479, Q481): soft tissue (not fat) that no structure of this page covers. It comes from the scan of another person (Visible Human), carried onto this body by its bones (Q295), so it need not belong to this body; most of it in the limbs lies between this body's muscles and its skin. It is drawn as generic soft tissue. A tap says \"≈ muscle\" only as a rule-based assignment, our convention: the nearest muscle in the image, at most 4 mm away, where the place is enclosed between structures. Test of the rule: with this page's muscles thinned by 2 / 4 mm it names the removed tissue correctly in 94 / 97 %; whether the tissue belongs to a muscle at all is not tested by that. The scan's own muscle names are not used: carried over, they agree with this page inside its own muscles in only 45-48 %.",
         "Freeze and step (Q479), our convention: pause freezes the image shown; the arrows (❙◀ ▶❙ beside play, the Left / Right keys) go back and forward through the positions the CINE has played, each re-sliced there; past either end the run goes on in steps of its own usual size. An arrow while it plays freezes it.",
         "Clock: the CINE's wall clock; pausing a playing CINE freezes the pulse at its phase, playing releases it. Heart rate 40-160 / min, default 70."
       ].forEach(function (t) { ulQ.appendChild(el("li", {text: t})); }); box.appendChild(ulQ);
@@ -4929,6 +4939,7 @@
         fsButtons: function () { return {bar: fs.play ? fs.play.textContent : null, pill: fs.p3 ? fs.p3.textContent : null, pillShown: !!(fs.p3 && !fs.p3.hidden && fs.on)}; }
       },
       /* Q479: the ranked structure search (also used by the needle tool's injection section) and test hooks */
+      gapAt: function (vi, x, y) { var v = views[vi == null ? S.sel : vi], f = v && shownFr(v); return f ? gapAt(f, x, y) : null; },   // Q481
       rankStructs: function (items, q) { return rankStructs(items, q); }, probeSide: function () { return probeSide(); },
       q479: function () { var v = views[S.sel], f = v && shownFr(v); return {place: TX.place, reseat: !!contState.reseat, building: mBuilding, dragging: drag.on, live: !!livePose, fresh: !!f && f.pk === poseSig(), O: f ? f.O.slice() : null, u: f ? f.pf.u.slice() : null, N: f ? f.pf.N.slice() : null, miss: ((v && v.miss) || []).map(recId), frozen: frzOn(), hist: frz.hist.map(function (h) { return h.pos; }), at: frz.i, frzBusy: frz.busy, region: v && v.reg ? {x: v.reg.x, y: v.reg.y, w: v.reg.w, h: v.reg.h, g: v.reg.g} : null, info: v && v.info ? v.info.slice() : [], vbox: v ? v.vbox : null}; },
       setTextPlace: function (p) { setPlace(p); return TX.place; },

@@ -499,6 +499,35 @@
      pages) crosses every scan line an even number of times in identical pairs, so the even-odd fill paints nothing and the
      structure vanished from CT, MR and ultrasound. Only a mesh with clearly more triangles than a closed surface can have
      (T > 2V + 8) is checked; repeated triangles (same three vertices, any order) are dropped, so the drawing is unchanged. */
+  /* Q481: what can be said about a pixel of a `soft_unlabelled_*` filler (Q295). The filler is soft tissue of ANOTHER person's scan (Visible Human) carried
+     onto this body by its bones; it is not a structure of this body. Rule-based, our convention: the muscle nearest in the image is offered by name only when
+     it is at most GAP_MM away AND the place is enclosed, i.e. the line from that muscle through the pixel meets another muscle, bone, cartilage or organ before
+     it leaves the body. Between the muscles and the skin (kind "skin") no muscle is offered: that is subcutaneous space in this body.
+     grid: {W, H, px, at: k -> structure index, -1 none, -2 outside the body, top: true when the image's upper edge is the skin}. */
+  var GAP_MM = 4;
+  function gapRule(grid, recs, x, y) {
+    var W = grid.W, H = grid.H, at = grid.at, k, i, s;
+    var cat = function (z) { return z >= 0 && recs[z] ? String(recs[z].cat) : ""; };
+    if (!grid.mus) {                                                       // the muscles' edge pixels, once per image
+      grid.mus = [];
+      for (k = 0; k < W * H; k++) { s = at(k); if (cat(s) !== "muscle") continue; i = k % W; if (i === 0 || i === W - 1 || k < W || k >= W * (H - 1) || at(k - 1) !== s || at(k + 1) !== s || at(k - W) !== s || at(k + W) !== s) grid.mus.push(k); }
+    }
+    var b = 1e18, bk = -1, M = grid.mus;
+    for (i = 0; i < M.length; i++) { var dx = M[i] % W + 0.5 - x, dy = Math.floor(M[i] / W) + 0.5 - y, d = dx * dx + dy * dy; if (d < b) { b = d; bk = M[i]; } }
+    if (bk < 0) return {kind: "none", sid: -1, mm: null};
+    var L = Math.sqrt(b), mm = L * grid.px, sid = at(bk), mx = bk % W + 0.5, my = Math.floor(bk / W) + 0.5, ux = (x - mx) / (L || 1), uy = (y - my) / (L || 1), kind = "open", solid = /^(muscle|bone|cartilage|viscera)$/, t;
+    for (t = 1; t < L; t++) if (/^(bone|cartilage|viscera)$/.test(cat(at(Math.floor(my + uy * t) * W + Math.floor(mx + ux * t))))) return {kind: "open", sid: sid, mm: mm};   // something else lies between
+    for (t = 1; t < W + H; t++) {
+      var qx = Math.floor(x + ux * t), qy = Math.floor(y + uy * t);
+      if (qy < 0 && grid.top) { kind = "skin"; break; }
+      if (qx < 0 || qy < 0 || qx >= W || qy >= H) break;
+      s = at(qy * W + qx);
+      if (s === -2) { if (!grid.top || uy < 0) kind = "skin"; break; }
+      if (solid.test(cat(s))) { kind = "between"; break; }
+    }
+    if (kind === "between" && mm <= GAP_MM) kind = "rule";
+    return {kind: kind, sid: sid, mm: mm};
+  }
   function dedupTris(g) {
     var ix = g.idx, nt = ix.length / 3, nv = g.pos.length / 3;
     if (nt <= 2 * nv + 8) return g;
@@ -1258,10 +1287,21 @@
     }
 
     /* ---------- readout ---------- */
+    function gapAt(v, ix, iy) {                                             // Q481: the filler rule on a CT / MR slice
+      var sg = v.sid, lb = v.labels[v.mid], air = C.ids.air;
+      if (!v.gapG || v.gapG.sg !== sg || v.gapG.lb !== lb) v.gapG = {W: v.W, H: v.H, px: v.px, sg: sg, lb: lb, at: function (k) { var s = sg[k]; return s < 65534 ? s : s === 65534 || lb[k] === air ? -2 : -1; }};
+      return gapRule(v.gapG, geo.recs, Math.floor(ix) + 0.5, Math.floor(iy) + 0.5);
+    }
+    function gapText(v, ix, iy) {
+      var g = gapAt(v, ix, iy), nm = g.sid >= 0 ? geo.names[g.sid] : "";
+      if (g.kind === "rule") return "≈ " + nm + " (rule-based / our convention: assigned by proximity, " + g.mm.toFixed(1) + " mm; no mesh here)";
+      return "no mesh here" + (g.kind === "skin" ? ", between the muscles and the skin" : "") + (nm ? " (nearest muscle " + nm + ", " + g.mm.toFixed(1) + " mm)" : "");
+    }
     function readoutAt(v, ix, iy) {
       if (!v.labels.length || ix < 0 || iy < 0 || ix >= v.W || iy >= v.H) return null;
       var k = Math.floor(iy) * v.W + Math.floor(ix), cl = v.labels[v.mid][k], c = C.T.classes[cl], sid = v.sid ? v.sid[k] : 65535;
       var name = sid === 65535 ? (cl === C.ids.air ? "outside the body" : "baseline fat / connective (no structure)") : sid === 65534 ? "skin rim (modelled)" : (geo.names[sid] + (geo.recs[sid] ? " [" + geo.recs[sid].id + "]" : ""));
+      if (sid < 65534 && geo.recs[sid] && /^soft_unlabelled_/.test(geo.recs[sid].id)) name = gapText(v, ix, iy);   // Q481
       var p = pointOf(v, ix, iy, v.offs.length ? v.offs[v.mid] : 0), valTxt;
       var val = v.val ? v.val[k] : null;
       if (S.modality === "ct") valTxt = "HU " + Math.round(val) + " (class " + Math.round(c.ct.hu) + ")"; else valTxt = "signal " + (val * 100).toFixed(0) + " % of ref";
@@ -2011,6 +2051,7 @@
     /* Q471: the fill / outline choice is page state: Undo / Redo / Reset carry it (null = the default, everything filled) */
     try { if (G.NMSKHistory && G.NMSKHistory.register) G.NMSKHistory.register("img_fill", {get: function () { return fillIsDefault() && !Object.keys(S.fillIds).length ? null : fillState(); }, set: function (v) { applyFill(v || null); }, reset: function () { applyFill(null); }}); } catch (eH) {}
     G.NMSKImaging = {
+      gapRule: gapRule, gapMm: GAP_MM, gapAt: gapAt, readoutAt: readoutAt,   // Q481
       version: VERSION,
       open: function () { setOpen(true); }, close: function () { setOpen(false); },
       ready: function () { return tablePromise.then(function () { return buildGeometry(); }).then(function () { return true; }); },
