@@ -46,8 +46,8 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 - **Product:** 3D atlas of the musculoskeletal, neural and vascular systems for planning injections (PRP, botulinum
   toxin), plus general atlas, ultrasound / cross-section reference and CT/MR comparison. Single-file HTML viewers
   (`viewer/*.template.html`, `viewer/<module>/*.js`) + private clinical modules (`clinical/*.js`) + data (`data/`).
-- **Live pages (as of 2026-12-23):** Base · Male **v135** (`https://claude.ai/artifact/HdYCRuvGP8ESbggoRWCNBF`),
-  Base · Female **v132** (`.../TiXsQe3eS5ehzN64Aozyth`), Hub `LyQVpCZcYWXQT5Ek8M984T`. Build dirs `build/q309/viewer_zan_atlas`
+- **Live pages (as of 2026-12-24):** Base · Male **v136** (`https://claude.ai/artifact/HdYCRuvGP8ESbggoRWCNBF`),
+  Base · Female **v133** (`.../TiXsQe3eS5ehzN64Aozyth`), Hub `LyQVpCZcYWXQT5Ek8M984T`. Build dirs `build/q309/viewer_zan_atlas`
   (M) and `build/q309/viewer_base_female` (F); F `index.html` ≈ 16.6 MB (limit 32 MB).
 - **Modes / modules on the Base pages:** Pose (rig, joints, ROM) · Muscle innervation (peripheral nerve per part,
   myotome by root, plexus level Root/Trunk/Division/Cord/Nerve, dermatomes, cutaneous nerves tab) · Insertions
@@ -73,7 +73,14 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 **Changed:** this file + `docs/CHANGELOG_COMMITS.md` + `scripts/daily_log.py`. **Q481 agent started** (diagnose the
 unlabelled soft-tissue filler in CT/MR/US: thin meshes vs unmodelled muscles vs fat/fascia; real-source route first,
 rule-based fill only badged; zero-tolerance check + negative control).
-**Found, not fixed:** —
+**Q481 finished, live: Base M v136, Base F v133.** Finding: the unlabelled soft-tissue filler (M 5011 / F 4332 cm³) is mostly
+another person's tissue (Visible Human) carried onto Base by its bones; 75–97 % lies between muscles and skin, not in a missing
+muscle. No large limb muscle is missing; subscapularis (0.14×) and brachialis (0.37×) are small against the VH segmentation.
+Real-source naming rejected (VH label right only 44.5 % M / 47.6 % F). Now: within 4 mm of a muscle a tap/read-out shows
+"≈ muscle" + "rule-based / our convention, d mm"; between muscles and skin it says so; else "no mesh". Image labels unchanged.
+Also: tap pop-up no longer cut off on phone; filler text no longer names a body region. Check: `scripts/anatomy/q481/verify_gap_q481.py`.
+**Found, not fixed:** raw "no mesh" % unchanged (named, not closed). Owner decisions: draw the skin-side filler as subcutaneous
+fat (changes CT/MR values)? Real fix needs imaging of Base itself or soft-tissue registration; Denver leg STL needs manual download.
 
 ## 2026-12-23
 **Owner asked:** (1) ultrasound: edit probe position/orientation while cine runs and follow; search by abbreviations;
