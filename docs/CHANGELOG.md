@@ -68,8 +68,10 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 ## 3. Daily log (newest first)
 
 ## 2026-12-24
-**Owner asked:** yes to a round on the muscle gap in the imaging; create this log, update it once a day.
-**Decisions:** log structure above; daily update by scheduled task.
+**Owner asked:** yes to a round on the muscle gap in the imaging; create this log, update it once a day; yes to
+trying the University of Denver leg-muscle STL models ("if that is what is there") — owner to download them by hand
+(site blocks automated download) and upload to Dropbox/Drive; then a check round, Base·Male legs only, nothing added without approval.
+**Decisions:** log structure above; daily update by scheduled task. Any Denver muscles would be another person's, badged "rule-based / our convention".
 **Changed:** this file + `docs/CHANGELOG_COMMITS.md` + `scripts/daily_log.py`. **Q481 agent started** (diagnose the
 unlabelled soft-tissue filler in CT/MR/US: thin meshes vs unmodelled muscles vs fat/fascia; real-source route first,
 rule-based fill only badged; zero-tolerance check + negative control).
