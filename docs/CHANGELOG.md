@@ -1,0 +1,135 @@
+# NMSK Atlas — owner-facing change log (the document to read INSTEAD of the conversation)
+
+**Purpose (owner request 2026-12-24):** one file that holds every change, fix, instruction, definition and
+specification of the system, so a new session or the owner reads THIS (plus `PROJECT_STATE.md`, the short
+resume point) and not the whole conversation.
+
+**Update rule:** once a day, from all conversations of that day (a scheduled task does it; or the first session
+of the next day). Add a `## YYYY-MM-DD` section under *Daily log*, newest first. Each section has the same
+headings: **Owner asked** · **Decisions / rules / definitions** · **Changed (round, what, version)** · **Found,
+not fixed**. Then run `python3 scripts/daily_log.py` (refreshes `docs/CHANGELOG_COMMITS.md`, the mechanical
+list of every commit by day) and commit both files. Keep entries short; detail of a closed round goes to
+`docs/PROJECT_HISTORY.md`, the live resume point stays `PROJECT_STATE.md` (≤ 200 lines).
+
+Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rounds Q1–Q320, dated) ·
+`docs/CHANGELOG_COMMITS.md` (every commit by day, generated) · `docs/MODEL_GUIDANCE.md` + `docs/model_usage/`
+(which model for which work, and the log of what ran) · `docs/OPEN_ITEMS_FOR_OWNER.md` · `docs/MUSCLE_GAPS.md`.
+
+---
+
+## 1. Standing rules (owner instructions that never expire)
+1. **Real sources only.** Never present fabricated or sculpted geometry as real. Anything we fit or choose is badged
+   **"rule-based / our convention"** with its value and error. Literature numbers not verified are **"recalled / unverified"**.
+2. **Reply to the owner in Hebrew**, plain Hebrew only (once a reply was unreadable, once it came out in Russian).
+3. **Scope (2026-11-13):** only **Base · Male** and **Base · Female** move. Imaging-based and Combined models are
+   FROZEN "without changing anything" until the owner says otherwise (published versions: Combined M v88 / F v101,
+   Imaging M v166 / F v156). Never republish them; `regen_template_only.py` builds only `base_m base_f`.
+4. **Never delete anything in `build/`** without the owner's explicit approval, per deletion.
+5. Develop and push only on branch `claude/3d-human-anatomy-atlas-e0kbxe`. **No pull requests** unless asked.
+6. **Privacy:** public templates and `viewer/*` must never contain: ultrasound, hounsfield, t1_se, imaging_tissues,
+   tissue table, nmskultrasound, acoustic, mrayl, b-mode. Private logic lives in `clinical/*.js` and private data
+   (tests q226 / q228 / q294 enforce it). The owner's e-mail and name are never sent to outside services.
+7. **Licensing:** the anatomy model layer may be CC BY-SA compatible (Q141, 2026-09-23); everything built on top
+   (registration to imaging, ultrasound guidance, needling, clinical planning) is the owner's private licence in
+   separate files. The atlas is published as an educational NON-COMMERCIAL project (2026-10-26, Q285): non-commercial
+   sources are acceptable on rights grounds — but a licence never makes illustrative geometry real.
+8. **Token efficiency** (`CLAUDE.md`): read only what the task needs, delegate verbose work to agents, surgical edits,
+   terse replies. **Models:** follow `docs/MODEL_GUIDANCE.md`; never Opus 5; at most two agents at once, at most one
+   Fable-high; log every stretch with `scripts/model_log.py append`. No model identifiers in repo artifacts except
+   `docs/MODEL_GUIDANCE.md` and `docs/model_usage/*`.
+9. **Owner decisions on record:** origin = proximal attachment, insertion = distal (2026-11-22) · contraction bulging
+   NOT now (no measured shapes → would be sculpted) · the four "give-up" muscles per Base page stay as they are ·
+   an abbreviation ".2" means a second piece of the same structure, never another structure (2026-11-14) ·
+   muscle length limit of 12 % dropped for muscles in the pose checks (2026-12-23; vessels/nerves keep 12 %).
+
+## 2. System specification (what exists)
+- **Product:** 3D atlas of the musculoskeletal, neural and vascular systems for planning injections (PRP, botulinum
+  toxin), plus general atlas, ultrasound / cross-section reference and CT/MR comparison. Single-file HTML viewers
+  (`viewer/*.template.html`, `viewer/<module>/*.js`) + private clinical modules (`clinical/*.js`) + data (`data/`).
+- **Live pages (as of 2026-12-23):** Base · Male **v135** (`https://claude.ai/artifact/HdYCRuvGP8ESbggoRWCNBF`),
+  Base · Female **v132** (`.../TiXsQe3eS5ehzN64Aozyth`), Hub `LyQVpCZcYWXQT5Ek8M984T`. Build dirs `build/q309/viewer_zan_atlas`
+  (M) and `build/q309/viewer_base_female` (F); F `index.html` ≈ 16.6 MB (limit 32 MB).
+- **Modes / modules on the Base pages:** Pose (rig, joints, ROM) · Muscle innervation (peripheral nerve per part,
+  myotome by root, plexus level Root/Trunk/Division/Cord/Nerve, dermatomes, cutaneous nerves tab) · Insertions
+  (origins/insertions, ligaments) · Ultrasound simulation (probe, cine, labels, search) · CT/MRI simulation
+  (fill/outline) · Cut mode · Injection planning · name card on every click · search/selection/fade/hide UX ·
+  phone layout (390×844) and desktop (1400×800).
+- **Pipeline:** edit templates/sources → `python3 scripts/regen_template_only.py base_m base_f --allow-disk --src build/q309
+  --out <scratch>/regen/<tag> --ref build/q309 --expect-changed ...` (≈1 min, ends `REGEN_TEMPLATE_ONLY_OK 2 pages`) →
+  guard verifiers (`scripts/anatomy/qNNN/verify_*.py`, one browser at a time) → publish with the claude-artifacts MCP
+  (`publish_files`: `index.html` + changed siblings; keep `downloads` capability) → update PROJECT_STATE → this log.
+- **Agents:** work in a detached worktree, cannot commit; I merge their patch, commit by filename, regen, run guards,
+  publish. Container restarts kill background runs → verdicts go to summary files.
+- **Known standing failures (not caused by recent work):** test_q301 engine_patcher, test_q283, q298/q303/q306 build-page
+  tests, test_q255 (1), q292 part B, q450 F bladder, q453 F 390 pectoralis, q451 @390, q420 (cine drift, tour box),
+  test_q254 cine bounce, q289 opener stale, q476 F phone (software-GL frame gap), q384 part_touch race (flaky),
+  rig-size test limit.
+
+## 3. Daily log (newest first)
+
+## 2026-12-24
+**Owner asked:** yes to a round on the muscle gap in the imaging; create this log, update it once a day.
+**Decisions:** log structure above; daily update by scheduled task.
+**Changed:** this file + `docs/CHANGELOG_COMMITS.md` + `scripts/daily_log.py`. **Q481 agent started** (diagnose the
+unlabelled soft-tissue filler in CT/MR/US: thin meshes vs unmodelled muscles vs fat/fascia; real-source route first,
+rule-based fill only badged; zero-tolerance check + negative control).
+**Found, not fixed:** —
+
+## 2026-12-23
+**Owner asked:** (1) ultrasound: edit probe position/orientation while cine runs and follow; search by abbreviations;
+side priority; text outside/hidden; steadier labels; **"severe fault: muscles not labelled"**; freeze cine + step with
+arrows (Q479). (2) innervation: muscles with two nerves in colours, myotome strictly by root, plexus level
+split by cord/trunk/etc. (Q480). (3) answered "yes": drop the 12 % length limit for muscles (q384 part B).
+**Decisions:** muscle length limit dropped (vessels/nerves keep 12 %). Defaults chosen and flagged for the owner:
+text stays on the image unless changed; labels move ≤12 px per image; arrow while playing freezes; "no mesh" mark
+from 4 % of the image; Nerve (peripheral) is the default innervation view; hamstrings keep the sciatic colour.
+**Changed:** **Q479 + Q480 live: Base M v135, Base F v132.** Q479: probe follows during cine, abbreviations in search,
+probe side first, text on/outside/hidden, cine labels steady, phone label-limit bug fixed (muscles never lose their
+name), imaging gaps with no muscle mesh marked "no mesh" (tap names nearest muscle + distance), freeze + ❙◀ ▶❙ + ←/→.
+Q480: two-nerve muscles drawn per part in nerve colours (19), variants as thin stripes with literature %, myotome by
+root bands, plexus level selector. Q478 (earlier that day, v134/v131): pose-dependent glide offsets in the rig.
+**Found, not fixed:** REAL MODEL GAP — muscles thinner than imaging: unlabelled filler M forearm 4.4 %, shoulder 14.9 %,
+foot 12.2 %; F thigh 6.5 % (→ Q481). FPB heads told apart by depth only (check). FDP / adductor magnus / subscapularis
+split borders are our rule. q479 step-cine "old seat" 1/16 flaky. q476 F phone fails (also before). Deep elbow flexion
+artefacts (M cephalic v. through skin ≤3.8 mm at 120°, branches part ≤5–8 mm, M cubital nodes −18 %).
+
+## 2026-12-22
+**Owner asked:** "פתור את הפתוחים" (Q477 open items); "קדימה" (Q478 rig re-weight: biceps kink etc.).
+**Changed:** Q477 open items; Q478 pose rig correctives (biceps kink 156→27°, sciatic length +15→+11 %, femoral
+−12→−10 %), rig data committed (`data/anatomy/pose_rig_base_{m,f}.json`). Live M v133 (Q477) then v134 (Q478) / F v130 then v131.
+**Found, not fixed:** deep elbow flexion artefacts (see 12-23).
+
+## 2026-12-21
+**Owner asked:** show the MCL of the knee to a patient: highlight it, other tissues half transparent (Q474); a tab for
+cutaneous peripheral innervation (Q475); "the app froze in Pose" after clicking innervation then Pose (Q476).
+**Changed:** Q474 highlight flow; Q475 'Cutaneous nerves' tab (55 nerves, 125 skin regions: 30 single / 87 mixed / 8
+unresolved; every choice our convention; 9 nerves "recalled/unverified"; Hebrew names unreviewed); Q476 pose freeze fix
+(empty chip-row box ate touches; Play looped over edits → `nmsk-pose-take` stops Play). Live M v131–v132 / F v128–v129.
+**Found, not fixed:** Q474: "no skin and fat" as default?, camera rotation, phone scroll.
+
+## 2026-12-18
+**Owner asked:** in MRI/CT modes allow fill or "empty" (outline) like Cut (Q471); "I can't find the ITB in MRI — check
+that ALL tissues exist in every module" (Q472); ultrasound overlay colours displaced + duplicated lines (Q473).
+**Changed:** Q471 fill/empty; Q472 tissue completeness audit (ITB etc.); Q473 overlay registration fix.
+**Found, not fixed:** ACL/transverse ligament under cartilage mesh, ossicles, abducens, piriformis nerve F; "empty" =
+outline-only interpretation to confirm; ITB thickness 2.2/1.8 vs 1.1 mm.
+
+## 2026-12-16 / 12-17
+**Owner asked:** in innervation mode: myotomes, dermatomes, peripheral innervation, bones with muscle attachment
+points by origin/insertion, option to add ligaments; "easy, simple access" (Q470).
+**Changed:** Q470 access (tiles), attachments on bones.
+
+## 2026-12-13 … 12-15
+**Owner asked:** Delete/Insert keys, hide beside fade (Q460); phone + keyboard + intuitive UI + Play button
+(Q461/Q462); replace the hiding of fixed structures by real fixes, fade other structures to 70 % when selecting,
+highlight specific systems (bones, nerves), check ultrasound abbreviations while scanning (Q464/Q465); interface
+improvements (Q463).
+**Changed:** Q460–Q465.
+
+## Before 2026-12-13
+Details: `docs/PROJECT_HISTORY.md` (Q1–Q320, to 2026-11-14), `PROJECT_STATE.md` section 7, and
+`docs/CHANGELOG_COMMITS.md` (every commit by day, from 2026-08-12). Key dated owner decisions are in section 1.
+Rounds Q321–Q346 (name card, innervation mode, insertions view, injection clip, hand rig, phone toolbar), Q353–Q380
+(cards, chest borders, perineal skin, eye colours, head nerves, plan-first injection mode), Q430–Q452 (US mode,
+search/selection colour, fade level, muscle-only injection, memory library, muscle innervation request),
+Q453 (dermatome click accuracy, missing items). Dates per round: see the commit list.

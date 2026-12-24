@@ -22,6 +22,8 @@ failing tests with exact errors, commands already run, next actions.
 Drop: abandoned exploration paths, repeated logs, resolved discussions.
 
 # Session state
+docs/CHANGELOG.md is the owner-facing log (standing rules, system spec, what changed each day). Read it with PROJECT_STATE.md
+instead of the conversation; it is updated once a day (scripts/daily_log.py refreshes the commit list).
 PROJECT_STATE.md is the resume point: read it at the start of a session instead of the conversation,
 and update it at every milestone (decisions, open issues, next action). Keep it short — only what is
 true now (target < 200 lines). Detail of a closed round goes to docs/PROJECT_HISTORY.md (the dated
