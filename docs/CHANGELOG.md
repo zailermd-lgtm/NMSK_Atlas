@@ -46,8 +46,8 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 - **Product:** 3D atlas of the musculoskeletal, neural and vascular systems for planning injections (PRP, botulinum
   toxin), plus general atlas, ultrasound / cross-section reference and CT/MR comparison. Single-file HTML viewers
   (`viewer/*.template.html`, `viewer/<module>/*.js`) + private clinical modules (`clinical/*.js`) + data (`data/`).
-- **Live pages (as of 2026-12-24):** Base · Male **v136** (`https://claude.ai/artifact/HdYCRuvGP8ESbggoRWCNBF`),
-  Base · Female **v133** (`.../TiXsQe3eS5ehzN64Aozyth`), Hub `LyQVpCZcYWXQT5Ek8M984T`. Build dirs `build/q309/viewer_zan_atlas`
+- **Live pages (as of 2026-12-25):** Base · Male **v137** (`https://claude.ai/artifact/HdYCRuvGP8ESbggoRWCNBF`),
+  Base · Female **v134** (`.../TiXsQe3eS5ehzN64Aozyth`), Hub `LyQVpCZcYWXQT5Ek8M984T`. Build dirs `build/q309/viewer_zan_atlas`
   (M) and `build/q309/viewer_base_female` (F); F `index.html` ≈ 16.6 MB (limit 32 MB).
 - **Modes / modules on the Base pages:** Pose (rig, joints, ROM) · Muscle innervation (peripheral nerve per part,
   myotome by root, plexus level Root/Trunk/Division/Cord/Nerve, dermatomes, cutaneous nerves tab) · Insertions
@@ -66,6 +66,15 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
   rig-size test limit.
 
 ## 3. Daily log (newest first)
+
+## 2026-12-25
+**Owner asked (12-24 evening):** on a phone the modules cover most of the screen, the commonest taps are hidden and need a long drag.
+**Changed:** **Q482 live: Base M v137, Base F v134.** Every module sheet opens compact (peek 30–35 % of the height, body visible
+55–64 %+), tap the title row or drag to go peek / half / full, "–" folds it to a bar; common controls pinned in the peek row;
+tapping the body selects while peek; first-visit card small and out of the way; "Hidden / Show all" chip off the tiles; landscape
+phone: sheet at the side (≤45 % width). Desktop unchanged. Defaults are our UI convention. Check: `scripts/anatomy/q482/verify_phone_sheets_q482.py`.
+**Found, not fixed:** ultrasound and comparison open on the image, not the body (choice for the owner); scan pane shows nine small
+pictures at 360 px; q479 phone freeze (long) step-back flaky; headless Chromium only, no real phone yet.
 
 ## 2026-12-24
 **Owner asked:** yes to a round on the muscle gap in the imaging; create this log, update it once a day; yes to
