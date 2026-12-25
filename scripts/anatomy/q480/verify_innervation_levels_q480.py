@@ -100,7 +100,13 @@ def run(pw, d, size, shots, old):
             show(pg, k, back=BACK.get(k, 0.0))
             s, im = shares(pg, [a, c]); t = card(); shot(im, k)
             check(f"{tag} {k}: {a} {s[0]} px, {c} {s[1]} px", min(s) > 60 and min(s) / max(1, sum(s)) > 0.08)
-            check(f"{tag} {k}: the card names the parts, the rule, its error and the badge", all(x in t.lower() for x in (word, "rule-based", "rule.", "error.")))
+            # Q483: on a phone the card's explanations start folded behind an arrow row. The parts and the badge must read with everything
+            # folded; the rule and its error one tap away (the boxes are opened by their own arrow, read, and folded again)
+            check(f"{tag} {k}: the parts and the rule-based badge read without opening anything", all(x in t.lower() for x in (word, "rule-based")))
+            n = pg.evaluate("() => { const a = [...document.querySelectorAll('.inn-side .ibx-a[aria-expanded=false]')]; window.__q480 = a; a.forEach(x => x.click()); return a.length; }")
+            t = card()
+            pg.evaluate("() => window.__q480.forEach(x => x.click())")
+            check(f"{tag} {k}: the card names the parts, the rule, its error and the badge ({n} folded boxes opened to read them)", all(x in t.lower() for x in (word, "rule-based", "rule.", "error.")))
         for k, a, c, pct in VARS:
             show(pg, k); s, im = shares(pg, [a, c]); t = card(); shot(im, k)
             check(f"{tag} variant {k}: main {s[0]} px, variant {s[1]} px (smaller), card says '{pct}'", s[1] > 25 and s[0] > s[1] and pct in t)

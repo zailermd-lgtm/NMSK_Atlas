@@ -191,11 +191,11 @@ def main():
                 pg.evaluate("() => document.getElementById('t-needle').click()"); pg.wait_for_timeout(1500)
                 ac = pg.evaluate("""() => { const P = document.getElementById('needle-panel'), A = [...P.querySelectorAll('details.q393-acc')];
                   const vis = e => { for (let x = e; x && x !== P; x = x.parentNode) if (x.tagName === 'DETAILS' && !x.open && !(x === e)) return false; return true; };
-                  const cites = [...P.querySelectorAll('p.cite, .q393-one')].filter(p => vis(p) && !p.closest('details:not([open])')).map(p => p.textContent.length);
+                  const cites = [...P.querySelectorAll('p.cite')].filter(p => vis(p) && !p.closest('details:not([open])') && !p.closest('.ibx-p[hidden]')).map(p => p.textContent.length);
                   return {n: A.length, titles: A.map(d => d.querySelector('summary').textContent.trim()), open: A.filter(d => d.open).length, disc: (P.querySelector('.ncl-disc') || {}).textContent || '',
-                          long: cites.filter(n => n > 170).length, more: P.querySelectorAll('details.q393-more').length}; }""")
+                          long: cites.filter(n => n > 170).length, more: P.querySelectorAll('.ibx').length}; }""")
                 say(ac["n"] >= 6 and ac["open"] <= 1, "needle panel: %d titled sections, %d open  %s" % (ac["n"], ac["open"], ac["titles"]))
-                say(ac["long"] == 0 and ac["more"] >= 3, "needle panel: long notes folded to one line (%d still long, %d under More)" % (ac["long"], ac["more"]))
+                say(ac["long"] == 0 and ac["more"] >= 3, "needle panel: long notes folded to one line (%d still long, %d in info boxes, Q483)" % (ac["long"], ac["more"]))
                 say("not clinical guidance" in ac["disc"], "needle panel: the limits line stays on top (%r)" % ac["disc"])
                 one = pg.evaluate("""() => { const A = [...document.querySelectorAll('#needle-panel details.q393-acc')]; A[0].open = true;
                   return new Promise(r => setTimeout(() => { A[1].open = true; setTimeout(() => r({a0: A[0].open, a1: A[1].open, n: A.filter(d => d.open).length, kept: localStorage.getItem('nmsk.q393.acc.needle')}), 200); }, 200)); }""")

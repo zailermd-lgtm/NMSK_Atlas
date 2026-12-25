@@ -2730,6 +2730,7 @@
       ".us-views.single{grid-template-columns:1fr;grid-template-rows:1fr}",
       ".us-view{position:relative;min-width:0;min-height:0;overflow:hidden;background:#000;border:1px solid #1d2733;touch-action:none;cursor:pointer}",
       ".us-view.us-act{border-color:var(--acc)}",
+      ".us-gridb{display:none;position:absolute;left:6px;bottom:6px;z-index:6;width:40px;height:40px;padding:0!important;align-items:center;justify-content:center;border:1px solid #2a3542;border-radius:9px;background:rgba(10,14,20,.82);color:#cfe6ff;cursor:pointer}.us-gridb svg{display:block}.us-views.us-sm>.us-gridb{display:inline-flex}body.mode-us .us-views>.us-gridb{bottom:54px}body.us-fs .us-views>.us-gridb{display:none!important}",   /* Q483 */
       ".us-view canvas{position:absolute;image-rendering:auto}",
       ".us-view .ann{pointer-events:none;left:0;top:0}",
       ".us-view .us-hi{pointer-events:none;image-rendering:auto}",
@@ -2939,6 +2940,7 @@
       ui.clipTxt = el("span", {class: "us-clip-t", text: ""});
       ui.clip = el("div", {class: "us-clip", role: "group", "aria-label": "Injection clip", hidden: true}, [el("b", {text: "Needle"}), ui.clipShow, ui.clipOop].concat(ui.clipRun.slice(0, 4), [ui.clipT, ui.clipTxt, ui.clipRun[5]]));
       ui.views = el("div", {class: "us-views star"});
+      ui.gridB = el("button", {type: "button", class: "us-gridb", "aria-pressed": "false", onclick: function (e) { e.stopPropagation(); ui.viewBtn.click(); }}); ui.views.appendChild(ui.gridB);   // Q483
       ui.schem = el("canvas", {class: "us-schem", width: "84", height: "84", "aria-hidden": "true"}); ui.views.appendChild(ui.schem);
       /* Q289: the scan-direction arrow, at the edge of the image area (shown while a CINE motion type plays) */
       ui.arrowBox = el("div", {class: "us-arrow", hidden: true, role: "img", "aria-label": "כיוון הסריקה"}, [(ui.arrow = el("canvas", {width: "92", height: "92"})), (ui.arrowTxt = el("span", {text: ""}))]);
@@ -2989,7 +2991,7 @@
         el("button", {type: "button", text: "Image ▸", onclick: function () { S.tab = "image"; applyLayout(); relayoutViews(); }})]);
       document.body.appendChild(tabs); ui.tabs = tabs;
       head.insertBefore(ui.to3d = el("button", {type: "button", text: "◂ 3D", title: "Back to the 3D model", onclick: function () { S.tab = "3d"; applyLayout(); }}), head.children[1]);
-      window.addEventListener("resize", function () { if (S.open && !firing) { applyLayout(); updateLayoutUi(); } });
+      window.addEventListener("resize", function () { if (S.open && !firing) { onePicture(); applyLayout(); updateLayoutUi(); } });
     }
     function cycleLayout() {
       var seq = ["auto", "side", "stack", "tab"]; S.lay = seq[(seq.indexOf(S.lay) + 1) % seq.length]; S.tab = "image"; applyLayout(); updateLayoutUi();
@@ -3260,7 +3262,7 @@
             return [pl.xo0 + (e.clientX - r.left - v.box.x) / sc, pl.yo0 + (e.clientY - r.top - v.box.y) / sc]; },
           fromMM: function (q) { var fr = shownFr(v); if (!fr || !fr.sim || !v.box) return null; var r = v.wrap.getBoundingClientRect(), pl = fr.plan, sc = v.box.s / pl.px;
             return [r.left + v.box.x + (q[0] - pl.xo0) * sc, r.top + v.box.y + (q[1] - pl.yo0) * sc]; }});
-        v.wrap.addEventListener("click", function (e) { if (v.pz && v.pz.busy()) return; if (i !== S.sel) { S.sel = i; relayoutViews(); syncUi(); updateOverlay(); if (S.mode === "star") refresh(true); } else if (txTap(v, e) && fs.on) e.stopPropagation(); });   // Q440: a tap on a label pins it, elsewhere on a structure opens its card
+        v.wrap.addEventListener("click", function (e) { if (v.pz && v.pz.busy()) return; if (i !== S.sel || (S.small && S.view !== "single" && !S.ab)) { S.sel = i; if (S.small && !S.ab) S.view = "single"; relayoutViews(); syncUi(); updateOverlay(); if (S.mode === "star") refresh(true); } else if (txTap(v, e) && fs.on) e.stopPropagation(); });   // Q440: a tap on a label pins it, elsewhere on a structure opens its card
         v.wrap.addEventListener("pointermove", function (e) { v.hover = hoverAt(v, e); });
         v.wrap.addEventListener("pointerdown", function (e) { v.lastPT = e.pointerType || ""; v.hover = hoverAt(v, e); });   // Q465: touch vs mouse for the label tap
         ui.views.appendChild(v.wrap); views.push(v);
@@ -3284,7 +3286,23 @@
       v.pz = P.track(v.wrap, {move: function (f, x, y, dx, dy) { v.z.pan(dx, dy).about(x, y, f); redraw(); }});
       v.wrap.addEventListener("pointerup", function (e) { if (!v.pz.busy() && v.tap(e) && v.z.zoomed()) { v.z.reset(); redraw(); } });
     }
+    /* Q483, owner (2026-12-25, translated): "on a phone, switching the scan pane to ONE picture instead of nine is better". On a small screen
+       (the short side under 520 px, upright or sideways) the pane opens on the current picture; the step buttons / the scrubber reach the others,
+       and the grid button on the picture shows all of them on demand (a tap on one brings it back alone). A larger screen keeps the nine. */
+    function smallPane() { return Math.min(window.innerWidth, window.innerHeight) < 520; }
+    function onePicture() {
+      var sm = smallPane(); if (sm === !!S.small) return; S.small = sm;
+      if (sm) { S.viewLg = S.view; S.view = "single"; } else if (S.viewLg) { S.view = S.viewLg; S.viewLg = null; }
+      if (views.length) { syncUi(); relayoutViews(); }
+    }
     function relayoutViews() {
+      relayViews();
+      if (!ui.gridB) return;
+      var g = S.view !== "single", many = views.length > 1 && !S.ab && !clip.on; ui.views.classList.toggle("us-sm", !!S.small && many);
+      ui.gridB.setAttribute("aria-pressed", String(g)); ui.gridB.title = g ? "תמונה אחת" : "כל התמונות (" + views.length + ")"; ui.gridB.setAttribute("aria-label", ui.gridB.title);
+      ui.gridB.innerHTML = g ? '<svg viewBox="0 0 16 16" width="20" height="20"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' : '<svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor"><path d="M2 2h3.4v3.4H2zM6.3 2h3.4v3.4H6.3zM10.6 2H14v3.4h-3.4zM2 6.3h3.4v3.4H2zM6.3 6.3h3.4v3.4H6.3zM10.6 6.3H14v3.4h-3.4zM2 10.6h3.4V14H2zM6.3 10.6h3.4V14H6.3zM10.6 10.6H14V14h-3.4z"/></svg>';
+    }
+    function relayViews() {
       if (!ui.views) return;
       var vw = ui.views;
       drawSchematic();
@@ -4420,7 +4438,7 @@
       if (on === S.open) return;
       if (on) {
         try { if (sh.isOpen()) sh.close(); } catch (e) {}
-        build(); S.open = true; S.tab = "image"; applyLayout(); updateLayoutUi();
+        build(); S.open = true; S.tab = "image"; onePicture(); applyLayout(); updateLayoutUi();
         if (ui.btn) ui.btn.setAttribute("aria-pressed", "true");
         setDiag(); showUsHint();
         setStatus("Loading acoustic table and geometry ...");
@@ -4457,7 +4475,7 @@
        page's generic mode layer (viewer/modes/, window.NMSKModes). The B-mode panel (#us-root) itself is docked into the hero slot,
        the 3-D canvas into the thumbnail slot; every control below calls the same functions this tool's own panel calls. ---------- */
     var usModeCss = [
-      "body.mode-us #us-root .us-head,body.mode-us #us-root #us-div,body.mode-us #us-root .us-diag,body.mode-us #us-root .us-hint,body.mode-us #us-root .us-info,body.mode-us #us-root>.us-status,body.mode-us #us-root .us-read{display:none!important}",
+      "body.mode-us #us-root .us-head,body.mode-us #us-root #us-div,body.mode-us #us-root .us-diag,body.mode-us #us-root .us-hint,body.mode-us #us-root>.ibx,body.mode-us #us-root .us-info,body.mode-us #us-root>.us-status,body.mode-us #us-root .us-read{display:none!important}",
       "body.mode-us #us-root{border:0!important;background:#0B0F14!important}",
       "body.mode-us #us-root .us-thick{position:absolute;left:14px;top:12px;z-index:5;height:30px;padding:0 12px;border-radius:999px;background:rgba(43,108,176,.9);color:#fff;border:0;font:700 13px Heebo,system-ui,sans-serif;display:flex;align-items:center;direction:rtl}",
       "body.mode-us #us-root .us-thick[hidden]{display:none}",
@@ -4511,7 +4529,7 @@
       "#us-menu .us-mg-b .mm-note{white-space:normal;margin:0}",
       "#us-menu .us-mg-b .mm-mopop{margin-top:0}",
       "body.mode-us #us-root .ms-pane-b{display:none}",                    /* the ruler of every image tile: one entry in the menu instead (group "layers") */
-      "body.mode-cmp #us-root .us-head,body.mode-cmp #us-root #us-div,body.mode-cmp #us-root .us-ctl,body.mode-cmp #us-root .us-diag,body.mode-cmp #us-root .us-hint,body.mode-cmp #us-root .us-info,body.mode-cmp #us-root>.us-status,body.mode-cmp #us-root .us-wizard,body.mode-cmp #us-root .us-read{display:none!important}",
+      "body.mode-cmp #us-root .us-head,body.mode-cmp #us-root #us-div,body.mode-cmp #us-root .us-ctl,body.mode-cmp #us-root .us-diag,body.mode-cmp #us-root .us-hint,body.mode-cmp #us-root>.ibx,body.mode-cmp #us-root .us-info,body.mode-cmp #us-root>.us-status,body.mode-cmp #us-root .us-wizard,body.mode-cmp #us-root .us-read{display:none!important}",
       "body.mode-cmp #us-root{border:0!important}"
     ].join("\n");
     function usMode() {
@@ -4954,5 +4972,13 @@
     return {};
   }
 
+  /* Q483: this tool's explanations as info boxes (viewer/infobox/): a row with an arrow at its side, folded on a phone */
+  if (G.NMSKInfoBox) G.NMSKInfoBox.add([
+    {sel: ".us-info", key: "us-info", h3: 1, desk: 0, badge: 0},
+    {sel: ".us-legend3d", key: "us-legend", one: 1, t: "What the lines in the 3-D view mean", badge: 0},
+    {sel: ".us-hint", key: "us-hint", one: 1, t: "The probe was placed for you", badge: ["simulated"]},
+    {sel: "details.tx-src", key: "us-src", det: 1},
+    {sel: ".us-tx .tx-sub", key: "us-sub"},
+    {sel: "#us-menu .mm-note", key: "us-note", t: "על הבדיקה הזו"}]);
   G.NMSKUltrasoundAddon = {attach: function (api, shared) { return attachUltrasound(api, shared); }, VERSION: VERSION};
 })(typeof window !== "undefined" ? window : globalThis);

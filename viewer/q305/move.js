@@ -592,7 +592,7 @@ var NMSKMove = (function(){
     applyAll(true); restores++;
     try { localStorage.removeItem(keyNow() === KEY ? KEY + ".phone" : KEY); } catch (err){}      /* Q382: the other screen class's layout goes too */
     save();
-   
+    try { if (window.NMSKInfoBox) NMSKInfoBox.reset(); } catch (err){}      /* Q483: the explanation boxes too: folded state and width */
     say(any ? "Every box is back where it started." : "Every box is already where it started.");
     return any;
   }

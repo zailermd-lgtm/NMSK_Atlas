@@ -46,8 +46,8 @@ span.sa-p-name{cursor:default}
 /* Reset of the model: beside Q294's reset of the module, with the difference written out behind the "i" NMSKTips folds. */
 .mr-b{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding-left:6px!important;padding-right:6px!important}
 .mr-b svg{display:block}
-.mr-note,.br-note{display:inline-flex;align-items:center}
-.mr-note p,.br-note p{margin:0;max-width:260px;font-size:12px}
+.br-note{display:inline-flex;align-items:center}
+.br-note p{margin:0;font-size:12px}
 /* Bone-through strength: three taps, not a slider, and only on screen while X-ray or Fade is engaged. */
 .br-box{display:inline-flex;align-items:center;gap:4px}
 .br-box[hidden]{display:none}

@@ -44,8 +44,8 @@ var NMSKMuscleAccess = (function(){
     box.id = "nm-mxa"; box.className = "nm-mxa"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Muscles & nerves"); box.setAttribute("dir", "rtl"); box.hidden = true;
     box.innerHTML = '<div class="mx-head"><b>שרירים ועצבים</b><span class="mx-en">Muscles &amp; nerves</span><button type="button" class="mx-x" data-mx="x" aria-label="סגור" title="סגור">×</button></div>' +
       '<div class="mx-list">' + CH.map(function(c){
-        return '<button type="button" class="mx-ch" data-mx="' + c.k + '"><span class="mx-t">' + esc(c.he) + '</span><span class="mx-e" dir="ltr">' + esc(c.en) + '</span><span class="mx-h">' + esc(c.hint) + "</span></button>";
-      }).join("") + "</div>";
+        return '<button type="button" class="mx-ch" data-mx="' + c.k + '"><span class="mx-t">' + esc(c.he) + '</span><span class="mx-e" dir="ltr">' + esc(c.en) + "</span></button>";
+      }).join("") + '<div class="mx-help"><ul>' + CH.map(function(c){ return "<li><b>" + esc(c.he) + ":</b> " + esc(c.hint) + "</li>"; }).join("") + "</ul></div></div>";
     document.body.appendChild(box);
     box.addEventListener("click", function(e){
       var b = e.target.closest("button[data-mx]"); if (!b) return;

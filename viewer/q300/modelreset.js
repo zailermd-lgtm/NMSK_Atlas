@@ -52,13 +52,7 @@ var NMSKModelReset = (function(){
     b.addEventListener("click", function(e){ e.stopPropagation(); run(); });
     el.appendChild(b);
     btns.push(b);
-    if (!document.getElementById("mr-note")){        // the long version lives behind the "i" that NMSKTips folds this into
-      var n = document.createElement("span");
-      n.id = "mr-note"; n.className = "mr-note";
-      n.innerHTML = '<p class="nmsk-tip">Two different resets. The circular arrow resets <b>the module you are in</b> to its own defaults. The one with the dot resets <b>the model</b>: ' +
-                    TOUCHES + ' all go back to how this page loaded. It leaves alone ' + KEEPS + '. Both are a single Undo step.</p>';
-      el.appendChild(n);
-    }
+    /* Q483: the long version ("Two different resets ...") is the information drawer's "The two resets" box; the bar has no room for a text */
   }
   var api = {
     start:function(opt){

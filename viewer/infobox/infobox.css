@@ -1,0 +1,53 @@
+/* Q483: info boxes -- every explanation text is a small collapsible window: a heading row with an arrow at its side, a width handle on the
+   free edge of the opened text (infobox.js). Widths, defaults and the row's height are this page's own UI conventions. */
+.ibx{display:block;box-sizing:border-box;min-width:0;max-width:100%;margin:4px 0;flex:0 0 auto;text-align:start}
+.ibx *{box-sizing:border-box}
+.ibx[hidden],.ibx-p[hidden]{display:none!important}
+/* a text its module emptied or hid takes its row with it */
+.ibx:not(:has(>.ibx-p>.ibx-b>:not([hidden],:empty,[style*="display: none"],[style*="display:none"]))){display:none!important}
+.ibx-h{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+html body .ibx .ibx-a{display:flex!important;align-items:center;gap:6px;flex:1 1 auto;min-width:0;width:auto;height:auto;min-height:28px;margin:0;padding:2px 8px;border:1px solid rgba(127,137,150,.45);border-radius:8px;
+  background:rgba(127,137,150,.12);color:inherit;font:600 12px/1.25 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-align:start;text-decoration:none;text-transform:none;letter-spacing:0;white-space:normal;cursor:pointer;touch-action:manipulation}
+html body .ibx .ibx-a:hover{background:rgba(127,137,150,.24)}
+html body .ibx .ibx-a:focus-visible,.ibx-w:focus-visible{outline:2px solid #2E89AC;outline-offset:1px}
+.ibx-t{flex:1 1 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ibx-g{flex:0 1 auto;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:3px 4px;min-width:0}
+.ibx-g>i{display:inline-flex;align-items:center;min-height:18px;padding:0 6px;border-radius:5px;background:#FFF4D6;color:#7A4E00;font:700 10.5px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;white-space:nowrap}
+.ibx-v{flex:0 0 auto;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s}
+.ibx-v svg{display:block}
+.ibx[data-open="1"]>:is(.ibx-h,.ibx-a) .ibx-v{transform:rotate(90deg)}
+.ibx[data-rtl="1"][data-open="1"]>:is(.ibx-h,.ibx-a) .ibx-v{transform:rotate(-90deg)}
+summary.ibx-a::-webkit-details-marker{display:none}html body summary.ibx-a::before,html body summary.ibx-a::after,html body summary.ibx-a::marker{content:none!important}
+.ibx-p{position:relative;max-width:100%;min-width:0;margin:0}
+.ibx-b{padding:6px 2px 4px;min-width:0;overflow-wrap:anywhere;white-space:normal}
+.ibx-b>*{max-width:100%}
+.ibx-b li[dir="rtl"]{list-style-position:inside}
+.ibx-b>:first-child{margin-top:0}.ibx-b>:last-child{margin-bottom:0}
+.ibx[data-w="1"]>.ibx-p>.ibx-b{padding-inline:2px}
+.ibx[data-w="1"][data-side="l"]>.ibx-p{padding-left:12px}
+.ibx[data-w="1"][data-side="r"]>.ibx-p{padding-right:12px}
+.ibx[data-side="l"]>.ibx-p{margin-left:auto}
+.ibx[data-side="r"]>.ibx-p{margin-right:auto}
+/* the width handle: 12 px wide to a mouse, a 28 px target around it to a finger */
+.ibx-w{display:none;position:absolute;top:4px;bottom:4px;width:10px;border-radius:5px;background:rgba(127,137,150,.35);cursor:ew-resize;touch-action:none}
+.ibx-w::before{content:"";position:absolute;inset:0 -4px}
+.ibx-w::after{content:"";position:absolute;left:4px;top:50%;width:2px;height:16px;margin-top:-8px;border-radius:1px;background:currentColor;opacity:.75}
+@media (pointer:coarse){.ibx-w::before{inset:0 -9px}}
+.ibx[data-w="1"]>.ibx-p>.ibx-w{display:block}
+.ibx[data-side="l"]>.ibx-p>.ibx-w{left:0}
+.ibx[data-side="r"]>.ibx-p>.ibx-w{right:0}
+.ibx-w:hover,.ibx-w.on{background:#2E89AC;color:#fff}
+.ibx-drag,.ibx-drag *{user-select:none!important;cursor:ew-resize!important}
+/* wider than its panel: the text stands out over the model, on the panel's own colour; a spacer keeps its place in the panel, so no control is covered */
+.ibx-p[popover]{position:fixed;inset:auto;margin:0!important;border:0;height:auto;max-width:none;max-height:none;overflow:visible;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.32),0 0 0 1px rgba(127,137,150,.5)}
+.ibx[data-side="l"]>.ibx-p[popover]{padding-right:6px}.ibx[data-side="r"]>.ibx-p[popover]{padding-left:6px}
+.ibx-s{display:none;width:100%}
+.ibx[data-pop="1"]>.ibx-s{display:block}
+/* phones: a 40 px row, no handle on an upright phone (the text already has the whole width) */
+@media (max-width:760px),(max-width:960px) and (max-height:500px){html body .ibx .ibx-a{min-height:40px!important;padding:4px 10px;font-size:13px}.ibx-v{width:20px;height:20px}}
+@media (pointer:coarse){html body .ibx .ibx-a{min-height:40px!important}}
+/* modules that hide their text by a class of the panel: its row goes with it */
+#pose-panel .ibx:has(>.ibx-p>.ibx-b>.pz-badge){margin:0 10px 6px}#pose-panel .ibx .pz-badge{margin:0}
+#pose-panel:not(.pz-solo) .ibx:has(.pz-solo-hint),#pose-panel.pz-focus .ibx:has(.pz-solo-hint),#pose-panel.pz-tile>.ibx{display:none!important}
+.pl-note,.ft-note,.br-note,.mh-note{display:block!important;width:100%;flex:1 1 100%}
+#nmsk-tour .ibx-w{pointer-events:auto}

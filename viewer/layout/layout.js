@@ -685,9 +685,8 @@ var NMSKLayout = (function(){
      opening by topic as needed". Two generic helpers the add-on panels call on their own nodes (this public file names none of them):
        accordion(root, {key, wrap:[{title, nodes:[...], id}], sel})  the titled sections of a panel open one at a time; the open one is
          remembered per panel (localStorage, in try / catch); `wrap` first gathers loose rows under a new title; nothing is removed;
-       terse(root, sel, max, more)  a long note becomes its first sentence (or the sentence that states a limit or a safety point, which is
-         never folded away) with the whole text one tap away under "More". */
-  var SAFE = /not (a |an )?(validated|clinical|a scan|patient)|not clinical|safety|limit|education aid|simulat|heuristic|assum|בטיחות|לא ממקור|לא המלצה|מוסכמה|לעולם לא/i;
+       terse(root, sel, max)  a long note becomes an info box (Q483, viewer/infobox/): its row says how the note begins, with the limits it
+         states as short badges that are never folded away, and the whole text is one tap away. */
   function accStore(k, v){ try { if (v === undefined) return localStorage.getItem("nmsk.q393.acc." + k); localStorage.setItem("nmsk.q393.acc." + k, v); } catch (e){ return null; } return null; }
   function accordion(root, opt){
     if (!root) return null; opt = opt || {};
@@ -715,17 +714,11 @@ var NMSKLayout = (function(){
     root.classList.add("q393-acc-root");
     return list;
   }
-  function terse(root, sel, max, more){
-    if (!root) return 0; max = max || 110; var n = 0;
+  function terse(root, sel, max){
+    if (!root || !window.NMSKInfoBox) return 0; max = max || 110; var n = 0;
     Array.prototype.forEach.call(root.querySelectorAll(sel), function(p){
-      if (p.id || p.getAttribute("data-q393t") || (p.parentNode && p.parentNode.classList && p.parentNode.classList.contains("q393-more"))) return;   /* a live message (it has an id) is never folded */
-      var t = (p.textContent || "").replace(/\s+/g, " ").trim(); if (t.length <= max) return;
-      var ss = t.match(/[^.!?]+[.!?]+/g) || [t], keep = ss.filter(function(s){ return SAFE.test(s); })[0] || ss[0];
-      if (keep.length > 160) keep = keep.slice(0, 150).replace(/\s+\S*$/, "") + " ...";
-      var one = document.createElement(p.tagName === "P" ? "p" : "div"); one.className = "q393-one"; one.textContent = keep.trim();
-      var d = document.createElement("details"); d.className = "q393-more"; var s = document.createElement("summary"); s.textContent = more || "More"; d.appendChild(s);
-      p.parentNode.insertBefore(one, p); p.parentNode.insertBefore(d, p); d.appendChild(p);
-      p.setAttribute("data-q393t", "1"); n++;
+      if (p.id || p.closest(".ibx") || (p.textContent || "").replace(/\s+/g, " ").trim().length <= max) return;      /* a live message (it has an id) is never folded */
+      NMSKInfoBox.wrap(p, {key:"note", desk:0}); n++;
     });
     return n;
   }

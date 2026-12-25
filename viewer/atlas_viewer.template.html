@@ -2019,11 +2019,6 @@ body.ms-armed canvas{cursor:crosshair}
   font:500 12.5px/1.35 system-ui,-apple-system,sans-serif;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .abbr-pop[hidden]{display:none}
 [data-full]{cursor:help}
-.tip-i{display:inline-flex!important;align-items:center;justify-content:center;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;padding:0!important;margin:2px 0!important;
-  border-radius:50%!important;border:1px solid currentColor!important;background:transparent!important;color:inherit;opacity:.6;font:italic 700 12px/1 Georgia,serif!important;cursor:pointer;vertical-align:middle;flex:0 0 auto}
-.tip-i[aria-expanded="true"]{opacity:1}
-.tip-txt:not(.tip-open){display:none!important}
-@media (hover:none){.tip-i{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important}}
 @media (max-width:560px){.xsp{left:8px;right:8px;width:auto}.ms-bar{left:8px;right:8px;transform:none;width:auto}}
 .hist-bar{position:fixed;z-index:2147481980;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;border-radius:12px;
   background:rgba(18,23,29,.82);border:1px solid rgba(255,255,255,.14);box-shadow:0 2px 10px rgba(0,0,0,.25)}
@@ -2838,13 +2833,11 @@ var NMSKMeasure = (function(){
    (1) Abbreviations: hovering (mouse) or tapping a short label -- a structure label drawn as its abbreviation (the labels module
        puts the full name in data-full), an <abbr title>, or anything carrying data-full -- opens a tiny popup with the full name.
        A tap still does what it did before (a label still selects its structure); the popup closes on the next tap or after 4 s.
-   (2) Help text behind a small "i": static hint paragraphs of the panels (never a live status line, which stays visible) are
-       folded behind an "i" button placed where the text was; tapping it shows / hides the text. New panels (built later by the
-       optional add-ons) are folded too (a mutation observer, throttled). */
+   (2) Help text folded away: since Q483 the static hint paragraphs (which were behind a small "i") are info boxes like every other
+       explanation -- a row with an arrow at its side, viewer/infobox/. */
 var NMSKTips = (function(){
   "use strict";
-  var pop = null, popFor = null, popT = 0, started = false, moT = 0, folded = 0;
-  var HINTS = "p.ss-hint, p.cp-hint, p.qv-hint, p.ln-hint, p.pp-hint, p.pp-help, p.ng-help, p.hint, p.mw-note, p.nmsk-tip, .us-help, .img-help";
+  var pop = null, popFor = null, popT = 0, started = false;
   function fullOf(t){
     if (!t || !t.closest) return null;
     var e = t.closest("[data-full], abbr[title]");
@@ -2865,20 +2858,6 @@ var NMSKTips = (function(){
     clearTimeout(popT); popT = setTimeout(hide, 4000);
   }
   function hide(){ if (pop){ pop.hidden = true; } popFor = null; }
-  function fold(root){
-    var l = (root || document).querySelectorAll(HINTS);
-    for (var i = 0; i < l.length; i++){
-      var p = l[i];
-      if (p.getAttribute("data-tip") || p.hasAttribute("aria-live") || p.closest("[aria-live]") || p.closest(".no-tip")) continue;
-      if (!(p.textContent || "").trim() && !p.id) continue;
-      p.setAttribute("data-tip", "1"); p.classList.add("tip-txt");
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "tip-i"; b.textContent = "i"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "Show the explanation"); b.title = "Show / hide the explanation";
-      b.addEventListener("click", (function(pp, bb){ return function(e){ e.stopPropagation(); var o = !pp.classList.contains("tip-open"); pp.classList.toggle("tip-open", o); bb.setAttribute("aria-expanded", String(o)); }; })(p, b));
-      p.parentNode.insertBefore(b, p);
-      folded++;
-    }
-  }
   /* ---- Q462, owner (2026-12-15, translated): "the anatomy interface is still not intuitive enough". Three first-use aids, all in
      Hebrew, none of them changes the page state or the undo history:
      (3) long-press for help on a touch screen: holding a button that has a title (the hover help of a mouse) for 0.55 s shows that
@@ -2947,10 +2926,16 @@ var NMSKTips = (function(){
     for (var i = 0; i < sel.length; i++){ var e = document.querySelector(sel[i]); if (shown(e)) return true; }
     return false;
   }
+  /* Q483: on a desktop too the line steps aside while an open panel stands where it floats: it lay on the panel's last rows and their arrows */
+  var hintAt = null, OVER = ["#pose-panel", "#needle-panel", "#q301-info", "#q382-panel", "#lab-panel", "#nm-lib", "#modal .sheet"];
+  function onPanel(){
+    if (hintEl && !hintEl.hidden) hintAt = hintEl.getBoundingClientRect(); if (!hintAt || !hintAt.width) return false;
+    return OVER.some(function(q){ var e = document.querySelector(q); if (!shown(e)) return false; var b = e.getBoundingClientRect(); return b.left < hintAt.right && b.right > hintAt.left && b.top < hintAt.bottom && b.bottom > hintAt.top; });
+  }
   function hintTick(){
     if (!hintEl) return;
     if (tourStep === 0 && tourEl && !tourEl.hidden && hintText().k !== "none") tourGo(1);      /* step 1 ("select something") is done by doing it */
-    var off = wallUp() || document.body.classList.contains("mode-on") || busyPhone() || (tourEl && !tourEl.hidden);
+    var off = wallUp() || document.body.classList.contains("mode-on") || busyPhone() || onPanel() || (tourEl && !tourEl.hidden);
     if (off){ if (!hintEl.hidden) hintEl.hidden = true; return; }
     hintEl.classList.toggle("nh-min", !G.hint);
     if (!G.hint){ hintEl.setAttribute("data-k", "min"); if (hintEl.hidden) hintEl.hidden = false; return; }
@@ -3009,11 +2994,9 @@ var NMSKTips = (function(){
     document.addEventListener("pointerover", function(e){ if (e.pointerType !== "mouse") return; var f = fullOf(e.target); if (f) show(f, e.clientX, e.clientY); }, true);
     document.addEventListener("pointerout", function(e){ if (e.pointerType !== "mouse" || !popFor) return; if (!e.relatedTarget || !popFor.contains(e.relatedTarget)) { var f = fullOf(e.target); if (f && f.el === popFor) hide(); } }, true);
     document.addEventListener("click", function(e){ var f = fullOf(e.target); if (f){ show(f, e.clientX, e.clientY); } else if (pop && !pop.hidden && e.target !== pop) hide(); }, true);
-    fold(document);
-    if (window.MutationObserver) new MutationObserver(function(){ if (!moT) moT = setTimeout(function(){ moT = 0; fold(document); }, 400); }).observe(document.body, {childList:true, subtree:true});
     try { guideStart(); } catch (err){ if (window.console) console.error("guide", err); }
   }
-  return {start:start, fold:fold, show:show, hide:hide, state:function(){ return {open:!!(pop && !pop.hidden), text:pop && !pop.hidden ? pop.textContent : null, folded:folded}; },
+  return {start:start, show:show, hide:hide, state:function(){ return {open:!!(pop && !pop.hidden), text:pop && !pop.hidden ? pop.textContent : null, folded:document.querySelectorAll('.ibx[data-ibx^="help"]').length}; },
           /* Q462 */
           guide:function(){ return {hint:G.hint, tour:G.tour, step:tourStep, hintShown:!!(hintEl && !hintEl.hidden), hintKind:hintEl ? hintEl.getAttribute("data-k") : null, hintText:lastHint,
             tourShown:!!(tourEl && !tourEl.hidden)}; },
@@ -3142,8 +3125,8 @@ span.sa-p-name{cursor:default}
 /* Reset of the model: beside Q294's reset of the module, with the difference written out behind the "i" NMSKTips folds. */
 .mr-b{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding-left:6px!important;padding-right:6px!important}
 .mr-b svg{display:block}
-.mr-note,.br-note{display:inline-flex;align-items:center}
-.mr-note p,.br-note p{margin:0;max-width:260px;font-size:12px}
+.br-note{display:inline-flex;align-items:center}
+.br-note p{margin:0;font-size:12px}
 /* Bone-through strength: three taps, not a slider, and only on screen while X-ray or Fade is engaged. */
 .br-box{display:inline-flex;align-items:center;gap:4px}
 .br-box[hidden]{display:none}
@@ -3530,13 +3513,7 @@ var NMSKModelReset = (function(){
     b.addEventListener("click", function(e){ e.stopPropagation(); run(); });
     el.appendChild(b);
     btns.push(b);
-    if (!document.getElementById("mr-note")){        // the long version lives behind the "i" that NMSKTips folds this into
-      var n = document.createElement("span");
-      n.id = "mr-note"; n.className = "mr-note";
-      n.innerHTML = '<p class="nmsk-tip">Two different resets. The circular arrow resets <b>the module you are in</b> to its own defaults. The one with the dot resets <b>the model</b>: ' +
-                    TOUCHES + ' all go back to how this page loaded. It leaves alone ' + KEEPS + '. Both are a single Undo step.</p>';
-      el.appendChild(n);
-    }
+    /* Q483: the long version ("Two different resets ...") is the information drawer's "The two resets" box; the bar has no room for a text */
   }
   var api = {
     start:function(opt){
@@ -3823,8 +3800,6 @@ body.q301-on #brand h1{font-size:13px}
 .qi-sec{border-bottom:1px solid rgba(255,255,255,.09);padding:3px 0}
 .qi-sec>summary{cursor:pointer;padding:5px 0;font-weight:600;list-style:none}
 .qi-sec>summary::-webkit-details-marker{display:none}
-.qi-sec>summary:before{content:"\25b8 ";opacity:.6}
-.qi-sec[open]>summary:before{content:"\25be "}
 .qi-body{padding:2px 0 7px;font-size:11.5px;line-height:1.45;opacity:.92}
 .qi-body p{margin:.3em 0}
 .qi-body table{border-collapse:collapse;width:100%;font-size:11px}
@@ -4123,7 +4098,7 @@ var NMSKInfo = (function(){
     sorted().forEach(function(s){
       var d = document.createElement("details");
       d.className = "qi-sec"; d.id = "qi-" + s.key;
-      if (s.openFirst) d.open = true;
+      if (s.openFirst && !(window.NMSKInfoBox && NMSKInfoBox.phone())) d.open = true;      /* Q483: on a phone every text starts folded */
       var sum = document.createElement("summary"); sum.textContent = s.title; d.appendChild(sum);
       var inner = document.createElement("div"); inner.className = "qi-body";
       if (s.el) inner.appendChild(s.el);
@@ -8263,7 +8238,7 @@ var NMSKMove = (function(){
     applyAll(true); restores++;
     try { localStorage.removeItem(keyNow() === KEY ? KEY + ".phone" : KEY); } catch (err){}      /* Q382: the other screen class's layout goes too */
     save();
-   
+    try { if (window.NMSKInfoBox) NMSKInfoBox.reset(); } catch (err){}      /* Q483: the explanation boxes too: folded state and width */
     say(any ? "Every box is back where it started." : "Every box is already where it started.");
     return any;
   }
@@ -8597,9 +8572,6 @@ if (typeof module !== "undefined" && module.exports) module.exports = NMSKQ305;
 .q393-acc[open]>summary::before{transform:rotate(90deg)}
 .q393-acc>summary::-webkit-details-marker{display:none}
 .q393-acc>summary{list-style:none}
-.q393-more{margin:0 0 4px}
-details.q393-more>summary{cursor:pointer;font-size:11.5px;font-weight:600;color:inherit!important;opacity:1;display:inline-block;text-decoration:underline}   /* contrast: no muted grey */
-.q393-one{margin:2px 0;font-size:11.5px;line-height:1.4}
 /* Q393: a tool opening the Split layout (the needle panel) no longer brings the layer table along on the left: like Model-only, the side
    rail shows when it is asked for (Systems > the layer table), so the figure keeps the screen */
 body.q301-on.lay-split #rail:not(.open){display:none!important}
@@ -9410,9 +9382,8 @@ var NMSKLayout = (function(){
      opening by topic as needed". Two generic helpers the add-on panels call on their own nodes (this public file names none of them):
        accordion(root, {key, wrap:[{title, nodes:[...], id}], sel})  the titled sections of a panel open one at a time; the open one is
          remembered per panel (localStorage, in try / catch); `wrap` first gathers loose rows under a new title; nothing is removed;
-       terse(root, sel, max, more)  a long note becomes its first sentence (or the sentence that states a limit or a safety point, which is
-         never folded away) with the whole text one tap away under "More". */
-  var SAFE = /not (a |an )?(validated|clinical|a scan|patient)|not clinical|safety|limit|education aid|simulat|heuristic|assum|בטיחות|לא ממקור|לא המלצה|מוסכמה|לעולם לא/i;
+       terse(root, sel, max)  a long note becomes an info box (Q483, viewer/infobox/): its row says how the note begins, with the limits it
+         states as short badges that are never folded away, and the whole text is one tap away. */
   function accStore(k, v){ try { if (v === undefined) return localStorage.getItem("nmsk.q393.acc." + k); localStorage.setItem("nmsk.q393.acc." + k, v); } catch (e){ return null; } return null; }
   function accordion(root, opt){
     if (!root) return null; opt = opt || {};
@@ -9440,17 +9411,11 @@ var NMSKLayout = (function(){
     root.classList.add("q393-acc-root");
     return list;
   }
-  function terse(root, sel, max, more){
-    if (!root) return 0; max = max || 110; var n = 0;
+  function terse(root, sel, max){
+    if (!root || !window.NMSKInfoBox) return 0; max = max || 110; var n = 0;
     Array.prototype.forEach.call(root.querySelectorAll(sel), function(p){
-      if (p.id || p.getAttribute("data-q393t") || (p.parentNode && p.parentNode.classList && p.parentNode.classList.contains("q393-more"))) return;   /* a live message (it has an id) is never folded */
-      var t = (p.textContent || "").replace(/\s+/g, " ").trim(); if (t.length <= max) return;
-      var ss = t.match(/[^.!?]+[.!?]+/g) || [t], keep = ss.filter(function(s){ return SAFE.test(s); })[0] || ss[0];
-      if (keep.length > 160) keep = keep.slice(0, 150).replace(/\s+\S*$/, "") + " ...";
-      var one = document.createElement(p.tagName === "P" ? "p" : "div"); one.className = "q393-one"; one.textContent = keep.trim();
-      var d = document.createElement("details"); d.className = "q393-more"; var s = document.createElement("summary"); s.textContent = more || "More"; d.appendChild(s);
-      p.parentNode.insertBefore(one, p); p.parentNode.insertBefore(d, p); d.appendChild(p);
-      p.setAttribute("data-q393t", "1"); n++;
+      if (p.id || p.closest(".ibx") || (p.textContent || "").replace(/\s+/g, " ").trim().length <= max) return;      /* a live message (it has an id) is never folded */
+      NMSKInfoBox.wrap(p, {key:"note", desk:0}); n++;
     });
     return n;
   }
@@ -10158,6 +10123,307 @@ var NMSKWin = (function(){
 if (typeof module !== "undefined" && module.exports) module.exports = NMSKWin;
 </script>
 <!-- Q382 html end -->
+<!-- Q483 html begin -->
+<style>
+/* Q483: info boxes -- every explanation text is a small collapsible window: a heading row with an arrow at its side, a width handle on the
+   free edge of the opened text (infobox.js). Widths, defaults and the row's height are this page's own UI conventions. */
+.ibx{display:block;box-sizing:border-box;min-width:0;max-width:100%;margin:4px 0;flex:0 0 auto;text-align:start}
+.ibx *{box-sizing:border-box}
+.ibx[hidden],.ibx-p[hidden]{display:none!important}
+/* a text its module emptied or hid takes its row with it */
+.ibx:not(:has(>.ibx-p>.ibx-b>:not([hidden],:empty,[style*="display: none"],[style*="display:none"]))){display:none!important}
+.ibx-h{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+html body .ibx .ibx-a{display:flex!important;align-items:center;gap:6px;flex:1 1 auto;min-width:0;width:auto;height:auto;min-height:28px;margin:0;padding:2px 8px;border:1px solid rgba(127,137,150,.45);border-radius:8px;
+  background:rgba(127,137,150,.12);color:inherit;font:600 12px/1.25 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-align:start;text-decoration:none;text-transform:none;letter-spacing:0;white-space:normal;cursor:pointer;touch-action:manipulation}
+html body .ibx .ibx-a:hover{background:rgba(127,137,150,.24)}
+html body .ibx .ibx-a:focus-visible,.ibx-w:focus-visible{outline:2px solid #2E89AC;outline-offset:1px}
+.ibx-t{flex:1 1 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ibx-g{flex:0 1 auto;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:3px 4px;min-width:0}
+.ibx-g>i{display:inline-flex;align-items:center;min-height:18px;padding:0 6px;border-radius:5px;background:#FFF4D6;color:#7A4E00;font:700 10.5px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;white-space:nowrap}
+.ibx-v{flex:0 0 auto;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s}
+.ibx-v svg{display:block}
+.ibx[data-open="1"]>:is(.ibx-h,.ibx-a) .ibx-v{transform:rotate(90deg)}
+.ibx[data-rtl="1"][data-open="1"]>:is(.ibx-h,.ibx-a) .ibx-v{transform:rotate(-90deg)}
+summary.ibx-a::-webkit-details-marker{display:none}html body summary.ibx-a::before,html body summary.ibx-a::after,html body summary.ibx-a::marker{content:none!important}
+.ibx-p{position:relative;max-width:100%;min-width:0;margin:0}
+.ibx-b{padding:6px 2px 4px;min-width:0;overflow-wrap:anywhere;white-space:normal}
+.ibx-b>*{max-width:100%}
+.ibx-b li[dir="rtl"]{list-style-position:inside}
+.ibx-b>:first-child{margin-top:0}.ibx-b>:last-child{margin-bottom:0}
+.ibx[data-w="1"]>.ibx-p>.ibx-b{padding-inline:2px}
+.ibx[data-w="1"][data-side="l"]>.ibx-p{padding-left:12px}
+.ibx[data-w="1"][data-side="r"]>.ibx-p{padding-right:12px}
+.ibx[data-side="l"]>.ibx-p{margin-left:auto}
+.ibx[data-side="r"]>.ibx-p{margin-right:auto}
+/* the width handle: 12 px wide to a mouse, a 28 px target around it to a finger */
+.ibx-w{display:none;position:absolute;top:4px;bottom:4px;width:10px;border-radius:5px;background:rgba(127,137,150,.35);cursor:ew-resize;touch-action:none}
+.ibx-w::before{content:"";position:absolute;inset:0 -4px}
+.ibx-w::after{content:"";position:absolute;left:4px;top:50%;width:2px;height:16px;margin-top:-8px;border-radius:1px;background:currentColor;opacity:.75}
+@media (pointer:coarse){.ibx-w::before{inset:0 -9px}}
+.ibx[data-w="1"]>.ibx-p>.ibx-w{display:block}
+.ibx[data-side="l"]>.ibx-p>.ibx-w{left:0}
+.ibx[data-side="r"]>.ibx-p>.ibx-w{right:0}
+.ibx-w:hover,.ibx-w.on{background:#2E89AC;color:#fff}
+.ibx-drag,.ibx-drag *{user-select:none!important;cursor:ew-resize!important}
+/* wider than its panel: the text stands out over the model, on the panel's own colour; a spacer keeps its place in the panel, so no control is covered */
+.ibx-p[popover]{position:fixed;inset:auto;margin:0!important;border:0;height:auto;max-width:none;max-height:none;overflow:visible;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.32),0 0 0 1px rgba(127,137,150,.5)}
+.ibx[data-side="l"]>.ibx-p[popover]{padding-right:6px}.ibx[data-side="r"]>.ibx-p[popover]{padding-left:6px}
+.ibx-s{display:none;width:100%}
+.ibx[data-pop="1"]>.ibx-s{display:block}
+/* phones: a 40 px row, no handle on an upright phone (the text already has the whole width) */
+@media (max-width:760px),(max-width:960px) and (max-height:500px){html body .ibx .ibx-a{min-height:40px!important;padding:4px 10px;font-size:13px}.ibx-v{width:20px;height:20px}}
+@media (pointer:coarse){html body .ibx .ibx-a{min-height:40px!important}}
+/* modules that hide their text by a class of the panel: its row goes with it */
+#pose-panel .ibx:has(>.ibx-p>.ibx-b>.pz-badge){margin:0 10px 6px}#pose-panel .ibx .pz-badge{margin:0}
+#pose-panel:not(.pz-solo) .ibx:has(.pz-solo-hint),#pose-panel.pz-focus .ibx:has(.pz-solo-hint),#pose-panel.pz-tile>.ibx{display:none!important}
+.pl-note,.ft-note,.br-note,.mh-note{display:block!important;width:100%;flex:1 1 100%}
+#nmsk-tour .ibx-w{pointer-events:auto}
+</style>
+<script>
+/* Q483, owner (2026-12-25, translated): "all explanation text, expansions and the like must be a collapsible window, for example with a small
+   arrow button at the side, plus the option to change the width of the window that opens."
+   One mechanism for the whole page. A box = a heading row (the text's title, its short honesty badges, an arrow at the side) and the text itself,
+   the module's OWN element moved under the row: its id, its handlers and later changes of its text go on working.
+     - default (our convention): folded on a phone, open on a desktop screen (a rule marked desk:0 -- the long notes that were already folded
+       under "More" since Q393 -- starts folded there too).
+     - open, the text has a handle on its free edge (the side away from the screen's edge) that sets its WIDTH: 160 px to 70 % of the screen
+       (or the panel's own width where that is more; never past the screen's edge); arrow keys on the handle do the same by 16 px, a double click / double tap goes back to the panel's
+       width. Wider than its panel, the text stands out over the model (top layer) and keeps its place in the panel, so it never lies on the
+       panel's controls. On an upright phone the text has the whole width and there is no handle.
+     - the folded state (desktop and phone apart) and the width of each box are kept in this browser; without storage, for this visit.
+   Which texts: RULES below (selector -> title, badge); a private add-on adds its own with add(). Names, values, controls, warnings and live status
+   lines are not in the rules: they stay in sight. A text of a rule under MIN characters is left as it is (it is no longer than a row).
+     - an explanation that was already a <details> of its module (rule det:1) keeps it: the summary becomes the row, folded until it is opened.
+       A long overlay with <h3> headings (rule h3:1) becomes one box per heading.
+     - honesty words of the text (simulated, rule-based, our convention, recalled / unverified, not clinical guidance ...) stay on the row as
+       short badges, folded or not: HONEST below reads them from the text itself, so a badge never says what the text does not.
+     NMSKInfoBox.add([{sel, key, one, t, badge, desk, ph, min, det, h3}])  .wrap(node | nodes, rule)  .scan(root)  .set(key, open)  .width(key, px)  .reset()  .state() */
+var NMSKInfoBox = (function(){
+  "use strict";
+  var KEY = "nmsk.infobox.v1", MIN = 60, WMIN = 160, WMAX = 0.7, STEP = 16, ST = null, RULES = [], n = 0, pops = [], tick = 0, started = false, sel = "";
+  var PHMQ = "(max-width:760px),(max-width:960px) and (max-height:500px)";
+  var ARROW = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function st(){ if (!ST){ ST = {}; try { var o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o && typeof o === "object") ST = o; } catch (err){} } return ST; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(ST || {})); } catch (err){} }
+  function rec(k){ var s = st(); return s[k] && typeof s[k] === "object" ? s[k] : (s[k] = {}); }
+  function phone(){ try { return window.matchMedia(PHMQ).matches; } catch (err){ return window.innerWidth <= 760; } }
+  function upright(){ return phone() && window.innerHeight >= window.innerWidth; }
+  function slot(){ return phone() ? "p" : "d"; }
+  function mk(tag, cls){ var e = document.createElement(tag); e.className = cls; return e; }
+  function isOpen(x){ var v = (st()[x.k] || {})[slot()]; return v == null ? (x.d ? x.d.open : phone() ? x.r.ph === 1 : x.r.desk !== 0) : !!v; }
+  function of(e){ return e && e.__ibx; }
+  function boxes(){ return Array.prototype.map.call(document.querySelectorAll(".ibx"), of).filter(Boolean); }
+  /* ---------- fold / unfold ---------- */
+  function paint(x, open){
+    x.open = open; x.box.setAttribute("data-open", open ? "1" : "0"); x.a.setAttribute("aria-expanded", String(open)); if (x.d){ if (x.d.open !== open) x.d.open = open; } else x.p.hidden = !open;
+    x.a.title = open ? "קפל את ההסבר (Fold)" : "פתח את ההסבר (Unfold)";
+    tall(x); if (open) size(x); else unpop(x);
+  }
+  function toggle(x, open){ rec(x.k)[slot()] = open ? 1 : 0; save(); paint(x, open); }
+  /* ---------- the width ---------- */
+  function frame(x){                                                          /* the panel the box stands in: the outermost fixed / absolute ancestor of a normal size */
+    var e = x.box.parentElement, f = null;
+    while (e && e !== document.body){ var p = getComputedStyle(e).position; if (p === "fixed" || p === "absolute" || e.classList.contains("inn-side") || e.classList.contains("mm-side")){ var r = e.getBoundingClientRect(); if (r.width < window.innerWidth * 0.85) f = e; } e = e.parentElement; }
+    return f || x.box.parentElement;
+  }
+  function zoomOf(e, prop){                                                   /* screen px per css px of e (its panel may be drawn smaller, by zoom or by a transform): measured, not computed */
+    var o = e.style.getPropertyValue(prop), i = e.style.getPropertyPriority(prop), r; e.style.setProperty(prop, "200px", "important"); r = e.getBoundingClientRect();
+    if (o) e.style.setProperty(prop, o, i); else e.style.removeProperty(prop); return (prop === "width" ? r.width : r.height) / 200 || 1;
+  }
+  function room(x){                                                           /* which side is free, and how wide the text can go */
+    var b = x.box.getBoundingClientRect(), f = frame(x).getBoundingClientRect(), vw = document.documentElement.clientWidth || window.innerWidth, left = (f.left + f.right) / 2 > vw / 2;
+    return {side:left ? "l" : "r", in:b.width, max:Math.round(Math.min(Math.max(vw * WMAX, b.width), left ? Math.max(b.right - 8, b.width) : Math.max(vw - 8 - b.left, b.width))), l:b.left, r:b.right};
+  }
+  function tall(x){ if (!x.box.getClientRects().length) return; var z = phone() ? zoomOf(x.a, "min-height") : 1; if (z < 0.99) x.a.style.setProperty("min-height", Math.ceil(40 / z) + "px", "important"); else x.a.style.removeProperty("min-height"); }      /* a panel drawn smaller: the row is still 40 px to a finger */
+  function size(x){
+    if (!x.open || !x.box.isConnected || !x.box.getClientRects().length) return;
+    var R = x.R = room(x), h = !upright() && R.max > WMIN + 40, w = (st()[x.k] || {}).w;
+    x.box.setAttribute("data-side", R.side); x.box.setAttribute("data-w", h ? "1" : "0");
+    if (!h || !w){ unpop(x); x.p.style.width = ""; aria(x, Math.round(R.in), R.max); return; }
+    w = Math.max(WMIN, Math.min(R.max, w)); x.z = zoomOf(x.p, "width");
+    if (w > R.in + 1 && x.p.showPopover) pop(x, w); else { unpop(x); x.p.style.width = Math.round(Math.min(w, R.in) / x.z) + "px"; }
+    aria(x, Math.round(w), R.max);
+  }
+  function aria(x, w, max){ x.w = w; var a = {valuenow:w, valuemin:WMIN, valuemax:Math.max(WMIN, max)}; Object.keys(a).forEach(function(k){ x.h.setAttribute("aria-" + k, String(a[k])); }); }
+  function setW(x, w){ if (w == null) delete rec(x.k).w; else rec(x.k).w = Math.round(Math.max(WMIN, Math.min((x.R || room(x)).max, w))); size(x); }
+  /* the colour the text stands on in its panel, for the time it stands out of it */
+  function ground(e){ for (; e && e.nodeType === 1; e = e.parentElement){ var c = getComputedStyle(e).backgroundColor, m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,/ ]+([\d.]+))?/.exec(c); if (m && (m[4] == null || +m[4] > 0.5)) return "rgb(" + m[1] + "," + m[2] + "," + m[3] + ")"; } return "#fff"; }
+  function pop(x, w){
+    if (!x.pop){
+      x.p.style.background = ground(x.box); x.p.style.color = getComputedStyle(x.box).color; x.p.setAttribute("popover", "manual");
+      try { x.p.showPopover(); } catch (err){ x.p.removeAttribute("popover"); x.p.style.width = ""; return; }
+      x.z = zoomOf(x.p, "width"); x.pop = true; pops.push(x); x.box.setAttribute("data-pop", "1");
+      if (!tick) tick = setInterval(follow, 100);
+    }
+    x.p.style.width = Math.round(w / x.z) + "px"; x.s.style.height = x.p.offsetHeight + "px"; place(x);
+  }
+  function unpop(x){
+    if (!x.pop) return;
+    x.pop = false; pops = pops.filter(function(y){ return y !== x; }); if (!pops.length){ clearInterval(tick); tick = 0; }
+    try { if (x.p.isConnected) x.p.hidePopover(); } catch (err){}
+    x.p.removeAttribute("popover"); ["left", "top", "background", "color", "clip-path", "visibility", "width"].forEach(function(k){ x.p.style.removeProperty(k); }); x.box.removeAttribute("data-pop"); x.s.style.height = "";
+  }
+  function place(x){
+    var s = x.s.getBoundingClientRect(), p = x.p.getBoundingClientRect(), z = x.z, top = 0, bot = window.innerHeight, e = x.box.parentElement;
+    for (; e && e !== document.body; e = e.parentElement){ var o = getComputedStyle(e).overflowY; if (o === "auto" || o === "scroll" || o === "hidden"){ var r = e.getBoundingClientRect(); top = Math.max(top, r.top); bot = Math.min(bot, r.bottom); } }
+    x.p.style.left = Math.round((x.R.side === "l" ? s.right - p.width : s.left) / z) + "px"; x.p.style.top = Math.round(s.top / z) + "px";
+    var ct = Math.max(0, top - s.top), cb = Math.max(0, s.top + p.height - bot), off = !s.width || ct + cb >= p.height - 4;
+    x.p.style.visibility = off ? "hidden" : ""; x.p.style.clipPath = !off && ct + cb > 0 ? "inset(" + (ct / z) + "px -30px " + (cb / z) + "px -30px)" : "";
+  }
+  function follow(){ pops.slice().forEach(function(x){ if (!x.box.isConnected){ unpop(x); return; } if (!x.box.getClientRects().length) return; var h = x.p.offsetHeight + "px"; if (x.s.style.height !== h) x.s.style.height = h; place(x); }); }
+  function wire(x){
+    var h = x.h, d = null, tap = 0;
+    h.addEventListener("pointerdown", function(e){
+      if (e.button > 0) return; e.stopPropagation(); e.preventDefault(); x.R = room(x);
+      d = {x:e.clientX, w:x.p.getBoundingClientRect().width, id:e.pointerId, m:0}; try { h.setPointerCapture(e.pointerId); h.focus({preventScroll:true}); } catch (err){} h.classList.add("on"); document.documentElement.classList.add("ibx-drag");
+    });
+    h.addEventListener("pointermove", function(e){ if (!d || e.pointerId !== d.id) return; e.stopPropagation(); var m = x.R.side === "l" ? d.x - e.clientX : e.clientX - d.x; if (!d.m && Math.abs(m) < 3) return; d.m = 1; setW(x, d.w + m); });
+    function up(e){ if (!d) return; e.stopPropagation(); var moved = d.m; d = null; h.classList.remove("on"); document.documentElement.classList.remove("ibx-drag"); if (moved){ save(); tap = 0; return; } if (e.type === "pointerup"){ var t = Date.now(); if (t - tap < 400){ tap = 0; setW(x, null); save(); } else tap = t; } }
+    h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up); h.addEventListener("click", function(e){ e.stopPropagation(); });
+    h.addEventListener("keydown", function(e){
+      var k = e.key, s = k === "ArrowLeft" ? -1 : k === "ArrowRight" ? 1 : 0; if (!s && k !== "Home" && k !== "Enter") return;
+      e.preventDefault(); e.stopPropagation(); x.R = room(x); if (s) setW(x, x.p.getBoundingClientRect().width + (x.R.side === "l" ? -s : s) * STEP); else setW(x, null); save();
+    });
+  }
+  /* ---------- the box ---------- */
+  var HONEST = [
+    [/(^|[^t]\s|[^\s])simulat(ed|ion)|סימולצי/i, "simulated", "סימולציה"],
+    [/recalled|unverified|לא אומת|לא מאומת/i, "recalled / unverified", "לא מאומת"],
+    [/rule-based|by a stated rule|מבוסס-כלל/i, "rule-based", "מבוסס-כלל"],
+    [/kinematic approximation/i, "approximation", "קירוב"],
+    [/our (own )?convention|(margin|heuristic) of ours|(ה)?מוסכמה שלנו/i, "our convention", "מוסכמה שלנו"],
+    [/לא ממקור/, "no source", "לא ממקור"],
+    [/not clinical|not a validated|לא הנחיה קלינית|לא המלצה/i, "not clinical guidance", "לא הנחיה קלינית"],
+    [/nothing is measured on this body|not measured (on this body|anatomy)|לא מדידה/i, "not measured", "לא נמדד"]];
+  function badges(r, text){
+    if (r.badge === 0) return []; if (r.badge) return [].concat(typeof r.badge === "function" ? r.badge(text) || [] : r.badge);
+    var he = (text.match(/[\u0590-\u05FF]/g) || []).length * 2 > text.length / 2; return HONEST.filter(function(h){ return h[0].test(text); }).slice(0, 3).map(function(h){ return h[he ? 2 : 1]; });
+  }
+  /* the box's name in the store: the module's own id where there is one, else a short hash of how the text begins (numbers left out, they change) */
+  function name(e, r, text){ var b = r.key || "box", h = 5381, s = text.replace(/[\d\s]+/g, "").slice(0, 60), i; if (r.one) return b; if (e.id) return b + ":" + e.id; for (i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return b + ":" + h.toString(36); }
+  function title(r, text){ if (r.t) return typeof r.t === "function" ? r.t(text) : r.t; var s = text.replace(/\s+/g, " ").trim(); return s.length <= 44 ? s : s.slice(0, 42).replace(/\s+\S*$/, "") + "…"; }       /* no title of its own: how the text begins */
+  function fresh(x){ var text = x.b.textContent, g = x.a.querySelector(".ibx-g"), v = x.a.querySelector(".ibx-v"); if (x.d) return; if (x.t && x.t.textContent !== title(x.r, text)) x.t.textContent = title(x.r, text); if (g) g.remove(); tags(x, x.r, text); x.a.appendChild(v); }
+  function keyOf(base){ var k = base, used = {}, i = 1; boxes().forEach(function(y){ used[y.k] = 1; }); while (used[k]) k = base + "#" + (++i); return k; }
+  function dress(x, dir){                                                     /* the arrow, the handle, the names: the same on both kinds of box */
+    var v = mk("span", "ibx-v"); v.innerHTML = ARROW; if (dir === "rtl"){ x.box.setAttribute("data-rtl", "1"); v.firstChild.style.transform = "scaleX(-1)"; }
+    x.a.appendChild(v); x.box.setAttribute("data-ibx", x.k); x.box.__ibx = x; x.p.id = "ibx-p" + (++n); x.a.setAttribute("aria-controls", x.p.id);
+    x.h.tabIndex = 0; x.h.setAttribute("role", "slider"); x.h.setAttribute("aria-orientation", "horizontal"); x.h.setAttribute("aria-label", "רוחב חלון ההסבר (Width)"); x.h.title = "גרור לשינוי הרוחב; לחיצה כפולה מחזירה (Drag: width; double-click: back)";
+    x.p.appendChild(x.b); x.p.appendChild(x.h); wire(x); paint(x, isOpen(x)); if (RO) RO.observe(x.box);
+    return x;
+  }
+  function tags(x, r, text){ var g = mk("span", "ibx-g"); badges(r, text).forEach(function(s){ var c = document.createElement("i"); c.textContent = s; c.dir = "auto"; g.appendChild(c); }); if (g.firstChild) x.a.appendChild(g); }
+  function adopt(d, r){                                                       /* a <details> of a module that only explains */
+    var a = d.querySelector(":scope > summary"); if (!a || d.__ibx) return null;
+    var text = d.textContent, x = {k:keyOf(name(d, r, a.textContent)), r:r, d:d, box:d, a:a, p:mk("div", "ibx-p"), b:mk("div", "ibx-b"), s:mk("div", "ibx-s"), h:mk("span", "ibx-w")};
+    Array.prototype.slice.call(d.childNodes).forEach(function(c){ if (c !== a) x.b.appendChild(c); });
+    d.classList.add("ibx"); a.classList.add("ibx-a"); d.appendChild(x.s); d.appendChild(x.p);
+    var t = mk("span", "ibx-t"); while (a.firstChild) t.appendChild(a.firstChild); a.appendChild(t); tags(x, r, text);
+    a.addEventListener("click", function(){ x.u = 1; });
+    d.addEventListener("toggle", function(){ if (x.u){ x.u = 0; rec(x.k)[slot()] = d.open ? 1 : 0; save(); } if (d.open !== x.open) paint(x, d.open); });
+    return dress(x, getComputedStyle(a).direction);
+  }
+  function sections(root, r){                                                 /* one box per <h3> of a long overlay */
+    Array.prototype.slice.call(root.children).filter(function(e){ return e.nodeName === "H3"; }).forEach(function(h){
+      var L = [], s = h.nextElementSibling; while (s && s.nodeName !== "H3"){ if (!s.matches(".licence")) L.push(s); s = s.nextElementSibling; }
+      if (L.length){ h.setAttribute("data-ibxt", "1"); h.style.display = "none"; wrap(L, {key:r.key + ":" + h.textContent.trim().slice(0, 28), one:1, t:h.textContent, desk:r.desk, badge:r.badge}); }
+    });
+  }
+  function wrap(nodes, r){
+    nodes = [].concat(nodes).filter(function(e){ return e && e.parentNode; }); if (!nodes.length) return null;
+    if (nodes[0].closest("[data-ibxt]")) return of(nodes[0].closest(".ibx"));
+    r = r || {}; var text = nodes.map(function(e){ return e.textContent; }).join(" "), dir = getComputedStyle(nodes[0].parentNode).direction, hd = mk("div", "ibx-h"), t = mk("span", "ibx-t"),
+        x = {k:keyOf(name(nodes[0], r, text)), r:r, box:mk("div", "ibx"), p:mk("div", "ibx-p"), b:mk("div", "ibx-b"), s:mk("div", "ibx-s"), a:mk("button", "ibx-a"), h:mk("span", "ibx-w")};
+    x.a.type = "button"; t.dir = "auto"; x.t = t; t.textContent = title(r, text); x.a.appendChild(t); tags(x, r, text); hd.appendChild(x.a);
+    nodes[0].parentNode.insertBefore(x.box, nodes[0]); nodes.forEach(function(e){ e.setAttribute("data-ibxt", "1"); x.b.appendChild(e); });
+    x.box.appendChild(hd); x.box.appendChild(x.s); x.box.appendChild(x.p);
+    x.a.addEventListener("click", function(e){ e.stopPropagation(); e.preventDefault(); toggle(x, !x.open); });
+    return dress(x, dir);
+  }
+  /* a panel that opens, closes or is resized: the boxes in it take the new room (and a box in a closed panel lets its popover go) */
+  var RO = window.ResizeObserver ? new ResizeObserver(function(L){ L.forEach(function(e){ var x = of(e.target); if (!x || !x.box.isConnected) return; if (!e.contentRect.width){ unpop(x); return; } tall(x); if (x.open && x.lw !== Math.round(e.contentRect.width)){ x.lw = Math.round(e.contentRect.width); size(x); } }); }) : null;
+  /* ---------- the rules ---------- */
+  function add(list){ RULES = RULES.concat(list); sel = RULES.map(function(r){ return r.sel; }).join(","); if (started) scan(document); }
+  function ruleOf(e){ for (var i = 0; i < RULES.length; i++) if (e.matches(RULES[i].sel)) return RULES[i]; return null; }
+  function skip(e, r){ return e.hasAttribute("data-ibxt") || !!e.closest("[data-ibxt],details.ibx") || (e.textContent || "").trim().length < (r.min == null ? MIN : r.min); }
+  function one(e){
+    var r = ruleOf(e); if (r && r.det){ if (!e.__ibx) adopt(e, r); return; }
+    if (r && r.h3){ if (Array.prototype.some.call(e.children, function(c){ return c.nodeName === "H3" && !c.hasAttribute("data-ibxt"); })) sections(e, r); return; }
+    if (!r || skip(e, r)) return;
+    var L = [e], s = e.nextElementSibling; while (s && ruleOf(s) === r && !s.hasAttribute("data-ibxt")){ L.push(s); s = s.nextElementSibling; }        /* texts of one kind in a row share one box */
+    wrap(L, r);
+  }
+  function scan(root){ if (!sel || !root) return; if (root.nodeType === 1 && root.matches(sel)) one(root); Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll(sel) : [], one); }
+  function watch(L){                                                          /* before the next paint, so a text never flashes unfolded */
+    for (var i = 0; i < L.length; i++){
+      var t = L[i].target; if (t.id === "lab-layer" || t.nodeName === "svg") continue;
+      if (t.nodeType === 1 && sel){ if (t.matches(sel)) one(t); var w = t.closest("[data-ibxt]"), x = w && of(w.closest(".ibx")); if (x) fresh(x); }      /* a live text keeps its row's title and badges true */
+      for (var a = L[i].addedNodes, j = 0; j < a.length; j++) if (a[j].nodeType === 1 && a[j].isConnected) scan(a[j]);
+    }
+  }
+  function repaint(){ boxes().forEach(function(x){ paint(x, isOpen(x)); }); }
+  var was = null;
+  function resized(){ var s = slot() + upright(); if (s !== was){ was = s; repaint(); } else boxes().forEach(size); }
+  function start(){
+    if (started) return; started = true; was = slot() + upright(); scan(document);
+    if (window.MutationObserver) new MutationObserver(watch).observe(document.body, {childList:true, subtree:true});
+    window.addEventListener("resize", resized); window.addEventListener("scroll", follow, true);
+  }
+  function find(k){ return boxes().filter(function(x){ return x.k === k; })[0]; }
+  return {add:add, wrap:wrap, scan:scan, start:start, phone:phone,
+    set:function(k, open){ var x = find(k); if (x) toggle(x, !!open); return !!x; }, width:function(k, w){ var x = find(k); if (x){ setW(x, w); save(); } return x ? x.w : null; },
+    reset:function(){ ST = {}; try { localStorage.removeItem(KEY); } catch (err){} repaint(); },
+    state:function(){ return boxes().map(function(x){ return {key:x.k, open:x.open, w:x.w, max:x.R ? x.R.max : null, side:x.R ? x.R.side : null, pop:!!x.pop, shown:x.box.getClientRects().length > 0}; }); }};
+})();
+window.NMSKInfoBox = NMSKInfoBox;
+/* Q483: which texts of the public page are explanations (selector -> title, badge). The private add-ons register theirs with NMSKInfoBox.add().
+   Not here, on purpose: names, values, controls, warnings, live status lines ("n more are not labelled", "searching ..."), the hint line at the
+   bottom (it already folds to its "?"), and one-line hints shorter than the row that would replace them. */
+(function(){
+  "use strict";
+  var B = NMSKInfoBox, HOW = "איך זה עובד · How it works";
+  function own(s){ return s.split(",").map(function(x){ return x.trim() + ":not([aria-live])"; }).join(","); }
+  B.add([
+    /* the help paragraphs that were behind the small "i" since Q294 */
+    {sel:own("p.ss-hint, p.cp-hint, p.qv-hint, p.ln-hint, p.pp-hint, p.pp-help, p.ng-help, p.hint, p.mw-note, p.nmsk-tip, .img-help, .us-help"), key:"help", desk:0},
+    /* innervation */
+    {sel:".inn-ctl>p.inn-rule", key:"inn-rule", one:1, t:"איך צובעים · How it is coloured"},
+    {sel:".inn-side p.inn-rule", key:"inn-conv", t:"כלל ומוסכמה · Rule, convention"},
+    {sel:".inn-side p.inn-hint", key:"inn-hint"},
+    {sel:".inn-band>.inn-sub~.inn-sub,.inn-band>.inn-cite,.inn-side .inn-cite", key:"inn-src", t:"הערות ומקורות · Notes, sources", min:80},
+    {sel:"details.inn-info", key:"inn-info", one:1, det:1, badge:["our convention"]},
+    /* muscles & nerves menu, attachments */
+    {sel:".mx-help", key:"mx", one:1, t:"מה כל אפשרות מראה"},
+    {sel:".nm-att .att-cite", key:"att-src", t:"מקור · Source", min:80},
+    {sel:".nm-att p.att-hint,.nm-att p.att-cov1", key:"att-hint", one:1, t:"איך משתמשים, ומה יש בנתונים", badge:0},
+    /* systems, layers, set-ups, cover, settings, saved items */
+    {sel:"p.qg-sub", key:"qg-sub"},
+    {sel:"p.cv-note", key:"cv-note", one:1, t:"Display covering, not anatomy", desk:0},
+    {sel:"p.fv-note", key:"fv-note", one:1, t:"What a set-up keeps"},
+    {sel:".q382-set>p", key:"set"},
+    {sel:".lib-body p.lib-hint", key:"lib-hint", one:1, t:"מה נשמר"},
+    /* labels, attachment points */
+    {sel:"details.lb-help", key:"lab-help", one:1, det:1},
+    {sel:"p.lg-foot", key:"lab-foot", one:1, t:"How to read the codes"},
+    {sel:"p.pm-top,p.pm-not", key:"parts"},
+    {sel:"details.pa-more", key:"pa-more", one:1, det:1},
+    /* pose */
+    {sel:"#pose-panel>.pz-badge", key:"pose", one:1, t:"Pose preview", badge:["kinematic approximation"]},
+    {sel:"p.pz-solo-hint", key:"pose-solo", one:1, t:HOW},
+    {sel:".pz-cnote", key:"pose-note"},
+    {sel:"details.pz-help", key:"pose-help", det:1, badge:["approximation"]},
+    /* selection: the notes of the fade and keep-visible boxes */
+    {sel:"p.ssfb-n", key:"fade-floor", desk:0, t:HOW},
+    /* the information drawer and the help window: one box per topic */
+    {sel:"details.qi-sec", key:"info", det:1, badge:0},
+    {sel:"#modal .sheet", key:"about", h3:1, badge:0},
+    {sel:"p.q344-stats", key:"stats", one:1, min:1, t:"Page statistics", badge:0},
+    /* the first-visit tour: its text is what the card is for, so it opens unfolded on a phone too */
+    {sel:"p.nt-b", key:"tour", one:1, ph:1, min:1, t:"הסבר הצעד", badge:0}
+  ]);
+  if (document.body) B.start(); else document.addEventListener("DOMContentLoaded", B.start);
+})();
+</script>
+<!-- Q483 html end -->
 <!-- Q432 html begin -->
 <style>
 /* Q432: the memory library panel (viewer/library/library.js). A fixed, opaque box: the Q410 figure-window guard places it in a margin
@@ -11009,7 +11275,7 @@ window.NMSKLibrary = NMSKLibrary;
 .nm-mxa .mx-ch[disabled]{opacity:.5;cursor:default;border-color:#C9CED6;background:#F6F6F4}
 .nm-mxa .mx-t{font-weight:700;font-size:15px}
 .nm-mxa .mx-e{font-size:12.5px;color:#1F4E79;align-self:flex-end}
-.nm-mxa .mx-h{font-size:12.5px;color:#4A5361}
+.nm-mxa .mx-help ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#4A5361}
 /* the same entry on the innervation mode's own bar (it covers the page's bar while the mode is on) */
 .mxa-mb{height:40px;padding:0 14px;border-radius:999px;border:1px solid #fff;background:transparent;color:#fff;font:600 14px/1 system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 .mxa-mb:hover,.mxa-mb:focus-visible{background:rgba(255,255,255,.14)}
@@ -11810,8 +12076,8 @@ var NMSKMuscleAccess = (function(){
     box.id = "nm-mxa"; box.className = "nm-mxa"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Muscles & nerves"); box.setAttribute("dir", "rtl"); box.hidden = true;
     box.innerHTML = '<div class="mx-head"><b>שרירים ועצבים</b><span class="mx-en">Muscles &amp; nerves</span><button type="button" class="mx-x" data-mx="x" aria-label="סגור" title="סגור">×</button></div>' +
       '<div class="mx-list">' + CH.map(function(c){
-        return '<button type="button" class="mx-ch" data-mx="' + c.k + '"><span class="mx-t">' + esc(c.he) + '</span><span class="mx-e" dir="ltr">' + esc(c.en) + '</span><span class="mx-h">' + esc(c.hint) + "</span></button>";
-      }).join("") + "</div>";
+        return '<button type="button" class="mx-ch" data-mx="' + c.k + '"><span class="mx-t">' + esc(c.he) + '</span><span class="mx-e" dir="ltr">' + esc(c.en) + "</span></button>";
+      }).join("") + '<div class="mx-help"><ul>' + CH.map(function(c){ return "<li><b>" + esc(c.he) + ":</b> " + esc(c.hint) + "</li>"; }).join("") + "</ul></div></div>";
     document.body.appendChild(box);
     box.addEventListener("click", function(e){
       var b = e.target.closest("button[data-mx]"); if (!b) return;

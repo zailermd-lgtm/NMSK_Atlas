@@ -306,16 +306,16 @@ def part_d(pg, phone, errs, tag):
         close_cards(pg, phone)
         check(f"{tag} D: {'tapping' if phone else 'hovering'} the label '{t['short']}' opens the popup '{s['text']}'", s["open"] and s["text"] == t["full"] and len(t["full"]) > len(t["short"]), errs)
     pg.evaluate("() => { const l = window.NMSKClinicalTool.api.labels(); l.setMode('off'); l.set('text', 'full'); }")
-    tp = pg.evaluate("() => { const hit = x => { const r = x.getBoundingClientRect(); return r.width > 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === x; }; const b = Array.from(document.querySelectorAll('.tip-i')).find(hit); return {n: NMSKTips.state().folded, vis: !!b, id: b ? (b.nextElementSibling && b.nextElementSibling.className) : null}; }")
+    tp = pg.evaluate("() => { const hit = x => { const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.width > 0 && !!e && x.contains(e); }; const b = Array.from(document.querySelectorAll('.ibx[data-ibx^=help]>.ibx-h>.ibx-a')).find(hit); return {n: NMSKTips.state().folded, vis: !!b, id: b ? b.closest('.ibx').getAttribute('data-ibx') : null}; }")
     if tp["vis"]:
-        pg.evaluate("() => { const hit = x => { const r = x.getBoundingClientRect(); return r.width > 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === x; }; const b = Array.from(document.querySelectorAll('.tip-i')).find(hit); b.setAttribute('data-vt', '1'); }")
-        before = pg.evaluate("() => { const p = document.querySelector('.tip-i[data-vt]').nextElementSibling; return getComputedStyle(p).display; }")
-        tap(pg, ".tip-i[data-vt]", phone)
-        after = pg.evaluate("() => { const p = document.querySelector('.tip-i[data-vt]').nextElementSibling; return getComputedStyle(p).display; }")
-        check(f"{tag} D: {tp['n']} help texts folded behind an 'i'; a tap shows one ({before} -> {after})", tp["n"] >= 8 and before == "none" and after != "none", errs)
-        tap(pg, ".tip-i[data-vt]", phone)
+        pg.evaluate("() => { const hit = x => { const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.width > 0 && !!e && x.contains(e); }; const b = Array.from(document.querySelectorAll('.ibx[data-ibx^=help]>.ibx-h>.ibx-a')).find(hit); b.setAttribute('data-vt', '1'); }")
+        before = pg.evaluate("() => { const p = document.querySelector('.ibx-a[data-vt]').closest('.ibx').querySelector('.ibx-p'); return getComputedStyle(p).display; }")
+        tap(pg, ".ibx-a[data-vt]", phone)
+        after = pg.evaluate("() => { const p = document.querySelector('.ibx-a[data-vt]').closest('.ibx').querySelector('.ibx-p'); return getComputedStyle(p).display; }")
+        check(f"{tag} D: {tp['n']} help texts in info boxes (Q483: a row with an arrow, formerly an 'i'); a tap shows one ({before} -> {after})", tp["n"] >= 8 and before == "none" and after != "none", errs)
+        tap(pg, ".ibx-a[data-vt]", phone)
     else:
-        check(f"{tag} D: {tp['n']} help texts folded behind an 'i'", tp["n"] >= 8, errs)
+        check(f"{tag} D: {tp['n']} help texts in info boxes (Q483: a row with an arrow, formerly an 'i')", tp["n"] >= 8, errs)
     settle(pg)
 
 

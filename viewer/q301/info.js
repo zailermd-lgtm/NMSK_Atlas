@@ -22,7 +22,7 @@ var NMSKInfo = (function(){
     sorted().forEach(function(s){
       var d = document.createElement("details");
       d.className = "qi-sec"; d.id = "qi-" + s.key;
-      if (s.openFirst) d.open = true;
+      if (s.openFirst && !(window.NMSKInfoBox && NMSKInfoBox.phone())) d.open = true;      /* Q483: on a phone every text starts folded */
       var sum = document.createElement("summary"); sum.textContent = s.title; d.appendChild(sum);
       var inner = document.createElement("div"); inner.className = "qi-body";
       if (s.el) inner.appendChild(s.el);

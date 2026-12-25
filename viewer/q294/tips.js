@@ -2,13 +2,11 @@
    (1) Abbreviations: hovering (mouse) or tapping a short label -- a structure label drawn as its abbreviation (the labels module
        puts the full name in data-full), an <abbr title>, or anything carrying data-full -- opens a tiny popup with the full name.
        A tap still does what it did before (a label still selects its structure); the popup closes on the next tap or after 4 s.
-   (2) Help text behind a small "i": static hint paragraphs of the panels (never a live status line, which stays visible) are
-       folded behind an "i" button placed where the text was; tapping it shows / hides the text. New panels (built later by the
-       optional add-ons) are folded too (a mutation observer, throttled). */
+   (2) Help text folded away: since Q483 the static hint paragraphs (which were behind a small "i") are info boxes like every other
+       explanation -- a row with an arrow at its side, viewer/infobox/. */
 var NMSKTips = (function(){
   "use strict";
-  var pop = null, popFor = null, popT = 0, started = false, moT = 0, folded = 0;
-  var HINTS = "p.ss-hint, p.cp-hint, p.qv-hint, p.ln-hint, p.pp-hint, p.pp-help, p.ng-help, p.hint, p.mw-note, p.nmsk-tip, .us-help, .img-help";
+  var pop = null, popFor = null, popT = 0, started = false;
   function fullOf(t){
     if (!t || !t.closest) return null;
     var e = t.closest("[data-full], abbr[title]");
@@ -29,20 +27,6 @@ var NMSKTips = (function(){
     clearTimeout(popT); popT = setTimeout(hide, 4000);
   }
   function hide(){ if (pop){ pop.hidden = true; } popFor = null; }
-  function fold(root){
-    var l = (root || document).querySelectorAll(HINTS);
-    for (var i = 0; i < l.length; i++){
-      var p = l[i];
-      if (p.getAttribute("data-tip") || p.hasAttribute("aria-live") || p.closest("[aria-live]") || p.closest(".no-tip")) continue;
-      if (!(p.textContent || "").trim() && !p.id) continue;
-      p.setAttribute("data-tip", "1"); p.classList.add("tip-txt");
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "tip-i"; b.textContent = "i"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "Show the explanation"); b.title = "Show / hide the explanation";
-      b.addEventListener("click", (function(pp, bb){ return function(e){ e.stopPropagation(); var o = !pp.classList.contains("tip-open"); pp.classList.toggle("tip-open", o); bb.setAttribute("aria-expanded", String(o)); }; })(p, b));
-      p.parentNode.insertBefore(b, p);
-      folded++;
-    }
-  }
   /* ---- Q462, owner (2026-12-15, translated): "the anatomy interface is still not intuitive enough". Three first-use aids, all in
      Hebrew, none of them changes the page state or the undo history:
      (3) long-press for help on a touch screen: holding a button that has a title (the hover help of a mouse) for 0.55 s shows that
@@ -111,10 +95,16 @@ var NMSKTips = (function(){
     for (var i = 0; i < sel.length; i++){ var e = document.querySelector(sel[i]); if (shown(e)) return true; }
     return false;
   }
+  /* Q483: on a desktop too the line steps aside while an open panel stands where it floats: it lay on the panel's last rows and their arrows */
+  var hintAt = null, OVER = ["#pose-panel", "#needle-panel", "#q301-info", "#q382-panel", "#lab-panel", "#nm-lib", "#modal .sheet"];
+  function onPanel(){
+    if (hintEl && !hintEl.hidden) hintAt = hintEl.getBoundingClientRect(); if (!hintAt || !hintAt.width) return false;
+    return OVER.some(function(q){ var e = document.querySelector(q); if (!shown(e)) return false; var b = e.getBoundingClientRect(); return b.left < hintAt.right && b.right > hintAt.left && b.top < hintAt.bottom && b.bottom > hintAt.top; });
+  }
   function hintTick(){
     if (!hintEl) return;
     if (tourStep === 0 && tourEl && !tourEl.hidden && hintText().k !== "none") tourGo(1);      /* step 1 ("select something") is done by doing it */
-    var off = wallUp() || document.body.classList.contains("mode-on") || busyPhone() || (tourEl && !tourEl.hidden);
+    var off = wallUp() || document.body.classList.contains("mode-on") || busyPhone() || onPanel() || (tourEl && !tourEl.hidden);
     if (off){ if (!hintEl.hidden) hintEl.hidden = true; return; }
     hintEl.classList.toggle("nh-min", !G.hint);
     if (!G.hint){ hintEl.setAttribute("data-k", "min"); if (hintEl.hidden) hintEl.hidden = false; return; }
@@ -173,11 +163,9 @@ var NMSKTips = (function(){
     document.addEventListener("pointerover", function(e){ if (e.pointerType !== "mouse") return; var f = fullOf(e.target); if (f) show(f, e.clientX, e.clientY); }, true);
     document.addEventListener("pointerout", function(e){ if (e.pointerType !== "mouse" || !popFor) return; if (!e.relatedTarget || !popFor.contains(e.relatedTarget)) { var f = fullOf(e.target); if (f && f.el === popFor) hide(); } }, true);
     document.addEventListener("click", function(e){ var f = fullOf(e.target); if (f){ show(f, e.clientX, e.clientY); } else if (pop && !pop.hidden && e.target !== pop) hide(); }, true);
-    fold(document);
-    if (window.MutationObserver) new MutationObserver(function(){ if (!moT) moT = setTimeout(function(){ moT = 0; fold(document); }, 400); }).observe(document.body, {childList:true, subtree:true});
     try { guideStart(); } catch (err){ if (window.console) console.error("guide", err); }
   }
-  return {start:start, fold:fold, show:show, hide:hide, state:function(){ return {open:!!(pop && !pop.hidden), text:pop && !pop.hidden ? pop.textContent : null, folded:folded}; },
+  return {start:start, show:show, hide:hide, state:function(){ return {open:!!(pop && !pop.hidden), text:pop && !pop.hidden ? pop.textContent : null, folded:document.querySelectorAll('.ibx[data-ibx^="help"]').length}; },
           /* Q462 */
           guide:function(){ return {hint:G.hint, tour:G.tour, step:tourStep, hintShown:!!(hintEl && !hintEl.hidden), hintKind:hintEl ? hintEl.getAttribute("data-k") : null, hintText:lastHint,
             tourShown:!!(tourEl && !tourEl.hidden)}; },

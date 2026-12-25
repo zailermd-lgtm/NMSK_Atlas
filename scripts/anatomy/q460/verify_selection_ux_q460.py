@@ -224,10 +224,10 @@ def main() -> int:
                 say(typed and sel_now and not ev(HID, xid)["chip"], f"A Delete typed in the search box hides nothing (focused {typed}, selected {sel_now})")
                 blur(); ev("() => { NMSKQuick.close(); const p = document.getElementById('q460-probe'); if (p) p.remove(); }")
                 # guidance + drawer + hint
-                g = ev("""() => { const li = document.getElementById('q460-keys'); const i = li && li.querySelector('.tip-i');
+                g = ev("""() => { const li = document.getElementById('q460-keys'); const i = li && (li.querySelector('.ibx-a') || li.closest('.ibx'));
                   NMSKInfo.open && NMSKInfo.open('keys'); const sec = document.getElementById('qi-keys');
                   const out = {li: !!li, he: li ? /Delete/.test(li.textContent) && /Insert/.test(li.textContent) && /מקלדת/.test(li.textContent) : false, i: !!i,
-                    drawer: !!sec && /Insert/.test(sec.textContent), dri: !!(sec && sec.querySelector('.tip-i'))};
+                    drawer: !!sec && /Insert/.test(sec.textContent), dri: !!(sec && sec.querySelector('.ibx-a'))};
                   NMSKInfo.close && NMSKInfo.close(); return out; }""")
                 say(g["li"] and g["he"] and g["i"] and g["drawer"], f"A the keyboard entry: in the guidance with its folded i, in the circled-i drawer ({json.dumps(g)})")
                 ev("() => { NMSKSelectCtl.markIds([NMSKSysMap.ids('muscular')[0]], true, true); NMSKSelectCtl.openPanel(); NMSKHistory.commit(); }"); pg.wait_for_timeout(600)

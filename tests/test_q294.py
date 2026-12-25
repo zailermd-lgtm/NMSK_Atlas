@@ -154,7 +154,9 @@ def test_labels_carry_the_full_name_and_tips_skip_live_lines():
     lab = (REPO / "viewer" / "labels" / "labels.js").read_text(encoding="utf-8")
     assert 'e.t.setAttribute("data-full", fl)' in lab
     tips = (Q / "tips.js").read_text(encoding="utf-8")
-    assert 'p.hasAttribute("aria-live")' in tips and '[data-full], abbr[title]' in tips
+    assert '[data-full], abbr[title]' in tips
+    rules = (REPO / "viewer" / "infobox" / "rules.js").read_text(encoding="utf-8")     # Q483: the help texts fold in viewer/infobox/ (an arrow at the side) instead of behind an "i"
+    assert ':not([aria-live])' in rules and 'own("p.ss-hint, p.cp-hint,' in rules
 
 
 def test_cut_and_cross_section_expose_snapshot_restore():

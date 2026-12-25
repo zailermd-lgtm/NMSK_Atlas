@@ -2331,7 +2331,7 @@
     "body.mode-cmp #ref-root{display:flex!important;resize:none!important;border:0!important;background:#0B0F14!important}",
     "body.mode-cmp #ref-root .ref-head,body.mode-cmp #ref-root .ref-row{display:none!important}",
     "body.mode-cmp #ref-root.ref-collapsed>*:not(.ref-head){display:flex!important}",
-    "body.mode-cmp #img-root .img-head,body.mode-cmp #img-root .img-ctl,body.mode-cmp #img-tab3d{display:none!important}",
+    "body.mode-cmp #img-root .img-head,body.mode-cmp #img-root .img-ctl,body.mode-cmp #img-root>.ibx,body.mode-cmp #img-tab3d{display:none!important}",
     "body.mode-cmp #img-root{border:0!important}",
     "#mode-shell .mm-3dm{display:none;position:absolute;left:10px;bottom:10px;z-index:4;height:36px;padding:0 14px;border-radius:999px;background:#1B222C;color:#fff;border:1px solid #6B7686;font-size:13px;font-weight:700}",
     "#mode-shell .mm-3dm[aria-pressed=true]{background:#fff;color:#20242B;border-color:#20242B}",
@@ -2533,5 +2533,9 @@
     return r;
   };
   chained.imaging = VERSION;
+  /* Q483: this tool's explanations as info boxes (viewer/infobox/) */
+  if (G.NMSKInfoBox) G.NMSKInfoBox.add([
+    {sel: ".img-info", key: "img-info", h3: 1, desk: 0, badge: 0},
+    {sel: ".img-hint", key: "img-hint", one: 1, t: "About this cut", badge: 0}]);
   G.NMSKClinical = chained;
 })(typeof window !== "undefined" ? window : globalThis);

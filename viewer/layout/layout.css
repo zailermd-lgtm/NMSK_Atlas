@@ -46,9 +46,6 @@
 .q393-acc[open]>summary::before{transform:rotate(90deg)}
 .q393-acc>summary::-webkit-details-marker{display:none}
 .q393-acc>summary{list-style:none}
-.q393-more{margin:0 0 4px}
-details.q393-more>summary{cursor:pointer;font-size:11.5px;font-weight:600;color:inherit!important;opacity:1;display:inline-block;text-decoration:underline}   /* contrast: no muted grey */
-.q393-one{margin:2px 0;font-size:11.5px;line-height:1.4}
 /* Q393: a tool opening the Split layout (the needle panel) no longer brings the layer table along on the left: like Model-only, the side
    rail shows when it is asked for (Systems > the layer table), so the figure keeps the screen */
 body.q301-on.lay-split #rail:not(.open){display:none!important}

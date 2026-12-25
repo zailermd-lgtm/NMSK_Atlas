@@ -4331,7 +4331,7 @@ function injectionMode(tool, api) {
       var L393 = global.NMSKLayout;
       if (L393 && L393.terse && global.MutationObserver && c.main && !c.main.__q393) {
         c.main.__q393 = 1; var tq = 0;
-        new MutationObserver(function () { if (tq) return; tq = setTimeout(function () { tq = 0; L393.terse(c.main, "p.mc-hint", 120, "עוד"); }, 60); }).observe(c.main, {childList: true, subtree: true});
+        new MutationObserver(function () { if (tq) return; tq = setTimeout(function () { tq = 0; L393.terse(c.main, "p.mc-hint", 120); }, 60); }).observe(c.main, {childList: true, subtree: true});
       }
     } catch (e393) {}
     if (!document.getElementById("inj-mode-css")) {   // the tool's own panel stays alive (its state, its 3-D overlays) but is not shown in the mode: the cards re-skin it
@@ -5957,4 +5957,12 @@ global.NMSKClinical = {
             setPath: function (e, t, eid, tid) { tool.setPath(e, t, eid, tid); }};
   }
 };
+  /* Q483: this tool's explanations as info boxes (viewer/infobox/). Not here: a measured fact, a warning, a missing-data line, a live status */
+  if (typeof window !== "undefined" && window.NMSKInfoBox) window.NMSKInfoBox.add([
+    {sel: "p.mc-hint:not([data-q381]):not([data-q367-missing]):not([data-q367-plane]):not(.q367-bad):not(.q367-own)", key: "inj-hint", min: 90, desk: 0},
+    {sel: "p.q411-hint:not([data-q411]):not([data-q422]):not([data-q422-reason]):not([data-q431])", key: "inj-how", min: 90, desk: 0},
+    {sel: ".q381-src:not(:has(button))", key: "inj-src", one: 1, t: "מקור הנקודה", min: 90},
+    {sel: "p.q422-rule", key: "inj-rule", min: 90, desk: 0, t: function (s) { return /^\s*מקורות/.test(s) ? "מקורות" : "איך זה נקבע"; }},
+    {sel: "p.q431-no", key: "inj-no", min: 90, desk: 0, badge: ["לא זמין"]},
+    {sel: "#needle-panel p.cite", key: "needle", min: 90, desk: 0}]);
 })(typeof window !== "undefined" ? window : globalThis);
