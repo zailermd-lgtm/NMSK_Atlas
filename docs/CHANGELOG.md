@@ -37,7 +37,8 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
    terse replies. **Models:** follow `docs/MODEL_GUIDANCE.md`; never Opus 5; at most two agents at once, at most one
    Fable-high; log every stretch with `scripts/model_log.py append`. No model identifiers in repo artifacts except
    `docs/MODEL_GUIDANCE.md` and `docs/model_usage/*`.
-9. **Owner decisions on record:** origin = proximal attachment, insertion = distal (2026-11-22) · contraction bulging
+9. **Number every question to the owner** (1, 2, 3 …) so he can answer by number (2026-12-25).
+10. **Owner decisions on record:** origin = proximal attachment, insertion = distal (2026-11-22) · contraction bulging
    NOT now (no measured shapes → would be sculpted) · the four "give-up" muscles per Base page stay as they are ·
    an abbreviation ".2" means a second piece of the same structure, never another structure (2026-11-14) ·
    muscle length limit of 12 % dropped for muscles in the pose checks (2026-12-23; vessels/nerves keep 12 %).
