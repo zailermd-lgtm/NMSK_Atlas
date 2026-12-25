@@ -16,7 +16,7 @@ function NMSKMulti(E, BAR, H){
   function markIds(ids, what, src, inferred, why){
     var s = sel();
     if (!s){ say("The selected-structures panel is not available on this page."); return 0; }
-    var n = s.markIds(ids, true, false, true);
+    var n = s.markIds(window.NMSKHeads ? NMSKHeads.take(ids) : ids, true, false, true);      /* Q488 */
     say(n + (n === 1 ? " structure" : " structures") + " selected from " + what,
         ids.length + " offered, " + n + " newly selected. One undo step (Ctrl/Cmd+Z)." +
         (src ? " Source: " + src + "." : "") + (inferred ? " Inferred: " + (why || "a rule of this project, not a cited list.") : ""));

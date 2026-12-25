@@ -132,6 +132,8 @@ def build(p: str, src_root: Path, out: Path):
     # Q306: the search COVERAGE layer, in its own block so Q298's comes out byte-identical. Committed data,
     # no recompute -- scripts/anatomy/q306/build_search_q306.py without --inject is what rebuilds it.
     run(["python3", "scripts/anatomy/q306/build_search_q306.py", "--inject", str(dst)])
+    if p in ("base_m", "base_f"):   # Q488: the named heads inside the muscle meshes (committed data; stops if a mesh changed)
+        run(["python3", "scripts/anatomy/q488/build_heads_q488.py", "--inject", str(dst)])
     html = page_html(dst)
     run(["python3", "scripts/anatomy/q237/build_sidecar.py", SYM_KEY[p], str(dst), "-o", str(dst / "symmetry_q237.json")])
     run(["python3", "scripts/anatomy/q256/build_plexus_sidecar.py", "--html", str(html), "-o", str(dst / "plexus_groups.json")])

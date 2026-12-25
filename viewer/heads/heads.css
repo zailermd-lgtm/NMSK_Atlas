@@ -1,0 +1,5 @@
+/* Q488: heads of a muscle in the search list and on the name card */
+.ss-lrow.hd-row{padding-inline-start:16px}
+.ss-lrow.hd-row .item .t::before{content:"\2514\00a0";opacity:.55}
+.hd-only{margin-inline-start:4px}
+.hd-only[aria-pressed="true"]{font-weight:700}

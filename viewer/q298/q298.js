@@ -46,6 +46,7 @@ var NMSKQ298 = (function(){
   function filter(q){
     if (!IX) return null;
     last = IX.run(q || "");
+    if (window.NMSKHeads) last = NMSKHeads.search(last);      /* Q488: a muscle's heads, by common or partial name */
     return last.ids;
   }
   function result(){ return last; }
@@ -86,7 +87,8 @@ var NMSKQ298 = (function(){
     E = cfg;
     var d = data();
     if (!d || !d.ids){ return; }                       // a page built without the Q298 block: the engines fall back
-    IX = NMSKSearchCore.build({items:E.items(), data:d});
+    if (window.NMSKHeads) NMSKHeads.extend(d);
+    IX = NMSKSearchCore.build({items:window.NMSKHeads ? E.items().concat(NMSKHeads.items()) : E.items(), data:d});
     bar = NMSKQ298Bar(E, d, {say:say, esc:esc, result:result});
     multi = NMSKMulti(E, bar, {say:say});
     expand = NMSKExpand(E, bar, d, {say:say, esc:esc});

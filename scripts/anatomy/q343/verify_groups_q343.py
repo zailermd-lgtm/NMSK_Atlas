@@ -14,8 +14,8 @@ on the clicked side, in station order; the evidence label is shown; "+ bones, fa
 Horizontal is greyed and says why; a line without dissection evidence says so. Innervation -> By root -> C6 (= the json's
 C6 members, key muscles named) -> By peripheral nerve (its muscles + the nerve) -> By central pattern (rule-based label,
 most direct tiers). A nerve offers "Muscles it supplies". Parts: pectoralis major clavicular head and deltoid show their three
-parts, "Whole muscle" selects the three meshes, a part selects one, Hide acts on the chosen scope; trapezius lists its parts
-greyed with the reason. Undo restores each step. Menu / card inside the viewport, readable contrast, keyboard (arrows, Enter,
+parts, "Whole muscle" selects the three meshes, a part selects one, Hide acts on the chosen scope; trapezius lists its
+parts, selectable since Q488, and sternocleidomastoid its heads greyed with the reason. Undo restores each step. Menu / card inside the viewport, readable contrast, keyboard (arrows, Enter,
 Escape back), no developer wording, 0 page errors. Prints OK / FAIL lines and Q343_GROUPS_OK / Q343_GROUPS_FAIL."""
 from __future__ import annotations
 
@@ -346,11 +346,16 @@ def run_size(pl, d: Path, w: int, h: int, tag: str, page: str):
             check(f"{T} {mu}: Undo -> the whole muscle again", undo_ok(pg, sorted(n3)) or sorted(marks(pg)) == sorted(n3))
             pg.evaluate("() => NMSKHistory.undo()"); pg.wait_for_timeout(250)
             check(f"{T} {mu}: Undo -> marks as before", marks(pg) == before)
+        # Q488: the trapezius parts are selectable now (runs of its own mesh); sternocleidomastoid is a muscle whose heads the model still has as one piece
         pick_card(pg, "trapezius_r")
         p = parts()
+        check(f"{T} Trapezius: Whole muscle + its 3 parts, none greyed (Q488)", p and [c["k"] for c in p["chips"]] == ["whole", "descending_part", "transverse_part", "ascending_part"]
+              and not any(c["off"] for c in p["chips"]))
+        pick_card(pg, "sternocleidomastoid_r")
+        p = parts()
         off = [c for c in (p or {}).get("chips", []) if c["off"]]
-        check(f"{T} Trapezius: Whole muscle + {len(off)} greyed parts with the reason ('{off and off[0]['title']}')",
-              p and p["chips"][0]["k"] == "whole" and p["chips"][0]["p"] == "true" and len(off) == 3 and all("no separate mesh on this body" in c["title"] for c in off))
+        check(f"{T} Sternocleidomastoid: Whole muscle + {len(off)} greyed parts with the reason ('{off and off[0]['title']}')",
+              p and p["chips"][0]["k"] == "whole" and p["chips"][0]["p"] == "true" and len(off) == 2 and all("no separate mesh on this body" in c["title"] for c in off))
         if off:
             chip(off[0]["k"])
             check(f"{T} tap on a greyed part explains it: '{parts()['note'][:80]}'", "no separate mesh on this body" in parts()["note"] and marks(pg) == [])

@@ -1,0 +1,700 @@
+{
+ "schema": "nmsk.muscle_heads.v1",
+ "round": "Q488",
+ "doc": "Named heads inside the muscle meshes of the two Base pages. run = [first triangle, count] in the page's own mesh; the runs are Z-Anatomy's own separate objects, concatenated by the page build. box_mm = largest bounding-box difference to the source object of that name (after one whole-body shift), next_mm = the same to the next best head. Both sexes have the same triangle lists. Origin sites: read in the book named; empty = not read, none given. Hebrew = project translation.",
+ "frame_shift_mm": [
+  -0.0,
+  -861.33,
+  4.89
+ ],
+ "muscles": {
+  "adductor_hallucis_l": {
+   "tris": 1270,
+   "heads": {
+    "oblique_head": {
+     "run": [
+      0,
+      904
+     ],
+     "box_mm": 1.43,
+     "next_mm": 49.4
+    },
+    "transverse_head": {
+     "run": [
+      904,
+      366
+     ],
+     "box_mm": 0.52,
+     "next_mm": 49.2
+    }
+   }
+  },
+  "adductor_hallucis_r": {
+   "tris": 1270,
+   "heads": {
+    "oblique_head": {
+     "run": [
+      0,
+      904
+     ],
+     "box_mm": 1.25,
+     "next_mm": 49.4
+    },
+    "transverse_head": {
+     "run": [
+      904,
+      366
+     ],
+     "box_mm": 0.62,
+     "next_mm": 49.1
+    }
+   }
+  },
+  "adductor_pollicis_l": {
+   "tris": 1463,
+   "heads": {
+    "transverse_head": {
+     "run": [
+      0,
+      1014
+     ],
+     "box_mm": 1.21,
+     "next_mm": 22.9
+    },
+    "oblique_head": {
+     "run": [
+      1014,
+      449
+     ],
+     "box_mm": 0.14,
+     "next_mm": 21.8
+    }
+   }
+  },
+  "adductor_pollicis_r": {
+   "tris": 1463,
+   "heads": {
+    "transverse_head": {
+     "run": [
+      0,
+      1014
+     ],
+     "box_mm": 1.14,
+     "next_mm": 22.8
+    },
+    "oblique_head": {
+     "run": [
+      1014,
+      449
+     ],
+     "box_mm": 0.07,
+     "next_mm": 21.8
+    }
+   }
+  },
+  "biceps_brachii_l": {
+   "tris": 3600,
+   "heads": {
+    "long_head": {
+     "run": [
+      0,
+      1886
+     ],
+     "box_mm": 1.37,
+     "next_mm": 74.2
+    },
+    "short_head": {
+     "run": [
+      1886,
+      1714
+     ],
+     "box_mm": 1.2,
+     "next_mm": 74.0
+    }
+   }
+  },
+  "biceps_brachii_r": {
+   "tris": 3600,
+   "heads": {
+    "long_head": {
+     "run": [
+      0,
+      1892
+     ],
+     "box_mm": 1.2,
+     "next_mm": 74.1
+    },
+    "short_head": {
+     "run": [
+      1892,
+      1708
+     ],
+     "box_mm": 1.2,
+     "next_mm": 74.0
+    }
+   }
+  },
+  "biceps_femoris_l": {
+   "tris": 3600,
+   "heads": {
+    "long_head": {
+     "run": [
+      0,
+      2736
+     ],
+     "box_mm": 2.33,
+     "next_mm": 116.0
+    },
+    "short_head": {
+     "run": [
+      2736,
+      864
+     ],
+     "box_mm": 1.51,
+     "next_mm": 115.5
+    }
+   }
+  },
+  "biceps_femoris_r": {
+   "tris": 3600,
+   "heads": {
+    "long_head": {
+     "run": [
+      0,
+      2734
+     ],
+     "box_mm": 2.39,
+     "next_mm": 116.2
+    },
+    "short_head": {
+     "run": [
+      2734,
+      866
+     ],
+     "box_mm": 1.49,
+     "next_mm": 115.9
+    }
+   }
+  },
+  "cricothyroid_l": {
+   "tris": 3240,
+   "heads": {
+    "oblique_part": {
+     "run": [
+      0,
+      2060
+     ],
+     "box_mm": 0.68,
+     "next_mm": 7.8
+    },
+    "straight_part": {
+     "run": [
+      2060,
+      1180
+     ],
+     "box_mm": 0.83,
+     "next_mm": 7.1
+    }
+   }
+  },
+  "cricothyroid_r": {
+   "tris": 3240,
+   "heads": {
+    "oblique_part": {
+     "run": [
+      0,
+      2060
+     ],
+     "box_mm": 0.68,
+     "next_mm": 7.8
+    },
+    "straight_part": {
+     "run": [
+      2060,
+      1180
+     ],
+     "box_mm": 0.39,
+     "next_mm": 7.1
+    }
+   }
+  },
+  "digastric_l": {
+   "tris": 1668,
+   "heads": {
+    "posterior_belly": {
+     "run": [
+      0,
+      1276
+     ],
+     "box_mm": 0.07,
+     "next_mm": 61.3
+    },
+    "anterior_belly": {
+     "run": [
+      1276,
+      392
+     ],
+     "box_mm": 0.97,
+     "next_mm": 61.2
+    }
+   }
+  },
+  "digastric_r": {
+   "tris": 1668,
+   "heads": {
+    "posterior_belly": {
+     "run": [
+      0,
+      1276
+     ],
+     "box_mm": 0.07,
+     "next_mm": 61.3
+    },
+    "anterior_belly": {
+     "run": [
+      1276,
+      392
+     ],
+     "box_mm": 0.86,
+     "next_mm": 61.2
+    }
+   }
+  },
+  "extensor_carpi_ulnaris_l": {
+   "tris": 1412,
+   "heads": {
+    "humeral_head": {
+     "run": [
+      0,
+      830
+     ],
+     "box_mm": 0.85,
+     "next_mm": 96.2
+    },
+    "ulnar_head": {
+     "run": [
+      830,
+      582
+     ],
+     "box_mm": 2.0,
+     "next_mm": 96.0
+    }
+   }
+  },
+  "extensor_carpi_ulnaris_r": {
+   "tris": 1412,
+   "heads": {
+    "humeral_head": {
+     "run": [
+      0,
+      830
+     ],
+     "box_mm": 1.16,
+     "next_mm": 96.2
+    },
+    "ulnar_head": {
+     "run": [
+      830,
+      582
+     ],
+     "box_mm": 1.91,
+     "next_mm": 96.0
+    }
+   }
+  },
+  "flexor_carpi_ulnaris_l": {
+   "tris": 3598,
+   "heads": {
+    "humeral_head": {
+     "run": [
+      0,
+      2456
+     ],
+     "box_mm": 1.43,
+     "next_mm": 51.9
+    },
+    "ulnar_head": {
+     "run": [
+      2456,
+      1142
+     ],
+     "box_mm": 0.67,
+     "next_mm": 50.5
+    }
+   }
+  },
+  "flexor_carpi_ulnaris_r": {
+   "tris": 3598,
+   "heads": {
+    "humeral_head": {
+     "run": [
+      0,
+      2466
+     ],
+     "box_mm": 1.69,
+     "next_mm": 52.2
+    },
+    "ulnar_head": {
+     "run": [
+      2466,
+      1132
+     ],
+     "box_mm": 1.23,
+     "next_mm": 50.6
+    }
+   }
+  },
+  "flexor_hallucis_brevis_l": {
+   "tris": 1480,
+   "heads": {
+    "lateral_head": {
+     "run": [
+      0,
+      966
+     ],
+     "box_mm": 1.68,
+     "next_mm": 10.5
+    },
+    "medial_head": {
+     "run": [
+      966,
+      514
+     ],
+     "box_mm": 0.04,
+     "next_mm": 8.8
+    }
+   }
+  },
+  "flexor_hallucis_brevis_r": {
+   "tris": 1480,
+   "heads": {
+    "lateral_head": {
+     "run": [
+      0,
+      966
+     ],
+     "box_mm": 1.29,
+     "next_mm": 10.1
+    },
+    "medial_head": {
+     "run": [
+      966,
+      514
+     ],
+     "box_mm": 0.05,
+     "next_mm": 8.8
+    }
+   }
+  },
+  "flexor_pollicis_brevis_l": {
+   "tris": 1022,
+   "heads": {
+    "deep_head": {
+     "run": [
+      0,
+      746
+     ],
+     "box_mm": 0.06,
+     "next_mm": 9.6
+    },
+    "superficial_head": {
+     "run": [
+      746,
+      276
+     ],
+     "box_mm": 0.34,
+     "next_mm": 9.6
+    }
+   }
+  },
+  "flexor_pollicis_brevis_r": {
+   "tris": 1022,
+   "heads": {
+    "deep_head": {
+     "run": [
+      0,
+      746
+     ],
+     "box_mm": 0.08,
+     "next_mm": 9.6
+    },
+    "superficial_head": {
+     "run": [
+      746,
+      276
+     ],
+     "box_mm": 0.34,
+     "next_mm": 9.6
+    }
+   }
+  },
+  "gastrocnemius_l": {
+   "tris": 3598,
+   "heads": {
+    "medial_head": {
+     "run": [
+      0,
+      2002
+     ],
+     "box_mm": 2.33,
+     "next_mm": 46.4
+    },
+    "lateral_head": {
+     "run": [
+      2002,
+      1596
+     ],
+     "box_mm": 0.16,
+     "next_mm": 48.8
+    }
+   }
+  },
+  "gastrocnemius_r": {
+   "tris": 3598,
+   "heads": {
+    "medial_head": {
+     "run": [
+      0,
+      2016
+     ],
+     "box_mm": 2.32,
+     "next_mm": 46.4
+    },
+    "lateral_head": {
+     "run": [
+      2016,
+      1582
+     ],
+     "box_mm": 0.11,
+     "next_mm": 48.8
+    }
+   }
+  },
+  "lateral_pterygoid_l": {
+   "tris": 552,
+   "heads": {
+    "inferior_head": {
+     "run": [
+      0,
+      326
+     ],
+     "box_mm": 0.22,
+     "next_mm": 14.2
+    },
+    "superior_head": {
+     "run": [
+      326,
+      226
+     ],
+     "box_mm": 0.05,
+     "next_mm": 14.2
+    }
+   }
+  },
+  "lateral_pterygoid_r": {
+   "tris": 552,
+   "heads": {
+    "inferior_head": {
+     "run": [
+      0,
+      326
+     ],
+     "box_mm": 0.22,
+     "next_mm": 14.2
+    },
+    "superior_head": {
+     "run": [
+      326,
+      226
+     ],
+     "box_mm": 0.05,
+     "next_mm": 14.2
+    }
+   }
+  },
+  "masseter_l": {
+   "tris": 2398,
+   "heads": {
+    "superficial_part": {
+     "run": [
+      0,
+      1404
+     ],
+     "box_mm": 0.05,
+     "next_mm": 12.6
+    },
+    "deep_part": {
+     "run": [
+      1404,
+      994
+     ],
+     "box_mm": 0.14,
+     "next_mm": 12.5
+    }
+   }
+  },
+  "masseter_r": {
+   "tris": 2398,
+   "heads": {
+    "superficial_part": {
+     "run": [
+      0,
+      1404
+     ],
+     "box_mm": 0.05,
+     "next_mm": 12.6
+    },
+    "deep_part": {
+     "run": [
+      1404,
+      994
+     ],
+     "box_mm": 0.21,
+     "next_mm": 12.4
+    }
+   }
+  },
+  "orbicularis_oculi_l": {
+   "tris": 3220,
+   "heads": {
+    "orbital_part": {
+     "run": [
+      0,
+      2390
+     ],
+     "box_mm": 0.62,
+     "next_mm": 13.8
+    },
+    "palpebral_part": {
+     "run": [
+      2390,
+      830
+     ],
+     "box_mm": 0.19,
+     "next_mm": 13.7
+    }
+   }
+  },
+  "orbicularis_oculi_r": {
+   "tris": 3220,
+   "heads": {
+    "orbital_part": {
+     "run": [
+      0,
+      2390
+     ],
+     "box_mm": 0.34,
+     "next_mm": 13.8
+    },
+    "palpebral_part": {
+     "run": [
+      2390,
+      830
+     ],
+     "box_mm": 0.07,
+     "next_mm": 13.7
+    }
+   }
+  },
+  "pronator_teres_l": {
+   "tris": 3600,
+   "heads": {
+    "humeral_head": {
+     "run": [
+      0,
+      2502
+     ],
+     "box_mm": 1.17,
+     "next_mm": 43.6
+    },
+    "ulnar_head": {
+     "run": [
+      2502,
+      1098
+     ],
+     "box_mm": 2.35,
+     "next_mm": 43.4
+    }
+   }
+  },
+  "pronator_teres_r": {
+   "tris": 3600,
+   "heads": {
+    "humeral_head": {
+     "run": [
+      0,
+      2500
+     ],
+     "box_mm": 1.57,
+     "next_mm": 44.2
+    },
+    "ulnar_head": {
+     "run": [
+      2500,
+      1100
+     ],
+     "box_mm": 1.89,
+     "next_mm": 43.4
+    }
+   }
+  },
+  "trapezius_l": {
+   "tris": 3600,
+   "heads": {
+    "ascending_part": {
+     "run": [
+      0,
+      1676
+     ],
+     "box_mm": 0.67,
+     "next_mm": 249.4
+    },
+    "descending_part": {
+     "run": [
+      1676,
+      1162
+     ],
+     "box_mm": 1.55,
+     "next_mm": 123.8
+    },
+    "transverse_part": {
+     "run": [
+      2838,
+      762
+     ],
+     "box_mm": 0.33,
+     "next_mm": 124.2
+    }
+   }
+  },
+  "trapezius_r": {
+   "tris": 3600,
+   "heads": {
+    "ascending_part": {
+     "run": [
+      0,
+      1664
+     ],
+     "box_mm": 0.67,
+     "next_mm": 249.4
+    },
+    "descending_part": {
+     "run": [
+      1664,
+      1172
+     ],
+     "box_mm": 1.51,
+     "next_mm": 123.8
+    },
+    "transverse_part": {
+     "run": [
+      2836,
+      764
+     ],
+     "box_mm": 0.19,
+     "next_mm": 124.1
+    }
+   }
+  }
+ }
+}

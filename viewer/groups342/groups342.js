@@ -227,6 +227,7 @@ var NMSKGroups342 = (function(){
   /* ---------------- Parts chooser (card add-on) ---------------- */
   function partInfo(id){ return X && X.part[id] ? X.part[id] : null; }
   function partsView(id, host, card){
+    if (window.NMSKHeads && NMSKHeads.info(id)){ load(); NMSKHeads.render(id, host, card); return; }      /* Q488: heads inside this mesh, each selectable (the sidecar is still fetched: the myofascial and nerve menus need it) */
     if (!D){ var p = load(); if (p) p.then(function(){ if (card.current() === id) card.redraw(); }); return; }
     var I = partInfo(id); if (!I) return;
     var mu = I.mu, s = sideOf(id), ks = s === "mid" ? ["r", "l", "mid"] : [s];
