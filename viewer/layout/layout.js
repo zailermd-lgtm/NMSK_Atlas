@@ -343,6 +343,8 @@ var NMSKLayout = (function(){
   }
   /* Q410: a narrow screen held upright (a phone, or a tablet in portrait) shows its boxes as bottom sheets under the figure */
   function sheetMode(){ var vw = window.innerWidth, vh = window.innerHeight; return vw <= 560 || (vw <= 900 && vh > vw * 1.1); }
+  /* Q482: a phone held sideways (layout.css has the same condition) */
+  function lowPhone(){ return window.innerWidth <= 900 && window.innerHeight <= 500 && window.innerWidth > window.innerHeight; }
   /* Q410: the bottom of the bars that stay at the top of the screen (the control bar, the measure bar): the figure window starts below */
   var msHold = 0;
   function topInset(){
@@ -369,6 +371,7 @@ var NMSKLayout = (function(){
       (pane || b.classList.contains("lay-model") || b.classList.contains("lay-split"));
     var rm = can ? room() : null, any = !!(rm && (rm.l || rm.r || rm.t || rm.b || pane));
     lastRoom = rm;
+    b.classList.toggle("q482-sheet", !!(rm && (rm.who.some(function(w){ return !/^#qc\b/.test(w); }) || pane) && (vw <= 560 || lowPhone())));      /* Q482: a phone with a sheet open: the "hidden" strip and the first-visit card step aside (layout.css); the name card is no sheet */
     /* Q453: a workspace mode docks the canvas itself (viewer/modes): our fit is dropped WITHOUT the glide back to the full screen. The glide
        ended after the dock, wrote the full-screen box over it and re-sized the engine's buffer to it; the dock then put its box back, so the
        picture was drawn stretched and every click picked the pixel of another place (owner: "I click one area and another is marked") */
@@ -450,7 +453,8 @@ var NMSKLayout = (function(){
     return c;
   }
   /* narrow upright screens: the line the bottom band starts at -- 60 % of the height, or a grown sheet's top (the figure keeping >= 20 %) */
-  function sheetLine(T){ var g = growLine(), vh = window.innerHeight; return Math.round(g != null ? Math.max(g, (T || 0) + vh * 0.2) : vh * 0.6); }
+  /* Q482: a phone: 60 % UNDER the bar, as placeLine: the canvas runs down to the sheet instead of ending 60 px above it */
+  function sheetLine(T){ var g = growLine(), vh = window.innerHeight; return Math.round(g != null ? Math.max(g, (T || 0) + vh * 0.2) : vh * 0.6 + (window.innerWidth <= 560 ? Math.max(0, (T || 0) - 4) : 0)); }
   /* where the guard puts a box it moves into the band: on a phone 60 % of the height UNDER the bar is left free (Q406's phone rule) */
   function placeLine(T){ var vh = window.innerHeight, L = sheetLine(T); return window.innerWidth <= 560 && growLine() == null ? Math.round(Math.max(L, (T || 0) - 4 + vh * 0.6)) : L; }
   /* the top of a grown bottom sheet ("More room"), or null */
@@ -481,7 +485,7 @@ var NMSKLayout = (function(){
     FOLD.forEach(function(f){ add(document.querySelector(f[0])); });
     GUARD.forEach(function(s){ add(document.querySelector(s)); });
     Array.prototype.forEach.call(document.body.children, function(e){
-      if (seen.indexOf(e) >= 0 || ALLOW.test(e.id || "") || e.tagName === "CANVAS" || e.tagName === "SCRIPT" || e.tagName === "STYLE") return;
+      if (seen.indexOf(e) >= 0 || ALLOW.test(e.id || "") || (e.id === "nmsk-tour" && (sheetMode() || lowPhone())) || e.tagName === "CANVAS" || e.tagName === "SCRIPT" || e.tagName === "STYLE") return;
       if (e.querySelector && (e.querySelector("#sa-all") || e.querySelector("canvas") || e.classList.contains("q3-ch"))) return;   /* the thin "what is hidden" bar; panes that draw */
       var s = getComputedStyle(e); if (s.position !== "fixed" && s.position !== "absolute") return;
       if (!opaque(e, s)) return;

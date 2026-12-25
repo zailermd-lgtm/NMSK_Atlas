@@ -2776,6 +2776,7 @@
       ".us-diag.bad{color:var(--warn);white-space:normal}",
       ".us-hint{flex:0 0 auto;padding:6px 8px;font-size:12px;background:#12263b;border-bottom:1px solid var(--acc);color:var(--ink)}",
       ".us-hint button{min-height:24px!important;padding:1px 8px!important;margin-left:6px}",
+      "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){body.us-stack #us-root>.nm-grip,body.us-stack #us-root>.nm-dots{display:none!important}body.us-stack .us-head{padding:4px 8px;gap:4px}body.us-stack .us-head .us-badge{font-size:10.5px;padding:2px 6px}body.us-stack .us-head .us-sp{flex:0 0 100%;height:0}.us-diag:not(.bad){display:none}.us-hint{position:relative;min-height:46px;padding:3px 60px 3px 8px;font-size:11px;line-height:1.25}.us-hint button{position:absolute;right:6px;top:3px;min-width:44px;min-height:40px!important;margin:0}.us-read{min-height:0;max-height:1.5em;padding:2px 8px;font-size:11px;white-space:nowrap;text-overflow:ellipsis}}",   /* Q482: on a phone the lines of text give their height to the picture */
       /* Q267 (10): a thin, dismissible inline bar -- never a modal */
       ".us-wizard{flex:0 0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;background:#1b2a1f;border-bottom:1px solid #3a6a46}",
       ".us-wizard[hidden]{display:none}",
@@ -3829,7 +3830,7 @@
         v.lbl.push({sid: it.sid, id: id, text: T.txt, full: fullNameS(it.sid), gen: T.gen, x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0, font: T.f, lead: lead, ax: ax, ay: ay, pinned: !!pinSet[id], grp: grpKey(it.sid)});
       }
       /* Q479, first the names already on show, each at its own place */
-      var kept = live ? cands.filter(function (it) { return on0(it.sid); }).filter(function (it, i) { return i < maxN || isF(it) || isGap(it.sid); }).map(function (it) {
+      var kept = live ? cands.filter(function (it) { return on0(it.sid); }).filter(function (it, i) { return i < maxN || phone || isF(it) || isGap(it.sid); /* Q482: on a phone (a taller picture now) the 11th name on show was dropped here and laid out afresh in the same image: it jumped up to 166 px */ }).map(function (it) {
         var m = mem.pos[it.sid], T = textOf(it.sid, m.tv), r = {x0: m.x0, y0: m.y0, x1: m.x0 + T.w, y1: m.y0 + hOf(T)}, A = anchors(it);
         var bad = !A.length || r.x0 < area.x0 || r.y0 < area.y0 || r.x1 > area.x1 || r.y1 > area.y1 || obst.some(function (o) { return hits(r, o, 0); });
         if (bad) nowOn[it.sid] = 0;
@@ -4462,7 +4463,7 @@
       "body.mode-us #us-root:not(.ctl-off) .us-ctl{max-height:55%}",
       "body.mode-us .mm-note{font:12px Heebo,system-ui,sans-serif;color:#4a5568;direction:rtl;margin-inline-start:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
       "body.mode-us .mm-note:empty{display:none}",
-      ".mm-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:120;background:#1a202c;color:#fff;border-radius:10px;padding:9px 16px;font:600 13px Heebo,system-ui,sans-serif;direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.25)}",
+      ".mm-toast{position:fixed;left:50%;bottom:max(84px,calc(var(--mq-sb,0px) + 12px));transform:translateX(-50%);z-index:120;background:#1a202c;color:#fff;border-radius:10px;padding:9px 16px;font:600 13px Heebo,system-ui,sans-serif;direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.25)}",
       ".mm-toast[hidden]{display:none}",
       /* Q344: the hero chip and the badge sit on top of the scan image: an opaque dark plate keeps them readable on the bright image */
       "body.mode-us .mm-chip{background:rgba(14,19,26,.9);color:#fff;direction:rtl}body.mode-us .mm-chip b{color:#fff}",
@@ -4474,7 +4475,7 @@
       "body.mode-us .mc-row>.mm-sec{flex:1 1 0;width:auto;min-width:0;padding:0 6px}",
       /* Q344: on a phone the 3-D model is a 92 px thumbnail; one tap on this switch gives it the whole picture area (and back) */
       "body.mode-us .mm-swap-btn{display:none;position:absolute;left:10px;bottom:10px;z-index:7;height:36px;padding:0 14px;border-radius:999px;background:rgba(14,19,26,.92);color:#fff;border:1px solid #6B7686;font:700 13px Heebo,system-ui,sans-serif;direction:rtl;pointer-events:auto}",
-      "@media (max-width:760px){body.mode-us .mm-swap-btn{display:inline-flex;align-items:center}",
+      "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){body.mode-us .mm-swap-btn{display:inline-flex;align-items:center;height:40px}",
       "body.mode-us .mm-hero.mm-swap .mm-thumb-m{inset:0;right:0;bottom:0;width:auto;height:auto;border:0;border-radius:0;pointer-events:auto;z-index:5}}",
       ".mm-mopop{margin-top:8px;padding:8px 10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px}",
       ".mm-mopop[hidden]{display:none}",
@@ -4638,6 +4639,8 @@
           grp("more", "שמירה והגדרות מתקדמות", [ui2.save, ui2.adv])]);
         var side = h("div", {class: "mm-side"}, [thumb, card]);
         c.main.appendChild(h("div", {class: "mm-fill"}, [col, side]));
+        /* Q482: the phone sheet: play / step / scrub / full screen, the exam list and its axis, and the depth stay in the peek, at the top of the menu */
+        ui2.sheet = c.sheet ? c.sheet(side, {title: "US אבחנתי", host: card, pins: [[cine.querySelector(".us-stpg"), ui2.scrub, ui2.fsBtn], [ui2.exam, ui2.examAx], ui2.depth]}) : null;
         c.dock(root, ui2.heroSlot, 81);
         c.modelDock([ui2.thumbSlot, ui2.thumbMSlot], 85);   // above the docked B-mode panel: on the phone the thumbnail sits inside the hero
         modeRedock = function () { c.dock(root, ui2.heroSlot, 81); c.modelDock([ui2.thumbSlot, ui2.thumbMSlot], 85); };   // Q289: back from the full-screen CINE
@@ -4659,6 +4662,7 @@
         ui2.chip.appendChild(h("bdi", {dir: "ltr", text: String(S.depthCm)})); ui2.chip.appendChild(document.createTextNode(" ס\"מ · ")); ui2.chip.appendChild(h("b", {text: cont ? "רציף" : "צעדים"}));
         var pd = PRESETS.filter(function (d) { return d.key === S.preset; })[0];
         ui2.mobText.textContent = pd ? pd.label : "";
+        if (ui2.sheet) ui2.sheet.title("", ui2.chip.textContent);   // Q482
         Array.prototype.forEach.call(ctx.shell.querySelectorAll("[data-preset]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-preset") === S.preset)); });
         [ui2.depth, ui2.freq, ui2.gain].forEach(function (b) { b._sync(); });
         ui2.orL.setAttribute("aria-pressed", String(S.refKey === "long")); ui2.orT.setAttribute("aria-pressed", String(S.refKey === "trans"));

@@ -18,6 +18,8 @@
 /* the same entry on the innervation mode's own bar (it covers the page's bar while the mode is on) */
 .mxa-mb{height:40px;padding:0 14px;border-radius:999px;border:1px solid #fff;background:transparent;color:#fff;font:600 14px/1 system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 .mxa-mb:hover,.mxa-mb:focus-visible{background:rgba(255,255,255,.14)}
+.mq-row .mxa-mb{flex:0 0 auto;padding:0 10px;font-size:13px;border-color:#6B46C1;color:#6B46C1}   /* Q482 */
+.mq-row .mxa-mb:hover,.mq-row .mxa-mb:focus-visible{background:#EFE9FB}
 @media (max-width:560px){
   .mxa-mb{padding:0 10px;font-size:13px}
   .nm-mxa{top:auto;bottom:8px;left:8px;right:8px;transform:none;width:auto;max-height:calc(100vh - 80px)}

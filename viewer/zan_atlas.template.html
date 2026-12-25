@@ -1237,7 +1237,7 @@ body.mode-cmp #mode-shell{--mode-c:#B5651D;--mode-soft:#FBEEE0}
 .mm-drawer .mm-dlab{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#B5651D;margin:0 0 4px}
 .mm-withfoot{bottom:108px}
 /* ---- phone (390 x 844 convention) ---- */
-@media (max-width:760px){
+@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){
   /* Q276: the switcher ("home screen") was running past the viewport on an ordinary phone width (measured: 360x640 needed 40px of
      scroll before this round's fix; 390x844 had slack but no margin for a shorter real browser viewport with address-bar chrome).
      Three changes, nothing removed: (1) the six model chips scroll in one row instead of wrapping to 2-3 (saved ~120px of height
@@ -1266,16 +1266,14 @@ body.mode-cmp #mode-shell{--mode-c:#B5651D;--mode-soft:#FBEEE0}
   .mc-left .mc-drow .nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}
   .mc-left .mc-drow .mm{flex:0 0 auto;text-align:end}
   .mb-text{white-space:normal;line-height:1.15;font-size:13px;text-align:start;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
-  .mc-right{left:0;right:0;top:auto;bottom:0;border-radius:20px 20px 0 0;padding:10px 16px 20px;gap:12px;background:rgba(255,255,255,.97);max-height:60%;overflow:auto}
-  .mc-handle{display:block;width:44px;height:5px;border-radius:3px;background:#C9CDD3;margin:0 auto}
+  .mc-right{left:0;right:0;top:auto;bottom:0;border-radius:20px 20px 0 0;padding:10px 16px 20px;gap:12px;background:rgba(255,255,255,.97);overflow:auto}
   .mc-mob{display:flex}
   .mc-desk{display:none!important}
   .mc-pick{left:12px;right:12px;top:12px;width:auto;max-height:70%}
   #mode-pills{display:none}
-  body.mode-more #mode-pills{display:flex;bottom:auto;top:12px;left:12px;right:12px;transform:none;max-width:none}
   .mm-fill{padding:0;flex-direction:column;gap:0}
   .mm-col{gap:0}
-  .mm-hero{flex:0 0 390px;border-radius:0}
+  .mm-hero{border-radius:0}
   .mm-thumb{display:none}
   .mm-thumb-m{display:block;position:absolute;right:10px;bottom:10px;width:92px;height:92px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.7);z-index:3;pointer-events:none}
   .mm-chip{height:28px;font-size:12px;right:10px;top:10px}.mm-chip.left{left:10px}
@@ -1297,12 +1295,76 @@ body.mode-cmp #mode-shell{--mode-c:#B5651D;--mode-soft:#FBEEE0}
   .mm-stage .mm-ov{display:none}
   .mm-lock{width:auto;flex:0 0 40px;flex-direction:row;gap:8px;background:#fff;border-top:1px solid #E4E1D8;border-bottom:1px solid #E4E1D8}
   .mm-lock button{width:32px;height:32px}.mm-lock .lb br{display:none}
-  .mm-foot{left:0;right:0;bottom:0;height:150px;min-height:0;margin:0;border-radius:0;border-width:1px 0 0;padding:12px 14px;gap:8px;align-content:flex-start;overflow:auto}
+  .mm-foot{min-height:0}
   .mm-foot .t,.mm-foot .lb{display:none}
   .mm-foot .mm-ref{margin:0;width:100%;height:44px;border-radius:10px;justify-content:center;font-size:13px}
   .mm-foot .mm-ref .long{display:none}.mm-foot .mm-ref .short{display:inline}
   .mm-drawer{bottom:auto;top:12px;left:12px;right:12px;max-height:60%}
-  .mm-withfoot{bottom:150px}
+}
+/* ---- Q482: the phone sheet (modes.js: ctx.sheet). Its size is --mq-h (upright) / --mq-w (sideways); the model keeps the rest, --mq-sb / --mq-sr
+   being what is left for the sheet. 48 px title row, touch targets of 40 px or more. ---- */
+.mq-head,.mq-pins{display:none}
+#mode-shell.mq-on #mode-main .mq-sheet{position:absolute;inset:auto 0 var(--mq-kb,0px) 0;width:auto;height:var(--mq-h);min-height:0;max-height:none;flex:none;margin:0;padding:0 12px 12px;border:0;border-radius:18px 18px 0 0;
+  background:#fff;box-shadow:0 -4px 18px rgba(32,36,43,.2);display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;align-content:normal;gap:8px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;z-index:4;box-sizing:border-box}
+#mode-shell.mq-on .mq-sheet>*{flex:0 0 auto}
+#mode-shell.mq-on #mode-main .mq-sheet,#mode-shell.mq-on #mode-main .mq-sheet *{pointer-events:auto}
+#mode-shell.mq-on #mode-main .mq-sheet[data-mq=min]{overflow:hidden}
+#mode-shell.mq-side #mode-main .mq-sheet{inset:0 0 0 auto;height:auto;width:var(--mq-w);border-radius:18px 0 0 0}
+#mode-shell.mq-side #mode-main .mq-sheet[data-mq=min]{top:auto;height:48px}
+#mode-shell.mq-on .mq-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;height:48px;margin:0 -12px;padding:0 6px 0 10px;background:#fff;touch-action:none;direction:rtl}
+.mq-title{position:relative;flex:1 1 0;min-width:0;height:48px;display:flex;flex-direction:column;justify-content:center;padding-top:8px!important;touch-action:none}
+.mq-grab{position:absolute;top:5px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#8A919C}
+.mq-t,.mq-s{text-align:right}
+.mq-t{font-size:14px;font-weight:700;line-height:1.2;color:#20242B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mq-s{font-size:12px;line-height:1.2;color:#4A5361;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mode-shell .mq-b{flex:0 0 auto;min-width:40px;height:40px;border-radius:10px;background:#F1F2F4;color:#20242B;font-size:18px;font-weight:700;text-align:center;line-height:1}
+#mode-shell .mq-clr{padding:0 10px;font-size:13px}
+#mode-shell.mq-on .mq-pins{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+.mq-row{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.mq-row>*{flex:1 1 0;min-width:0}
+#mode-shell .mq-row>.mm-tog,#mode-shell .mq-row>.mb-tog{display:flex;align-items:center;justify-content:center;height:40px;margin:0;padding:0 6px;border:1px solid #C9CDD3;border-radius:10px;background:#fff;color:#20242B;font-size:13px;overflow:hidden}
+#mode-shell .mq-row>[aria-pressed=true]{background:var(--mode-soft);border-color:var(--mode-c);color:var(--mode-c);font-weight:700}
+#mode-shell .mq-pins .mc-primary,#mode-shell .mq-pins .mc-sec,#mode-shell .mq-pins .mm-sec{height:44px;padding:0 6px;font-size:14px;overflow:hidden}
+#mode-shell .mq-pins .mc-tgt bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mode-shell.mq-on .mq-row>.mm-ref{margin:0;padding:0 4px;border-radius:10px;height:40px;justify-content:center;font-size:12px;line-height:1.15;white-space:normal;text-align:center}
+#mode-shell.mq-on .mq-pins>.mc-list{max-height:92px;overflow-y:auto}#mode-shell.mq-on .mq-pins .mc-cand button{height:40px}
+/* the model's place in each mode */
+#mode-shell.mq-on .inn-stage,#mode-shell.mq-on .mm-fill>.mm-col,#mode-shell.mq-on .mm-withfoot,#mode-shell.mq-on #mode-main>.mslot-fill{position:absolute;inset:0 var(--mq-sr,0px) var(--mq-sb,0px) 0}
+#mode-shell.mq-on .mc-left{position:static;width:auto;max-height:none;padding:8px 0 0;border:0;border-top:1px solid #E4E1D8;border-radius:0;background:none}
+#mode-shell.mq-on .mm-side>.mm-card{border:0;border-radius:0;padding:0!important;overflow:visible;flex:0 0 auto}
+#mode-shell.mq-on .us-stpg{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;direction:ltr}
+#mode-shell.mq-on .mq-row .us-stp{width:40px;height:40px;padding:0;border-radius:999px;border:1px solid #C9CDD3;background:#fff;color:#20242B;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+#mode-shell.mq-on .mq-row>input[type=range]{height:40px;margin:0;accent-color:var(--mode-c)}
+#mode-shell .mq-row>[data-q479-scrub]+.mm-tog{flex:0 0 44px}
+/* a picker, the safety card, the switches panel */
+#mode-shell.mq-on .mc-pick,#mode-shell.mq-on #mode-main .mc-safe{left:0;right:0;top:auto;bottom:var(--mq-kb,0px);width:auto;height:var(--mq-ph);max-height:none;border-radius:18px 18px 0 0;padding:10px 12px;gap:8px;z-index:7;box-sizing:border-box;box-shadow:0 -4px 18px rgba(32,36,43,.2)}
+#mode-shell.mq-on .mc-pick.mq-tall,#mode-shell.mq-on #mode-main .mc-safe.mq-tall{height:70%}
+#mode-shell.mq-side .mc-pick,#mode-shell.mq-side #mode-main .mc-safe{left:auto;top:0;width:var(--mq-w);height:auto;border-radius:18px 0 0 0}
+#mode-shell.mq-on .mc-pick>*{flex:0 0 auto}
+#mode-shell.mq-on .mc-pick .mc-title{padding-inline-end:44px;cursor:pointer;min-height:32px}
+#mode-shell.mq-on .mc-pick .mc-close{width:40px;height:40px;top:4px;left:6px;z-index:1}
+#mode-shell.mq-on .mc-pick .mc-search{font-size:16px}
+#mode-shell.mq-on .mc-pick .mc-res{flex:1 1 0;min-height:44px;max-height:none}
+body.mode-more #mode-shell.mq-on #mode-pills{display:flex;top:auto;bottom:calc(var(--mq-sb,0px) + 8px);left:8px;right:calc(var(--mq-sr,0px) + 8px);transform:none;max-width:none;border-radius:18px}
+#mode-shell.mq-on .mp-pop{bottom:calc(var(--mq-sb,0px) + 8px)}
+#mode-shell.mq-on .mm-drawer{top:12px;bottom:auto;left:12px;right:calc(var(--mq-sr,0px) + 12px);max-height:45%}
+#mode-shell.mq-on .nm-wb,#mode-shell.mq-on .nm-grip,#mode-shell.mq-on .nm-dots{display:none!important}
+#mode-shell.mq-on #mb-end .hist-b,#mode-shell.mq-on .mb-x{width:40px;height:40px}
+#mode-shell.mq-on #mode-bar{padding:0 8px;gap:6px}#mode-shell.mq-on .mb-end{gap:4px}
+/* the page's own name card would lie on the model and say what the title row says */
+body.mode-on:has(#mode-shell.mq-on) .qc,body.mode-on:has(#mode-shell.mq-on) #q8-float,body.mode-on:has(#mode-shell.mq-on) .q386-ov{display:none!important}
+/* comparison without a patient file: the empty pane and the shared zoom give their room to the atlas pane; the file button is in the sheet */
+#mode-shell.mq-on .mq-nofile>.mm-pane:first-child,#mode-shell.mq-on .mq-nofile>.mm-lock{display:none}
+#mode-shell.mq-on .mc,#mode-shell.mq-on .mq-sheet{translate:none!important}
+/* the home screen on a phone: all five modes without a scroll (360 x 640 and sideways too), the icon beside the name */
+@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){
+  .mw-top{flex-wrap:nowrap;min-height:56px}.mw-brand{font-size:16px;white-space:nowrap}.mw-models{min-width:0;flex:1 1 0}.mw-models a{height:40px}.mw-close{flex:0 0 auto}
+  .mw-tile{flex-flow:row wrap;align-items:center;align-content:center;padding:12px}
+  .mw-tile .mw-ic{width:36px;height:36px;border-radius:10px}.mw-tile .mw-ic svg{width:22px;height:22px}
+  .mw-tile .mw-t{flex:1 1 0;min-width:0;line-height:1.2}.mw-tile .mw-d{flex:1 1 100%}
+}
+@media (max-width:960px) and (max-height:500px) and (orientation:landscape){
+  .mw-tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.mw-tile{flex-direction:column;flex-wrap:nowrap;text-align:center}.mw-tile .mw-t{flex:0 0 auto}.mw-tile .mw-d{flex:0 0 auto}
 }
 /* MODES css end */
   #sel-sec,.ss-mk,.ss-lrow{--ss-bg:var(--panel-2);--ss-ink:var(--ink);--ss-dim:var(--ink-dim);--ss-line:var(--line-strong);--ss-accent:var(--accent);--ss-accent-ink:var(--ground);--ss-sunk:var(--panel-2)}
@@ -2126,7 +2188,16 @@ body.mode-on .hist-bar{display:none}
 .nmsk-tour .nt-n{flex:1;opacity:.7;font-size:11.5px}
 .nmsk-tour button{min-height:32px;min-width:32px;padding:2px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#E6EDF3;font:600 12.5px/1 Heebo,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .nmsk-tour .nt-next{background:#1f7fae;border-color:#1f7fae;color:#fff}
-@media (max-width:560px){.nmsk-hint{left:8px;right:8px;bottom:62px;max-width:none;min-width:0}.nmsk-hint.nh-min{left:auto}.nmsk-tour{left:8px;right:8px;width:auto;bottom:8px}}
+@media (max-width:560px){.nmsk-hint{left:8px;right:8px;bottom:62px;max-width:none;min-width:0}.nmsk-hint.nh-min{left:auto}}
+/* Q482: on a phone the tour card is a small one under the bar at the top, never on a sheet's controls; only its buttons take a touch, and it is
+   away while the home screen or a mode is open */
+@media (max-width:560px),(max-width:960px) and (max-height:500px) and (orientation:landscape){
+  .nmsk-tour{left:8px;right:auto;width:min(300px,calc(100vw - 64px));top:64px;bottom:auto;padding:6px 8px;pointer-events:none;background:rgba(14,18,22,.9)}
+  .nmsk-tour button{pointer-events:auto}
+  .nmsk-tour .nt-b{margin:2px 0 4px;font-size:12px;line-height:1.35}
+  .nmsk-tour .nt-skip{display:none}
+  body.mode-on .nmsk-tour,body:has(#mode-switch:not([hidden])) .nmsk-tour,body:has(#mode-switch:not([hidden])) #sa-bar{display:none!important}
+}
 
 @media (pointer:coarse),(max-width:520px){.nmsk-tour .nt-x,.nmsk-tour .nt-skip,.nmsk-tour .nt-next{min-width:44px;min-height:44px}}
 </style>
@@ -2943,6 +3014,7 @@ var NMSKTips = (function(){
   function gsave(){ try { localStorage.setItem(GKEY, JSON.stringify(G)); } catch (err){} }
   function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function phone(){ return window.innerWidth <= 560; }
+  function small(){ return phone() || (window.innerHeight <= 500 && window.innerWidth <= 960); }      /* Q482: a phone, upright or sideways */
   function shown(e){ return !!(e && !e.hidden && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"); }
   function wallUp(){ var w = document.getElementById("mode-switch"); return shown(w); }
   function typing(){ var a = document.activeElement; return !!(a && (a.tagName === "INPUT" && !/^(checkbox|radio|range|button|color)$/.test(a.type) || a.tagName === "TEXTAREA" || a.isContentEditable)); }
@@ -3047,6 +3119,7 @@ var NMSKTips = (function(){
     document.addEventListener("pointerdown", outside, true); document.addEventListener("click", outside, true);
     setInterval(function(){
       hintTick();
+      if (tourEl && !tourEl.hidden && small() && document.body.classList.contains("mode-on")) tourDone();      /* Q482: on a phone a module that opens ends the tour: its card never lies on the module's controls */
       if (G.tour === "new" && tourStep < 0 && !wallUp() && !document.body.classList.contains("mode-on") && document.getElementById("view")){ G.tour = "shown"; tourGo(0); }
     }, 700);
   }
@@ -3275,7 +3348,7 @@ var NMSKShowAll = (function(){
     if (!L.length){ if (allBtn) allBtn.hidden = true; return; }
     L.forEach(function(x){
       var c = document.createElement("span");
-      c.className = "sa-chip"; c.setAttribute("data-sa", x.key);
+      c.className = "sa-chip"; c.setAttribute("data-sa", x.key); try { if (x.load && x.load()) c.setAttribute("data-load", ""); } catch (eL){}      /* Q482: only what the page itself hides at load */
       /* Q452: the chip itself is a button -- a press SHOWS what it stands for (the list below); its x still cancels it */
       var t = document.createElement("button"); t.type = "button"; t.className = "sa-t"; t.textContent = okLabel(x); t.setAttribute("dir", "auto");
       var nt = ""; try { nt = x.note ? String(x.note() || "") : ""; } catch (eN){ nt = ""; }      /* Q463: the one-line reason in the tooltip too (long-press on a phone) */
@@ -3471,7 +3544,7 @@ var NMSKShowAll = (function(){
         /* Q335, owner's phone: "hidden: N", "Show everything", the zoom chip and the page title piled up on each other at
            the bottom. On a narrow screen the bar is ONE row ("Show all"), and it ends before a zoom chip on that row (or
            sits just above one at its left); the title steps aside in the stylesheet while the bar is shown. */
-        var narrow = window.innerWidth <= 560;
+        var narrow = window.innerWidth <= 560 || (window.innerHeight <= 500 && window.innerWidth <= 900);   /* Q482: or a phone held sideways */
         if (allBtn){ var lab = narrow ? "Show all" : "Show everything"; if (allBtn.textContent !== lab) allBtn.textContent = lab; }
         bar.classList.toggle("sa-row", narrow);
         if (narrow){
@@ -3928,7 +4001,7 @@ body.mode-on .qg-bar,body.mode-on .qg-sheet,body.mode-on .qi-wrap,body.mode-on .
 .ss-col-note{margin:0;font-size:11.5px;opacity:.8;line-height:1.4}
 /* Q335, owner's phone: "the top toolbar takes FOUR rows". On a narrow screen the bar is ONE row -- the groups, then the
    history buttons -- that scrolls sideways, so the model keeps the screen (about 46 px instead of about 200). */
-@media (max-width:560px){
+@media (max-width:560px),(max-width:900px) and (max-height:500px) and (orientation:landscape){      /* Q482: and a phone held sideways, where two or three rows took a quarter to half of the height */
   .qg-bar{flex-direction:row;align-items:stretch;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
     -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
   .qg-bar::-webkit-scrollbar{display:none}
@@ -8665,7 +8738,7 @@ html body.nmsk-img.img-side.img-z #cut-panel,html body.nmsk-us.us-side.us-z #cut
 @media (max-width:560px){
   body #q301-sheet.qg-sheet{max-height:calc(40vh - 66px) !important}
   body #pose-panel{max-height:calc(40vh - 72px) !important}
-  body #lab-panel.lb-phone{max-height:calc(40vh - 132px) !important;min-height:150px}
+  body #lab-panel.lb-phone{bottom:8px !important;max-height:calc(40vh - 68px) !important}      /* Q482: down to the edge like the other sheets (the 64 px under it were an old bar's) */
   body #lab-legend.lb-phone{max-height:calc(40vh - 60px) !important}
   body .q382-panel{max-height:calc(40vh - 68px) !important}
   body #q301-info.qi-wrap{top:auto !important;bottom:8px !important;max-height:calc(40vh - 68px) !important}
@@ -8681,10 +8754,25 @@ html body.nmsk-img.img-side.img-z #cut-panel,html body.nmsk-us.us-side.us-z #cut
    the right side instead, under the control bar, at most 38 % of the width, and scroll inside (the canvas moves into the part left free) */
 @media (max-width:900px) and (max-height:500px) and (orientation:landscape){
   body #pose-panel,body #pose-panel.pz-phone,body #lab-panel.lb-phone,body #lab-legend.lb-phone,body #cut-panel,body #q382-panel,body #q301-info.qi-wrap,body #ms-bar{
-    left:auto !important;right:8px !important;top:104px !important;bottom:8px !important;width:min(38vw,340px) !important;max-width:none !important;
+    left:auto !important;right:8px !important;top:62px !important;bottom:8px !important;width:30vw !important;max-width:none !important;      /* Q482: 30 % wide under the one-row bar (it was 38 % under two rows) */
     height:auto !important;max-height:none !important;border-radius:10px !important;overflow-y:auto !important}
   body .qc{max-width:34vw !important}
-  body #ref-root{width:min(360px,36vw) !important}
+  body #ref-root{width:30vw !important}
+  body :is(#q301-sheet,#ss-panel,.nm-mxa,#nm-lib,#nm-att,#needle-panel){max-width:30vw !important;min-width:0 !important}      /* Q482 */
+}
+/* Q482: while a sheet is open on a phone the first-visit card steps aside, and so does the strip that only tells what was hidden at load: they lay
+   on the model above the sheet (both are back when it closes). Once anything else is hidden, isolated or cut, "Show all" and the chips stay, as
+   one small row under the control bar */
+body.q482-sheet .nmsk-tour{display:none !important}
+body.q482-sheet #sa-bar:not(:has(.sa-chip:not([data-load]))){display:none !important}
+body.q482-sheet #sa-bar{left:8px !important;top:62px !important;bottom:auto !important;transform:none !important;max-width:calc(100vw - 72px) !important;flex-wrap:nowrap}
+body.q482-sheet #sa-bar :is(.nm-grip,.nm-dots,.sa-chip[data-load]){display:none !important}
+body.q482-sheet #sa-bar .sa-t{max-width:24vw !important}
+html body.q482-sheet #sa-bar :is(.sa-x,.sa-all,button.sa-t){min-height:40px !important;min-width:40px !important}
+body.q482-sheet #sa-bar .sa-chip{padding:0 0 0 8px}body.q482-sheet #sa-bar .sa-all{padding:0 10px}
+/* Q482: on a phone the control bar has taken the buttons of the top row, and the row's own move handle and dots stayed behind on the model */
+@media (max-width:560px),(max-width:900px) and (max-height:500px) and (orientation:landscape){
+  #topright > .nm-grip.nm-inline,#topright > .nm-dots.nm-inline{display:none !important}
 }
 /* Q406: the quick card's strip never runs past the screen edges (at a large text size it was 500 px wide on a 390 px phone) */
 body #q8-float{max-width:calc(100vw - 16px) !important;overflow-x:auto !important;box-sizing:border-box}
@@ -8700,7 +8788,7 @@ body #q8-float{max-width:calc(100vw - 16px) !important;overflow-x:auto !importan
    stays with the guard (layout.js), so boxes in the band keep their own places */
 body [data-q410-room="b"]:not([data-q406-g]){max-height:var(--q410-band) !important;overflow-y:auto !important}
 /* Q413: a sideways phone docks the measure bar at the right like the other boxes (it took 60 % of the width) */
-@media (max-width:900px) and (max-height:500px) and (orientation:landscape){ body #ms-bar{transform:none !important;width:min(38vw,320px) !important} }
+@media (max-width:900px) and (max-height:500px) and (orientation:landscape){ body #ms-bar{transform:none !important;width:30vw !important} }
 /* Q461, owner (2026-12-15): "the look on a smartphone is very uncomfortable to use". On a touch phone every control the phone audit
    found under 40 px (window buttons 24-34 px, the hidden-structures strip, the circled i, the marked chip's x 34x22, folded tabs 34,
    list rows 38) gets a 44 px target (Apple HIG 44 pt / Material 48 dp; 40 px is our floor) -- sizes only, nothing moves to another place */
@@ -9099,6 +9187,8 @@ var NMSKLayout = (function(){
   }
   /* Q410: a narrow screen held upright (a phone, or a tablet in portrait) shows its boxes as bottom sheets under the figure */
   function sheetMode(){ var vw = window.innerWidth, vh = window.innerHeight; return vw <= 560 || (vw <= 900 && vh > vw * 1.1); }
+  /* Q482: a phone held sideways (layout.css has the same condition) */
+  function lowPhone(){ return window.innerWidth <= 900 && window.innerHeight <= 500 && window.innerWidth > window.innerHeight; }
   /* Q410: the bottom of the bars that stay at the top of the screen (the control bar, the measure bar): the figure window starts below */
   var msHold = 0;
   function topInset(){
@@ -9125,6 +9215,7 @@ var NMSKLayout = (function(){
       (pane || b.classList.contains("lay-model") || b.classList.contains("lay-split"));
     var rm = can ? room() : null, any = !!(rm && (rm.l || rm.r || rm.t || rm.b || pane));
     lastRoom = rm;
+    b.classList.toggle("q482-sheet", !!(rm && (rm.who.some(function(w){ return !/^#qc\b/.test(w); }) || pane) && (vw <= 560 || lowPhone())));      /* Q482: a phone with a sheet open: the "hidden" strip and the first-visit card step aside (layout.css); the name card is no sheet */
     /* Q453: a workspace mode docks the canvas itself (viewer/modes): our fit is dropped WITHOUT the glide back to the full screen. The glide
        ended after the dock, wrote the full-screen box over it and re-sized the engine's buffer to it; the dock then put its box back, so the
        picture was drawn stretched and every click picked the pixel of another place (owner: "I click one area and another is marked") */
@@ -9206,7 +9297,8 @@ var NMSKLayout = (function(){
     return c;
   }
   /* narrow upright screens: the line the bottom band starts at -- 60 % of the height, or a grown sheet's top (the figure keeping >= 20 %) */
-  function sheetLine(T){ var g = growLine(), vh = window.innerHeight; return Math.round(g != null ? Math.max(g, (T || 0) + vh * 0.2) : vh * 0.6); }
+  /* Q482: a phone: 60 % UNDER the bar, as placeLine: the canvas runs down to the sheet instead of ending 60 px above it */
+  function sheetLine(T){ var g = growLine(), vh = window.innerHeight; return Math.round(g != null ? Math.max(g, (T || 0) + vh * 0.2) : vh * 0.6 + (window.innerWidth <= 560 ? Math.max(0, (T || 0) - 4) : 0)); }
   /* where the guard puts a box it moves into the band: on a phone 60 % of the height UNDER the bar is left free (Q406's phone rule) */
   function placeLine(T){ var vh = window.innerHeight, L = sheetLine(T); return window.innerWidth <= 560 && growLine() == null ? Math.round(Math.max(L, (T || 0) - 4 + vh * 0.6)) : L; }
   /* the top of a grown bottom sheet ("More room"), or null */
@@ -9237,7 +9329,7 @@ var NMSKLayout = (function(){
     FOLD.forEach(function(f){ add(document.querySelector(f[0])); });
     GUARD.forEach(function(s){ add(document.querySelector(s)); });
     Array.prototype.forEach.call(document.body.children, function(e){
-      if (seen.indexOf(e) >= 0 || ALLOW.test(e.id || "") || e.tagName === "CANVAS" || e.tagName === "SCRIPT" || e.tagName === "STYLE") return;
+      if (seen.indexOf(e) >= 0 || ALLOW.test(e.id || "") || (e.id === "nmsk-tour" && (sheetMode() || lowPhone())) || e.tagName === "CANVAS" || e.tagName === "SCRIPT" || e.tagName === "STYLE") return;
       if (e.querySelector && (e.querySelector("#sa-all") || e.querySelector("canvas") || e.classList.contains("q3-ch"))) return;   /* the thin "what is hidden" bar; panes that draw */
       var s = getComputedStyle(e); if (s.position !== "fixed" && s.position !== "absolute") return;
       if (!opaque(e, s)) return;
@@ -11040,6 +11132,8 @@ window.NMSKLibrary = NMSKLibrary;
 /* the same entry on the innervation mode's own bar (it covers the page's bar while the mode is on) */
 .mxa-mb{height:40px;padding:0 14px;border-radius:999px;border:1px solid #fff;background:transparent;color:#fff;font:600 14px/1 system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 .mxa-mb:hover,.mxa-mb:focus-visible{background:rgba(255,255,255,.14)}
+.mq-row .mxa-mb{flex:0 0 auto;padding:0 10px;font-size:13px;border-color:#6B46C1;color:#6B46C1}   /* Q482 */
+.mq-row .mxa-mb:hover,.mq-row .mxa-mb:focus-visible{background:#EFE9FB}
 @media (max-width:560px){
   .mxa-mb{padding:0 10px;font-size:13px}
   .nm-mxa{top:auto;bottom:8px;left:8px;right:8px;transform:none;width:auto;max-height:calc(100vh - 80px)}
@@ -11898,11 +11992,13 @@ var NMSKMuscleAccess = (function(){
     var cur = null; try { cur = window.NMSKModes ? NMSKModes.current() : null; } catch (e){}
     var end = document.getElementById("mb-end"), b = document.getElementById("mxa-mb");
     if (cur !== "inn" || !end || !avail()){ if (b) b.remove(); return; }
-    if (b && b.parentNode === end) return;
+    var row = document.querySelector(".inn-side .mq-row"), at = row || end;      /* Q482: on a phone it sits beside the search, in the sheet: in the bar it pushed undo / redo off the screen */
+    if (b && b.parentNode === at) return;
+    if (b) b.remove();
     b = document.createElement("button"); b.type = "button"; b.id = "mxa-mb"; b.className = "mxa-mb"; b.textContent = "Muscles & nerves";
     b.title = "שרירים ועצבים: myotomes, dermatomes, cutaneous nerves, the nerves of a muscle, the bones' attachments";
     b.addEventListener("click", function(e){ e.stopPropagation(); toggle(); });
-    end.insertBefore(b, end.firstChild);
+    at.insertBefore(b, row ? null : end.firstChild);
   }
   setInterval(modeBtn, 400);
   return {open:open, close:close, toggle:toggle, go:go, avail:avail, isOpen:isOpen,
@@ -15071,7 +15167,7 @@ var NMSKGroups342 = (function(){
 .inn-badge.aut{background:#F1E8F6;color:#6A3D86}
 .inn-info{font-size:12px;color:#3B4250}
 .inn-info ul{margin:4px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:3px}
-@media (max-width:760px){
+@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){
   .inn-legend[data-show=root],.inn-legend[data-show=derm],.inn-legend[data-show=plexus]{max-height:230px}
   .inn-res{max-height:160px}
 }
@@ -15079,10 +15175,9 @@ body.mode-inn #mode-shell{--mode-c:#6B46C1;--mode-soft:#EFE9FB}
 /* page chrome the shared mode CSS does not list yet (the layout / render-style boxes, the "what is hidden" bar): in this mode it would sit
    on the model and on the quick card */
 body.mode-inn #pl-box,body.mode-inn #rs-box,body.mode-inn #sa-bar{display:none!important}
-@media (max-width:760px){
+@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){
   .inn-fill{flex-direction:column;gap:0;padding:0}
-  .inn-stage{flex:0 0 50%}
-  .inn-side{flex:1 1 0;width:auto;align-self:stretch;max-height:none;padding:8px 10px 12px;gap:8px;background:#ECEFF2}
+  .inn-side{align-self:stretch;max-height:none}      /* Q482: its place and size are the phone sheet's (modes.css) */
   .inn-card{padding:10px 12px}
   .inn-legend{flex-wrap:wrap;max-height:84px;overflow-y:auto;overscroll-behavior:contain;padding-bottom:2px}   /* Q355: the chips wrap instead of running off the edge */
   .inn-chip{flex:0 1 auto}
@@ -15106,7 +15201,7 @@ body.mode-inn #pl-box,body.mode-inn #rs-box,body.mode-inn #sa-bar{display:none!i
 .inn-cutt .sw,.inn-res .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .inn-shown{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #6B46C1;background:#fff;color:#6B46C1;font-weight:600;font-size:13px}
 .inn-shown[disabled]{border-color:#C9CDD3;color:#8A919C;font-weight:500}
-@media (max-width:760px){ .inn-cutl{max-height:200px} .inn-cutl .inn-cutc{min-height:40px} .inn-shown{min-height:40px} }
+@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){ .inn-cutl{max-height:200px} .inn-cutl .inn-cutc{min-height:40px} .inn-shown{min-height:40px} }
 /* Q480: the plexus level, the key of the multi-colour drawing, the muscles with two nerves, the card's part rows */
 .inn-sw{display:inline-block;flex:0 0 auto;width:26px;height:11px;border-radius:3px;border:1px solid rgba(0,0,0,.18);box-sizing:border-box;margin-right:5px;vertical-align:-1px}
 .inn-legend>.inn-key,.inn-legend>.inn-two,.inn-legend>.inn-lvl{flex:1 1 100%;min-width:0}
@@ -15124,7 +15219,18 @@ body.mode-inn #pl-box,body.mode-inn #rs-box,body.mode-inn #sa-bar{display:none!i
 .inn-px-c{min-width:0}
 .inn-px-t.off .inn-chip>i{opacity:.35}
 .inn-px-t.cur .inn-px-tl{color:#20242B;font-weight:700}
-@media (max-width:760px){ .inn-legend[data-show=nerve]{max-height:150px} .inn-two button{min-height:40px} }
+@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){ .inn-legend[data-show=nerve]{max-height:150px} .inn-two button{min-height:40px} }
+/* Q482: the phone sheet's pinned rows: three equal choices a row, short names (the full ones are each button's own text and title) */
+.mq-pins .inn-lb{display:none}
+.mq-pins .inn-seg{display:flex;flex-wrap:nowrap;gap:6px;width:100%}
+.mq-pins .inn-seg button{flex:1 1 0;min-width:0;height:40px;padding:0 4px;font-size:13px;overflow:hidden;text-align:center}
+.mq-pins .inn-seg button[data-sh]{font-size:0}
+.mq-pins .inn-seg button[data-sh]::after{content:attr(data-sh);font-size:13px}
+.mq-pins .inn-search{flex:1 1 0;min-width:0}
+.mq-pins .inn-q{height:40px;font-size:16px}
+#mode-shell.mq-on .inn-ctl{border:0;padding:0;border-radius:0}
+#mode-shell.mq-on .inn-panel{padding:10px 0 0;border-width:1px 0 0;border-radius:0}
+#mode-shell.mq-on .inn-izrow .inn-seg button,#mode-shell.mq-on .inn-lvrow .inn-seg button{height:40px}
 </style>
 <script>
 /* Q322: the MUSCLE INNERVATION mode (viewer/innervation/, synced into both templates by scripts/sync_innervation_q322.py).
@@ -16020,9 +16126,8 @@ var NMSKInnervation = (function(){
           (v && v.kind === "other" ? "<h3>" + esc((IX.byId[v.id] || {}).name || v.id) + '</h3><p class="inn-hint">Not a skin region or a cutaneous nerve of this layer.</p>' : "") +
           '<p class="inn-hint">Click a skin region for its cutaneous nerve, the nerve\'s origin and the overlapping dermatome; click a nerve in the legend (or search one: name or abbreviation, e.g. LFCN) to paint its territory.</p>';
       ui.panel.innerHTML = headOf(v, p) + h;
-      syncCtl(); cutSync();
-      var sd0 = ui.side, top0 = ui.panel.offsetTop - sd0.offsetTop, ph0 = ctx && ctx.isPhone && ctx.isPhone();
-      if (sd0 && (v || p) && top0 > sd0.scrollTop + (ph0 ? 8 : sd0.clientHeight - 48)) sd0.scrollTop = top0 - 6;
+      syncCtl(); cutSync(); sheetLine();
+      if (v || p) toPanel();
       return;
     }
     if (v && v.kind === "muscle" && D.muscles[v.key]) h = muscleHtml(v);
@@ -16040,12 +16145,21 @@ var NMSKInnervation = (function(){
     ui.panel.innerHTML = headOf(v, p) + h;
     var sig = (st.by === "root" || st.layer === "derm") ? st.layer + "|" + (v ? v.kind + ":" + (v.key || v.base || "") : "") : null;
     if (sig !== null && sig !== ui.axSig){ ui.axSig = sig; legend(); }
-    syncCtl(); axisSync();
+    syncCtl(); axisSync(); sheetLine();
     /* the panel follows the selection: if its top is out of the side column's view (phone: the column sits under the model), bring it in */
-    var sd = ui.side;
-    var top = ui.panel.offsetTop - sd.offsetTop;     // both measured from the same offset parent
-    var phone = ctx && ctx.isPhone && ctx.isPhone();
-    if (sd && (v || p) && top > sd.scrollTop + (phone ? 8 : sd.clientHeight - 48)) sd.scrollTop = top - 6;
+    if (v || p) toPanel();
+  }
+  function toPanel(){
+    var sd = ui.side, s = ui.sheet && ui.sheet.state(); if (!sd || s === "peek" || s === "min") return;   // Q482: in the peek the answer is in the title row; the controls stay where they are
+    var hd = s ? 48 : 0, top = ui.panel.getBoundingClientRect().top - sd.getBoundingClientRect().top + sd.scrollTop - hd, phone = ctx && ctx.isPhone && ctx.isPhone();
+    if (top > sd.scrollTop + (phone ? 8 : sd.clientHeight - 48)) sd.scrollTop = top - 6;
+  }
+  /* Q482: what is selected and its one-line answer (roots and nerve, or why it is selected) in the phone sheet's title row */
+  function sheetLine(){
+    if (!ui.sheet) return;
+    function q(s){ var e = ui.panel.querySelector("[data-inn=" + s + "]"); return e ? Array.prototype.map.call(e.children.length && s === "roots" ? e.children : [e], function(x){ return x.textContent.trim(); }).join(" ") : ""; }
+    var t = q("head-t"), n = q("nerve"), r = q("roots");
+    ui.sheet.title(t, t ? (n ? (r ? r + " · " : "") + n : q("head-why")) : "", t ? clearAll : null);
   }
   function syncCtl(){
     if (!ui.ctl) return;
@@ -16245,10 +16359,10 @@ var NMSKInnervation = (function(){
     var q4 = !!Q();
     var q5 = !!C();
     ctl.innerHTML = (q4 ? '<div class="inn-search"><input type="search" class="inn-q" dir="auto" autocomplete="off" spellcheck="false" placeholder="Search a muscle, skin region' + (q5 ? " or cutaneous nerve" : "") + ' · חיפוש שריר / אזור עור' + (q5 ? " / עצב עורי" : "") + '" aria-label="Search a muscle, skin region or cutaneous nerve (English, Hebrew, abbreviation)"><div class="inn-resbox"></div></div>' +
-      '<div class="inn-row"><span class="inn-lb">Show · תצוגה</span><div class="inn-seg" role="group"><button type="button" data-layer="myo" title="Muscles coloured by root (myotome), plexus level or peripheral nerve">Muscles · שרירים</button><button type="button" data-layer="derm" title="The skin coloured by dermatome (root, segmental)">Skin (dermatomes)</button>' +
-      (q5 ? '<button type="button" data-layer="cut" title="The skin coloured by peripheral (named) cutaneous nerve · עור לפי עצב עורי היקפי">Skin (cutaneous nerves) · עצבים עוריים</button>' : "") + '</div></div>' : "") +
-      '<div class="inn-row inn-byrow"><span class="inn-lb">Colour by</span><div class="inn-seg" role="group"><button type="button" data-by="root" title="Myotome: spinal roots only · מיוטום לפי שורש">Root (myotome)</button>' +
-      (q4 ? '<button type="button" data-by="plexus" title="By plexus level: root, trunk, division, cord or nerve · לפי רמה במקלעת">Plexus</button>' : "") + '<button type="button" data-by="nerve" title="Peripheral innervation: the named nerve · עצבוב פריפרי">Nerve (peripheral)</button></div></div>' +
+      '<div class="inn-row"><span class="inn-lb">Show · תצוגה</span><div class="inn-seg" role="group"><button type="button" data-layer="myo" data-sh="Muscles" title="Muscles coloured by root (myotome), plexus level or peripheral nerve">Muscles · שרירים</button><button type="button" data-layer="derm" data-sh="Dermatomes" title="The skin coloured by dermatome (root, segmental)">Skin (dermatomes)</button>' +
+      (q5 ? '<button type="button" data-layer="cut" data-sh="Skin nerves" title="The skin coloured by peripheral (named) cutaneous nerve · עור לפי עצב עורי היקפי">Skin (cutaneous nerves) · עצבים עוריים</button>' : "") + '</div></div>' : "") +
+      '<div class="inn-row inn-byrow"><span class="inn-lb">Colour by</span><div class="inn-seg" role="group"><button type="button" data-by="root" data-sh="Root" title="Myotome: spinal roots only · מיוטום לפי שורש">Root (myotome)</button>' +
+      (q4 ? '<button type="button" data-by="plexus" title="By plexus level: root, trunk, division, cord or nerve · לפי רמה במקלעת">Plexus</button>' : "") + '<button type="button" data-by="nerve" data-sh="Nerve" title="Peripheral innervation: the named nerve · עצבוב פריפרי">Nerve (peripheral)</button></div></div>' +
       (E() ? '<div class="inn-row inn-lvrow" hidden><span class="inn-lb">Plexus level · רמה</span><div class="inn-seg" role="group">' + LV.map(function(t){ return '<button type="button" data-plv="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div></div>" : "") +
       '<div class="inn-legend"></div><div class="inn-row inn-izrow"><span class="inn-lb">Innervation zone (IZ) markers</span><div class="inn-seg" role="group"><button type="button" data-iz="sel">Selected</button><button type="button" data-iz="all">All</button><button type="button" data-iz="off">Off</button></div></div>' +
       '<p class="inn-rule"></p>' + (q4 ? infoHtml() : "");
@@ -16256,6 +16370,9 @@ var NMSKInnervation = (function(){
     side.appendChild(ctl); side.appendChild(panel); fill.appendChild(stage); fill.appendChild(side); c.main.appendChild(fill);
     ui = {fill:fill, slot:slot, side:side, ctl:ctl, panel:panel, legend:ctl.querySelector(".inn-legend"), rule:ctl.querySelector(".inn-rule"),
           q:ctl.querySelector(".inn-q"), res:ctl.querySelector(".inn-resbox"), byRow:ctl.querySelector(".inn-byrow"), lvRow:ctl.querySelector(".inn-lvrow"), izRow:ctl.querySelector(".inn-izrow")};
+    /* Q482: the phone sheet: search, what is shown and what it is coloured by stay in the peek (inside the card, whose own listener serves them) */
+    var row = function(s){ var b = ctl.querySelector(s); return b && b.closest(".inn-row"); };
+    ui.sheet = c.sheet ? c.sheet(side, {title:"Muscle innervation", host:ctl, pins:[[ctl.querySelector(".inn-search")], row("[data-layer]"), ui.byRow]}) : null;
     if (ui.q){
       ui.q.value = st.q || "";
       ui.q.addEventListener("input", function(){ st.q = ui.q.value; runSearch(); });
@@ -24430,13 +24547,117 @@ var NMSKModes = (function(){
     if (k === "anat"){ if (cur) exit(); remember("anat"); hideSwitcher(); return; }
     hideSwitcher(); enter(k);
   }
+  /* ---------- Q482: the phone sheet ----------
+     Owner (2026-12-24, translated): "On a phone the modules hide most of the screen, the most common taps are hidden, they need a long
+     drag." On a phone (phone(): the narrow layout's own 760 px switch, or a phone held sideways) the mode's control column becomes ONE
+     sheet with four sizes: PEEK (how every mode opens: 30-35 % of the height -- less where the pinned controls need less -- the model in all
+     the rest), HALF, FULL, and MIN (its 48 px title row). A tap on the title row goes peek > half > full > peek, a drag of it snaps to the
+     nearest size, "–" is min. Held sideways the sheet is a column at the right, 33 / 40 / 45 % of the width. The sizes are this page's own
+     UI convention. ctx.sheet(root, {title, pins, host, adopt, last, fit}): root = the scrolling column; pins = rows of the mode's own
+     commonest controls, moved to its top (the same elements, their handlers with them; a comment marks each one's place, and leaving the
+     phone layout puts them back, so the desktop's own DOM is never changed); adopt = cards that move into the sheet; last() = the control
+     the peek ends under when nothing is moved; fit = the peek is only as tall as its pins. */
+  var SH = null, PMQ = "(max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape)";
+  var HEAD = 48, BAR = 56, NEXT = {min:"peek", peek:"half", half:"full", full:"peek"}, SIZE_HE = {min:"ממוזער", peek:"קומפקטי", half:"חצי מסך", full:"מלא"};
+  function phone(){ try { return window.matchMedia(PMQ).matches; } catch (err){ return window.innerWidth <= 760; } }
+  function sideways(){ return window.innerHeight <= 500 && window.innerWidth > window.innerHeight; }
+  function rootVar(k, v){ var s = document.documentElement.style; if (v == null) s.removeProperty(k); else s.setProperty(k, v); }
+  function typingIn(e){ var a = document.activeElement; return !!(a && e.contains(a) && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && !/^(checkbox|radio|range|button|color|file)$/.test(a.type)))); }
+  function shMove(e, parent, before){ var c = document.createComment("ms"); e.parentNode.insertBefore(c, e); SH.marks.push([e, c]); parent.insertBefore(e, before || null); }
+  function shMount(){
+    var o = SH.opt, r = SH.root, box = null;
+    SH.head = el("div", {class:"mq-head"}, [
+      SH.btn = el("button", {type:"button", class:"mq-title", onclick:function(){ if (SH && !SH.dragged) shSet(NEXT[SH.st]); }}, [el("span", {class:"mq-grab", "aria-hidden":"true"}), SH.tEl = el("b", {class:"mq-t", dir:"auto"}), SH.sEl = el("small", {class:"mq-s", dir:"auto"})]),
+      SH.cEl = el("button", {type:"button", class:"mq-b mq-clr", text:"נקה", title:"נקה את הבחירה", onclick:function(){ if (SH && SH.clr) SH.clr(); }}),
+      SH.mEl = el("button", {type:"button", class:"mq-b mq-min", text:"–", title:"מזער לשורת הכותרת", "aria-label":"מזער", onclick:function(){ shSet("min"); }}),
+      el("button", {type:"button", class:"mq-b mq-x", text:"×", title:"יציאה למצב אנטומיה", "aria-label":"סגור: יציאה למצב אנטומיה", onclick:function(){ exit(); }})]);
+    r.insertBefore(SH.head, r.firstChild); r.classList.add("mq-sheet");
+    if (o.pins && o.pins.length){
+      var host = o.host || r; box = SH.box = el("div", {class:"mq-pins"});
+      host.insertBefore(box, host === r ? SH.head.nextSibling : host.firstChild);
+      o.pins.forEach(function(p){ if (!Array.isArray(p)){ if (p) shMove(p, box); return; } var row = el("div", {class:"mq-row"}); box.appendChild(row); p.forEach(function(e){ if (e) shMove(e, row); }); });
+    }
+    (o.adopt || []).forEach(function(e){ if (e) shMove(e, r, box && box.parentNode === r ? box.nextSibling : SH.head.nextSibling); });
+    shDrag(SH.head);
+    SH.on = true; $("mode-shell").classList.add("mq-on"); shTitle();
+  }
+  function shUnmount(){
+    SH.marks.reverse().forEach(function(m){ if (m[1].parentNode){ m[1].parentNode.insertBefore(m[0], m[1]); m[1].parentNode.removeChild(m[1]); } }); SH.marks = [];
+    [SH.head, SH.box].forEach(function(e){ if (e && e.parentNode) e.parentNode.removeChild(e); }); SH.box = SH.head = null;
+    SH.root.classList.remove("mq-sheet"); SH.root.removeAttribute("data-mq"); SH.on = false;
+    $("mode-shell").classList.remove("mq-on", "mq-side", "mq-kb"); ["--mq-h", "--mq-w", "--mq-ph", "--mq-sb", "--mq-sr", "--mq-kb", "--mq-vv"].forEach(function(k){ rootVar(k, null); });
+  }
+  function shTitle(){
+    if (!SH || !SH.on) return;
+    if (SH.tEl.textContent !== SH.t) SH.tEl.textContent = SH.t; if (SH.sEl.textContent !== SH.s) SH.sEl.textContent = SH.s; SH.sEl.hidden = !SH.s; SH.cEl.hidden = !SH.clr;
+    SH.btn.setAttribute("aria-label", SH.t + (SH.s ? ", " + SH.s : "") + ". גודל החלונית: " + SIZE_HE[SH.st] + ". הקשה: " + SIZE_HE[NEXT[SH.st]]); SH.btn.setAttribute("aria-expanded", String(SH.st !== "min"));
+  }
+  /* the sizes for this screen; the sheet's own size and the room the model leaves for it are two values: FULL lies over the model (which keeps
+     its HALF place), so a tall sheet never squeezes the picture to a strip */
+  function shSizes(){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    if (sideways()) return {side:true, min:HEAD, peek:Math.round(vw * 0.33), half:Math.round(vw * 0.40), full:Math.round(vw * 0.45)};
+    if (SH.st !== "min" && !typingIn(SH.root)){
+      var l = SH.opt.last ? SH.opt.last() : SH.box;
+      if (l && l.getClientRects().length) SH.need = Math.round(l.getBoundingClientRect().bottom - SH.root.getBoundingClientRect().top + SH.root.scrollTop + 8);
+    }
+    return {side:false, min:HEAD, peek:Math.round(Math.min(vh * 0.35, Math.max(SH.need || 0, SH.opt.fit ? 0 : vh * 0.30))), half:Math.round(vh * 0.55), full:vh - BAR - 16};
+  }
+  function shFit(){
+    if (!SH) return false;
+    var ph = phone(); if (ph && !SH.on) shMount(); else if (!ph && SH.on) shUnmount();
+    if (!SH.on) return false;
+    var z = SH.z = shSizes(), st = SH.st, mainS = st === "full" ? z.half : z[st], sig;
+    $("mode-shell").classList.toggle("mq-side", z.side); SH.root.setAttribute("data-mq", st);
+    if (!SH.drag){ rootVar("--mq-h", (z.side ? 0 : z[st]) + "px"); rootVar("--mq-w", (z.side ? (st === "min" ? z.peek : z[st]) : 0) + "px"); }
+    rootVar("--mq-ph", (z.side ? 0 : Math.max(z.peek, Math.round(window.innerHeight * 0.35))) + "px"); rootVar("--mq-sb", (z.side ? 0 : mainS) + "px"); rootVar("--mq-sr", (z.side && st !== "min" ? mainS : 0) + "px");
+    sig = [z.side, mainS, st].join(); if (sig === SH.sig) return false; SH.sig = sig; return true;
+  }
+  function shSet(st){
+    if (!SH || !NEXT[st]) return false;
+    SH.st = st; if (SH.on && (st === "peek" || st === "min")) SH.root.scrollTop = 0;
+    shFit(); shTitle(); placeAll(); fireResize();
+    if (SH && SH.opt.onState) SH.opt.onState(st);
+    return true;
+  }
+  function shDrag(h){
+    var d = null;
+    h.addEventListener("pointerdown", function(e){ if (!e.target.closest(".mq-title")) return; SH.dragged = false; d = {x:e.clientX, y:e.clientY, id:e.pointerId, z:SH.z, s:SH.st === "min" ? HEAD : SH.z[SH.st]}; });
+    h.addEventListener("pointermove", function(e){
+      if (!d || !SH || e.pointerId !== d.id) return;
+      var m = d.z.side ? d.x - e.clientX : d.y - e.clientY; if (!SH.drag && Math.abs(m) < 8) return;
+      if (!SH.drag){ SH.drag = SH.dragged = true; try { h.setPointerCapture(e.pointerId); } catch (err){} }
+      d.now = Math.max(HEAD, Math.min(d.z.full, d.s + m)); d.m = m; rootVar(d.z.side ? "--mq-w" : "--mq-h", Math.round(d.now) + "px");
+    });
+    function up(e){
+      if (!d) return; var k = d; d = null; if (!SH || !SH.drag) return; SH.drag = false;
+      var L = ["min", "peek", "half", "full"], i0 = L.indexOf(SH.st), i = 0;
+      L.forEach(function(s, n){ if (Math.abs(k.z[s] - k.now) < Math.abs(k.z[L[i]] - k.now)) i = n; });
+      if (i === i0 && Math.abs(k.m) > 30) i = Math.max(0, Math.min(3, i0 + (k.m > 0 ? 1 : -1)));      /* a short pull already goes one size on */
+      shSet(L[i]); setTimeout(function(){ if (SH) SH.dragged = false; }, 60);                            /* the click that ends the drag is not a tap on the title */
+    }
+    h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+  }
+  /* the on-screen keyboard shrinks the visual viewport only (Q461): a sheet or picker with a text field rides on top of it; the model holds still */
+  function shKb(){
+    if (!SH || !SH.on) return;
+    var v = window.visualViewport, k = v && v.scale < 1.05 ? Math.round(window.innerHeight - v.offsetTop - v.height) : 0, on = k > 80;
+    $("mode-shell").classList.toggle("mq-kb", on); rootVar("--mq-kb", on ? k + "px" : null); rootVar("--mq-vv", on ? Math.round(v.height) + "px" : null);
+  }
+  function sheet(root, opt){
+    shDrop();
+    SH = {root:root, opt:opt || {}, st:"peek", on:false, marks:[], t:(opt && opt.title) || "", s:"", clr:null};
+    shFit();
+    return {title:function(t, s, clr){ if (!SH) return; SH.t = t || SH.opt.title || ""; SH.s = s || ""; SH.clr = clr || null; shTitle(); }, set:shSet, on:function(){ return !!(SH && SH.on); }, state:function(){ return SH && SH.on ? SH.st : null; }};
+  }
+  function shDrop(){ if (SH && SH.on) shUnmount(); SH = null; }
   /* ---------- enter / exit ---------- */
   function hist(f){ try { var H = window.NMSKHistory; if (H && typeof H[f] === "function") H[f](); } catch (err){ if (window.console) console.error("mode history:", err); } }
   function makeCtx(key, p){
     var shell = $("mode-shell");
     return {
       key:key, host:host, api:getApi(), recs:recs, el:el, shell:shell, bar:{chips:$("mb-chips"), end:$("mb-end")}, main:$("mode-main"), pills:$("mode-pills"),
-      dock:dock, undock:undock, relayout:placeAll, fireResize:fireResize,
+      dock:dock, undock:undock, relayout:placeAll, fireResize:fireResize, sheet:sheet,
       modelDock:function(slots, z){ return dock(host.model, slots, z || 70, {model:true}); },
       setDockHidden:function(e, hidden){ var d = docks.filter(function(x){ return x.el === e; })[0]; if (d){ d.hidden = !!hidden; placeDock(d); } },
       setDockScale:function(e, s){ var d = docks.filter(function(x){ return x.el === e; })[0]; if (d){ d.scale = s || 1; placeDock(d); } },
@@ -24481,7 +24702,7 @@ var NMSKModes = (function(){
     try { p.build(ctx); } catch (err){ console.error("mode " + key + " failed to build:", err); }
     try { p.enter(ctx); } catch (err2){ console.error("mode " + key + " failed to enter:", err2); }
     placeAll(); fireResize();
-    clearInterval(tick); tick = setInterval(function(){ placeAll(); if (curP && curP.refresh){ try { curP.refresh(ctx); } catch (err3){} } }, 300);
+    clearInterval(tick); tick = setInterval(function(){ if (SH && !SH.drag) shFit(); placeAll(); if (curP && curP.refresh){ try { curP.refresh(ctx); } catch (err3){} } }, 300);
     remember(key); syncTiles();
     return true;
   }
@@ -24489,7 +24710,7 @@ var NMSKModes = (function(){
     if (!cur) return;
     clearInterval(tick); tick = 0;
     try { curP.exit(ctx); } catch (err){ console.error("mode exit:", err); }
-    undockAll();
+    undockAll(); shDrop();
     document.body.classList.remove("mode-on", "mode-" + cur, "mode-more");
     var shell = $("mode-shell"); shell.hidden = true; $("mode-main").innerHTML = ""; $("mb-chips").innerHTML = ""; $("mode-pills").innerHTML = "";
     cur = null; curP = null; ctx = null;
@@ -24525,7 +24746,10 @@ var NMSKModes = (function(){
       var b = el("button", {type:"button", id:"t-mode", class:host.toolClass, title:"מצב עבודה: אנטומיה / תכנון הזרקה / US אבחנתי / השוואת דימות / עצבוב שרירים", text:"מצב", onclick:function(){ showSwitcher(); }});
       var hub = $("t-hub"); if (hub && hub.parentNode === tb) tb.insertBefore(b, hub.nextSibling); else tb.insertBefore(b, tb.firstChild);
     }
-    window.addEventListener("resize", placeAll);
+    window.addEventListener("resize", function(){ shFit(); placeAll(); });
+    if (window.visualViewport) ["resize", "scroll"].forEach(function(n){ visualViewport.addEventListener(n, shKb); });
+    /* Q482: a picker card on a phone sits where the sheet is; its title row makes it taller / compact again */
+    if (shell) shell.addEventListener("click", function(e){ var p = e.target.closest(".mc-pick .mc-title, .mc-safe .mc-title"); if (p && SH && SH.on && !e.target.closest("button")) p.parentNode.classList.toggle("mq-tall"); });
     var m = /[#&]mode=(inj|us|cmp|inn|anat)\b/.exec(location.hash || "") || /[?&]mode=(inj|us|cmp|inn|anat)\b/.exec(location.search || ""), choice = m ? m[1] : remembered();   /* Q273: ?mode= as well as #mode= */
     if (!choice){ var t0 = Date.now(), w = setInterval(function(){ if (host.ready() || Date.now() - t0 > 90000){ clearInterval(w); if (!cur) showSwitcher(); } }, 200); }
     else if (choice !== "anat"){ queued = choice; waitReady(); }
@@ -24539,7 +24763,8 @@ var NMSKModes = (function(){
   }
   /* Q294: Reset (the page-wide history) restores the current mode's own controls through its provider's optional reset() */
   function resetCurrent(){ if (curP && typeof curP.reset === "function"){ try { curP.reset(); } catch (err){} return true; } return false; }
-  return {init:init, register:register, enter:enter, exit:function(){ exit(); }, show:showSwitcher, hide:hideSwitcher, current:function(){ return cur; }, resetCurrent:resetCurrent,
+  return {phone:phone, sheet:function(st){ if (st) shSet(st); return SH && SH.on ? {st:SH.st, side:!!SH.z.side, sizes:SH.z, need:SH.need, title:SH.t, sub:SH.s} : null; },   /* Q482 */
+          init:init, register:register, enter:enter, exit:function(){ exit(); }, show:showSwitcher, hide:hideSwitcher, current:function(){ return cur; }, resetCurrent:resetCurrent,
           state:function(){ var sid = null; try { sid = host ? host.selectedId() : null; } catch (err){} return {cur:cur, registered:Object.keys(providers), switcherOpen:!!(switcher() && !switcher().hidden), queued:queued, docks:docks.length, selected:sid}; },
           el:el,
           resized:function(){ if (host && host.resized){ try { host.resized(); } catch (err){} } }};   /* Q393: the engine takes its canvas's new size, without a window "resize" event */
@@ -26796,7 +27021,7 @@ NMSKModes.init({
     need = true;
   },
   resized:function(){ resize(); },
-  isPhone:function(){ return window.innerWidth <= 760; }
+  isPhone:function(){ return NMSKModes.phone(); }
 });
 window.__modesState = function(){ return NMSKModes.state(); };
 /* MODES glue end */
@@ -27717,7 +27942,7 @@ var coverZ = null;
          drive:function(){ var o = q300Any(); if (o){ selCtl.markIds([o.id], true); selCtl.setGroup("oth", "hide", true); need = true; } }},
         /* Q463 (walk-through F6): what the PAGE hides at load (manifest flag hd, Q287/Q308 -- e.g. the rule-based psoas minor, built but not
            asserted for this body) is said to be the page's, with its one-line reason, instead of reading like something the user did */
-        {key:"hideone", label:function(){ var d = q463Def(); return d === hidden.size ? "מוסתרים בטעינה: " + d : "hidden: " + hidden.size + " structure" + (hidden.size === 1 ? "" : "s") + (d ? " (" + d + " בטעינה)" : ""); },
+        {key:"hideone", load:function(){ return q463Def() === hidden.size; }, label:function(){ var d = q463Def(); return d === hidden.size ? "מוסתרים בטעינה: " + d : "hidden: " + hidden.size + " structure" + (hidden.size === 1 ? "" : "s") + (d ? " (" + d + " בטעינה)" : ""); },
          note:function(){ var d = q463Def(), K = {variant:0, sculpted:0, misplaced:0, other:0}, why = "", ns = Object.keys(SUPERSEDED).length;
            /* Q464: what the page itself still keeps out of view is said by kind, from the one table (viewer/q300/superseded.js); shapes it
               replaced with a corrected version are no longer here at all, so they are neither hidden nor counted */

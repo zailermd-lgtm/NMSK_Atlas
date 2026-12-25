@@ -182,7 +182,7 @@ body.mode-cmp #mode-shell{--mode-c:#B5651D;--mode-soft:#FBEEE0}
 .mm-drawer .mm-dlab{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#B5651D;margin:0 0 4px}
 .mm-withfoot{bottom:108px}
 /* ---- phone (390 x 844 convention) ---- */
-@media (max-width:760px){
+@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){
   /* Q276: the switcher ("home screen") was running past the viewport on an ordinary phone width (measured: 360x640 needed 40px of
      scroll before this round's fix; 390x844 had slack but no margin for a shorter real browser viewport with address-bar chrome).
      Three changes, nothing removed: (1) the six model chips scroll in one row instead of wrapping to 2-3 (saved ~120px of height
@@ -211,16 +211,14 @@ body.mode-cmp #mode-shell{--mode-c:#B5651D;--mode-soft:#FBEEE0}
   .mc-left .mc-drow .nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}
   .mc-left .mc-drow .mm{flex:0 0 auto;text-align:end}
   .mb-text{white-space:normal;line-height:1.15;font-size:13px;text-align:start;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
-  .mc-right{left:0;right:0;top:auto;bottom:0;border-radius:20px 20px 0 0;padding:10px 16px 20px;gap:12px;background:rgba(255,255,255,.97);max-height:60%;overflow:auto}
-  .mc-handle{display:block;width:44px;height:5px;border-radius:3px;background:#C9CDD3;margin:0 auto}
+  .mc-right{left:0;right:0;top:auto;bottom:0;border-radius:20px 20px 0 0;padding:10px 16px 20px;gap:12px;background:rgba(255,255,255,.97);overflow:auto}
   .mc-mob{display:flex}
   .mc-desk{display:none!important}
   .mc-pick{left:12px;right:12px;top:12px;width:auto;max-height:70%}
   #mode-pills{display:none}
-  body.mode-more #mode-pills{display:flex;bottom:auto;top:12px;left:12px;right:12px;transform:none;max-width:none}
   .mm-fill{padding:0;flex-direction:column;gap:0}
   .mm-col{gap:0}
-  .mm-hero{flex:0 0 390px;border-radius:0}
+  .mm-hero{border-radius:0}
   .mm-thumb{display:none}
   .mm-thumb-m{display:block;position:absolute;right:10px;bottom:10px;width:92px;height:92px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.7);z-index:3;pointer-events:none}
   .mm-chip{height:28px;font-size:12px;right:10px;top:10px}.mm-chip.left{left:10px}
@@ -242,10 +240,74 @@ body.mode-cmp #mode-shell{--mode-c:#B5651D;--mode-soft:#FBEEE0}
   .mm-stage .mm-ov{display:none}
   .mm-lock{width:auto;flex:0 0 40px;flex-direction:row;gap:8px;background:#fff;border-top:1px solid #E4E1D8;border-bottom:1px solid #E4E1D8}
   .mm-lock button{width:32px;height:32px}.mm-lock .lb br{display:none}
-  .mm-foot{left:0;right:0;bottom:0;height:150px;min-height:0;margin:0;border-radius:0;border-width:1px 0 0;padding:12px 14px;gap:8px;align-content:flex-start;overflow:auto}
+  .mm-foot{min-height:0}
   .mm-foot .t,.mm-foot .lb{display:none}
   .mm-foot .mm-ref{margin:0;width:100%;height:44px;border-radius:10px;justify-content:center;font-size:13px}
   .mm-foot .mm-ref .long{display:none}.mm-foot .mm-ref .short{display:inline}
   .mm-drawer{bottom:auto;top:12px;left:12px;right:12px;max-height:60%}
-  .mm-withfoot{bottom:150px}
+}
+/* ---- Q482: the phone sheet (modes.js: ctx.sheet). Its size is --mq-h (upright) / --mq-w (sideways); the model keeps the rest, --mq-sb / --mq-sr
+   being what is left for the sheet. 48 px title row, touch targets of 40 px or more. ---- */
+.mq-head,.mq-pins{display:none}
+#mode-shell.mq-on #mode-main .mq-sheet{position:absolute;inset:auto 0 var(--mq-kb,0px) 0;width:auto;height:var(--mq-h);min-height:0;max-height:none;flex:none;margin:0;padding:0 12px 12px;border:0;border-radius:18px 18px 0 0;
+  background:#fff;box-shadow:0 -4px 18px rgba(32,36,43,.2);display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;align-content:normal;gap:8px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;z-index:4;box-sizing:border-box}
+#mode-shell.mq-on .mq-sheet>*{flex:0 0 auto}
+#mode-shell.mq-on #mode-main .mq-sheet,#mode-shell.mq-on #mode-main .mq-sheet *{pointer-events:auto}
+#mode-shell.mq-on #mode-main .mq-sheet[data-mq=min]{overflow:hidden}
+#mode-shell.mq-side #mode-main .mq-sheet{inset:0 0 0 auto;height:auto;width:var(--mq-w);border-radius:18px 0 0 0}
+#mode-shell.mq-side #mode-main .mq-sheet[data-mq=min]{top:auto;height:48px}
+#mode-shell.mq-on .mq-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;height:48px;margin:0 -12px;padding:0 6px 0 10px;background:#fff;touch-action:none;direction:rtl}
+.mq-title{position:relative;flex:1 1 0;min-width:0;height:48px;display:flex;flex-direction:column;justify-content:center;padding-top:8px!important;touch-action:none}
+.mq-grab{position:absolute;top:5px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#8A919C}
+.mq-t,.mq-s{text-align:right}
+.mq-t{font-size:14px;font-weight:700;line-height:1.2;color:#20242B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mq-s{font-size:12px;line-height:1.2;color:#4A5361;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mode-shell .mq-b{flex:0 0 auto;min-width:40px;height:40px;border-radius:10px;background:#F1F2F4;color:#20242B;font-size:18px;font-weight:700;text-align:center;line-height:1}
+#mode-shell .mq-clr{padding:0 10px;font-size:13px}
+#mode-shell.mq-on .mq-pins{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+.mq-row{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.mq-row>*{flex:1 1 0;min-width:0}
+#mode-shell .mq-row>.mm-tog,#mode-shell .mq-row>.mb-tog{display:flex;align-items:center;justify-content:center;height:40px;margin:0;padding:0 6px;border:1px solid #C9CDD3;border-radius:10px;background:#fff;color:#20242B;font-size:13px;overflow:hidden}
+#mode-shell .mq-row>[aria-pressed=true]{background:var(--mode-soft);border-color:var(--mode-c);color:var(--mode-c);font-weight:700}
+#mode-shell .mq-pins .mc-primary,#mode-shell .mq-pins .mc-sec,#mode-shell .mq-pins .mm-sec{height:44px;padding:0 6px;font-size:14px;overflow:hidden}
+#mode-shell .mq-pins .mc-tgt bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mode-shell.mq-on .mq-row>.mm-ref{margin:0;padding:0 4px;border-radius:10px;height:40px;justify-content:center;font-size:12px;line-height:1.15;white-space:normal;text-align:center}
+#mode-shell.mq-on .mq-pins>.mc-list{max-height:92px;overflow-y:auto}#mode-shell.mq-on .mq-pins .mc-cand button{height:40px}
+/* the model's place in each mode */
+#mode-shell.mq-on .inn-stage,#mode-shell.mq-on .mm-fill>.mm-col,#mode-shell.mq-on .mm-withfoot,#mode-shell.mq-on #mode-main>.mslot-fill{position:absolute;inset:0 var(--mq-sr,0px) var(--mq-sb,0px) 0}
+#mode-shell.mq-on .mc-left{position:static;width:auto;max-height:none;padding:8px 0 0;border:0;border-top:1px solid #E4E1D8;border-radius:0;background:none}
+#mode-shell.mq-on .mm-side>.mm-card{border:0;border-radius:0;padding:0!important;overflow:visible;flex:0 0 auto}
+#mode-shell.mq-on .us-stpg{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;direction:ltr}
+#mode-shell.mq-on .mq-row .us-stp{width:40px;height:40px;padding:0;border-radius:999px;border:1px solid #C9CDD3;background:#fff;color:#20242B;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+#mode-shell.mq-on .mq-row>input[type=range]{height:40px;margin:0;accent-color:var(--mode-c)}
+#mode-shell .mq-row>[data-q479-scrub]+.mm-tog{flex:0 0 44px}
+/* a picker, the safety card, the switches panel */
+#mode-shell.mq-on .mc-pick,#mode-shell.mq-on #mode-main .mc-safe{left:0;right:0;top:auto;bottom:var(--mq-kb,0px);width:auto;height:var(--mq-ph);max-height:none;border-radius:18px 18px 0 0;padding:10px 12px;gap:8px;z-index:7;box-sizing:border-box;box-shadow:0 -4px 18px rgba(32,36,43,.2)}
+#mode-shell.mq-on .mc-pick.mq-tall,#mode-shell.mq-on #mode-main .mc-safe.mq-tall{height:70%}
+#mode-shell.mq-side .mc-pick,#mode-shell.mq-side #mode-main .mc-safe{left:auto;top:0;width:var(--mq-w);height:auto;border-radius:18px 0 0 0}
+#mode-shell.mq-on .mc-pick>*{flex:0 0 auto}
+#mode-shell.mq-on .mc-pick .mc-title{padding-inline-end:44px;cursor:pointer;min-height:32px}
+#mode-shell.mq-on .mc-pick .mc-close{width:40px;height:40px;top:4px;left:6px;z-index:1}
+#mode-shell.mq-on .mc-pick .mc-search{font-size:16px}
+#mode-shell.mq-on .mc-pick .mc-res{flex:1 1 0;min-height:44px;max-height:none}
+body.mode-more #mode-shell.mq-on #mode-pills{display:flex;top:auto;bottom:calc(var(--mq-sb,0px) + 8px);left:8px;right:calc(var(--mq-sr,0px) + 8px);transform:none;max-width:none;border-radius:18px}
+#mode-shell.mq-on .mp-pop{bottom:calc(var(--mq-sb,0px) + 8px)}
+#mode-shell.mq-on .mm-drawer{top:12px;bottom:auto;left:12px;right:calc(var(--mq-sr,0px) + 12px);max-height:45%}
+#mode-shell.mq-on .nm-wb,#mode-shell.mq-on .nm-grip,#mode-shell.mq-on .nm-dots{display:none!important}
+#mode-shell.mq-on #mb-end .hist-b,#mode-shell.mq-on .mb-x{width:40px;height:40px}
+#mode-shell.mq-on #mode-bar{padding:0 8px;gap:6px}#mode-shell.mq-on .mb-end{gap:4px}
+/* the page's own name card would lie on the model and say what the title row says */
+body.mode-on:has(#mode-shell.mq-on) .qc,body.mode-on:has(#mode-shell.mq-on) #q8-float,body.mode-on:has(#mode-shell.mq-on) .q386-ov{display:none!important}
+/* comparison without a patient file: the empty pane and the shared zoom give their room to the atlas pane; the file button is in the sheet */
+#mode-shell.mq-on .mq-nofile>.mm-pane:first-child,#mode-shell.mq-on .mq-nofile>.mm-lock{display:none}
+#mode-shell.mq-on .mc,#mode-shell.mq-on .mq-sheet{translate:none!important}
+/* the home screen on a phone: all five modes without a scroll (360 x 640 and sideways too), the icon beside the name */
+@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){
+  .mw-top{flex-wrap:nowrap;min-height:56px}.mw-brand{font-size:16px;white-space:nowrap}.mw-models{min-width:0;flex:1 1 0}.mw-models a{height:40px}.mw-close{flex:0 0 auto}
+  .mw-tile{flex-flow:row wrap;align-items:center;align-content:center;padding:12px}
+  .mw-tile .mw-ic{width:36px;height:36px;border-radius:10px}.mw-tile .mw-ic svg{width:22px;height:22px}
+  .mw-tile .mw-t{flex:1 1 0;min-width:0;line-height:1.2}.mw-tile .mw-d{flex:1 1 100%}
+}
+@media (max-width:960px) and (max-height:500px) and (orientation:landscape){
+  .mw-tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.mw-tile{flex-direction:column;flex-wrap:nowrap;text-align:center}.mw-tile .mw-t{flex:0 0 auto}.mw-tile .mw-d{flex:0 0 auto}
 }

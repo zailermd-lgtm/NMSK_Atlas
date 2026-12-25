@@ -38,7 +38,7 @@ CONTROLS = [
     ("A / B compare", "proto", ".mm-primary", "A/B"),   # Q411: the injection group has a primary button too
     ("CINE play", "cine", ".mm-play", None),
     ("motion types", "cine", ".mm-bar > .mm-tog", "תנועה"),
-    ("full screen", "cine", '.mm-bar .mm-tog[aria-label="מסך מלא"]', None),
+    ("full screen", "cine", '#us-menu .mm-tog[aria-label="מסך מלא"]', None),
     ("CINE scrub", "cine", 'input[type=range][aria-label="CINE"]', None),
     ("continuous", "cine", ".mm-bar > .mm-tog", "רציף"),
     ("steps", "cine", ".mm-bar > .mm-tog", "צעדים"),
@@ -57,7 +57,7 @@ FIND = """([sel, txt]) => {
   const e = L[0]; e.scrollIntoView({block: 'center'});
   const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), g = e.closest('details[data-g]');
   return {n: L.length, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, top: !!t && (t === e || e.contains(t) || t.contains(e)), group: g ? g.getAttribute('data-g') : null, gopen: g ? g.open : null,
-    inMenu: !!e.closest('#us-menu'), right: r.right, left: r.left, over: t ? (t.tagName + '#' + t.id + '.' + String(t.className).slice(0, 30)) : null};
+    inMenu: !!e.closest('#us-menu'), pin: !!e.closest('.mq-pins'), right: r.right, left: r.left, over: t ? (t.tagName + '#' + t.id + '.' + String(t.className).slice(0, 30)) : null};
 }"""
 ST = f"() => {{ const s = {U}.state(), r = document.getElementById('us-root'); return {{probe: s.probe, freq: s.freq, depth: s.depthCm, gain: s.gain, mode: s.mode, view: s.view, cineMode: s.cineMode, cine: s.cine, thick: !!s.thickness, ab: !!s.ab, refKey: s.refKey, rot: s.rot, preset: s.preset || null, placing: s.placing, adv: !!r && !r.classList.contains('ctl-off'), fs: {U}.fsState().on, dr: s.dr, speckle: s.speckle, textures: s.textures}}; }}"
 
@@ -115,7 +115,7 @@ def main() -> int:
               const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 2 && r.height > 2 && cs.visibility !== 'hidden' && cs.display !== 'none' && r.bottom > 0 && r.top < innerHeight; };
               const top = e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return !!t && (t === e || e.contains(t) || t.contains(e)); };
               const all = [...document.querySelectorAll('button, input, select, summary')].filter(vis).filter(top);
-              const out = all.filter(e => !e.closest('#us-menu, #us-hdl, .mode-bar, #mode-bar, .mb-end, .mm-swap-btn, #hist-bar') && !e.classList.contains('mm-swap-btn'));
+              const out = all.filter(e => !e.closest('#us-menu, #us-hdl, .mode-bar, #mode-bar, .mb-end, .mm-swap-btn, #hist-bar, .mq-head') && !e.classList.contains('mm-swap-btn'));
               const hero = document.querySelector('.mm-hero').getBoundingClientRect(), menu = document.getElementById('us-menu'), mr = menu.getBoundingClientRect();
               return {n: all.length, left: out.map(e => (e.id || e.className || e.tagName) + ':' + (e.textContent || '').trim().slice(0, 16)), hero: [hero.width, hero.height], menuScroll: [menu.scrollHeight, menu.clientHeight], menuBox: [mr.left, mr.top, mr.right, mr.bottom],
                 page: [document.documentElement.scrollWidth, innerWidth], ruler: [...document.querySelectorAll('#us-root .ms-pane-b')].filter(vis).length};
@@ -127,10 +127,11 @@ def main() -> int:
                   around["page"][0] <= around["page"][1] + 1 and (frac >= 0.60 if not phone else frac >= 0.45))
 
             # ---- C: every earlier control: once in the page, reached through its group, on top, operable
+            # Q482: on a phone the commonest ones are pinned in the sheet's own rows above the groups (one tap, no group to open)
             for key, grp, sel, txt in CONTROLS:
                 opened = open_group(pg, phone, grp)
                 f = pg.evaluate(FIND, [sel, txt])
-                ok = f["n"] == 1 and opened and f.get("inMenu") and f.get("group") == grp and f.get("top") and f["w"] >= 24 and f["h"] >= 16 and f["left"] >= -1 and f["right"] <= W + 1
+                ok = f["n"] == 1 and opened and f.get("inMenu") and (f.get("group") == grp or (phone and f.get("pin"))) and f.get("top") and f["w"] >= 24 and f["h"] >= 16 and f["left"] >= -1 and f["right"] <= W + 1
                 check(f"{T} C '{key}': once in the page ({f['n']}), in group '{f.get('group')}' opened by a press on its title ({opened}), visible and on top ({f.get('top')}, {f.get('w', 0):.0f} x {f.get('h', 0):.0f} px)", ok)
             if shots:
                 pg.screenshot(path=str(shots / f"q383_menu_{d.name}_{W}x{H}_1_all_open.png"))
@@ -181,7 +182,7 @@ def main() -> int:
                 mb = pg.evaluate("() => { const e = document.querySelector('.ms-bar, #ms-bar'); return e ? !e.hidden && e.getBoundingClientRect().height > 10 : null; }")
                 check(f"{T} C operate 'measure': the measuring bar opens ({mb})", mb is True)
                 pg.evaluate("() => { const b = document.querySelector('#us-root .ms-pane-b'); if (b) b.click(); }"); pg.wait_for_timeout(300)
-            f = pg.evaluate(FIND, ['.mm-bar .mm-tog[aria-label="מסך מלא"]', None]); press(pg, phone, f["x"], f["y"]); pg.wait_for_timeout(1500)
+            f = pg.evaluate(FIND, ['#us-menu .mm-tog[aria-label="מסך מלא"]', None]); press(pg, phone, f["x"], f["y"]); pg.wait_for_timeout(1500)
             check(f"{T} C operate 'full screen': the split full-screen view opens", pg.evaluate(f"() => {U}.fsState().on"))
             pg.evaluate(f"() => {U}.fs(false)"); pg.wait_for_timeout(1200)
             act("A / B compare", {"ab": True}, "the two-sided compare is on")
@@ -189,7 +190,7 @@ def main() -> int:
 
             # ---- D: ids other verifiers use
             ids = pg.evaluate("""([pad, bar]) => ({pad: pad.filter(i => document.querySelectorAll('#' + i).length === 1).length, bar: bar.filter(i => !!document.getElementById(i)).length, exit: !!document.querySelector('#mb-exit, #mb-exit-x'),
-              presets: document.querySelectorAll('#mode-shell [data-preset]').length, card: document.querySelectorAll('[data-fq-box="card"]').length, fsb: document.querySelectorAll('.mm-bar .mm-tog[aria-label]').length,
+              presets: document.querySelectorAll('#mode-shell [data-preset]').length, card: document.querySelectorAll('[data-fq-box="card"]').length, fsb: document.querySelectorAll('#us-menu .mm-tog[aria-label="מסך מלא"]').length,
               swap: document.querySelectorAll('.mm-swap-btn').length, ctl: document.querySelectorAll('#us-ctlbtn').length})""", [PAD, BAR])
             check(f"{T} D ids / selectors of other verifiers unchanged ({ids})", ids["pad"] == len(PAD) and ids["bar"] == len(BAR) and ids["exit"] and ids["presets"] == 4 and ids["card"] == 1 and ids["fsb"] == 1 and ids["swap"] == 1 and ids["ctl"] == 1)
             hd = pg.evaluate(f"() => {{ const U = {U}; const before = U.state().rot; document.getElementById('us-h-rl').click(); const mid = U.state().rot; document.getElementById('us-h-rr').click(); return [before, mid, U.state().rot]; }}")

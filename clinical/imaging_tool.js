@@ -1384,6 +1384,7 @@
       ".img-diag.bad{color:var(--warn);white-space:normal}",
       ".img-hint{flex:0 0 auto;padding:6px 8px;font-size:12px;background:#12263b;border-bottom:1px solid var(--acc);color:var(--ink)}",
       ".img-hint button{min-height:24px!important;padding:1px 8px!important;margin-left:6px}",
+      "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){.img-diag:not(.bad){display:none}.img-hint{position:relative;min-height:46px;padding:3px 60px 3px 8px;font-size:11px;line-height:1.25}.img-hint button{position:absolute;right:6px;top:3px;min-width:44px;min-height:40px!important;margin:0}.img-read{min-height:0;max-height:1.5em;padding:2px 8px;font-size:11px;white-space:nowrap;text-overflow:ellipsis}}",   /* Q482: on a phone the lines of text give their height to the picture */
       "@media (max-width:520px),(max-height:520px){#img-root button{min-height:36px}#img-root select,#img-root input[type=number]{min-height:36px}}"
     ].join("\n");
     function el(tag, attrs, kids) {
@@ -2334,7 +2335,7 @@
     "body.mode-cmp #img-root{border:0!important}",
     "#mode-shell .mm-3dm{display:none;position:absolute;left:10px;bottom:10px;z-index:4;height:36px;padding:0 14px;border-radius:999px;background:#1B222C;color:#fff;border:1px solid #6B7686;font-size:13px;font-weight:700}",
     "#mode-shell .mm-3dm[aria-pressed=true]{background:#fff;color:#20242B;border-color:#20242B}",
-    "@media (max-width:760px){#mode-shell .mm-3dm{display:inline-flex;align-items:center}}",
+    "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){#mode-shell .mm-3dm{display:inline-flex;align-items:center;height:40px}}",
     /* Q344: the amber mode colour with white text was 4.3:1 -- a darker amber; the zoom / brightness buttons over the picture were
        white on the light page colour (1.15:1) until a picture was loaded: they carry their own dark plate; the warm tag and the reference
        button use a dark amber on their pale amber fill */
@@ -2381,7 +2382,7 @@
         hits.forEach(function (r) { res.appendChild(h("button", {type: "button", dir: "rtl", title: recLabel(r), onclick: function () { closePop(); ctx.select(r.id); refreshUi(); }}, [h("bdi", {class: "mc-nm", dir: "ltr", text: r.name}), (ctx.side(r) ? h("span", {class: "mc-sd", text: ctx.side(r)}) : null)])); });
       }
       inp.addEventListener("input", render); render();
-      ctx.main.appendChild(card); popOpen = card; try { inp.focus(); } catch (e) {}
+      ctx.main.appendChild(card); popOpen = card; if (!ctx.isPhone()) try { inp.focus(); } catch (e) {}
     }
     function setModality(k) {
       mod = k;
@@ -2442,7 +2443,7 @@
         h("div", {class: "mm-ph mi"}, [h("div", {class: "t", text: "האטלס — חתך תואם"}), h("div", {class: "tag", text: "סימולציה מהמשים"}), ui.btn3d]),
         h("div", {class: "mm-stage"}, [ui.modelSlot, ui.atlasSlot, ui.atlasTag, ui.atlasNote, ui.btn3dM])
       ]);
-      c.main.appendChild(h("div", {class: "mm-fill mm-withfoot"}, [paneA, lock, paneB]));
+      c.main.appendChild(ui.fill = h("div", {class: "mm-fill mm-withfoot"}, [paneA, lock, paneB]));
       /* the injury bar */
       ui.structBtn = h("button", {type: "button", class: "mm-tog", text: "", onclick: openPicker});
       ui.sev = {};
@@ -2452,6 +2453,9 @@
       foot.appendChild(ui.refBtn);
       c.main.appendChild(foot);
       ui.drawer = h("div", {class: "mm-drawer mi"}); ui.drawer.hidden = true; c.main.appendChild(ui.drawer);
+      /* Q482: the phone sheet holds the whole bar: which study (US / CT / MRI: a phone had no way to change it), the structure, the patient's file, the severity, the reference */
+      ui.fileM = h("button", {type: "button", class: "mm-tog mc-mob", text: "קובץ…", title: "בחירת קובץ הדימות של המטופל (תמונה או וידאו)", onclick: pickFile}); foot.appendChild(ui.fileM);
+      ui.sheet = c.sheet ? c.sheet(foot, {title: "השוואת דימות", fit: true, pins: [[ui.mods.us, ui.mods.ct, ui.mods.mr, ui.fileM], [ui.structBtn, ui.refBtn], [ui.sev.mild, ui.sev.moderate, ui.sev.severe]]}) : null;
       c.modelDock(ui.modelSlot);
     }
     function pickFile() { var inp = refRoot() ? refRoot().querySelector("input[type=file]") : null; if (inp) inp.click(); }
@@ -2462,7 +2466,8 @@
       ui.mods.us.disabled = !U();
       setLabel(ui.region, r, "לא נבחר מבנה"); setLabel(ui.structBtn, r, "בחר מבנה", "name"); ui.structBtn.appendChild(document.createTextNode(" ▾")); setLabel(ui.atlasTag, r, "לא נבחר מבנה");
       ui.mobText.textContent = ""; ui.mobText.appendChild(document.createTextNode(ui.mods[mod].textContent + " \u00B7 ")); if (r) ui.mobText.appendChild(h("bdi", {dir: "ltr", text: r.name})); else ui.mobText.textContent = ui.mods[mod].textContent;
-      ui.empty.hidden = !!(rs && rs.loaded);
+      ui.empty.hidden = !!(rs && rs.loaded); ui.fill.classList.toggle("mq-nofile", !(rs && rs.loaded));
+      if (ui.sheet) ui.sheet.title("", ui.mods[mod].textContent + (r ? " \u00B7 " + r.name : " \u00B7 לא נבחר מבנה"));   // Q482
       setNum(ui.zoomBtn, "זום", (rs ? Math.round(rs.zoom * 100) : 100) + "%"); setNum(ui.brightBtn, "בהירות", (rs ? rs.bright : 100) + "%");
       ui.lock.setAttribute("aria-pressed", String(locked)); ui.lockLb.innerHTML = locked ? "זום<br>משותף פעיל" : "זום<br>משותף";
       ui.btn3d.setAttribute("aria-pressed", String(show3d)); ui.btn3dM.setAttribute("aria-pressed", String(show3d)); ui.btn3dM.textContent = show3d ? "חתך הדימות" : "תלת-ממד";
@@ -2495,6 +2500,8 @@
     }
     function exit() {
       closePop();
+      /* Q482: on a phone a companion that was closed before the mode gets its own layout back too: left on "tab" it opened over the whole screen the next time */
+      if (ctx && ctx.isPhone()) { if (I() && I().state().open && prev.img && !prev.img.open) I().set({lay: prev.img.lay}); if (U() && U().state().open && prev.us && !prev.us.open) U().set({lay: prev.us.lay}); }
       if (R() && prev.ref && !prev.ref.open) R().close();
       if (I()) { if (prev.img && !prev.img.open) I().close(); else I().set({lay: prev.img ? prev.img.lay : "auto", tab: "image"}); }
       if (U()) { if (prev.us && !prev.us.open) U().close(); else U().set({lay: prev.us ? prev.us.lay : "auto", tab: "image"}); }

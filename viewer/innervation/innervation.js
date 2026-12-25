@@ -891,9 +891,8 @@ var NMSKInnervation = (function(){
           (v && v.kind === "other" ? "<h3>" + esc((IX.byId[v.id] || {}).name || v.id) + '</h3><p class="inn-hint">Not a skin region or a cutaneous nerve of this layer.</p>' : "") +
           '<p class="inn-hint">Click a skin region for its cutaneous nerve, the nerve\'s origin and the overlapping dermatome; click a nerve in the legend (or search one: name or abbreviation, e.g. LFCN) to paint its territory.</p>';
       ui.panel.innerHTML = headOf(v, p) + h;
-      syncCtl(); cutSync();
-      var sd0 = ui.side, top0 = ui.panel.offsetTop - sd0.offsetTop, ph0 = ctx && ctx.isPhone && ctx.isPhone();
-      if (sd0 && (v || p) && top0 > sd0.scrollTop + (ph0 ? 8 : sd0.clientHeight - 48)) sd0.scrollTop = top0 - 6;
+      syncCtl(); cutSync(); sheetLine();
+      if (v || p) toPanel();
       return;
     }
     if (v && v.kind === "muscle" && D.muscles[v.key]) h = muscleHtml(v);
@@ -911,12 +910,21 @@ var NMSKInnervation = (function(){
     ui.panel.innerHTML = headOf(v, p) + h;
     var sig = (st.by === "root" || st.layer === "derm") ? st.layer + "|" + (v ? v.kind + ":" + (v.key || v.base || "") : "") : null;
     if (sig !== null && sig !== ui.axSig){ ui.axSig = sig; legend(); }
-    syncCtl(); axisSync();
+    syncCtl(); axisSync(); sheetLine();
     /* the panel follows the selection: if its top is out of the side column's view (phone: the column sits under the model), bring it in */
-    var sd = ui.side;
-    var top = ui.panel.offsetTop - sd.offsetTop;     // both measured from the same offset parent
-    var phone = ctx && ctx.isPhone && ctx.isPhone();
-    if (sd && (v || p) && top > sd.scrollTop + (phone ? 8 : sd.clientHeight - 48)) sd.scrollTop = top - 6;
+    if (v || p) toPanel();
+  }
+  function toPanel(){
+    var sd = ui.side, s = ui.sheet && ui.sheet.state(); if (!sd || s === "peek" || s === "min") return;   // Q482: in the peek the answer is in the title row; the controls stay where they are
+    var hd = s ? 48 : 0, top = ui.panel.getBoundingClientRect().top - sd.getBoundingClientRect().top + sd.scrollTop - hd, phone = ctx && ctx.isPhone && ctx.isPhone();
+    if (top > sd.scrollTop + (phone ? 8 : sd.clientHeight - 48)) sd.scrollTop = top - 6;
+  }
+  /* Q482: what is selected and its one-line answer (roots and nerve, or why it is selected) in the phone sheet's title row */
+  function sheetLine(){
+    if (!ui.sheet) return;
+    function q(s){ var e = ui.panel.querySelector("[data-inn=" + s + "]"); return e ? Array.prototype.map.call(e.children.length && s === "roots" ? e.children : [e], function(x){ return x.textContent.trim(); }).join(" ") : ""; }
+    var t = q("head-t"), n = q("nerve"), r = q("roots");
+    ui.sheet.title(t, t ? (n ? (r ? r + " · " : "") + n : q("head-why")) : "", t ? clearAll : null);
   }
   function syncCtl(){
     if (!ui.ctl) return;
@@ -1116,10 +1124,10 @@ var NMSKInnervation = (function(){
     var q4 = !!Q();
     var q5 = !!C();
     ctl.innerHTML = (q4 ? '<div class="inn-search"><input type="search" class="inn-q" dir="auto" autocomplete="off" spellcheck="false" placeholder="Search a muscle, skin region' + (q5 ? " or cutaneous nerve" : "") + ' · חיפוש שריר / אזור עור' + (q5 ? " / עצב עורי" : "") + '" aria-label="Search a muscle, skin region or cutaneous nerve (English, Hebrew, abbreviation)"><div class="inn-resbox"></div></div>' +
-      '<div class="inn-row"><span class="inn-lb">Show · תצוגה</span><div class="inn-seg" role="group"><button type="button" data-layer="myo" title="Muscles coloured by root (myotome), plexus level or peripheral nerve">Muscles · שרירים</button><button type="button" data-layer="derm" title="The skin coloured by dermatome (root, segmental)">Skin (dermatomes)</button>' +
-      (q5 ? '<button type="button" data-layer="cut" title="The skin coloured by peripheral (named) cutaneous nerve · עור לפי עצב עורי היקפי">Skin (cutaneous nerves) · עצבים עוריים</button>' : "") + '</div></div>' : "") +
-      '<div class="inn-row inn-byrow"><span class="inn-lb">Colour by</span><div class="inn-seg" role="group"><button type="button" data-by="root" title="Myotome: spinal roots only · מיוטום לפי שורש">Root (myotome)</button>' +
-      (q4 ? '<button type="button" data-by="plexus" title="By plexus level: root, trunk, division, cord or nerve · לפי רמה במקלעת">Plexus</button>' : "") + '<button type="button" data-by="nerve" title="Peripheral innervation: the named nerve · עצבוב פריפרי">Nerve (peripheral)</button></div></div>' +
+      '<div class="inn-row"><span class="inn-lb">Show · תצוגה</span><div class="inn-seg" role="group"><button type="button" data-layer="myo" data-sh="Muscles" title="Muscles coloured by root (myotome), plexus level or peripheral nerve">Muscles · שרירים</button><button type="button" data-layer="derm" data-sh="Dermatomes" title="The skin coloured by dermatome (root, segmental)">Skin (dermatomes)</button>' +
+      (q5 ? '<button type="button" data-layer="cut" data-sh="Skin nerves" title="The skin coloured by peripheral (named) cutaneous nerve · עור לפי עצב עורי היקפי">Skin (cutaneous nerves) · עצבים עוריים</button>' : "") + '</div></div>' : "") +
+      '<div class="inn-row inn-byrow"><span class="inn-lb">Colour by</span><div class="inn-seg" role="group"><button type="button" data-by="root" data-sh="Root" title="Myotome: spinal roots only · מיוטום לפי שורש">Root (myotome)</button>' +
+      (q4 ? '<button type="button" data-by="plexus" title="By plexus level: root, trunk, division, cord or nerve · לפי רמה במקלעת">Plexus</button>' : "") + '<button type="button" data-by="nerve" data-sh="Nerve" title="Peripheral innervation: the named nerve · עצבוב פריפרי">Nerve (peripheral)</button></div></div>' +
       (E() ? '<div class="inn-row inn-lvrow" hidden><span class="inn-lb">Plexus level · רמה</span><div class="inn-seg" role="group">' + LV.map(function(t){ return '<button type="button" data-plv="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div></div>" : "") +
       '<div class="inn-legend"></div><div class="inn-row inn-izrow"><span class="inn-lb">Innervation zone (IZ) markers</span><div class="inn-seg" role="group"><button type="button" data-iz="sel">Selected</button><button type="button" data-iz="all">All</button><button type="button" data-iz="off">Off</button></div></div>' +
       '<p class="inn-rule"></p>' + (q4 ? infoHtml() : "");
@@ -1127,6 +1135,9 @@ var NMSKInnervation = (function(){
     side.appendChild(ctl); side.appendChild(panel); fill.appendChild(stage); fill.appendChild(side); c.main.appendChild(fill);
     ui = {fill:fill, slot:slot, side:side, ctl:ctl, panel:panel, legend:ctl.querySelector(".inn-legend"), rule:ctl.querySelector(".inn-rule"),
           q:ctl.querySelector(".inn-q"), res:ctl.querySelector(".inn-resbox"), byRow:ctl.querySelector(".inn-byrow"), lvRow:ctl.querySelector(".inn-lvrow"), izRow:ctl.querySelector(".inn-izrow")};
+    /* Q482: the phone sheet: search, what is shown and what it is coloured by stay in the peek (inside the card, whose own listener serves them) */
+    var row = function(s){ var b = ctl.querySelector(s); return b && b.closest(".inn-row"); };
+    ui.sheet = c.sheet ? c.sheet(side, {title:"Muscle innervation", host:ctl, pins:[[ctl.querySelector(".inn-search")], row("[data-layer]"), ui.byRow]}) : null;
     if (ui.q){
       ui.q.value = st.q || "";
       ui.q.addEventListener("input", function(){ st.q = ui.q.value; runSearch(); });

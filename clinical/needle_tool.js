@@ -3933,7 +3933,7 @@ function injectionMode(tool, api) {
       hits.forEach(function (r) { res.appendChild(h("button", {type: "button", dir: "rtl", title: recLabel(r), onclick: function () { if (role === "planeB") doPlane(planeA, r.i); else pickTarget(r.i); }}, [h("bdi", {class: "mc-nm", dir: "ltr", text: r.name}), (sideHe(r) ? h("span", {class: "mc-sd", text: sideHe(r)}) : null)])); });
     }
     inp.addEventListener("input", render); render();
-    ctx.main.appendChild(card); popOpen = card; try { inp.focus(); } catch (e) {}
+    ctx.main.appendChild(card); popOpen = card; if (!ctx.isPhone()) try { inp.focus(); } catch (e) {}   // Q482: on a phone the keyboard waits for a tap on the field
   }
   function xIcon() { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", "16"); s.setAttribute("height", "16"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'; return s; }
   function suggest() {
@@ -4347,7 +4347,7 @@ function injectionMode(tool, api) {
         "body.mode-inj .mc-step.off{opacity:1}body.mode-inj .mc-step.off .mc-num{background:#5B6472}body.mode-inj .mc-step.off .mc-lbl{color:#4A5361}" +
         "@media (max-width:900px){body.mode-inj.nmsk-us.us-clip-on .mc-left{display:none!important}}" +   // Q325: the scan's needle clip takes that side; its ✕ brings the card back
         /* Q347: on a phone the step sheet (target, zone, guide, steps) stops at half the screen and scrolls inside, so >= 50 % of the model stays visible */
-        "@media (max-width:760px){body.mode-inj .mc-right{max-height:calc(50% - 32px);box-sizing:border-box}}" +
+        "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){body.mode-inj .mc-right{box-sizing:border-box}}" +
         /* Q347: the guide section -- sized to its content, one line (its summary) when closed; dark ink on the card's white */
         "body.mode-inj .mc-guide{border:1px solid #E4E1D8;border-radius:12px;padding:8px 10px;color:#20242B;font-size:13px;line-height:1.45;background:#fff}" +
         "body.mode-inj .mc-guide>summary{cursor:pointer;font-weight:700;font-size:14px;color:#20242B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
@@ -4397,8 +4397,8 @@ function injectionMode(tool, api) {
         "body.mode-inj .mc-drow .q367-cl{display:block;font-size:11.5px;color:#4A5361;font-weight:500}" +
         "body.mode-inj .g-cls{color:#4A5361;font-size:12px}" +
         /* phone: the step sheet and the distance card together leave >= 50 % of the model visible while planning */
-        "@media (max-width:760px){body.mode-inj .mc-right{max-height:36%}body.mode-inj .mc-left{max-height:24%;overflow:auto}}" +
-        "@media (max-width:760px){body.mode-inj .mc-safe{left:0;right:0;top:auto;bottom:0;width:auto;max-height:calc(50% - 32px);overflow:auto;border-radius:20px 20px 0 0;padding:10px 14px 16px;box-sizing:border-box}" +
+        "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){body.mode-inj .mc-left{overflow:auto}}" +
+        "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){body.mode-inj .mc-safe{overflow:auto;padding:10px 14px 16px;box-sizing:border-box}" +
         "body.mode-inj.inj-safe .mc-right{visibility:hidden!important}body.mode-inj .q367-grid4{grid-template-columns:auto auto auto auto auto}}";
       document.head.appendChild(s3);
     }
@@ -4429,7 +4429,7 @@ function injectionMode(tool, api) {
         ".q381-seg button{border:0;background:transparent;border-radius:999px;padding:0 11px;font-size:13px;font-weight:500;color:#20242B;white-space:nowrap;min-width:44px;cursor:pointer}" +
         ".q381-seg button[aria-checked=true]{background:var(--mode-c,#0E7C86);color:#fff;font-weight:700}" +
         ".q381-seg.off button[aria-checked=true]{background:#C9CDD3;color:#20242B}" +
-        "@media (max-width:760px){.q381-seg button{padding:0 9px;font-size:12.5px}}";
+        "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){.q381-seg button{padding:0 9px;font-size:12.5px}}";
       document.head.appendChild(s4);
     }
     skinCat = tool.recs.some(function (r) { return r.cat === "skin"; }) ? "skin" : null;
@@ -4491,6 +4491,10 @@ function injectionMode(tool, api) {
     ui.foot = h("div", {class: "mc-foot"});
     ui.pass = h("div", {class: "q381-pass", "data-q381": "pass", hidden: true});   // Q381: ligaments / membranes / capsules the path crosses (listed; no rule)
     c.main.appendChild(h("div", {class: "mc mc-left mi"}, [h("div", {class: "mc-title", text: ctx.isPhone() ? "הקרובים ביותר" : "מרחק מהמסלול"}), (ui.dhint = h("p", {class: "mc-hint", text: ""})), ui.rows, ui.pass, ui.foot, ui.edit]));
+    /* Q482: the phone sheet: the target, the suggestion and the row (by hand / halo / more) stay in the peek; the distance card moves into the sheet, off the model */
+    ui.tgtBtn = h("button", {type: "button", class: "mc-sec mc-tgt mc-mob", text: "", title: "שנה מטרה", onclick: function () { openPicker("tip"); }});
+    ui.sheetEl = c.main.querySelector(".mc-right"); ui.sheetEl.insertBefore(ui.tgtBtn, ui.plan);
+    ui.sheet = c.sheet ? c.sheet(ui.sheetEl, {title: "תכנון הזרקה", pins: [[ui.tgtBtn, ui.primary], ui.cands, ui.longBtn, ui.mobRow], adopt: [c.main.querySelector(".mc-left")]}) : null;
     /* bottom pills */
     ui.pHalo = h("button", {type: "button", class: "mp", text: "הילה", "aria-pressed": "true", onclick: toggleHalo});
     ui.pPost = h("button", {type: "button", class: "mp", text: "תנוחה ספסטית", "aria-pressed": "false", onclick: cyclePosture});
@@ -4557,6 +4561,8 @@ function injectionMode(tool, api) {
     else hint = "הקשה על העור מסמנת נקודת כניסה אחרת.";
     if (tool.sugg.msg) hint = heMsg(tool.sugg.msg);
     ui.hint.textContent = hint;
+    ui.tgtBtn.textContent = ""; if (r) ui.tgtBtn.appendChild(h("bdi", {dir: "ltr", text: r.name})); else ui.tgtBtn.textContent = "בחר מטרה…";   // Q482
+    if (ui.sheet) { var n0 = c.items.slice().sort(function (a, b) { return a.d - b.d; })[0]; ui.sheet.title("", hasT && n0 && !tool.sugg.msg ? "הקרוב: " + n0.name + " " + fmt(n0.d) + ' מ"מ' : hint); }
     var lng = !tool.sugg.shown.length && tool.sugg.longer > tool.len ? clamp(Math.ceil((tool.sugg.longer + 2) / 5) * 5, 5, 200) : 0;   // Q381
     ui.longBtn.hidden = !lng; if (lng) ui.longBtn.textContent = "הארכת המחט ל-" + lng + ' מ"מ והצעה מחדש';
     ui.cands.innerHTML = "";

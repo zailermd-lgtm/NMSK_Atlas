@@ -62,7 +62,7 @@ var NMSKShowAll = (function(){
     if (!L.length){ if (allBtn) allBtn.hidden = true; return; }
     L.forEach(function(x){
       var c = document.createElement("span");
-      c.className = "sa-chip"; c.setAttribute("data-sa", x.key);
+      c.className = "sa-chip"; c.setAttribute("data-sa", x.key); try { if (x.load && x.load()) c.setAttribute("data-load", ""); } catch (eL){}      /* Q482: only what the page itself hides at load */
       /* Q452: the chip itself is a button -- a press SHOWS what it stands for (the list below); its x still cancels it */
       var t = document.createElement("button"); t.type = "button"; t.className = "sa-t"; t.textContent = okLabel(x); t.setAttribute("dir", "auto");
       var nt = ""; try { nt = x.note ? String(x.note() || "") : ""; } catch (eN){ nt = ""; }      /* Q463: the one-line reason in the tooltip too (long-press on a phone) */
@@ -258,7 +258,7 @@ var NMSKShowAll = (function(){
         /* Q335, owner's phone: "hidden: N", "Show everything", the zoom chip and the page title piled up on each other at
            the bottom. On a narrow screen the bar is ONE row ("Show all"), and it ends before a zoom chip on that row (or
            sits just above one at its left); the title steps aside in the stylesheet while the bar is shown. */
-        var narrow = window.innerWidth <= 560;
+        var narrow = window.innerWidth <= 560 || (window.innerHeight <= 500 && window.innerWidth <= 900);   /* Q482: or a phone held sideways */
         if (allBtn){ var lab = narrow ? "Show all" : "Show everything"; if (allBtn.textContent !== lab) allBtn.textContent = lab; }
         bar.classList.toggle("sa-row", narrow);
         if (narrow){

@@ -68,7 +68,7 @@ html body.nmsk-img.img-side.img-z #cut-panel,html body.nmsk-us.us-side.us-z #cut
 @media (max-width:560px){
   body #q301-sheet.qg-sheet{max-height:calc(40vh - 66px) !important}
   body #pose-panel{max-height:calc(40vh - 72px) !important}
-  body #lab-panel.lb-phone{max-height:calc(40vh - 132px) !important;min-height:150px}
+  body #lab-panel.lb-phone{bottom:8px !important;max-height:calc(40vh - 68px) !important}      /* Q482: down to the edge like the other sheets (the 64 px under it were an old bar's) */
   body #lab-legend.lb-phone{max-height:calc(40vh - 60px) !important}
   body .q382-panel{max-height:calc(40vh - 68px) !important}
   body #q301-info.qi-wrap{top:auto !important;bottom:8px !important;max-height:calc(40vh - 68px) !important}
@@ -84,10 +84,25 @@ html body.nmsk-img.img-side.img-z #cut-panel,html body.nmsk-us.us-side.us-z #cut
    the right side instead, under the control bar, at most 38 % of the width, and scroll inside (the canvas moves into the part left free) */
 @media (max-width:900px) and (max-height:500px) and (orientation:landscape){
   body #pose-panel,body #pose-panel.pz-phone,body #lab-panel.lb-phone,body #lab-legend.lb-phone,body #cut-panel,body #q382-panel,body #q301-info.qi-wrap,body #ms-bar{
-    left:auto !important;right:8px !important;top:104px !important;bottom:8px !important;width:min(38vw,340px) !important;max-width:none !important;
+    left:auto !important;right:8px !important;top:62px !important;bottom:8px !important;width:30vw !important;max-width:none !important;      /* Q482: 30 % wide under the one-row bar (it was 38 % under two rows) */
     height:auto !important;max-height:none !important;border-radius:10px !important;overflow-y:auto !important}
   body .qc{max-width:34vw !important}
-  body #ref-root{width:min(360px,36vw) !important}
+  body #ref-root{width:30vw !important}
+  body :is(#q301-sheet,#ss-panel,.nm-mxa,#nm-lib,#nm-att,#needle-panel){max-width:30vw !important;min-width:0 !important}      /* Q482 */
+}
+/* Q482: while a sheet is open on a phone the first-visit card steps aside, and so does the strip that only tells what was hidden at load: they lay
+   on the model above the sheet (both are back when it closes). Once anything else is hidden, isolated or cut, "Show all" and the chips stay, as
+   one small row under the control bar */
+body.q482-sheet .nmsk-tour{display:none !important}
+body.q482-sheet #sa-bar:not(:has(.sa-chip:not([data-load]))){display:none !important}
+body.q482-sheet #sa-bar{left:8px !important;top:62px !important;bottom:auto !important;transform:none !important;max-width:calc(100vw - 72px) !important;flex-wrap:nowrap}
+body.q482-sheet #sa-bar :is(.nm-grip,.nm-dots,.sa-chip[data-load]){display:none !important}
+body.q482-sheet #sa-bar .sa-t{max-width:24vw !important}
+html body.q482-sheet #sa-bar :is(.sa-x,.sa-all,button.sa-t){min-height:40px !important;min-width:40px !important}
+body.q482-sheet #sa-bar .sa-chip{padding:0 0 0 8px}body.q482-sheet #sa-bar .sa-all{padding:0 10px}
+/* Q482: on a phone the control bar has taken the buttons of the top row, and the row's own move handle and dots stayed behind on the model */
+@media (max-width:560px),(max-width:900px) and (max-height:500px) and (orientation:landscape){
+  #topright > .nm-grip.nm-inline,#topright > .nm-dots.nm-inline{display:none !important}
 }
 /* Q406: the quick card's strip never runs past the screen edges (at a large text size it was 500 px wide on a 390 px phone) */
 body #q8-float{max-width:calc(100vw - 16px) !important;overflow-x:auto !important;box-sizing:border-box}
@@ -103,7 +118,7 @@ body #q8-float{max-width:calc(100vw - 16px) !important;overflow-x:auto !importan
    stays with the guard (layout.js), so boxes in the band keep their own places */
 body [data-q410-room="b"]:not([data-q406-g]){max-height:var(--q410-band) !important;overflow-y:auto !important}
 /* Q413: a sideways phone docks the measure bar at the right like the other boxes (it took 60 % of the width) */
-@media (max-width:900px) and (max-height:500px) and (orientation:landscape){ body #ms-bar{transform:none !important;width:min(38vw,320px) !important} }
+@media (max-width:900px) and (max-height:500px) and (orientation:landscape){ body #ms-bar{transform:none !important;width:30vw !important} }
 /* Q461, owner (2026-12-15): "the look on a smartphone is very uncomfortable to use". On a touch phone every control the phone audit
    found under 40 px (window buttons 24-34 px, the hidden-structures strip, the circled i, the marked chip's x 34x22, folded tabs 34,
    list rows 38) gets a 44 px target (Apple HIG 44 pt / Material 48 dp; 40 px is our floor) -- sizes only, nothing moves to another place */

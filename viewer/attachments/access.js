@@ -107,11 +107,13 @@ var NMSKMuscleAccess = (function(){
     var cur = null; try { cur = window.NMSKModes ? NMSKModes.current() : null; } catch (e){}
     var end = document.getElementById("mb-end"), b = document.getElementById("mxa-mb");
     if (cur !== "inn" || !end || !avail()){ if (b) b.remove(); return; }
-    if (b && b.parentNode === end) return;
+    var row = document.querySelector(".inn-side .mq-row"), at = row || end;      /* Q482: on a phone it sits beside the search, in the sheet: in the bar it pushed undo / redo off the screen */
+    if (b && b.parentNode === at) return;
+    if (b) b.remove();
     b = document.createElement("button"); b.type = "button"; b.id = "mxa-mb"; b.className = "mxa-mb"; b.textContent = "Muscles & nerves";
     b.title = "שרירים ועצבים: myotomes, dermatomes, cutaneous nerves, the nerves of a muscle, the bones' attachments";
     b.addEventListener("click", function(e){ e.stopPropagation(); toggle(); });
-    end.insertBefore(b, end.firstChild);
+    at.insertBefore(b, row ? null : end.firstChild);
   }
   setInterval(modeBtn, 400);
   return {open:open, close:close, toggle:toggle, go:go, avail:avail, isOpen:isOpen,

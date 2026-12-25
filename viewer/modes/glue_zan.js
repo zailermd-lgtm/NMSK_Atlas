@@ -18,6 +18,6 @@ NMSKModes.init({
     need = true;
   },
   resized:function(){ resize(); },
-  isPhone:function(){ return window.innerWidth <= 760; }
+  isPhone:function(){ return NMSKModes.phone(); }
 });
 window.__modesState = function(){ return NMSKModes.state(); };

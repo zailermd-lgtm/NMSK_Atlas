@@ -59,6 +59,7 @@ var NMSKTips = (function(){
   function gsave(){ try { localStorage.setItem(GKEY, JSON.stringify(G)); } catch (err){} }
   function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function phone(){ return window.innerWidth <= 560; }
+  function small(){ return phone() || (window.innerHeight <= 500 && window.innerWidth <= 960); }      /* Q482: a phone, upright or sideways */
   function shown(e){ return !!(e && !e.hidden && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"); }
   function wallUp(){ var w = document.getElementById("mode-switch"); return shown(w); }
   function typing(){ var a = document.activeElement; return !!(a && (a.tagName === "INPUT" && !/^(checkbox|radio|range|button|color)$/.test(a.type) || a.tagName === "TEXTAREA" || a.isContentEditable)); }
@@ -163,6 +164,7 @@ var NMSKTips = (function(){
     document.addEventListener("pointerdown", outside, true); document.addEventListener("click", outside, true);
     setInterval(function(){
       hintTick();
+      if (tourEl && !tourEl.hidden && small() && document.body.classList.contains("mode-on")) tourDone();      /* Q482: on a phone a module that opens ends the tour: its card never lies on the module's controls */
       if (G.tour === "new" && tourStep < 0 && !wallUp() && !document.body.classList.contains("mode-on") && document.getElementById("view")){ G.tour = "shown"; tourGo(0); }
     }, 700);
   }
