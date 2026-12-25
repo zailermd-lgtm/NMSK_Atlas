@@ -7,6 +7,7 @@
   (3) their first hits are on the side the probe is on (probe seated on a left and on a right structure);
   (4) the text can stand outside the image (no name box over it, the parameter lines in the band above) and be hidden; the "simulated"
       watermark and the depth scale stay;
+  (7) freeze and step: ❙◀ ▶❙ / the arrow keys go through the images played; Q484: in full screen the buttons do not move when it freezes;
   (5) in a CINE a name that stays in the image moves by at most 12 px from one image to the next (13 allowed for rounding) and rarely at
       all; names never overlap, and the end of every leader line lies on the named structure.
 
@@ -36,6 +37,15 @@ SHOWN = "() => { const U = window.NMSKUltrasound, s = U.state(), v = U.views()[s
 HITS = "([sel, attr, q]) => { const i = document.querySelector(sel); if (!i) return null; i.value = q; i.dispatchEvent(new Event('input')); const r = Array.from(document.querySelectorAll('[' + attr + ']')).filter(b => b.offsetParent !== null || true).map(b => b.getAttribute(attr)); i.value = ''; i.dispatchEvent(new Event('input')); return r; }"
 PX = r"""(b) => { const U = window.NMSKUltrasound, v = U.views()[U.state().sel], c = v.ann, k = c.width / c.getBoundingClientRect().width, d = c.getContext('2d').getImageData(Math.round(b[0] * k), Math.round(b[1] * k), Math.max(1, Math.round(b[2] * k)), Math.max(1, Math.round(b[3] * k))).data;
   let red = 0, blue = 0, any = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 150) continue; any++; if (d[i] > 200 && d[i + 1] > 110 && d[i + 1] < 190 && d[i + 2] > 90 && d[i + 2] < 170) red++; if (d[i] > 120 && d[i] < 185 && d[i + 1] > 180 && d[i + 2] > 230) blue++; } return {red, blue, any}; }"""
+
+# Q484: where the buttons of the full-screen bar (❙◀ ▶ ▶❙ Aa text A− A+ ✕) are with a short time and no counter (playing) and with the longest time and counter (frozen); one
+# synchronous pass, the texts are put back. Returns [largest move in px, what a finger at the playing place hits when frozen, ✕ on the screen]
+BAR = r"""() => { const q = s => document.querySelector('.fs-bar ' + s), t = q('.fs-time'), z = q('.fs-frz'), old = [t.textContent, z.textContent, z.hidden];
+  const B = Array.from(document.querySelectorAll('.fs-bar button')), mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  t.textContent = '5 mm / 460 mm'; z.textContent = ''; z.hidden = true; const a = B.map(mid);
+  t.textContent = '1234 mm / 1234 mm'; z.textContent = 'הוקפא · 600 / 600'; z.hidden = false; const b = B.map(mid), hit = a.map((p, i) => { const h = document.elementFromPoint(p[0], p[1]); return h === B[i] || B[i].contains(h) ? 'ok' : (h && (h.dataset.q440 || h.className || h.tagName)) || 'none'; }).filter(x => x !== 'ok');
+  const x = q('.fs-esc').getBoundingClientRect(), on = x.left >= 0 && x.right <= innerWidth && x.bottom <= innerHeight; t.textContent = old[0]; z.textContent = old[1]; z.hidden = old[2];
+  return [Math.max(...a.map((p, i) => Math.hypot(p[0] - b[i][0], p[1] - b[i][1]))), hit, on]; }"""
 
 
 def dist(a, b):
@@ -297,6 +307,15 @@ def run(pl, d, W, H, shots, quick, parts="124567"):
                 if name == "step":
                     sel0 = E("() => NMSKUltrasound.state().sel"); pg.mouse.click(*back); pg.wait_for_timeout(300); s1 = E("() => NMSKUltrasound.state().sel"); pg.keyboard.press("ArrowRight"); pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(300); s2 = E("() => NMSKUltrasound.state().sel"); n = E("() => NMSKUltrasound.views().length")
                     check(f"{tag}: paused; back one plane, then Right twice ({sel0} -> {s1} -> {s2} of {n})", not s0["cine"] and s1 == (sel0 - 1) % n and s2 == (sel0 + 1) % n); stop(); continue
+                if full:                                       # Q484: the finger that froze it steps from the same place: nothing in the bar moved
+                    now = [bb(".fs-bar " + q) for q in ("[data-q479-step='-1']", "[data-q479-step='1']", ".fs-play")]; mv = [dist(i, j) if j else 99 for i, j in zip((back, fwd, play), now)]
+                    check(f"{tag}: ❙◀ ▶❙ and play stay where they were when it freezes (moved {max(mv):.0f} px)", max(mv) < 1.5)
+                    for vw, vh in [(W, H)] + ([(360, 740), (320, 640), (667, 375), (768, 1024)] if phone else []):
+                        if (vw, vh) != (W, H):
+                            pg.set_viewport_size({"width": vw, "height": vh}); pg.wait_for_timeout(900)
+                        m = E(BAR); check(f"{tag}: at {vw}x{vh} the longest counter (600 / 600) moves no button (moved {m[0]:.0f} px, wrong thing under the finger {m[1]}) and ✕ is on the screen", m[0] < 1.5 and not m[1] and m[2])
+                    if phone:
+                        pg.set_viewport_size({"width": W, "height": H}); pg.wait_for_timeout(900)
                 ok, off = not s0["cine"] and q0["frozen"], []
                 for k in range(1, 5):                          # button, then the Left key: each must be an image the CINE has shown there
                     pg.mouse.click(*back) if k % 2 else pg.keyboard.press("ArrowLeft")

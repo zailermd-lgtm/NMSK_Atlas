@@ -1442,7 +1442,7 @@
       fs.prog.addEventListener("click", function (e) { e.stopPropagation(); });
       fs.time = el("span", {class: "fs-time", text: "0 / 0"}); fs.frz = el("span", {class: "fs-frz", dir: "rtl", hidden: true}); fs.sb = stepBtn(-1, "fs-tb"); fs.sf = stepBtn(1, "fs-tb");
       var fsEsc = el("button", {type: "button", class: "fs-esc", "aria-label": "יציאה (Esc)", title: "יציאה ממסך מלא", text: "✕", onclick: function () { setFs(false); }});
-      fs.bar = el("div", {class: "fs-bar"}, [fs.sb, fs.play, fs.sf, fs.prog, fs.time, fs.frz, fs.lm, fs.tp, fs.fm, fs.fp, fsEsc]);
+      fs.bar = el("div", {class: "fs-bar"}, [fs.sb, fs.play, fs.sf, fs.prog, el("span", {class: "fs-tm"}, [fs.time, fs.frz]), fs.lm, fs.tp, fs.fm, fs.fp, fsEsc]);
       fs.el = el("div", {id: "us-cinefs", role: "dialog", "aria-label": "CINE מסך מלא", "data-lay": fsLayout()}, [fs.s3d, fs.sUs]);
       ["pointermove", "pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, fsWake, true); });
       [fs.el, fs.x, fs.more, fs.sheet, fs.bar, fs.p3].forEach(function (x) { document.body.appendChild(x); }); syncTx();
@@ -2830,7 +2830,7 @@
       "body.us-fs #app>#stage{grid-column:1!important;grid-row:1!important}",
       ".fs-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:2147482002;align-items:center;gap:10px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px)) 16px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font:500 13px Heebo,system-ui,sans-serif;direction:ltr;transition:opacity .45s}",
       "body.us-fs .fs-bar{display:flex}",
-      "body.us-fs.fs-idle .fs-bar{background:transparent}body.us-fs.fs-idle .fs-bar>*:not(.fs-play):not(.us-stp){opacity:.25}",   /* Q440: the play / pause never fades */
+      "body.us-fs.fs-idle .fs-bar{background:transparent}body.us-fs.fs-idle .fs-bar>*:not(.fs-play):not(.us-stp):not(.fs-tm),body.us-fs.fs-idle .fs-tm>*{opacity:.25}",   /* Q440: the play / pause never fades */
       ".fs-bar .fs-play{width:36px;height:36px;border-radius:50%;border:none;background:#2979ff;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto;line-height:1;transition:background .15s}",
       ".fs-bar .fs-play:hover{background:#448aff}",
       ".fs-bar .fs-prog{flex:1 1 auto;height:4px;min-width:80px;accent-color:#2979ff;cursor:pointer}",
@@ -2870,7 +2870,9 @@
       ".fs-p3[aria-pressed=true]{background:#c53030}",
       ".fs-bar .fs-frz{font-size:11px;white-space:nowrap;color:#ffd37a}.fs-bar .us-stp{width:36px;height:36px;font-size:11px;padding:0;letter-spacing:-1px}",
       ".fs-bar .fs-tb{height:30px;min-width:30px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer;padding:0 8px;flex:0 0 auto}",
-      "@media (max-width:520px){.fs-bar{flex-wrap:wrap;row-gap:6px;gap:6px;padding-left:8px;padding-right:8px}.fs-bar .fs-time{min-width:0;font-size:11px}.fs-bar .fs-tb{padding:0 6px;min-width:28px}}",
+      "@media (max-width:520px){.fs-bar{flex-wrap:wrap;row-gap:6px;gap:6px;padding-left:8px;padding-right:8px}.fs-bar .fs-time{min-width:0;font-size:11px}.fs-bar .fs-tb{padding:0 6px;min-width:28px}.fs-bar::after{content:'';flex:0 0 100%;height:0;margin-top:-6px;order:1}.fs-tm~*{order:2}}",
+      /* Q484: the "frozen i / n" counter had its own place in the wrapping row: pausing (or one digit more) added a row and ❙◀ ▶ ▶❙ moved from under the finger. On narrow screens it sits under the time, inside the row's height */
+      ".fs-tm{display:contents}@media (max-width:900px){.fs-bar{gap:6px;padding-left:8px;padding-right:8px}.fs-bar .fs-prog{flex-basis:40px;min-width:40px}.fs-tm{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;height:36px;line-height:1.25;flex:0 0 auto}}",
       ".fs-sheet .us-tx{margin-top:8px;padding-top:8px;border-top:1px solid #2a3646}",
       ".fs-sheet .us-tx button{background:#161d27;border:1px solid #2a3646;color:#e6edf5}.fs-sheet .us-tx button[aria-pressed=true]{background:#1f3b5c;border-color:#6cb4ff}",
       ".fs-bar .fs-esc{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}"
