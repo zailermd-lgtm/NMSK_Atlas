@@ -68,6 +68,20 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 ## 3. Daily log (newest first)
 
+## 2026-12-26 / 12-27
+**Owner asked:** check FREEZE; one scan picture on the phone; every explanation as a folding box with a width handle (12-25); split
+multi-headed muscles and find them by common or partial name (12-25); keep correcting the information and tightening the display (12-26);
+a one-hour sprint on the interface, computer and phone, learning from similar apps (12-27).
+**Changed:** **Live: Base M v138, Base F v135** (12-27). Info boxes (fold, width handle, remembered, "Restore layout"); phone scan pane
+shows one picture with a grid button; freeze bar on the phone no longer jumps (Q483, Q484). 33 named heads per side in 16 muscles, taken
+from the source's own objects (nothing cut or sculpted), with search by common / partial / Latin / Hebrew name and a head card (Q488).
+Phone hint no longer covers the proximal/distal buttons; "More room" chip clear of the sheet; scan overlay 1 px drift; stale cine frame;
+scan status line shows timing again; cut info-box titles (Q489).
+**Found, not fixed:** Undo after Reset moves the cut; the scan tool can recurse endlessly (pause continuous cine, step, drag probe);
+"Show all" and window handles cover some phone buttons; q294 check still red; muscles that need real geometry for heads (SCM, soleus,
+adductor magnus, brachialis, vasti, FDP …); Hebrew head names are our translation; real phones still untested.
+**Running:** Q490 (shell and navigation) and Q491 (scan / imaging / injection windows) interface sprint.
+
 ## 2026-12-25
 **Owner asked (12-24 evening):** on a phone the modules cover most of the screen, the commonest taps are hidden and need a long drag.
 **Changed:** **Q482 live: Base M v137, Base F v134.** Every module sheet opens compact (peek 30–35 % of the height, body visible
