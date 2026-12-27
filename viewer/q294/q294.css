@@ -82,6 +82,26 @@ body.mode-on .hist-bar{display:none}
 .nmsk-tour{position:fixed;z-index:2147482000;right:12px;bottom:48px;box-sizing:border-box;width:min(268px,calc(100vw - 24px));padding:9px 11px 8px;border-radius:12px;
   background:rgba(14,18,22,.97);color:#E6EDF3;border:1px solid #7fd3ff;box-shadow:0 6px 24px rgba(0,0,0,.45);font:500 12.5px/1.5 Heebo,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:right}
 .nmsk-tour[hidden]{display:none}
+/* Q492 (desktop): the tour card steps off an open box - the other bottom corner, and not drawn while both are taken */
+.nmsk-tour.nt-left{right:auto;left:12px;bottom:84px}
+.nmsk-tour.nt-aside{visibility:hidden;pointer-events:none}
+/* Q492: the keyboard sheet */
+.nmsk-keys{position:fixed;inset:0;z-index:2147482600;display:flex;align-items:center;justify-content:center;background:rgba(10,14,18,.45);padding:12px;box-sizing:border-box}
+.nmsk-keys[hidden]{display:none}
+.nmsk-keys .nk-box{box-sizing:border-box;width:min(760px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:12px 16px 10px;border-radius:14px;background:#161b21;color:#E6EDF3;border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 50px rgba(0,0,0,.5);font:400 13px/1.45 Heebo,system-ui,sans-serif;outline:none}
+.nmsk-keys .nk-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.nmsk-keys .nk-h b{flex:1;font-size:15px}
+.nmsk-keys .nk-x{min-width:34px;min-height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#E6EDF3;font:600 16px/1 system-ui,sans-serif;cursor:pointer}
+.nmsk-keys .nk-x:focus-visible{outline:2px solid #7fd3ff;outline-offset:2px}
+.nmsk-keys .nk-t{width:100%;border-collapse:collapse}
+.nmsk-keys .nk-t th,.nmsk-keys .nk-t td{padding:4px 0;border-top:1px solid rgba(255,255,255,.09);vertical-align:top;text-align:left;font-weight:400}
+.nmsk-keys .nk-t th{white-space:nowrap;padding-right:14px}
+.nmsk-keys .nk-t td.nk-he{opacity:.75;text-align:right;padding-left:14px;width:30%}
+.nmsk-keys kbd{display:inline-block;padding:1px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.28);border-bottom-width:2px;background:rgba(255,255,255,.07);font:600 12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#fff}
+.nmsk-keys .nk-n{margin:8px 0 0;opacity:.7;font-size:12px}
+.nmsk-hint .nh-k{font-weight:400}
+.nmsk-hint.nh-min .nh-k{display:none}
+@media (pointer:coarse) and (max-width:960px){.nmsk-hint .nh-k{display:none}}
 .nmsk-tour .nt-h{display:flex;align-items:center;gap:6px}
 .nmsk-tour .nt-t{flex:1;font-size:13.5px;color:#7fd3ff}
 .nmsk-tour .nt-b{margin:5px 0 7px}

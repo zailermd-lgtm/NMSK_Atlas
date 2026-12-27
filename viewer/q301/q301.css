@@ -182,6 +182,7 @@ body.mode-on .qg-bar,body.mode-on .qg-sheet,body.mode-on .qi-wrap,body.mode-on .
   /* Q490: Undo stays in reach. In the one-row bar it stood 650 px to the right, off the screen until the row was scrolled; now it is pinned at the
      row's right edge whatever the scroll (the rest of the history buttons keep their place in the row). Its shadow also shows the row goes on. */
   .qg-bar .qg-hist{display:contents}
+  .qg-bar{scroll-padding-right:62px}      /* Q492: a button brought into view (keyboard, scrollIntoView) stops left of the pinned Undo, not under it */
   .qg-bar #q301-undo{position:sticky;right:0;order:99;z-index:3;min-width:48px;background:#1d242c;border-color:rgba(255,255,255,.3);box-shadow:6px 0 0 #1d242c,-10px 0 10px -2px rgba(14,18,22,.96)}
   .qg-bar #q301-undo[disabled]{opacity:1;color:rgba(230,237,243,.42)}
 }

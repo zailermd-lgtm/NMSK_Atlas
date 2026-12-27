@@ -85,7 +85,9 @@ var NMSKTips = (function(){
     q.addEventListener("click", function(e){ e.stopPropagation(); if (!G.hint){ G.hint = true; gsave(); lastHint = ""; hintTick(); return; } tourOpen(0); });
     var x = el("button", "nh-x", "×"); x.type = "button"; x.title = "קפל את שורת הרמז ל-? בלבד (נשמר בדפדפן הזה; לחיצה על ? פותחת אותה שוב)"; x.setAttribute("aria-label", "קפל את שורת הרמז");
     x.addEventListener("click", function(e){ e.stopPropagation(); G.hint = false; gsave(); hintTick(); });
-    hintEl.appendChild(q); hintEl.appendChild(tx); hintEl.appendChild(x);
+    var kb = el("button", "nh-k", "⌨"); kb.type = "button"; kb.title = "קיצורי מקלדת — Keyboard shortcuts (?)"; kb.setAttribute("aria-label", kb.title);      /* Q492 */
+    kb.addEventListener("click", function(e){ e.stopPropagation(); keysToggle(true); });
+    hintEl.appendChild(q); hintEl.appendChild(kb); hintEl.appendChild(tx); hintEl.appendChild(x);
     document.body.appendChild(hintEl);
   }
   function busyPhone(){
@@ -112,6 +114,76 @@ var NMSKTips = (function(){
     if (h.t !== lastHint){ lastHint = h.t; document.getElementById("nmsk-hint-t").textContent = h.t; hintEl.setAttribute("data-k", h.k); }
     if (hintEl.hidden) hintEl.hidden = false;
   }
+  /* Q492 (desktop): the tour card never lies on an open box. The layout's guard keeps it off the figure, so with Search open it was moved
+     onto the Search list, and at its own corner it lay on the selection box and the cut box. While it overlaps a box it is not drawn and
+     tries the other bottom corner; it is drawn again where it covers nothing (or when the box closes). A phone keeps its own rules. */
+  var TOVER = OVER.concat(["#q8-float", ".qc", "#nmsk-keys"]);
+  function tourHits(){
+    var r = tourEl.getBoundingClientRect(); if (!r.width) return false;
+    return TOVER.some(function(q){ var e = document.querySelector(q); if (!shown(e)) return false; var b = e.getBoundingClientRect(); return b.left < r.right - 1 && b.right > r.left + 1 && b.top < r.bottom - 1 && b.bottom > r.top + 1; });
+  }
+  function tourPlace(){
+    if (!tourEl || tourEl.hidden) return;
+    if (small()){ tourEl.classList.remove("nt-left"); tourEl.classList.remove("nt-aside"); return; }
+    if (!tourHits()){ tourEl.classList.remove("nt-aside"); return; }
+    tourEl.classList.add("nt-aside"); tourEl.classList.toggle("nt-left");
+    if (!tourHits()) tourEl.classList.remove("nt-aside");
+  }
+  /* Q492: the keyboard sheet ("?" or the keyboard button of the hint line) lists the keys the page really answers to, in one place; "/" opens
+     Search with the caret in its field; Esc closes the sheet. */
+  var KEYS = [
+    ["/", "Search a structure by name", "חיפוש מבנה בשם"],
+    ["?", "This list of keys", "הרשימה הזאת"],
+    ["Esc", "Close the open menu, card or window; with structures selected: clear the selection", "סגירה / ניקוי הבחירה"],
+    ["Ctrl/Cmd + Z", "Undo", "ביטול הצעד האחרון"],
+    ["Ctrl/Cmd + Shift + Z · Ctrl + Y", "Redo", "ביצוע מחדש"],
+    ["Click", "Open a structure's name card; drag turns the model, the wheel zooms", "לחיצה על מבנה; גרירה מסובבת, גלגלת מגדילה"],
+    ["Shift / Ctrl + Click", "Add a structure to the selection, or take it out", "הוספה לבחירה / הסרה"],
+    ["Del", "Hide the structure of the card and the selected ones", "הסתר"],
+    ["Ins", "Bring back what Del hid", "החזר"],
+    ["H · Shift + H", "With a selection: hide the selected · hide the others", "הסתר נבחרים · הסתר אחרים"],
+    ["F · Shift + F", "With a selection: fade the others · fade the selected", "עמעם אחרים · עמעם נבחרים"],
+    ["I", "With a selection: the actions apply to the others / to the selected", "היפוך"],
+    ["L", "Labels: off, selected, visible, all", "תוויות"],
+    ["← → ↑ ↓", "Cut open: move the plane 1 mm (with Shift, or PgUp / PgDn: 10 mm)", "חתך: הזזת המישור"],
+    ["Tab · Shift + Tab", "Next / previous control; Enter or Space presses it", "מעבר בין הפקדים"]
+  ];
+  var keysEl = null, keysBack = null;
+  function keysBuild(){
+    keysEl = el("div", "nmsk-keys"); keysEl.id = "nmsk-keys"; keysEl.hidden = true; keysEl.setAttribute("role", "dialog"); keysEl.setAttribute("aria-modal", "true"); keysEl.setAttribute("aria-label", "Keyboard shortcuts");
+    var h = '<div class="nk-box" tabindex="-1"><div class="nk-h"><b>Keyboard shortcuts · קיצורי מקלדת</b><button type="button" class="nk-x" aria-label="Close" title="Close (Esc)">×</button></div><table class="nk-t"><tbody>';
+    KEYS.forEach(function(k){ h += '<tr><th scope="row">' + k[0].split(" · ").map(function(c){ return "<kbd>" + c + "</kbd>"; }).join(" ") + '</th><td>' + k[1] + '</td><td class="nk-he" dir="rtl" lang="he">' + k[2] + '</td></tr>'; });
+    keysEl.innerHTML = h + '</tbody></table><p class="nk-n">The single-letter keys work while the pointer is not in a text field.</p></div>';
+    keysEl.addEventListener("click", function(e){ if (e.target === keysEl || (e.target.closest && e.target.closest(".nk-x"))) keysToggle(false); });
+    document.body.appendChild(keysEl);
+  }
+  function keysToggle(on){
+    if (!keysEl) keysBuild();
+    if (on === undefined) on = keysEl.hidden;
+    if (on){ keysBack = document.activeElement; keysEl.hidden = false; try { keysEl.querySelector(".nk-x").focus({preventScroll:true}); } catch (err){} }
+    else { keysEl.hidden = true; try { if (keysBack && keysBack.isConnected && keysBack !== document.body) keysBack.focus({preventScroll:true}); } catch (err){} keysBack = null; }
+    return !keysEl.hidden;
+  }
+  function typingIn(t){ var tag = t && t.tagName; return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || !!(t && t.isContentEditable); }
+  function searchOpen(){
+    var b = document.getElementById("qg-mark"); if (!b || !shown(b)) return false;
+    function field(){ var s2 = document.getElementById("q301-sheet"), f = null; if (shown(s2)) Array.prototype.some.call(s2.querySelectorAll("input"), function(x){ if (/^(search|text|)$/.test(x.getAttribute("type") || "") && shown(x)){ f = x; return true; } return false; }); if (f){ try { f.focus(); f.select(); } catch (err){} } return !!f; }
+    var on = b.classList.contains("on") || b.getAttribute("aria-pressed") === "true" || b.getAttribute("aria-expanded") === "true";
+    if (!(on && field())){ if (!on) b.click(); setTimeout(function(){ var a = document.activeElement; if (!a || a.tagName !== "INPUT") field(); }, 500); }
+    return true;
+  }
+  function keysStart(){
+    window.addEventListener("keydown", function(e){
+      if (keysEl && !keysEl.hidden){
+        if (e.key === "Escape" || e.key === "?"){ keysToggle(false); e.preventDefault(); e.stopImmediatePropagation(); }
+        else if (e.key === "Tab"){ e.preventDefault(); try { keysEl.querySelector(".nk-x").focus(); } catch (err){} }
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typingIn(e.target) || wallUp() || document.body.classList.contains("mode-on")) return;
+      if (e.key === "?"){ keysToggle(true); e.preventDefault(); e.stopImmediatePropagation(); }
+      else if (e.key === "/" && searchOpen()){ e.preventDefault(); e.stopImmediatePropagation(); if (tourEl && !tourEl.hidden) setTimeout(tourPlace, 400); }
+    }, true);
+  }
   /* (5) the tour */
   var STEPS = [
     {t:"1 · לחיצה על מבנה", b:"לחצו (בטלפון: הקישו) על כל מבנה בגוף — נפתח כרטיס עם שמו בפינה. גרירה מסובבת את הגוף, גלגלת או צביטה מגדילה. אפשר גם לחפש בשם: Search."},
@@ -133,12 +205,12 @@ var NMSKTips = (function(){
     tourEl.querySelector(".nt-t").textContent = s.t; tourEl.querySelector(".nt-b").textContent = s.b;
     tourEl.querySelector(".nt-n").textContent = (i + 1) + " / " + STEPS.length;
     tourEl.querySelector(".nt-next").textContent = i >= STEPS.length - 1 ? "סיום" : "הבא";
-    tourEl.setAttribute("data-step", String(i + 1)); tourEl.hidden = false;
+    tourEl.setAttribute("data-step", String(i + 1)); tourEl.hidden = false; tourPlace();
   }
   function tourOpen(i){ tourGo(i || 0); if (hintEl) hintEl.hidden = true; }
   function tourDone(){ if (tourEl) tourEl.hidden = true; tourStep = -1; G.tour = "done"; gsave(); hintTick(); }
   function guideStart(){
-    gload(); hintBuild();
+    gload(); hintBuild(); try { keysStart(); } catch (errK){}
     document.addEventListener("pointerdown", lpStart, true);
     /* not ended by pointercancel: a held touch may be cancelled by the browser's own long-press gesture, which is exactly this case */
     document.addEventListener("pointerup", lpEnd, true); document.addEventListener("pointermove", lpMove, true);
@@ -153,7 +225,8 @@ var NMSKTips = (function(){
     function outside(e){ if (!tourEl || tourEl.hidden || !e.isTrusted || Date.now() - tourAt < 600) return; var tg = e.target; if (!tg || !tg.closest || tg.closest("#nmsk-tour, #nmsk-hint, .qc, #mode-switch") || tg.tagName === "CANVAS") return; tourDone(); }
     document.addEventListener("pointerdown", outside, true); document.addEventListener("click", outside, true);
     setInterval(function(){
-      hintTick();
+      hintTick(); tourPlace();
+      var sb = document.getElementById("qg-mark"); if (sb && sb.title && sb.title.indexOf("( / )") < 0) sb.title += " ( / )";      /* Q492: the key is in the hover help */
       if (tourEl && !tourEl.hidden && small() && document.body.classList.contains("mode-on")) tourDone();      /* Q482: on a phone a module that opens ends the tour: its card never lies on the module's controls */
       if (G.tour === "new" && tourStep < 0 && !wallUp() && !document.body.classList.contains("mode-on") && document.getElementById("view")){ G.tour = "shown"; tourGo(0); }
     }, 700);
@@ -169,6 +242,6 @@ var NMSKTips = (function(){
           /* Q462 */
           guide:function(){ return {hint:G.hint, tour:G.tour, step:tourStep, hintShown:!!(hintEl && !hintEl.hidden), hintKind:hintEl ? hintEl.getAttribute("data-k") : null, hintText:lastHint,
             tourShown:!!(tourEl && !tourEl.hidden)}; },
-          tour:function(i){ if (i === false) tourDone(); else tourOpen(i || 0); return tourStep; }, hintTick:function(){ hintTick(); return lastHint; },
+          tour:function(i){ if (i === false) tourDone(); else tourOpen(i || 0); return tourStep; }, keys:function(on){ return keysToggle(on); }, tourPlace:function(){ tourPlace(); return !!(tourEl && !tourEl.hidden && !tourEl.classList.contains("nt-aside")); }, hintTick:function(){ hintTick(); return lastHint; },
           setHint:function(on){ G.hint = !!on; gsave(); hintTick(); return G.hint; }};
 })();

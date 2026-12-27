@@ -256,8 +256,11 @@ button.mini:hover{background:#f2f2f2}
 #cut-panel:not(.cp-phone) .cp-head{flex-wrap:wrap}#cut-panel:not(.cp-phone) .cp-head .cp-dim{order:9;flex:1 1 100%}      /* a narrow box: the read-out takes its own line, whole */
 @media (orientation:landscape){#cut-panel.cp-phone .cp-head{flex-wrap:wrap}#cut-panel.cp-phone .cp-head .cp-dim{order:9;flex:1 1 100%}}
 #cut-panel.cp-phone .cp-head #cut-min{min-height:44px;min-width:44px}
-#cut-panel.cp-phone button{min-height:38px}
-#cut-panel.cp-phone .cp-lbl{margin:5px 0 2px}
+#cut-panel.cp-phone button{min-height:44px}      /* Q492: 44 px (was 38); the labels and rows close up so the step row still opens inside the sheet */
+#cut-panel.cp-phone .cp-lbl{margin:2px 0 1px}
+#cut-panel.cp-phone .cp-row{margin-bottom:2px}
+#cut-panel.cp-phone .cp-hint:empty{display:none}
+html body #cut-panel.cp-phone .ibx .ibx-a{min-height:44px!important}
 #cut-panel.cp-phone .cp-keys{display:none}
 #cut-panel.cp-phone input[type=range]{height:34px}
 #cut-panel .xs-nums{align-items:flex-end}
@@ -2069,6 +2072,26 @@ body.mode-on .hist-bar{display:none}
 .nmsk-tour{position:fixed;z-index:2147482000;right:12px;bottom:48px;box-sizing:border-box;width:min(268px,calc(100vw - 24px));padding:9px 11px 8px;border-radius:12px;
   background:rgba(14,18,22,.97);color:#E6EDF3;border:1px solid #7fd3ff;box-shadow:0 6px 24px rgba(0,0,0,.45);font:500 12.5px/1.5 Heebo,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:right}
 .nmsk-tour[hidden]{display:none}
+/* Q492 (desktop): the tour card steps off an open box - the other bottom corner, and not drawn while both are taken */
+.nmsk-tour.nt-left{right:auto;left:12px;bottom:84px}
+.nmsk-tour.nt-aside{visibility:hidden;pointer-events:none}
+/* Q492: the keyboard sheet */
+.nmsk-keys{position:fixed;inset:0;z-index:2147482600;display:flex;align-items:center;justify-content:center;background:rgba(10,14,18,.45);padding:12px;box-sizing:border-box}
+.nmsk-keys[hidden]{display:none}
+.nmsk-keys .nk-box{box-sizing:border-box;width:min(760px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:12px 16px 10px;border-radius:14px;background:#161b21;color:#E6EDF3;border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 50px rgba(0,0,0,.5);font:400 13px/1.45 Heebo,system-ui,sans-serif;outline:none}
+.nmsk-keys .nk-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.nmsk-keys .nk-h b{flex:1;font-size:15px}
+.nmsk-keys .nk-x{min-width:34px;min-height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#E6EDF3;font:600 16px/1 system-ui,sans-serif;cursor:pointer}
+.nmsk-keys .nk-x:focus-visible{outline:2px solid #7fd3ff;outline-offset:2px}
+.nmsk-keys .nk-t{width:100%;border-collapse:collapse}
+.nmsk-keys .nk-t th,.nmsk-keys .nk-t td{padding:4px 0;border-top:1px solid rgba(255,255,255,.09);vertical-align:top;text-align:left;font-weight:400}
+.nmsk-keys .nk-t th{white-space:nowrap;padding-right:14px}
+.nmsk-keys .nk-t td.nk-he{opacity:.75;text-align:right;padding-left:14px;width:30%}
+.nmsk-keys kbd{display:inline-block;padding:1px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.28);border-bottom-width:2px;background:rgba(255,255,255,.07);font:600 12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#fff}
+.nmsk-keys .nk-n{margin:8px 0 0;opacity:.7;font-size:12px}
+.nmsk-hint .nh-k{font-weight:400}
+.nmsk-hint.nh-min .nh-k{display:none}
+@media (pointer:coarse) and (max-width:960px){.nmsk-hint .nh-k{display:none}}
 .nmsk-tour .nt-h{display:flex;align-items:center;gap:6px}
 .nmsk-tour .nt-t{flex:1;font-size:13.5px;color:#7fd3ff}
 .nmsk-tour .nt-b{margin:5px 0 7px}
@@ -2929,7 +2952,9 @@ var NMSKTips = (function(){
     q.addEventListener("click", function(e){ e.stopPropagation(); if (!G.hint){ G.hint = true; gsave(); lastHint = ""; hintTick(); return; } tourOpen(0); });
     var x = el("button", "nh-x", "×"); x.type = "button"; x.title = "קפל את שורת הרמז ל-? בלבד (נשמר בדפדפן הזה; לחיצה על ? פותחת אותה שוב)"; x.setAttribute("aria-label", "קפל את שורת הרמז");
     x.addEventListener("click", function(e){ e.stopPropagation(); G.hint = false; gsave(); hintTick(); });
-    hintEl.appendChild(q); hintEl.appendChild(tx); hintEl.appendChild(x);
+    var kb = el("button", "nh-k", "⌨"); kb.type = "button"; kb.title = "קיצורי מקלדת — Keyboard shortcuts (?)"; kb.setAttribute("aria-label", kb.title);      /* Q492 */
+    kb.addEventListener("click", function(e){ e.stopPropagation(); keysToggle(true); });
+    hintEl.appendChild(q); hintEl.appendChild(kb); hintEl.appendChild(tx); hintEl.appendChild(x);
     document.body.appendChild(hintEl);
   }
   function busyPhone(){
@@ -2956,6 +2981,76 @@ var NMSKTips = (function(){
     if (h.t !== lastHint){ lastHint = h.t; document.getElementById("nmsk-hint-t").textContent = h.t; hintEl.setAttribute("data-k", h.k); }
     if (hintEl.hidden) hintEl.hidden = false;
   }
+  /* Q492 (desktop): the tour card never lies on an open box. The layout's guard keeps it off the figure, so with Search open it was moved
+     onto the Search list, and at its own corner it lay on the selection box and the cut box. While it overlaps a box it is not drawn and
+     tries the other bottom corner; it is drawn again where it covers nothing (or when the box closes). A phone keeps its own rules. */
+  var TOVER = OVER.concat(["#q8-float", ".qc", "#nmsk-keys"]);
+  function tourHits(){
+    var r = tourEl.getBoundingClientRect(); if (!r.width) return false;
+    return TOVER.some(function(q){ var e = document.querySelector(q); if (!shown(e)) return false; var b = e.getBoundingClientRect(); return b.left < r.right - 1 && b.right > r.left + 1 && b.top < r.bottom - 1 && b.bottom > r.top + 1; });
+  }
+  function tourPlace(){
+    if (!tourEl || tourEl.hidden) return;
+    if (small()){ tourEl.classList.remove("nt-left"); tourEl.classList.remove("nt-aside"); return; }
+    if (!tourHits()){ tourEl.classList.remove("nt-aside"); return; }
+    tourEl.classList.add("nt-aside"); tourEl.classList.toggle("nt-left");
+    if (!tourHits()) tourEl.classList.remove("nt-aside");
+  }
+  /* Q492: the keyboard sheet ("?" or the keyboard button of the hint line) lists the keys the page really answers to, in one place; "/" opens
+     Search with the caret in its field; Esc closes the sheet. */
+  var KEYS = [
+    ["/", "Search a structure by name", "חיפוש מבנה בשם"],
+    ["?", "This list of keys", "הרשימה הזאת"],
+    ["Esc", "Close the open menu, card or window; with structures selected: clear the selection", "סגירה / ניקוי הבחירה"],
+    ["Ctrl/Cmd + Z", "Undo", "ביטול הצעד האחרון"],
+    ["Ctrl/Cmd + Shift + Z · Ctrl + Y", "Redo", "ביצוע מחדש"],
+    ["Click", "Open a structure's name card; drag turns the model, the wheel zooms", "לחיצה על מבנה; גרירה מסובבת, גלגלת מגדילה"],
+    ["Shift / Ctrl + Click", "Add a structure to the selection, or take it out", "הוספה לבחירה / הסרה"],
+    ["Del", "Hide the structure of the card and the selected ones", "הסתר"],
+    ["Ins", "Bring back what Del hid", "החזר"],
+    ["H · Shift + H", "With a selection: hide the selected · hide the others", "הסתר נבחרים · הסתר אחרים"],
+    ["F · Shift + F", "With a selection: fade the others · fade the selected", "עמעם אחרים · עמעם נבחרים"],
+    ["I", "With a selection: the actions apply to the others / to the selected", "היפוך"],
+    ["L", "Labels: off, selected, visible, all", "תוויות"],
+    ["← → ↑ ↓", "Cut open: move the plane 1 mm (with Shift, or PgUp / PgDn: 10 mm)", "חתך: הזזת המישור"],
+    ["Tab · Shift + Tab", "Next / previous control; Enter or Space presses it", "מעבר בין הפקדים"]
+  ];
+  var keysEl = null, keysBack = null;
+  function keysBuild(){
+    keysEl = el("div", "nmsk-keys"); keysEl.id = "nmsk-keys"; keysEl.hidden = true; keysEl.setAttribute("role", "dialog"); keysEl.setAttribute("aria-modal", "true"); keysEl.setAttribute("aria-label", "Keyboard shortcuts");
+    var h = '<div class="nk-box" tabindex="-1"><div class="nk-h"><b>Keyboard shortcuts · קיצורי מקלדת</b><button type="button" class="nk-x" aria-label="Close" title="Close (Esc)">×</button></div><table class="nk-t"><tbody>';
+    KEYS.forEach(function(k){ h += '<tr><th scope="row">' + k[0].split(" · ").map(function(c){ return "<kbd>" + c + "</kbd>"; }).join(" ") + '</th><td>' + k[1] + '</td><td class="nk-he" dir="rtl" lang="he">' + k[2] + '</td></tr>'; });
+    keysEl.innerHTML = h + '</tbody></table><p class="nk-n">The single-letter keys work while the pointer is not in a text field.</p></div>';
+    keysEl.addEventListener("click", function(e){ if (e.target === keysEl || (e.target.closest && e.target.closest(".nk-x"))) keysToggle(false); });
+    document.body.appendChild(keysEl);
+  }
+  function keysToggle(on){
+    if (!keysEl) keysBuild();
+    if (on === undefined) on = keysEl.hidden;
+    if (on){ keysBack = document.activeElement; keysEl.hidden = false; try { keysEl.querySelector(".nk-x").focus({preventScroll:true}); } catch (err){} }
+    else { keysEl.hidden = true; try { if (keysBack && keysBack.isConnected && keysBack !== document.body) keysBack.focus({preventScroll:true}); } catch (err){} keysBack = null; }
+    return !keysEl.hidden;
+  }
+  function typingIn(t){ var tag = t && t.tagName; return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || !!(t && t.isContentEditable); }
+  function searchOpen(){
+    var b = document.getElementById("qg-mark"); if (!b || !shown(b)) return false;
+    function field(){ var s2 = document.getElementById("q301-sheet"), f = null; if (shown(s2)) Array.prototype.some.call(s2.querySelectorAll("input"), function(x){ if (/^(search|text|)$/.test(x.getAttribute("type") || "") && shown(x)){ f = x; return true; } return false; }); if (f){ try { f.focus(); f.select(); } catch (err){} } return !!f; }
+    var on = b.classList.contains("on") || b.getAttribute("aria-pressed") === "true" || b.getAttribute("aria-expanded") === "true";
+    if (!(on && field())){ if (!on) b.click(); setTimeout(function(){ var a = document.activeElement; if (!a || a.tagName !== "INPUT") field(); }, 500); }
+    return true;
+  }
+  function keysStart(){
+    window.addEventListener("keydown", function(e){
+      if (keysEl && !keysEl.hidden){
+        if (e.key === "Escape" || e.key === "?"){ keysToggle(false); e.preventDefault(); e.stopImmediatePropagation(); }
+        else if (e.key === "Tab"){ e.preventDefault(); try { keysEl.querySelector(".nk-x").focus(); } catch (err){} }
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || typingIn(e.target) || wallUp() || document.body.classList.contains("mode-on")) return;
+      if (e.key === "?"){ keysToggle(true); e.preventDefault(); e.stopImmediatePropagation(); }
+      else if (e.key === "/" && searchOpen()){ e.preventDefault(); e.stopImmediatePropagation(); if (tourEl && !tourEl.hidden) setTimeout(tourPlace, 400); }
+    }, true);
+  }
   /* (5) the tour */
   var STEPS = [
     {t:"1 · לחיצה על מבנה", b:"לחצו (בטלפון: הקישו) על כל מבנה בגוף — נפתח כרטיס עם שמו בפינה. גרירה מסובבת את הגוף, גלגלת או צביטה מגדילה. אפשר גם לחפש בשם: Search."},
@@ -2977,12 +3072,12 @@ var NMSKTips = (function(){
     tourEl.querySelector(".nt-t").textContent = s.t; tourEl.querySelector(".nt-b").textContent = s.b;
     tourEl.querySelector(".nt-n").textContent = (i + 1) + " / " + STEPS.length;
     tourEl.querySelector(".nt-next").textContent = i >= STEPS.length - 1 ? "סיום" : "הבא";
-    tourEl.setAttribute("data-step", String(i + 1)); tourEl.hidden = false;
+    tourEl.setAttribute("data-step", String(i + 1)); tourEl.hidden = false; tourPlace();
   }
   function tourOpen(i){ tourGo(i || 0); if (hintEl) hintEl.hidden = true; }
   function tourDone(){ if (tourEl) tourEl.hidden = true; tourStep = -1; G.tour = "done"; gsave(); hintTick(); }
   function guideStart(){
-    gload(); hintBuild();
+    gload(); hintBuild(); try { keysStart(); } catch (errK){}
     document.addEventListener("pointerdown", lpStart, true);
     /* not ended by pointercancel: a held touch may be cancelled by the browser's own long-press gesture, which is exactly this case */
     document.addEventListener("pointerup", lpEnd, true); document.addEventListener("pointermove", lpMove, true);
@@ -2997,7 +3092,8 @@ var NMSKTips = (function(){
     function outside(e){ if (!tourEl || tourEl.hidden || !e.isTrusted || Date.now() - tourAt < 600) return; var tg = e.target; if (!tg || !tg.closest || tg.closest("#nmsk-tour, #nmsk-hint, .qc, #mode-switch") || tg.tagName === "CANVAS") return; tourDone(); }
     document.addEventListener("pointerdown", outside, true); document.addEventListener("click", outside, true);
     setInterval(function(){
-      hintTick();
+      hintTick(); tourPlace();
+      var sb = document.getElementById("qg-mark"); if (sb && sb.title && sb.title.indexOf("( / )") < 0) sb.title += " ( / )";      /* Q492: the key is in the hover help */
       if (tourEl && !tourEl.hidden && small() && document.body.classList.contains("mode-on")) tourDone();      /* Q482: on a phone a module that opens ends the tour: its card never lies on the module's controls */
       if (G.tour === "new" && tourStep < 0 && !wallUp() && !document.body.classList.contains("mode-on") && document.getElementById("view")){ G.tour = "shown"; tourGo(0); }
     }, 700);
@@ -3013,7 +3109,7 @@ var NMSKTips = (function(){
           /* Q462 */
           guide:function(){ return {hint:G.hint, tour:G.tour, step:tourStep, hintShown:!!(hintEl && !hintEl.hidden), hintKind:hintEl ? hintEl.getAttribute("data-k") : null, hintText:lastHint,
             tourShown:!!(tourEl && !tourEl.hidden)}; },
-          tour:function(i){ if (i === false) tourDone(); else tourOpen(i || 0); return tourStep; }, hintTick:function(){ hintTick(); return lastHint; },
+          tour:function(i){ if (i === false) tourDone(); else tourOpen(i || 0); return tourStep; }, keys:function(on){ return keysToggle(on); }, tourPlace:function(){ tourPlace(); return !!(tourEl && !tourEl.hidden && !tourEl.classList.contains("nt-aside")); }, hintTick:function(){ hintTick(); return lastHint; },
           setHint:function(on){ G.hint = !!on; gsave(); hintTick(); return G.hint; }};
 })();
 /* Q294: the "Slices" panel -- the cross-section stack restricted to one part (a structure, the marked structures, the open card,
@@ -3882,6 +3978,7 @@ body.mode-on .qg-bar,body.mode-on .qg-sheet,body.mode-on .qi-wrap,body.mode-on .
   /* Q490: Undo stays in reach. In the one-row bar it stood 650 px to the right, off the screen until the row was scrolled; now it is pinned at the
      row's right edge whatever the scroll (the rest of the history buttons keep their place in the row). Its shadow also shows the row goes on. */
   .qg-bar .qg-hist{display:contents}
+  .qg-bar{scroll-padding-right:62px}      /* Q492: a button brought into view (keyboard, scrollIntoView) stops left of the pinned Undo, not under it */
   .qg-bar #q301-undo{position:sticky;right:0;order:99;z-index:3;min-width:48px;background:#1d242c;border-color:rgba(255,255,255,.3);box-shadow:6px 0 0 #1d242c,-10px 0 10px -2px rgba(14,18,22,.96)}
   .qg-bar #q301-undo[disabled]{opacity:1;color:rgba(230,237,243,.42)}
 }
@@ -9158,7 +9255,7 @@ var NMSKLayout = (function(){
      the margin (wide: to the side its middle is on; where the side margin is too narrow the box becomes a docked box and the canvas moves
      aside -- data-q410-room; narrow: into the band under the window) and capped to it, its content scrolling inside. Boxes the user dragged
      are clamped by NMSKMove through keepOut(). Workspace modes (mode-on) lay themselves out and are not touched. */
-  var ALLOW = /^(view|q301-bar|q406-tabs|q406-grow|qi-corner|q339-orient|img-root|us-root|img-tab3d|us-tab3d|boot|lab-layer|mode-switch|us-hdl|abbr-pop|pose-banner)$/;   /* Q477: pose-banner, the one-line "the pose is changed: Reset / Open" strip -- it appears with the first turn of a joint, and on a phone the guard docked it in the bottom band, so the canvas shrank from 844 to 502 px DURING the drag: the ring moved away under the finger, the chip row jumped to mid-figure and the turn was let go there (q384 touch checks) */   /* Q412: abbr-pop, the one-line tooltip of a label's abbreviation (it follows the label, goes by itself) */      /* mode-switch: the workspace chooser shown before the page starts; us-hdl: the
+  var ALLOW = /^(view|q301-bar|q406-tabs|q406-grow|qi-corner|q339-orient|img-root|us-root|img-tab3d|us-tab3d|boot|lab-layer|mode-switch|us-hdl|abbr-pop|pose-banner|nmsk-keys)$/;   /* Q477: pose-banner, the one-line "the pose is changed: Reset / Open" strip -- it appears with the first turn of a joint, and on a phone the guard docked it in the bottom band, so the canvas shrank from 844 to 502 px DURING the drag: the ring moved away under the finger, the chip row jumped to mid-figure and the turn was let go there (q384 touch checks) */   /* Q412: abbr-pop, the one-line tooltip of a label's abbreviation (it follows the label, goes by itself) */      /* mode-switch: the workspace chooser shown before the page starts; us-hdl: the
      probe's rotate / tilt pad, a handle drawn beside the probe tip on the model (like the pose rings), not a menu */
   var GUARD = ["#q301-sheet", ".qc", "#q8-float", "#qc-palmenu", "#qc-addmenu", "#qc-relmenu", "#nm-menu", "#ss-panel", "#hist-msg", "#nmsk-clinical-toast", "#q303-note"];
   var fwNow = null;

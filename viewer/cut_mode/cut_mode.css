@@ -31,8 +31,11 @@
 #cut-panel:not(.cp-phone) .cp-head{flex-wrap:wrap}#cut-panel:not(.cp-phone) .cp-head .cp-dim{order:9;flex:1 1 100%}      /* a narrow box: the read-out takes its own line, whole */
 @media (orientation:landscape){#cut-panel.cp-phone .cp-head{flex-wrap:wrap}#cut-panel.cp-phone .cp-head .cp-dim{order:9;flex:1 1 100%}}
 #cut-panel.cp-phone .cp-head #cut-min{min-height:44px;min-width:44px}
-#cut-panel.cp-phone button{min-height:38px}
-#cut-panel.cp-phone .cp-lbl{margin:5px 0 2px}
+#cut-panel.cp-phone button{min-height:44px}      /* Q492: 44 px (was 38); the labels and rows close up so the step row still opens inside the sheet */
+#cut-panel.cp-phone .cp-lbl{margin:2px 0 1px}
+#cut-panel.cp-phone .cp-row{margin-bottom:2px}
+#cut-panel.cp-phone .cp-hint:empty{display:none}
+html body #cut-panel.cp-phone .ibx .ibx-a{min-height:44px!important}
 #cut-panel.cp-phone .cp-keys{display:none}
 #cut-panel.cp-phone input[type=range]{height:34px}
 #cut-panel .xs-nums{align-items:flex-end}
