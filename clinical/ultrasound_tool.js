@@ -3448,7 +3448,18 @@
         for (k = 0; k < 3; k++) obs.forEach(function (o) { if (o.x1 > box.x + box.w - 6 - w && o.x0 < box.x + box.w && o.y1 > y - h - 2 && o.y0 < y) y = o.y0 - 4; });
         if (y < box.y + box.h * 0.5) y = box.y + box.h;                        // never into the upper half: the header is there
       } catch (e) { y = box.y + box.h; }
-      v.wmLift = box.y + box.h - y; v.wmBox = {x0: box.x + box.w - 6 - w, y0: y - h - 2, x1: box.x + box.w, y1: y}; return y;
+      v.wmLift = box.y + box.h - y; v.wmBox = {x0: box.x + box.w - 6 - w, y0: y - h - 2, x1: box.x + box.w, y1: y};
+      if (box.w >= 30 && v.wrap.offsetParent) wmSeen = {lift: v.wmLift, box: v.wmBox, g: [box.x, box.y, box.w, box.h]};   // Q494: the last view drawn on screen
+      return y;
+    }
+    /* Q494: the watermark box the names keep clear of. A step CINE shows one view per picture; the views not on show are drawn with a 1 x 1 box, which
+       left their own wmLift at 0, so the first drawing of every new picture laid a name on the watermark and the second moved it away (56 px, measured).
+       In the single view the watermark stands where the last view on screen had it. */
+    var wmSeen = null;
+    function markBox(v, box) {
+      var s = S.view === "single" && !S.ab ? wmSeen : null;
+      if (s && Math.abs(s.g[0] - box.x) < 2 && Math.abs(s.g[1] - box.y) < 2 && Math.abs(s.g[2] - box.w) < 2 && Math.abs(s.g[3] - box.h) < 2) return s.lift > 0 ? s.box : null;
+      return v.wmLift > 0 && v.wmBox ? v.wmBox : null;
     }
     function annotate(v, fr) {
       if (v && v.fr && v.fr.sim && v.fr !== fr) fr = v.fr;               // Q465
@@ -3867,7 +3878,7 @@
       var midY = box.y + box.h * 0.45;
       obst.push({x0: box.x, y0: midY - 9, x1: box.x + 40, y1: midY + 9}, {x0: box.x + box.w - 64, y0: midY - 9, x1: box.x + box.w, y1: midY + 9});
       if (box.w >= 200) obst.push({x0: box.x + box.w / 2 - 32, y0: box.y + box.h - 32, x1: box.x + box.w / 2 + 32, y1: box.y + box.h - 12});
-      if (v.wmLift > 0 && v.wmBox) obst.push(v.wmBox);                       // Q491: the watermark where it stands now
+      var wmB = markBox(v, box); if (wmB) obst.push(wmB);                    // Q491, Q494: the watermark where it stands now
       /* Q465: a label may stand in the black margin beside the image (a deep image is a narrow strip: 14 cm at 4 MHz is ~210 px wide on a
          1400 px screen), joined to its structure by the leader line; the anchor itself is always in the image */
       var domObst = [], wr0 = v.wrap.getBoundingClientRect(), area = {x0: 2, y0: 2, x1: Math.round(wr0.width) - 2, y1: Math.round(wr0.height) - 2};

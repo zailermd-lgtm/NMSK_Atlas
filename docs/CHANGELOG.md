@@ -77,10 +77,18 @@ shows one picture with a grid button; freeze bar on the phone no longer jumps (Q
 from the source's own objects (nothing cut or sculpted), with search by common / partial / Latin / Hebrew name and a head card (Q488).
 Phone hint no longer covers the proximal/distal buttons; "More room" chip clear of the sheet; scan overlay 1 px drift; stale cine frame;
 scan status line shows timing again; cut info-box titles (Q489).
-**Found, not fixed:** Undo after Reset moves the cut; the scan tool can recurse endlessly (pause continuous cine, step, drag probe);
-"Show all" and window handles cover some phone buttons; q294 check still red; muscles that need real geometry for heads (SCM, soleus,
-adductor magnus, brachialis, vasti, FDP …); Hebrew head names are our translation; real phones still untested.
-**Running:** Q490 (shell and navigation) and Q491 (scan / imaging / injection windows) interface sprint.
+**Interface sprint (12-27, Q490–Q494), Base M and Base F:** Undo after Reset no longer moves the cut; phone: Undo pinned in the top bar,
+"hidden / Show all" strip under the measure bar, the four selection actions are the first row of the sheet, 44 px targets; the cut box
+handle sits in its heading (Q490). Scan tool: the endless recursion is gone; on the phone the "simulated" line stands above the swap
+button and thumbnail; full-screen transport bar 44 px; busy line before a slow picture (Q491). Desktop: first-visit tour card no longer
+covers the selection box, Search list or cut box; `?` opens the key list (15 rows, English + Hebrew), `/` opens Search (Q492). Rectus
+femoris reflected head has its own fibre axis (rule-based, labelled); a press on the phone thumbnail places the probe; CT / MRI picture
+on the phone is larger (165 -> 198 px at 390x844, desktop 232 -> 317 px); injection window buttons 44–48 px (Q493). A name that jumped
+56 px onto the "simulated" line in a step CINE (Female, phone; caused by Q491) is fixed (Q494).
+**Found, not fixed:** q294 check still red (full-screen split: a paused probe dragged by hand leaves the framed half); Esc does not close
+the Labels window; the Undo / Redo message lies on an open phone sheet for 2 s; desktop Search list height and 1920x1080 scaling;
+muscles that need real geometry for heads (SCM, soleus, adductor magnus, brachialis, vasti, FDP …); Hebrew head names are our
+translation; real phones still untested. Scheduled tasks (daily log, 3-day review) cannot be re-created from this session.
 
 ## 2026-12-25
 **Owner asked (12-24 evening):** on a phone the modules cover most of the screen, the commonest taps are hidden and need a long drag.
