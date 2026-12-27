@@ -261,6 +261,7 @@ body.mode-cmp #mode-shell{--mode-c:#B5651D;--mode-soft:#FBEEE0}
 .mq-grab{position:absolute;top:5px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#8A919C}
 .mq-t,.mq-s{text-align:right}
 .mq-t{font-size:14px;font-weight:700;line-height:1.2;color:#20242B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mode-shell.mq-side .mq-t{font-size:12.5px;line-height:1.1;white-space:normal}      /* Q489: beside the figure a muscle's name lost its side "(R)" */
 .mq-s{font-size:12px;line-height:1.2;color:#4A5361;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mode-shell .mq-b{flex:0 0 auto;min-width:40px;height:40px;border-radius:10px;background:#F1F2F4;color:#20242B;font-size:18px;font-weight:700;text-align:center;line-height:1}
 #mode-shell .mq-clr{padding:0 10px;font-size:13px}

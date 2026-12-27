@@ -13,6 +13,7 @@ Every module (the four workspace modes and the anatomy screen's own panels) x ev
   pic     in the CT / MR and scan panes the picture itself takes at least 35 % of the pane (it was a strip under four lines of text)
   ctl     the module's commonest controls: inside the screen, not covered (elementFromPoint at the centre), >= 40 px, without a scroll
   undo    with something hidden by the user and the sheet open, "Show all" stays in reach (a small row under the bar; the body >= 50 % then)
+  more    (Q489) the "More room" handle stands above its sheet: 0 px2 of the sheet and no control under it, as opened and grown once
   hint    the first-visit card (left open on purpose) covers no part of the sheet
   size3   the title row's tap goes peek > half > full > peek, "-" folds to a <= 48 px row that keeps the title and the close, a drag snaps
   pick    a tap on the body while in the peek selects; the sheet stays in the peek and shows the result
@@ -43,6 +44,10 @@ FREE = """(s) => { const p = [...document.querySelectorAll(s)].filter(e => e.get
     const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h && (h === e || e.contains(h) || (e.labels && [...e.labels].some(l => l.contains(h)))); }).length; }"""
 TOUR = """(s) => { const t = document.getElementById('nmsk-tour'), p = [...document.querySelectorAll(s)].filter(e => e.getClientRects().length)[0]; if (!t || !p || !t.getClientRects().length) return 0;
   const a = t.getBoundingClientRect(), b = p.getBoundingClientRect(); return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)); }"""
+MORE = """(s) => { const g = document.getElementById('q406-grow'), p = [...document.querySelectorAll(s)].filter(e => e.getClientRects().length)[0]; if (!g || g.hidden || !g.getClientRects().length || !p) return null;
+  const a = g.getBoundingClientRect(), ov = b => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)), h = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2);
+  return {ov: Math.round(ov(p.getBoundingClientRect())), on: a.left >= 0 && a.top >= 0 && a.right <= innerWidth && (h === g || g.contains(h)), gap: Math.round(p.getBoundingClientRect().top - a.bottom),
+    ctl: [...document.querySelectorAll('button,select,input,summary,a[href]')].filter(e => e !== g && e.checkVisibility({checkVisibilityCSS: true, checkOpacity: true}) && !e.closest('#lab-layer,#att-tags,#pz-rings') && ov(e.getBoundingClientRect()) > 4 && !e.closest('#nmsk-tour')).map(e => e.id || e.className || e.tagName).slice(0, 4)}; }"""
 CLOSE = """() => { [() => NMSKGroups.close(), () => NMSKQuick.close(), () => NMSKInfo.close(), () => NMSKAttach.close(), () => NMSKLibrary.close(), () => NMSKLayout.close(), () => NMSKMuscleAccess.close(),
   () => NMSKImaging.close(), () => NMSKUltrasound.close(), () => NMSKReference.close(), () => NMSKSelectCtl.clear()].forEach(f => { try { f(); } catch (e){} }); }"""
 
@@ -181,6 +186,7 @@ def modes(R, pg, only):
 
 
 def panels(R, pg, only):
+    seen = 0
     for name, op, sel, cl, pics in PANELS:
         if only and name not in only:
             continue
@@ -194,9 +200,20 @@ def panels(R, pg, only):
         R.size(pg, name, sel, pics)
         if pics:
             p = pg.evaluate("(s) => { const p = document.querySelector(s), v = p.querySelector('.img-views,.us-views'); return Math.round(100 * v.getBoundingClientRect().height / p.getBoundingClientRect().height); }", sel); R.say(p >= 35, f"{name} pic: the picture takes {p} % of the pane's height")
+        for k in ("as opened", "grown once"):                            # Q489
+            g = pg.evaluate(MORE, sel)
+            if not g:
+                break
+            seen += 1; R.say(g["ov"] == 0 and g["on"] and not g["ctl"] and g["gap"] <= 6, f"{name} more, {k}: the handle covers {g['ov']} px2 of its sheet, {g['gap']} px above it, reachable {g['on']}, over no control {g['ctl']}")
+            if k == "as opened":
+                pg.evaluate("() => document.getElementById('q406-grow').click()"); pg.wait_for_timeout(1500)
+        if g:
+            pg.evaluate("() => document.getElementById('q406-grow').click()"); pg.wait_for_timeout(1200); pg.evaluate("() => document.getElementById('q406-grow').click()"); pg.wait_for_timeout(1200)
         n = pg.evaluate(FREE, sel); R.say(n >= 3, f"{name} ctl: {n} controls in the first view, uncovered")
         if cl:
             pg.evaluate(cl); pg.wait_for_timeout(300)
+    if not only and not R.side:
+        R.say(seen >= 4, f"more: the handle was there to check ({seen} looks)")
     if not only or "undo" in only:
         pg.evaluate(CLOSE); pg.wait_for_timeout(400); pg.evaluate(PANELS[0][1]); pg.wait_for_timeout(600); pg.evaluate("() => NMSKShowAll.drive('hideone')"); pg.wait_for_timeout(1800); R.shot(pg, "undo")
         up = pg.evaluate("() => { const e = document.getElementById('ss-panel'); return !!e && e.getClientRects().length > 0; }"); bad = pg.evaluate(CTL, ["#sa-all", "#sa-bar .sa-chip .sa-x"])

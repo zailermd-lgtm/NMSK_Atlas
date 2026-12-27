@@ -91,7 +91,7 @@ var NMSKTips = (function(){
   function busyPhone(){
     if (!phone()) return false;
     if (typing()) return true;
-    var sel = [".qc", "#ss-panel", "#ln-panel", "#q301-sheet", "#q382-panel", "#pose-panel", "#pz-panel"];
+    var sel = [".qc", "#ss-panel", "#ln-panel", "#q301-sheet", "#q382-panel", "#pose-panel", "#pz-panel", "#q8-float", "#cut-panel", "#xsp-panel"];      /* Q489: the strip of the picked structure, the cut and the slices box too: the line lay on their buttons and took their taps */
     for (var i = 0; i < sel.length; i++){ var e = document.querySelector(sel[i]); if (shown(e)) return true; }
     return false;
   }

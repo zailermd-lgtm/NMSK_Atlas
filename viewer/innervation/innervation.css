@@ -146,6 +146,7 @@ body.mode-inn #pl-box,body.mode-inn #rs-box,body.mode-inn #sa-bar{display:none!i
 .mq-pins .inn-seg button{flex:1 1 0;min-width:0;height:40px;padding:0 4px;font-size:13px;overflow:hidden;text-align:center}
 .mq-pins .inn-seg button[data-sh]{font-size:0}
 .mq-pins .inn-seg button[data-sh]::after{content:attr(data-sh);font-size:13px}
+@media (max-width:960px) and (max-height:500px) and (orientation:landscape){ .mq-pins .inn-seg button{flex:1 1 auto} .inn-chip{height:auto;min-height:26px;padding-block:3px;border-radius:13px;white-space:normal;text-align:start} }      /* Q489: 30 % wide panel: "Dermatomes" ran out of an equal third, and the long nerve names were cut */
 .mq-pins .inn-search{flex:1 1 0;min-width:0}
 .mq-pins .inn-q{height:40px;font-size:16px}
 #mode-shell.mq-on .inn-ctl{border:0;padding:0;border-radius:0}

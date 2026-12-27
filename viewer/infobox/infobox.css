@@ -10,9 +10,10 @@ html body .ibx .ibx-a{display:flex!important;align-items:center;gap:6px;flex:1 1
   background:rgba(127,137,150,.12);color:inherit;font:600 12px/1.25 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-align:start;text-decoration:none;text-transform:none;letter-spacing:0;white-space:normal;cursor:pointer;touch-action:manipulation}
 html body .ibx .ibx-a:hover{background:rgba(127,137,150,.24)}
 html body .ibx .ibx-a:focus-visible,.ibx-w:focus-visible{outline:2px solid #2E89AC;outline-offset:1px}
-.ibx-t{flex:1 1 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Q489: a title that does not fit its row wraps (it was cut with an ellipsis: 8-12 titles on a phone); badges wrap beside it */
+.ibx-t{flex:1 1 45%;min-width:min(45%,9em);overflow-wrap:anywhere;white-space:normal}
 .ibx-g{flex:0 1 auto;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:3px 4px;min-width:0}
-.ibx-g>i{display:inline-flex;align-items:center;min-height:18px;padding:0 6px;border-radius:5px;background:#FFF4D6;color:#7A4E00;font:700 10.5px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;white-space:nowrap}
+.ibx-g>i{display:inline-flex;align-items:center;min-height:18px;padding:0 6px;border-radius:5px;background:#FFF4D6;color:#7A4E00;font:700 10.5px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;white-space:normal}
 .ibx-v{flex:0 0 auto;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s}
 .ibx-v svg{display:block}
 .ibx[data-open="1"]>:is(.ibx-h,.ibx-a) .ibx-v{transform:rotate(90deg)}

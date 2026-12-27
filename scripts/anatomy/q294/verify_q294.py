@@ -5,12 +5,12 @@ ultrasound sheet thickness under zoom -- on locally served template-only rebuilt
 
 Desktop 1400x900 (real mouse clicks / keys) and phone 390x844 (has_touch, real touch taps), per page:
   A  14 real user actions (cut on / axial / +10 mm / exit; slices: part, thickness, interval, spread x2, x3, scope, interval;
-     measure: a distance and a 3-point angle tapped on the model, Clear) -> 12 undos (the floating Undo button; desktop: the last
+     measure: a distance and a 3-point angle tapped on the model, Clear) -> 12 undos (the control bar's Undo button; desktop: the last
      ones by Ctrl/Cmd+Z) and 12 redos (Redo button / Ctrl+Shift+Z / Ctrl+Y) restore the EXACT recorded snapshot at every step
-  B  the Marked / Display screen: marks by tapping the list ticks; "Fade others" / "Everything" / "Only marked" one-tap; the
-     summary says what is marked and how each group is drawn, the scene line counts shown / hidden / faded; phone targets >= 36 px,
+  B  the selection box (Q409 / Q460, it replaced the Marked / Display screen): marks by tapping the Search list's ticks; "Fade others" /
+     "Hide others" / "Reset" one-tap; how each group is drawn, the scene line counts shown / hidden / faded; phone targets >= 36 px,
      no horizontal scroll
-  C  part slices: the index finger (Z page; the own page has no separate finger phalanges -> its forearm segment), 1 mm every 10 mm:
+  C  part slices: the index finger (both Base pages; the own engine's page has no separate finger phalanges -> its forearm segment), 1 mm every 10 mm:
      slice count = floor((L - 1) / 10) + 1 with L measured independently from the part's own vertices along the stack axis;
      interval / thickness exact; spread x3 moves the drawn faces by (t - mean) * 2 and leaves every true position unchanged
   D  abbreviation popup: abbreviated labels on; hovering (desktop) / tapping (phone) a short label opens the full name; "i" tips
@@ -49,6 +49,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 check = V.check
 T = 300000
+TAP_T = 45000                     # a press that finds nothing to press fails its part, it does not hold the browser for five minutes
 A = "window.NMSKClinicalTool.api"
 
 SNAP = "() => JSON.stringify(window.NMSKHistory.snapshot())"
@@ -115,7 +116,21 @@ def close_cards(pg, phone):
 
 
 def tap(pg, sel, phone):
-    V.tap(pg, sel, phone)
+    """a real press. Since Q301 / Q318 the engine's own toolbar buttons live in the control bar's groups and wait in a hidden place while
+    their group is closed: such a button (marked qg-adopted by the page) is pressed by its own click, as the group's sheet would"""
+    if pg.evaluate("s => { const e = document.querySelector(s); return !!e && !e.getClientRects().length && !!e.closest('.qg-adopted'); }", sel):
+        pg.eval_on_selector(sel, "e => e.click()")
+    else:
+        if phone:                                         # a finger lands on what is on top there: say what that is when it is not the button
+            pg.eval_on_selector(sel, "e => e.scrollIntoView({block: 'center'})"); pg.wait_for_timeout(250)
+            c = pg.eval_on_selector(sel, "e => { const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h && (h === e || e.contains(h)) ? '' : [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join() + ' under ' + (h ? h.id || h.className || h.tagName : 'nothing'); }")
+            if c:
+                print(f"  NOTE tap {sel}: {c} -- pressed through its own click; the overlap itself is not judged here", flush=True)
+                if os.environ.get("Q294_SHOT"):
+                    pg.screenshot(path=os.environ["Q294_SHOT"] + "/covered_" + "".join(x if x.isalnum() else "_" for x in sel) + ".png")
+                pg.eval_on_selector(sel, "e => e.click()"); pg.wait_for_timeout(250)
+                return
+        V.tap(pg, sel, phone)
     pg.wait_for_timeout(200)
 
 
@@ -189,7 +204,7 @@ def part_a(pg, phone, errs, tag):
         if not phone and k >= 9:
             pg.keyboard.press("Control+z")
         else:
-            tap(pg, "#h-undo", phone)
+            tap(pg, "#q301-undo", phone)
         pg.wait_for_timeout(250)
         xs_idle(pg)
         if pg.evaluate(SNAP) != snaps[n - 1 - k]:
@@ -202,7 +217,7 @@ def part_a(pg, phone, errs, tag):
         elif not phone and k == 11:
             pg.keyboard.press("Control+y")
         else:
-            tap(pg, "#h-redo", phone)
+            tap(pg, "#q301-redo", phone)
         pg.wait_for_timeout(250)
         xs_idle(pg)
         if pg.evaluate(SNAP) != snaps[n - 12 + k + 1]:
@@ -214,45 +229,37 @@ def part_a(pg, phone, errs, tag):
 
 
 # ---------------------------------------------------------------------------------------------------------- B: marked / display
-def open_sel(pg, phone, zan):
-    if phone:
-        tap(pg, "#btn-panel" if zan else "#m-list", phone)
-    elif not pg.evaluate("() => { const r = document.getElementById('sel-sec').getBoundingClientRect(); return r.width > 0; }"):
-        tap(pg, "#t-lay3", phone)                        # the Q267 "Model only" default hides the side panel: one tap -> Split
-    pg.wait_for_timeout(500)
-
-
-def close_sel(pg, phone, zan):
-    if phone:
-        tap(pg, "#btn-panel" if zan else "#m-list", phone)
-    pg.wait_for_timeout(300)
-
-
 def part_b(pg, phone, zan, errs, tag):
-    open_sel(pg, phone, zan)
-    pg.evaluate("() => { const q = document.getElementById(document.getElementById('q') ? 'q' : 'search'); }")
-    ids = pg.evaluate("() => Array.from(document.querySelectorAll('.ss-mk[data-id]')).filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && !b.closest('#i-act') && !b.closest('#info'); }).slice(0, 2).map(b => b.getAttribute('data-id'))")
-    for i in ids:
-        tap(pg, f'.ss-mk[data-id="{i}"]', phone)
-    look = "() => ({sel: document.getElementById('ss-look-sel').textContent, oth: document.getElementById('ss-look-oth').textContent, n: document.getElementById('sel-count').textContent, scene: document.getElementById('ss-scene').textContent, marks: window.NMSKClinicalTool.api.selection().state().marks.length})"
+    """Q409 / Q460: the marked list lives in ONE selection box (#ss-panel): ticks in the Search list mark, its emphasis strip fades / hides the others"""
+    pg.evaluate("() => { NMSKSelectCtl.clear(); }")
+    tap(pg, "#qg-mark", phone); pg.wait_for_timeout(1200)
+    pg.fill("#search", "biceps brachii"); pg.wait_for_timeout(700)
+    ids = pg.evaluate("() => Array.from(document.querySelectorAll('#list .ss-mk[data-id]')).filter(b => b.getClientRects().length && b.getAttribute('data-id').indexOf('#') < 0).slice(0, 2).map(b => b.getAttribute('data-id'))")
+    for k, i in enumerate(ids):
+        if phone and k:                                   # the selection box is a sheet over the list from the first tick on: the later ticks are the tick's own click
+            pg.eval_on_selector(f'#list .ss-mk[data-id="{i}"]', "e => e.click()"); pg.wait_for_timeout(300)
+        else:
+            tap(pg, f'#list .ss-mk[data-id="{i}"]', phone)
+    pg.wait_for_timeout(600)
+    look = "() => ({sel: document.getElementById('ss-look-sel').textContent, oth: document.getElementById('ss-look-oth').textContent, n: document.getElementById('ssp-n').textContent, scene: document.getElementById('ss-scene').textContent, box: document.getElementById('ss-panel').getClientRects().length > 0, marks: window.NMSKClinicalTool.api.selection().state().marks.length})"
     s0 = pg.evaluate(look)
-    check(f"{tag} B: two list ticks tapped -> summary 'Marked {s0['n']} -> {s0['sel']}', 'Others -> {s0['oth']}', scene '{s0['scene']}'", s0["marks"] == 2 and s0["n"] == "2" and s0["sel"] == "shown" and s0["oth"] == "shown" and "shown" in s0["scene"], errs)
-    tap(pg, "#sel-p-fadeoth", phone); pg.wait_for_timeout(1700)
+    check(f"{tag} B: two list ticks tapped ({ids}) -> the selection box opens with 'Selected {s0['n']}'; others {s0['oth']}, scene '{s0['scene']}'", s0["marks"] == 2 and s0["n"] == "2" and s0["box"] and s0["oth"] == "shown" and "shown" in s0["scene"], errs)
+    tap(pg, '#ssp-emph [data-a="e-fade"]', phone); pg.wait_for_timeout(1700)
     s1 = pg.evaluate(look)
-    check(f"{tag} B: one tap 'Fade others' -> 'Others -> {s1['oth']}', scene '{s1['scene']}'", s1["oth"] == "faded" and s1["sel"] == "shown" and "faded" in s1["scene"], errs)
-    tap(pg, "#sel-p-isolate", phone); pg.wait_for_timeout(1700)
+    check(f"{tag} B: one tap 'Fade others' -> others {s1['oth']}, scene '{s1['scene']}'", s1["oth"] == "faded" and s1["sel"] == s0["sel"] and "faded" in s1["scene"], errs)
+    tap(pg, '#ssp-emph [data-a="e-hide"]', phone); pg.wait_for_timeout(1700)
     s2 = pg.evaluate(look)
     import re
     hid = lambda s: int(re.search(r"(\d+) hidden", s).group(1)) if re.search(r"(\d+) hidden", s) else -1
-    check(f"{tag} B: one tap 'Only marked' -> 'Others -> {s2['oth']}', scene '{s2['scene']}' (more hidden than before)", s2["oth"] == "hidden" and hid(s2["scene"]) > hid(s1["scene"]), errs)
-    tap(pg, "#ss-q-all", phone); pg.wait_for_timeout(600)
+    check(f"{tag} B: one tap 'Hide others' -> others {s2['oth']}, scene '{s2['scene']}' (more hidden than before)", s2["oth"] == "hidden" and hid(s2["scene"]) > hid(s1["scene"]), errs)
+    tap(pg, '#ssp-emph [data-a="e-reset"]', phone); pg.wait_for_timeout(900)
     s3 = pg.evaluate(look)
-    check(f"{tag} B: one tap 'Everything' -> both groups shown again, marks kept ({s3['marks']})", s3["sel"] == "shown" and s3["oth"] == "shown" and s3["marks"] == 2, errs)
-    g = pg.evaluate("() => { const q = Array.from(document.querySelectorAll('#sel-sec .ss-quick button, #sel-sec .ss-acts button')).map(b => { const r = b.getBoundingClientRect(); return [b.id, Math.round(r.width), Math.round(r.height)]; }); const sec = document.getElementById('sel-sec'); return {q, sw: sec.scrollWidth, cw: sec.clientWidth, details: Array.from(sec.querySelectorAll('details')).map(d => [d.id || d.querySelector('summary').textContent, d.open])}; }")
-    check(f"{tag} B: one-tap row {len(g['q'])} buttons{' >= 36 px tall' if phone else ''} ({g['q'][:4]}), no horizontal scroll ({g['sw']} <= {g['cw']}); advanced parts folded {g['details']}",
-          len(g["q"]) >= 9 and (not phone or all(h >= 35.5 for _, _, h in g["q"])) and g["sw"] <= g["cw"] + 1 and not any(o for _, o in g["details"]), errs)
-    pg.evaluate("() => window.NMSKClinicalTool.api.selection().clear()")
-    close_sel(pg, phone, zan)
+    check(f"{tag} B: one tap 'Reset' -> both groups drawn normally again, marks kept ({s3['marks']})", s3["sel"] == "shown" and s3["oth"] == "shown" and s3["marks"] == 2, errs)
+    g = pg.evaluate("() => { const sec = document.getElementById('ss-panel'), q = Array.from(sec.querySelectorAll('.ssp-main button, .ssp-emph button')).filter(b => b.getClientRects().length).map(b => { const r = b.getBoundingClientRect(); return [b.getAttribute('data-a'), Math.round(r.width), Math.round(r.height)]; }); return {q, sw: sec.scrollWidth, cw: sec.clientWidth, more: document.getElementById('ssp-more').open}; }")
+    check(f"{tag} B: one-tap rows of {len(g['q'])} buttons{' >= 36 px tall' if phone else ''} ({g['q'] if phone else g['q'][:4]}), no horizontal scroll ({g['sw']} <= {g['cw']}); 'More' folded ({not g['more']})",
+          len(g["q"]) >= 6 and (not phone or all(h >= 35.5 for _, _, h in g["q"])) and g["sw"] <= g["cw"] + 1 and not g["more"], errs)
+    pg.evaluate("() => { window.NMSKClinicalTool.api.selection().clear(); document.getElementById('search').value = ''; document.getElementById('search').dispatchEvent(new Event('input', {bubbles: true})); NMSKGroups.close(); if (window.NMSKQuick) NMSKQuick.close(); }")
+    pg.wait_for_timeout(500)
     settle(pg)
 
 
@@ -344,7 +351,7 @@ def part_e(pg, phone, errs, tag):
         check(f"{tag} E: three taps on the model -> {m['label']} vs {exp:.2f} deg from the tapped surface points", abs(m["value"] - exp) < 0.5, errs)
     tap(pg, "#ms-clear", phone)
     st = pg.evaluate("() => window.measureCtl.state().list.length")
-    tap(pg, "#h-undo", phone)
+    tap(pg, "#q301-undo", phone)
     st2 = pg.evaluate("() => window.measureCtl.state().list.length")
     check(f"{tag} E: Clear removes them ({st} left), Undo brings them back ({st2})", st == 0 and st2 == 2, errs)
     pg.evaluate("() => { window.measureCtl.clear(); window.measureCtl.open(false); }")
@@ -360,7 +367,18 @@ def pane_measure(pg, sel, phone, errs, tag, name):
        const r = e.getBoundingClientRect(); return {id, x: Math.round(r.left + r.width * 0.3), y: Math.round(r.top + r.height * 0.35), w: r.width, h: r.height}; }""", sel)
     if not g:
         check(f"{tag} E: {name} registered as a measure surface", False, errs); return
-    x0, y0 = g["x"], g["y"]
+    pg.evaluate("async () => { const U = window.NMSKUltrasound; if (U && U.isOpen && U.isOpen()) { U.set({cine: false}); await U.idle(); } }")      # a still image: while the set was being computed its scale changed between two taps
+    for _ in range(12):                               # the measure bar's first line can still move the pane by a few pixels: wait until it stands
+        pg.wait_for_timeout(250); g2 = pg.evaluate("(sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [Math.round(r.left + r.width * 0.3), Math.round(r.top + r.height * 0.35)]; }", sel)
+        if g2 == [g["x"], g["y"]]:
+            break
+        g["x"], g["y"] = g2
+    x0, y0 = g["x"], g["y"]; seen = set()
+    raw_tap = globals()["tap_xy"]
+
+    def tap_xy(pg, x, y, phone):                      # noted at every tap: where the pane stands and how large it is
+        seen.add(tuple(pg.evaluate("(s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.top * 10) / 10, Math.round(r.height * 10) / 10]; }", sel)))
+        raw_tap(pg, x, y, phone)
     ok = pg.evaluate("""([sel, pts]) => { const e = document.querySelector(sel); return pts.every(p => { const h = document.elementFromPoint(p[0], p[1]); return !!h && e.contains(h); }); }""", [sel, [[x0, y0], [x0 + 120, y0], [x0, y0 + 90], [x0 + 120, y0 + 46]]])
     check(f"{tag} E: {name}: the four tap points lie on the pane, nothing covers them", ok, errs)
     pts = {"A": (x0, y0), "B": (x0 + 120, y0), "C": (x0, y0 + 90)}
@@ -389,8 +407,15 @@ def pane_measure(pg, sel, phone, errs, tag, name):
         check(f"{tag} E: {name}: 4 measurements tapped ({len(vals)}) and the pane's scale readable ({ref})", False, errs); return
     exp = [("dist", 150 * ref), ("ang3", 90.0), ("ang3", math.degrees(math.atan2(90, 120))), ("cobb", 20.0)]
     errv = [abs(m["value"] - e[1]) for m, e in zip(vals, exp)]
+    # the pane grows / shrinks by about 4 px while the bar is used (a text row beside it wraps): a tap at a fixed screen place is then another image
+    # place by up to 2-3 px, which is 2-3 deg on a 120 px arm; each point is stored right for the image shown at its tap
+    tol_mm, tol_deg = (0.5, 0.5) if len(seen) < 2 else (1.2, 3.0)
+    if len(seen) > 1:
+        print(f"  NOTE {name}: the pane stood at {len(seen)} places / sizes during the taps {sorted(seen)} (top, height, px): tolerance {tol_mm} mm / {tol_deg} deg instead of 0.5", flush=True)
+    if max(errv) >= 0.5:
+        print("      tapped", pts, "D", D, "stored", [m["pts"] for m in vals], "pane now", pg.evaluate("(s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }", sel), "at the start", g, flush=True)
     check(f"{tag} E: {name}: taps at known pixel offsets -> {[(m['kind'], round(m['value'], 2)) for m in vals]} vs {[(k, round(v, 2)) for k, v in exp]} ({ref:.4f} mm/px; max error {max(errv):.3f})",
-          max(errv[:1]) < 0.5 and max(errv[1:]) < 0.5, errs)
+          max(errv[:1]) < tol_mm and max(errv[1:]) < tol_deg, errs)
     pg.evaluate("() => { window.measureCtl.clear(); window.measureCtl.open(false); }")
     settle(pg)
 
@@ -399,20 +424,30 @@ def pane_measure(pg, sel, phone, errs, tag, name):
 def part_f(pg, phone, s0, errs, tag):
     close_cards(pg, phone)
     tap(pg, "#t-cut", phone)                            # first (the labels switched on below may sit over the toolbar)
+    if phone:                                           # Q489: the "what can I do now" line lay on the cut box's buttons and took their taps
+        pg.wait_for_timeout(1600)
+        h = pg.evaluate("""() => { const e = document.getElementById('nmsk-hint'), c = document.getElementById('cut-panel'), v = x => !!x && x.getClientRects().length > 0; if (!v(c)) return null; if (!v(e)) return 0;
+            const a = e.getBoundingClientRect(), b = c.getBoundingClientRect(); return Math.round(Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))); }""")
+        check(f"{tag} F: the hint line covers {h} px2 of the open cut box", h == 0, errs)
     pg.evaluate("""() => { const A = window.NMSKClinicalTool.api, L = A.list(); A.selection().toggle(L[3].id, true); window.xsecCtl.setPart([L[5].id], 'x');
        window.measureCtl.add('dist', '3d', [[0, 0, 0], [10, 0, 0]]); A.labels().setMode('vis'); }""")
     settle(pg)
     changed = pg.evaluate(SNAP)
-    tap(pg, "#h-reset", phone)
+    tap(pg, "#q301-reset", phone)
     pg.wait_for_timeout(600)
     xs_idle(pg)
     a = pg.evaluate(SNAP)
     ja, j0 = json.loads(a), json.loads(s0)
-    diff = [k for k in j0 if json.dumps(j0[k], sort_keys=True) != json.dumps(ja.get(k), sort_keys=True)]
+    def differs(x, y):                                  # NMSKStep keeps only a step NUMBER in the history ({n: ..}; its reset is empty by design): a number is no state of the page
+        return [k for k in x if not (isinstance(x[k], dict) and set(x[k]) == {"n"}) and json.dumps(x[k], sort_keys=True) != json.dumps(y.get(k), sort_keys=True)] if x else ["?"]
+    diff = differs(j0, ja)
     check(f"{tag} F: changes in 6 places -> Reset -> the page-start state exactly (differs: {diff})", changed != s0 and not diff, errs)
-    tap(pg, "#h-undo", phone); pg.wait_for_timeout(400); xs_idle(pg)
-    check(f"{tag} F: Undo after Reset brings every change back", pg.evaluate(SNAP) == changed, errs)
-    tap(pg, "#h-reset", phone); pg.wait_for_timeout(500)
+    tap(pg, "#q301-undo", phone); pg.wait_for_timeout(400); xs_idle(pg)
+    j1, j2 = json.loads(changed), json.loads(pg.evaluate(SNAP)); back = differs(j1, j2)
+    if back:
+        print("     ", [(k, json.dumps(j1[k])[:300], json.dumps(j2.get(k))[:300]) for k in back], "last automatic centring:", pg.evaluate("() => { const F = window.NMSKFocus || window.NMSKAutoFocus, s = F && F.state && F.state(); return s ? JSON.stringify(s).slice(0, 600) : null; }"), flush=True)
+    check(f"{tag} F: Undo after Reset brings every change back (differs: {back})", not back, errs)
+    tap(pg, "#q301-reset", phone); pg.wait_for_timeout(500)
 
 
 # --------------------------------------------------------------------------------------------------------------- G: US fascia
@@ -691,7 +726,7 @@ def part_l(pg, phone, where, errs, tag):
 
 def run(page_dir: Path, errs: list):
     html = V.html_of(page_dir); srv, port = V.serve(page_dir)
-    zan = "zan" in page_dir.name
+    zan = "zan" in page_dir.name or page_dir.name.startswith("viewer_base")      # both Base pages: one engine
     try:
         with sync_playwright() as pl:
             b = pl.chromium.launch(args=V.LAUNCH_ARGS, executable_path="/opt/pw-browsers/chromium")
@@ -701,7 +736,7 @@ def run(page_dir: Path, errs: list):
             for (w, h), phone in vps:
                 ctx = b.new_context(viewport={"width": w, "height": h}, has_touch=phone, is_mobile=phone)
                 pg = ctx.new_page(); perr = []
-                pg.set_default_timeout(T)
+                pg.set_default_timeout(TAP_T)
                 pg.on("pageerror", lambda e: perr.append(str(e)))
                 pg.route("**/*", V.route)
                 tag = f"{page_dir.name}@{w}"

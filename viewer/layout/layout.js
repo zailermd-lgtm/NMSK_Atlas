@@ -860,7 +860,7 @@ var NMSKLayout = (function(){
     growFor = top.e;
     grower.textContent = g < 2 ? "\u25B4 More room" : "\u25BE Less room";
     grower.title = g < 2 ? "Make this box taller (the figure gives up room, gradually)" : "Back to the compact size";
-    grower.style.left = Math.round(top.r.left + 10) + "px"; grower.style.top = Math.round(top.r.top) + "px";     /* at the sheet's top-left corner, off the figure's middle */
+    grower.style.left = Math.round(top.r.left + 10) + "px"; grower.style.top = Math.floor(top.r.top) - 2 + "px";     /* above the sheet's top-left corner, off the figure's middle */
     grower.hidden = false;
   }
   function unfoldAll(){

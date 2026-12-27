@@ -7,6 +7,7 @@ B  the whole muscle: pressing its row selects it whole; "whole muscle" buttons o
 C  every head (both sides), pressed and selected: the GL draw calls of the next frame are recorded: the tint pass (or the
    selection colour) covers that head's triangles and none of the rest, the heads' runs add up to the whole muscle, and "Only this head" drops exactly the others.
 D  the row's press and tick, the card's chooser, undo, and the whole muscle again.
+G  (Q489) every head's card against the head table (names, origin, page, the parts listed), nothing cut or overlapping.
 E  negative control: the same page with the head data block emptied gives no head rows and no head draws (A must fail there).
 F  0 page errors.
 
@@ -18,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / "q283"), str(HERE.parent / "q298")]
 import verify_q283 as V  # noqa: E402
 import verify_q298 as Q  # noqa: E402
+import build_heads_q488 as BH  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 BB, BF, GC = "biceps_brachii", "biceps_femoris", "gastrocnemius"
@@ -60,6 +62,13 @@ HOOK = """() => { const P = WebGLRenderingContext.prototype, G = window.WebGL2Re
 # all draws of one fresh frame
 FRAME = """async () => { const w = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); await w(); window.__rec = [];
   window.__redraw488(); await w(); await w(); const r = window.__rec; window.__rec = null; return r; }"""
+CARD = """() => { const row = document.querySelector('.g3-prow'), note = document.querySelector('.g3-pnote'); if (!row || !note) return null; note.scrollIntoView({block: 'nearest'});
+  const card = row.closest('.qc') || row.parentNode, C = card.getBoundingClientRect(), bs = [...row.querySelectorAll('.g3-pc')], R = bs.map(b => b.getBoundingClientRect()), bad = [];
+  const out = (r, n) => { if (r.left < Math.max(C.left, 0) - 1 || r.right > Math.min(C.right, innerWidth) + 1) bad.push(n + ' past the edge'); };
+  bs.forEach((b, i) => { out(R[i], b.textContent); if (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) bad.push(b.textContent + ' cut'); R.forEach((q, j) => { if (j > i && Math.min(q.right, R[i].right) - Math.max(q.left, R[i].left) > 1 && Math.min(q.bottom, R[i].bottom) - Math.max(q.top, R[i].top) > 1) bad.push(b.textContent + ' over ' + bs[j].textContent); }); });
+  out(note.getBoundingClientRect(), 'note'); if (note.scrollWidth > note.clientWidth + 1) bad.push('note cut ' + note.scrollWidth + '>' + note.clientWidth);
+  if (getComputedStyle(note).overflowY === 'hidden' && note.scrollHeight > note.clientHeight + 1) bad.push('note cut in height'); [...note.querySelectorAll('span,button')].forEach(e => [...e.getClientRects()].forEach(r => out(r, e.textContent)));
+  return {note: note.textContent, chips: bs.map(b => b.textContent), bad}; }"""
 ROWS = "() => [...document.querySelectorAll('#list .ss-lrow .ss-mk')].map(b => b.getAttribute('data-id'))"
 ROW = "[data-q8id=\"%s\"]"
 
@@ -168,6 +177,20 @@ def main():
             check(f"C each of the {st['heads']} heads: pressed = tint on that head only; selected = selection colour on that head only", len(ist) == 66 and not bad,
                   f"tint {tint}/66, smallest colour difference {min(ist.values()) if ist else None} {bad[:4] if bad else ''}")
             check("C 'Only this head' leaves out exactly the other heads (33, right side)", not dropped, str(dropped[:4]) if dropped else "")
+            # G (Q489): what the card says of each head is what the table says, and all of it can be read at this size
+            wrong, cutt = [], []
+            for mus, spec in BH.SPLIT.items():
+                for h in spec[4]:
+                    pg.evaluate("i => { NMSKSelectCtl.clear(); NMSKQuick.open(i.split('#')[0]); NMSKHeads.pick(i); }", f"{mus}_r#{h[0]}"); pg.wait_for_timeout(80)
+                    c = pg.evaluate(CARD)
+                    site = (("I" + h[7][1:]) if h[7].startswith("insertion") else "Origin: " + h[7]) + f" ({h[8]})" if h[7] else ""
+                    want = [BH.full(h[1], spec[0]), h[4], h[3], site, BH.FLAG.get(mus, "")]
+                    if not c or not all(w in c["note"] for w in want) or c["chips"] != ["Whole muscle"] + [x[1] for x in spec[4]] or (not site and ("Origin:" in c["note"] or "p. " in c["note"])):
+                        wrong.append((mus, h[0], c and c["note"][:80]))
+                    if c and c["bad"]:
+                        cutt.append((mus, h[0], c["bad"][:3]))
+            check("G every head's card: the chips, the three names, the origin and its page are the table's own (33 heads)", not wrong, str(wrong[:3]) if wrong else "")
+            check("G every head's card: nothing cut, overlapping or past the card's or the screen's edge", not cutt, f"{len(cutt)}: {cutt[:4]}" if cutt else "")
             # D
             pg.evaluate("NMSKQuick.close()"); pg.wait_for_timeout(300)
             typed(pg, "biceps femoris")

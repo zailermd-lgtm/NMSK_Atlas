@@ -9,6 +9,7 @@ at the side, plus the option to change the width of the window that opens"; "on 
 Per screen (default 1400x800, 390x844, 360x640, 844x390), for every module that carries an explanation:
   - its box is there (looked up by the box's own key), folded on a phone / as its rule says on a desktop, the row >= 40 px on a phone, the arrow at the row's end;
   - one real tap on the arrow flips aria-expanded and shows / hides the text; opened, the text is not clipped and not covered;
+  - every heading row shows its whole title and its badges (Q489: at 360-390 px the titles were cut with an ellipsis);
   - the honesty words of a folded text are on its row as badges (the topics of the information drawers name them in their titles;
     the attachments' how-to only links to its own "measured / convention" topic);
   - no explanation is left loose: no visible paragraph of >= LOOSE characters outside a box (warnings, data and the opened information excepted: ALLOW);
@@ -76,6 +77,10 @@ COVER = """([sel]) => { const R = [...document.querySelectorAll(sel)].filter(e =
     const x = r.left + r.width / 2, y = r.top + r.height / 2; for (let c = e.parentElement; c && c !== document.body; c = c.parentElement) if (getComputedStyle(c).overflowY !== 'visible') { const q = c.getBoundingClientRect(); if (y < q.top || y > q.bottom || x < q.left || x > q.right) return; }      /* scrolled out of its own list: not on the screen */
     n++;
     const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (h && p.contains(h)) bad.push((e.id || e.className || e.tagName) + ''); }); return {n, bad}; }"""
+# Q489: a heading row whose words do not fit (cut with an ellipsis, or badges running past the row)
+CUTT = """([sel]) => { const R = [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length)[0]; if (!R) return [];
+  return [...R.querySelectorAll('.ibx-a')].filter(a => a.getClientRects().length && a.checkVisibility()).filter(a => { const t = a.querySelector('.ibx-t'), r = a.getBoundingClientRect(); if (!t) return false; const g = [...a.querySelectorAll('.ibx-g > i')].map(i => i.getBoundingClientRect());
+    return t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 2 || g.some(q => q.left < r.left - 1 || q.right > r.right + 1); }).map(a => a.closest('.ibx').getAttribute('data-ibx') + ': ' + a.querySelector('.ibx-t').textContent.slice(0, 50)); }"""
 PICS = "() => [...document.querySelectorAll('.us-views .us-view')].filter(v => { const r = v.getBoundingClientRect(); return r.width > 4 && r.height > 4; }).length"
 
 
@@ -214,6 +219,7 @@ def main():
                         if name != "inn card":
                             pg.evaluate(Q.CLOSE); pg.wait_for_timeout(300)
                         goto(pg, steps); loose = pg.evaluate(LOOSEJS, [sel, ALLOW, LOOSE]); R.say(not loose, f"{name}: no loose explanation of {LOOSE}+ characters {loose[:4]}")
+                        cut = pg.evaluate(CUTT, [sel]); R.say(not cut, f"{name}: every heading row shows its whole title and badges {cut[:6]}")
                         if A.shots:
                             pg.screenshot(path=f"{A.shots}/{A.tag}_{w}x{h}_{name.replace(' ', '').replace('/', '')}.png")
                         for key in keys:

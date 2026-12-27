@@ -2051,7 +2051,7 @@
       if (!drag.on || e.pointerId !== drag.id) return;
       e.preventDefault(); e.stopImmediatePropagation();
       if (e.type === "pointerup") dragTo(e);
-      drag.on = false; drag.swallow = Date.now(); if (!contState.active && !frzOn()) S.sel = 0; refresh(true); setStatus();
+      drag.on = false; drag.swallow = Date.now(); if (!S.cine && !frzOn()) S.sel = 0; refresh(true); setStatus();   // Q489: a step CINE keeps the plane it is on: picture 1 still had the image of the seat before the move, and it was shown until the new one was ready
       if (drag.slot !== "B" && drag.moved) histNote(true);
       placeHandles();
     }
@@ -2439,7 +2439,8 @@
         if (my !== gen) return;
         if (k >= order.length) {
           frames = newFrames; busy = false; if (!drag.on) livePose = null;
-          if (clip.on && needle && newFrames[0]) { var f0 = newFrames[0]; clip.hist.push({t: clip.t, at: Date.now(), px: f0.needlePainted ? f0.needlePx || 0 : 0, pxIn: f0.needlePainted ? f0.needlePxIn || 0 : 0, tip: needle.B.slice(), ms: Date.now() - tAll, plane: clipInPlane(f0)}); if (clip.hist.length > 400) clip.hist.shift(); }   // Q325 perf.last = {n: specs.length, ms: Date.now() - tAll, per: newFrames.map(function (f) { return f.ms; })}; perf.hist.push(perf.last); if (perf.hist.length > 40) perf.hist.shift();
+          if (clip.on && needle && newFrames[0]) { var f0 = newFrames[0]; clip.hist.push({t: clip.t, at: Date.now(), px: f0.needlePainted ? f0.needlePx || 0 : 0, pxIn: f0.needlePainted ? f0.needlePxIn || 0 : 0, tip: needle.B.slice(), ms: Date.now() - tAll, plane: clipInPlane(f0)}); if (clip.hist.length > 400) clip.hist.shift(); }   // Q325
+          perf.last = {n: specs.length, ms: Date.now() - tAll, per: newFrames.map(function (f) { return f.ms; })}; perf.hist.push(perf.last); if (perf.hist.length > 40) perf.hist.shift();
           /* Q325: while the clip plays only the needle in the image changes, never the probe: the 3-D overlay (and the 3-D redraw it
              costs -- the slow part in software rendering) is rebuilt only when the selected frame's probe pose changed */
           var f0k = clip.on && newFrames[0] ? newFrames[0].rk + "|" + (newFrames[0].sim ? newFrames[0].sim.ysk : 0) : null;
@@ -3838,6 +3839,14 @@
         var pts = [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1], [(r.x0 + r.x1) / 2, r.y0], [(r.x0 + r.x1) / 2, r.y1]];
         return pts.every(function (p) { var ox = Math.floor((p[0] - ib.x) / px2), oy = Math.floor((p[1] - ib.y) / px2); return ox >= 0 && oy >= 0 && ox < q.Wo && oy < q.Ho && q.os[oy * q.Wo + ox] === sid; });
       }
+      function mid(r, sid) {                                                   // Q489: the anchor of a name written ON its structure: the box's middle or, where that pixel is a speck of something else (1 px, seen in a sliding CINE), the structure's nearest pixel to it
+        var X = (r.x0 + r.x1) / 2, Y = (r.y0 + r.y1) / 2, cx = Math.floor((X - ib.x) / px2), cy = Math.floor((Y - ib.y) / px2), nx = Math.ceil((r.x1 - r.x0) / 2 / px2), ny = Math.ceil((r.y1 - r.y0) / 2 / px2), bd = 1e9, b = [X, Y];
+        if (cx >= 0 && cy >= 0 && cx < q.Wo && cy < q.Ho && q.os[cy * q.Wo + cx] === sid) return b;
+        for (var oy = Math.max(0, cy - ny); oy <= Math.min(q.Ho - 1, cy + ny); oy++) for (var ox = Math.max(0, cx - nx); ox <= Math.min(q.Wo - 1, cx + nx); ox++) {
+          if (q.os[oy * q.Wo + ox] !== sid) continue; var x = ib.x + (ox + 0.5) * px2, y = ib.y + (oy + 0.5) * px2, d = Math.hypot(x - X, y - Y); if (d < bd) { bd = d; b = [x, y]; }
+        }
+        return b;
+      }
       function hOf(T) { return T.tv === 2 ? Math.round(T.f * 1.35) : hBox; }
       function textOf(sid, tv) {
         var ab = TX.mode === "abbr" || tv > 0, gen = ab && genCode(sid), txt = ab ? abbrName(sid) : isGap(sid) ? "No mesh (soft tissue)" : fullNameS(sid), f = tv === 2 ? Math.max(8, fpx - 3) : fpx;
@@ -3885,7 +3894,7 @@
         if (!alt) alt = nearPix(K.it.sid, K.r, under);
         if (alt) K.a = alt; else { K.off = true; nowOn[K.it.sid] = 0; }
       });
-      kept.forEach(function (K) { if (!K.off) put(K.it, K.T, K.r, !K.in_, K.in_ ? (K.r.x0 + K.r.x1) / 2 : K.a[0], K.in_ ? (K.r.y0 + K.r.y1) / 2 : K.a[1], K.mv); });
+      kept.forEach(function (K) { if (K.off) return; if (K.in_) K.a = mid(K.r, K.it.sid); put(K.it, K.T, K.r, !K.in_, K.a[0], K.a[1], K.mv); });
       function nPut() { return v.lbl.filter(function (l) { return !isGap(l.sid); }).length; }   // the marks of a gap do not take the place of a structure's name
       function lay(tv0) {
         cands.forEach(function (it) {
@@ -3914,7 +3923,7 @@
           if (free(r0)) ANC.some(function (A) {
             if (underLabel(A[0], A[1]) || underObst(A[0], A[1]) || boxDist(r0, A[0], A[1]) > A[2] + reachOf(box)) return false;
             var inn = inside(r0, it.sid); if (!inn && A[0] > r0.x0 - 4 && A[0] < r0.x1 + 4 && A[1] > r0.y0 - 4 && A[1] < r0.y1 + 4) return false;
-            r = r0; lead = !inn; ax = inn ? (r0.x0 + r0.x1) / 2 : A[0]; ay = inn ? (r0.y0 + r0.y1) / 2 : A[1]; return true;
+            var C = inn ? mid(r0, it.sid) : A; r = r0; lead = !inn; ax = C[0]; ay = C[1]; return true;
           });
         }
         for (var ai = 0; ai < 2 * ANC.length && !r; ai++) {                     // first the anchors clear of the chips, then (as before) any

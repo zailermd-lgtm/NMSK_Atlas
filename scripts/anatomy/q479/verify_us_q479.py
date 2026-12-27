@@ -58,6 +58,11 @@ def serve(d):
     time.sleep(1); return srv, p
 
 
+FRAMES = r"""() => { const U = NMSKUltrasound; window.__f = []; window.__fs = 1; let t0 = 0; window.addEventListener('pointerup', () => { t0 = performance.now(); }, {capture: true, once: true});
+ (function loop() { if (!window.__fs) return; const s = U.state(), v = U.views()[s.sel], f = v && v.fr; if (t0 && f && f.spec && v.wrap.style.display !== 'none' && v.wrap.getClientRects().length)
+   window.__f.push({t: performance.now() - t0, sel: s.sel, d: +Math.hypot(f.O[0] - s.P[0], f.O[1] - s.P[1], f.O[2] - s.P[2]).toFixed(1), off: f.spec.off || 0, fresh: U.q479().fresh}); requestAnimationFrame(loop); })(); }"""
+
+
 def run(pl, d, W, H, shots, quick, parts="124567"):
     errs, perr = [], []
     srv, port = serve(d); phone = W < 700
@@ -146,6 +151,17 @@ def run(pl, d, W, H, shots, quick, parts="124567"):
                 bad = [r for r in aft if dist(r["O"], P1["P"]) > lim + (30 if name == "track" else 0) + speed * (r["t"] - t_up) / 1000]
             moves = len({tuple(round(x, 2) for x in r["O"] + r["u"] + r["N"]) for r in aft})
             check(f"{name}: after the release the CINE goes on from the new seat: {len(aft)} images, {moves} different planes, {len(bad)} of an old seat; playing: {P1['cine']}", len(aft) >= 3 and moves >= 3 and not bad and P1["cine"] and P1["visible"])
+            if name == "step":                                  # Q489: every animation frame after three more releases (each held on another picture than the first): is the picture shown the one of the probe's seat?
+                old, n = [], 0
+                for _ in range(3):
+                    pg.wait_for_function("() => NMSKUltrasound.state().sel >= 3", timeout=25000); at = press_probe()
+                    if not at:
+                        continue
+                    for k in range(1, 9):
+                        pg.mouse.move(at[0] + 2 * k, at[1] + (5 if n % 2 else -5) * k); pg.wait_for_timeout(110)
+                    pg.wait_for_timeout(900); E(FRAMES); pg.mouse.up(); pg.wait_for_timeout(3000); n += 1
+                    old += [[round(f["t"]), f["sel"], f["d"], f["off"]] for f in E("() => { window.__fs = 0; return window.__f; }") if not f["fresh"] or (abs(f["off"]) < 0.1 and f["d"] > 3)]   # (a plane beside the seat is set down on the skin there, so its distance may exceed its offset)
+                check(f"step: {n} more releases, every animation frame of the next 3 s: pictures shown of a seat the probe has left: {len(old)} {old[:3]} (ms, picture, mm from the seat, its own offset)", n >= 2 and not old)
             if name in ("star", "long", "rot"):                # the pad during the CINE
                 h = E("() => { const e = document.getElementById('us-h-rl'); NMSKUltrasound.handles(); if (!e || !e.offsetParent || document.getElementById('us-hdl').hidden) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
                 check(f"{name}: the turn / tilt pad is there while the CINE plays", h)

@@ -74,7 +74,8 @@ html body.nmsk-img.img-side.img-z #cut-panel,html body.nmsk-us.us-side.us-z #cut
   body #ref-root{height:auto !important;max-height:calc(40vh - 76px) !important}
   body :is(#q301-sheet,#pose-panel,#lab-panel,#lab-legend,#q382-panel,#q301-info,#cut-panel,#xsp-panel,#ref-root)[data-q406-g]{max-height:var(--q406-mh) !important;transition:none !important}
 }
-.q406-grow{position:fixed;z-index:2147482050;transform:translateY(-55%);min-height:28px;padding:3px 12px;border-radius:14px;border:1px solid #2E89AC;
+/* Q489: the handle stands on the sheet's top edge, wholly above it (it was centred on the edge and covered the sheet's title row) */
+.q406-grow{position:fixed;z-index:2147482050;transform:translateY(-100%);min-height:28px;padding:3px 12px;border-radius:14px;border:1px solid #2E89AC;
   background:rgba(14,18,22,.94);color:#E6EDF3;font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
 .q406-grow[hidden]{display:none}
 /* Q406: a phone held sideways (wide and short) has no room for bottom sheets: the boxes that are bottom sheets on a narrow screen dock at
@@ -86,6 +87,8 @@ html body.nmsk-img.img-side.img-z #cut-panel,html body.nmsk-us.us-side.us-z #cut
   body .qc{max-width:34vw !important}
   body #ref-root{width:30vw !important}
   body :is(#q301-sheet,#ss-panel,.nm-mxa,#nm-lib,#nm-att,#needle-panel){max-width:30vw !important;min-width:0 !important}      /* Q482 */
+  body :is(.att-en,.lib-en){display:none !important}      /* Q489: at 30 % width the second (English) title pushed the close button out of the box */
+  body :is(#nm-att .at-head,#nm-lib .lib-head) b{flex:1 1 auto;min-width:0}body :is(#nm-att-x,#nm-lib-x){flex:0 0 auto}
 }
 /* Q482: while a sheet is open on a phone the first-visit card steps aside, and so does the strip that only tells what was hidden at load: they lay
    on the model above the sheet (both are back when it closes). Once anything else is hidden, isolated or cut, "Show all" and the chips stay, as
@@ -126,6 +129,7 @@ body [data-q410-room="b"]:not([data-q406-g]){max-height:var(--q410-band) !import
   html body .nm-dots{min-width:40px !important;min-height:44px !important;box-sizing:border-box}
   html body :is(.sa-all,button.sa-t,.q406-tab,.ss-mk,#q8-all,#q8-range,#q8-onmodel,.g3-pc,#ssp-open){min-height:44px !important;box-sizing:border-box}
   html body .q406-grow{min-height:40px;padding:4px 14px}
+  html body #q301-info .qi-head{padding-left:94px}      /* Q489: the 44 + 40 px handle and dots lay on the title "About this page" */
   html body :is(#nm-att-x,#nm-lib-x,#q382-x){min-width:44px !important;min-height:44px !important;box-sizing:border-box}
   /* inside the windows (attachments, library, settings, info, name card, selection, Search): every button, summary row and one-line field
      at least 40 px high (chips and tree rows were 22-38 px) */
