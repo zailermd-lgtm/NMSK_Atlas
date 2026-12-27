@@ -966,7 +966,7 @@
       frz.on = true; frz.mode = S.mode; frz.motion = S.motion; frz.sel = S.sel; frz.busy = frz.again = false;
       if (frz.sig === seatSig() && frz.hist.length) { frz.i = frz.hist.length - 1; contState.pos = frz.hist[frz.i].pos; contState.dir = frz.hist[frz.i].dir; }   // the image on the screen, not the one that was being computed
     }
-    function frzOn() { return frz.on && !S.cine && S.view === "single" && !S.ab && !clip.on && frz.mode === S.mode && frz.motion === S.motion && frz.sel === S.sel && (!S.motion || !!mPath); }
+    function frzOn() { return frz.on && S.cineMode === "continuous" /* Q491: only a continuous CINE freezes; in step mode heldSpec() asks frameSpecs(), which asked back here without end */ && !S.cine && S.view === "single" && !S.ab && !clip.on && frz.mode === S.mode && frz.motion === S.motion && frz.sel === S.sel && (!S.motion || !!mPath); }
     function frzSpec() {
       if (S.motion) return mPath.pk === pathSig(mPath.kind) ? motionSpec(contState.pos) : heldSpec();
       return drag.on ? heldSpec() : S.mode === "star" ? contSpecStar(contState.pos) : contSpecSweep(contState.pos);
@@ -2418,6 +2418,19 @@
       });
     }
     var pumpTimer = null, pumpPending = false;
+    /* Q491: a new picture that takes longer than a third of a second (a deep image, a slow phone) says so: a thin moving line on the top edge of the image,
+       until the picture looked at is painted. Not during a CINE or the needle clip (they repaint all the time). It takes no clicks and moves nothing. */
+    var busyFirst = false;
+    function busyUi() {
+      if (timers.busyT || S.cine || clip.on) return;
+      timers.busyT = setTimeout(function () {
+        timers.busyT = 0; var v = views[S.sel], w = v && v.wrap; if (!busy || !busyFirst || !S.open || S.cine || clip.on || !w || !w.offsetParent) return;
+        var r = w.getBoundingClientRect(), t0 = Date.now(); if (r.width < 40) return;
+        if (!ui.busyBar) { ui.busyBar = el("div", {class: "us-busybar", role: "status", "aria-label": "\u05DE\u05D7\u05E9\u05D1 \u05EA\u05DE\u05D5\u05E0\u05D4"}); document.body.appendChild(ui.busyBar); }
+        var st = ui.busyBar.style; st.left = Math.round(r.left) + "px"; st.top = Math.round(Math.max(0, r.top)) + "px"; st.width = Math.round(r.width) + "px"; ui.busyBar.hidden = false;
+        clearInterval(timers.busyI); timers.busyI = setInterval(function () { if (!busy || !busyFirst || !S.open || Date.now() - t0 > 15000) { clearInterval(timers.busyI); ui.busyBar.hidden = true; } }, 100);
+      }, 350);
+    }
     function refresh(immediate) {
       clearTimeout(pumpTimer); pumpPending = true;
       pumpTimer = setTimeout(pump, immediate ? 0 : 70);
@@ -2433,7 +2446,7 @@
       for (i = 0; i < specs.length; i++) order.push(i);
       order.sort(function (a, b) { return (a === S.sel ? -1 : 0) - (b === S.sel ? -1 : 0); });
       if (S.mode === "sweep" && S.view === "single") { /* only the selected frame is shown; the rest is computed afterwards for the matrix / cine */ }
-      busy = true; setStatus("Simulating " + specs.length + " frame" + (specs.length > 1 ? "s" : "") + " ...");
+      busy = true; setStatus("Simulating " + specs.length + " frame" + (specs.length > 1 ? "s" : "") + " ..."); busyFirst = true; busyUi();
       var k = 0, newFrames = new Array(specs.length);
       (function next() {
         if (my !== gen) return;
@@ -2449,7 +2462,7 @@
         var idx = order[k++], prev = frames[idx];
         computeFrame(specs[idx], quality(idx), prev && prev.spec.id === specs[idx].id ? prev : null).then(function (fr) {
           if (my !== gen) return;
-          newFrames[idx] = fr; paintView(idx, fr);
+          newFrames[idx] = fr; paintView(idx, fr); if (idx === order[0]) busyFirst = false;   // Q491: the picture the user looks at is there
           setTimeout(next, 0);
         }, function (err) { busy = false; console.error("ultrasound frame:", err); setStatus("error: " + (err && err.message || err)); });
       })();
@@ -2877,7 +2890,17 @@
       ".fs-tm{display:contents}@media (max-width:900px){.fs-bar{gap:6px;padding-left:8px;padding-right:8px}.fs-bar .fs-prog{flex-basis:40px;min-width:40px}.fs-tm{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;height:36px;line-height:1.25;flex:0 0 auto}}",
       ".fs-sheet .us-tx{margin-top:8px;padding-top:8px;border-top:1px solid #2a3646}",
       ".fs-sheet .us-tx button{background:#161d27;border:1px solid #2a3646;color:#e6edf5}.fs-sheet .us-tx button[aria-pressed=true]{background:#1f3b5c;border-color:#6cb4ff}",
-      ".fs-bar .fs-esc{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}"
+      ".fs-bar .fs-esc{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}",
+      /* Q491: the transport bar (step back / play-freeze / step on) and the bar's other buttons are finger-sized: 40 px with a mouse, 44 px on a touch or narrow screen;
+         on those screens the idle bar fades to 60 % instead of 25 % (there is no hover to wake it, and the dim buttons could not be read) */
+      ".fs-bar .fs-tb{height:36px}.fs-bar .us-stp{width:40px;height:40px}.fs-bar .fs-play{width:44px;height:44px}.fs-bar .fs-esc{width:36px;height:36px;font-size:14px}",
+      "@media (max-width:900px),(pointer:coarse){.fs-bar .fs-tb{height:44px}.fs-bar .us-stp{width:44px;height:44px}.fs-bar .fs-esc{width:44px;height:44px}.fs-tm{height:44px}" +
+      "body.us-fs.fs-idle .fs-bar>*:not(.fs-play):not(.us-stp):not(.fs-tm),body.us-fs.fs-idle .fs-tm>*{opacity:.6}}",
+      "@media (min-width:380px) and (max-width:900px),(min-width:380px) and (pointer:coarse){.fs-bar .fs-tb:not(.us-stp){min-width:40px}}",
+      /* (Q484 kept: where the bar is one tight row, 521-759 px, and on the narrowest phones, the widths are the old ones, so the longest counter still moves no button; the height is 44) */
+      "@media (max-width:379px){.fs-bar .fs-esc{width:34px}}@media (max-width:359px){.fs-bar .us-stp{width:36px}.fs-bar .fs-play{width:36px;height:36px}}",
+      "@media (min-width:521px) and (max-width:759px){.fs-bar .us-stp{width:36px}.fs-bar .fs-play{width:36px;height:36px}.fs-bar .fs-esc{width:28px;border-radius:999px}.fs-bar .fs-tb:not(.us-stp){min-width:30px}}",
+      ".us-busybar{position:fixed;height:3px;z-index:2147482000;pointer-events:none;overflow:hidden;background:rgba(108,180,255,.28)}.us-busybar[hidden]{display:none}.us-busybar::after{content:'';position:absolute;top:0;bottom:0;left:-35%;width:35%;background:#6cb4ff;animation:usBusyQ491 1s linear infinite}@keyframes usBusyQ491{from{left:-35%}to{left:100%}}@media (prefers-reduced-motion:reduce){.us-busybar::after{animation:none;left:0;width:100%;opacity:.7}}"
     ].join("\n");
     function el(tag, attrs, kids) {
       var e = document.createElement(tag);
@@ -3121,7 +3144,7 @@
         el("div", {class: "us-row"}, [(ui.viewBtn = btn("matrix", "Matrix of all frames / one big frame", function () { if (S.view === "single" && S.cine && S.cineMode === "continuous") setCine(false); S.view = S.view === "matrix" ? "single" : "matrix"; syncUi(); relayoutViews(); })),
           (ui.cineBtn = btn("▶ cine", "Play through the frames in place, as a movie (one big frame; use “matrix” / “single” above to switch views)", function () { setCine(!S.cine); })),
           el("label", {text: "fps"}), (ui.fpsSel = el("select", {"aria-label": "Cine frames per second / continuous speed", onchange: function () { S.fps = +ui.fpsSel.value; if (S.cine) { setCine(false); setCine(true); } }}, [1, 2, 3, 5, 8].map(function (f) { return el("option", {value: String(f), text: String(f)}); })))]),
-        el("div", {class: "us-row"}, [(ui.cineModeBtn = btn("continuous", "Continuous: the probe genuinely slides / fans through a smooth range of positions, re-slicing a new frame at every step (at a reduced “live” resolution to stay real-time) instead of snapping between the step mode's precomputed frames", function () { if (S.cine) setCine(false); S.cineMode = S.cineMode === "continuous" ? "step" : "continuous"; syncUi(); })),
+        el("div", {class: "us-row"}, [(ui.cineModeBtn = btn("continuous", "Continuous: the probe genuinely slides / fans through a smooth range of positions, re-slicing a new frame at every step (at a reduced “live” resolution to stay real-time) instead of snapping between the step mode's precomputed frames", function () { if (S.cine) setCine(false); var wasFz = frz.on; frz.on = false; S.cineMode = S.cineMode === "continuous" ? "step" : "continuous"; syncUi(); if (wasFz && S.open && S.P) refresh(true);   /* Q491: the frozen plane is not one of the step planes */ })),
           (ui.contOut = el("output", {text: ""}))]),
         (ui.moBox = motionSheet({})),                                     // Q289: CINE motion types (+ "⋯ עוד" for playback / speed / plane / window, ⛶ full screen)
         slider("Frame", 1, 9, 1, "frame", function (v) { return "#" + v; }, function (v) { selectFrame(v - 1); }, "Scroll through the frames (9 tilt directions in star mode, n planes in sweep mode); disabled while continuous cine plays")
@@ -3393,6 +3416,22 @@
        frame the view actually shows. */
     function hookFr(vi) { var i = vi == null ? S.sel : vi; return shownFr(views[i]) || frames[i]; }   // the test hooks read the shown frame too
     function shownFr(v) { return v ? (v.fr && v.fr.sim ? v.fr : frames[v.idx]) : null; }
+    /* Q491: the "simulated" watermark is the phone's only honesty text on the image (the page badge is not shown there), and the swap button and the
+       3-D thumbnail lay on it: only "FROM MESHES - NOT AN" could be read. It is written at the bottom of the image as before, or just above whichever of
+       those boxes would cover it. Returns the y of the bottom edge of the text (box.y + box.h when nothing is in the way). */
+    function markY(v, box, w, h) {
+      var y = box.y + box.h, wr, k; v.wmLift = 0; if (fs.on) return y;
+      try {
+        wr = v.wrap.getBoundingClientRect(); var obs = [];
+        Array.prototype.forEach.call(document.querySelectorAll(".mm-swap-btn, .mm-thumb-m"), function (e) {
+          if (!e.offsetParent || e.contains(v.wrap)) return; var q = e.getBoundingClientRect(); if (q.width < 2 || q.height < 2) return;
+          obs.push({x0: q.left - wr.left, y0: q.top - wr.top, x1: q.right - wr.left, y1: q.bottom - wr.top});
+        });
+        for (k = 0; k < 3; k++) obs.forEach(function (o) { if (o.x1 > box.x + box.w - 6 - w && o.x0 < box.x + box.w && o.y1 > y - h - 2 && o.y0 < y) y = o.y0 - 4; });
+        if (y < box.y + box.h * 0.5) y = box.y + box.h;                        // never into the upper half: the header is there
+      } catch (e) { y = box.y + box.h; }
+      v.wmLift = box.y + box.h - y; v.wmBox = {x0: box.x + box.w - 6 - w, y0: y - h - 2, x1: box.x + box.w, y1: y}; return y;
+    }
     function annotate(v, fr) {
       if (v && v.fr && v.fr.sim && v.fr !== fr) fr = v.fr;               // Q465
       var a = v.ann, ctx = v.actx; if (!a || !fr || !fr.sim) return;
@@ -3499,9 +3538,9 @@
       /* Q289: the honesty watermark stays in the clean full-screen view too -- small, but always inside the image (a full-screen CINE is
          exactly what gets screen-recorded and passed on without the page around it) */
       if (fs.on) { ctx.font = "600 " + (box.w < 300 ? 9 : 10) + "px system-ui,sans-serif"; ctx.globalAlpha = 0.8; txt(FS_MARK, box.x + 6, box.y + 10, "left", "#ff9d8a"); ctx.globalAlpha = 1; }
-      var bad = BADGE.toUpperCase(), bw2 = ctx.measureText(bad).width;
-      if (fs.on) { /* the watermark above replaces the badge */ } else if (bw2 + 12 <= box.w) txt(bad, box.x + box.w - 6, box.y + box.h - 8, "right", "#ff9d8a");
-      else { txt("SIMULATED \u2013", box.x + box.w - 4, box.y + box.h - 17, "right", "#ff9d8a"); txt("NOT AN ULTRASOUND", box.x + box.w - 4, box.y + box.h - 7, "right", "#ff9d8a"); }
+      var bad = BADGE.toUpperCase(), bw2 = ctx.measureText(bad).width, one = bw2 + 12 <= box.w, wmY = markY(v, box, one ? bw2 + 8 : 130, one ? 14 : 24);   // Q491
+      if (fs.on) { /* the watermark above replaces the badge */ } else if (one) txt(bad, box.x + box.w - 6, wmY - 8, "right", "#ff9d8a");
+      else { txt("SIMULATED \u2013", box.x + box.w - 4, wmY - 17, "right", "#ff9d8a"); txt("NOT AN ULTRASOUND", box.x + box.w - 4, wmY - 7, "right", "#ff9d8a"); }
       /* cursor */
       if (v.hover && v.hover.fr === fr) { ctx.strokeStyle = "rgba(255,80,60,.9)"; ctx.beginPath(); ctx.arc(v.hover.cx, v.hover.cy, 6, 0, 6.2832); ctx.stroke(); }
     }
@@ -3810,6 +3849,7 @@
       var midY = box.y + box.h * 0.45;
       obst.push({x0: box.x, y0: midY - 9, x1: box.x + 40, y1: midY + 9}, {x0: box.x + box.w - 64, y0: midY - 9, x1: box.x + box.w, y1: midY + 9});
       if (box.w >= 200) obst.push({x0: box.x + box.w / 2 - 32, y0: box.y + box.h - 32, x1: box.x + box.w / 2 + 32, y1: box.y + box.h - 12});
+      if (v.wmLift > 0 && v.wmBox) obst.push(v.wmBox);                       // Q491: the watermark where it stands now
       /* Q465: a label may stand in the black margin beside the image (a deep image is a narrow strip: 14 cm at 4 MHz is ~210 px wide on a
          1400 px screen), joined to its structure by the leader line; the anchor itself is always in the image */
       var domObst = [], wr0 = v.wrap.getBoundingClientRect(), area = {x0: 2, y0: 2, x1: Math.round(wr0.width) - 2, y1: Math.round(wr0.height) - 2};
@@ -4506,6 +4546,10 @@
       "body.mode-us .mm-swap-btn{display:none;position:absolute;left:10px;bottom:10px;z-index:7;height:36px;padding:0 14px;border-radius:999px;background:rgba(14,19,26,.92);color:#fff;border:1px solid #6B7686;font:700 13px Heebo,system-ui,sans-serif;direction:rtl;pointer-events:auto}",
       "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){body.mode-us .mm-swap-btn{display:inline-flex;align-items:center;height:40px}",
       "body.mode-us .mm-hero.mm-swap .mm-thumb-m{inset:0;right:0;bottom:0;width:auto;height:auto;border:0;border-radius:0;pointer-events:auto;z-index:5}}",
+      /* Q491: on a phone the probe chip lay on the image's own first header line (the same facts: probe, MHz, depth) and cut it; it shows only while the 3-D model has the big pane.
+         The scan menu's buttons are 44 px there (text modes, text place, font, per-tissue display, step / play) */
+      "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){body.mode-us .mm-hero:not(.mm-swap) .mm-chip{display:none}}",
+      "@media (max-width:760px),(pointer:coarse){#us-menu .us-tx button,#us-menu .us-txp{min-height:44px;min-width:44px}#us-menu .us-mg-b .mm-bar .us-stp{width:44px;height:44px}#us-menu .us-mg-b .mm-bar .mm-tog,#us-menu .us-mg-b .us-chips .mm-tog{height:44px}}",
       ".mm-mopop{margin-top:8px;padding:8px 10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px}",
       ".mm-mopop[hidden]{display:none}",
       ".mm-mopop .us-mo button{background:#fff;border:1px solid #CBD5E0;color:#1A202C;cursor:pointer}",
@@ -4974,7 +5018,7 @@
       /* Q479: the ranked structure search (also used by the needle tool's injection section) and test hooks */
       gapAt: function (vi, x, y) { var v = views[vi == null ? S.sel : vi], f = v && shownFr(v); return f ? gapAt(f, x, y) : null; },   // Q481
       rankStructs: function (items, q) { return rankStructs(items, q); }, probeSide: function () { return probeSide(); },
-      q479: function () { var v = views[S.sel], f = v && shownFr(v); return {place: TX.place, reseat: !!contState.reseat, building: mBuilding, dragging: drag.on, live: !!livePose, fresh: !!f && f.pk === poseSig(), O: f ? f.O.slice() : null, u: f ? f.pf.u.slice() : null, N: f ? f.pf.N.slice() : null, miss: ((v && v.miss) || []).map(recId), frozen: frzOn(), hist: frz.hist.map(function (h) { return h.pos; }), at: frz.i, frzBusy: frz.busy, region: v && v.reg ? {x: v.reg.x, y: v.reg.y, w: v.reg.w, h: v.reg.h, g: v.reg.g} : null, info: v && v.info ? v.info.slice() : [], vbox: v ? v.vbox : null}; },
+      q479: function () { var v = views[S.sel], f = v && shownFr(v); return {place: TX.place, reseat: !!contState.reseat, building: mBuilding, dragging: drag.on, live: !!livePose, fresh: !!f && f.pk === poseSig(), O: f ? f.O.slice() : null, u: f ? f.pf.u.slice() : null, N: f ? f.pf.N.slice() : null, miss: ((v && v.miss) || []).map(recId), frozen: frzOn(), hist: frz.hist.map(function (h) { return h.pos; }), at: frz.i, frzBusy: frz.busy, region: v && v.reg ? {x: v.reg.x, y: v.reg.y, w: v.reg.w, h: v.reg.h, g: v.reg.g} : null, info: v && v.info ? v.info.slice() : [], vbox: v ? v.vbox : null, mark: v && v.wmBox ? {lift: v.wmLift, box: v.wmBox} : null}; },
       setTextPlace: function (p) { setPlace(p); return TX.place; },
       fsState: function () { return {on: fs.on, lay: fs.el ? fs.el.getAttribute("data-lay") : null, idle: document.body.classList.contains("fs-idle"), sheet: !!(fs.sheet && !fs.sheet.hidden)}; }
     };

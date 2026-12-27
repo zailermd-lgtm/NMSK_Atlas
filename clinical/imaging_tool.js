@@ -1385,7 +1385,7 @@
       ".img-hint{flex:0 0 auto;padding:6px 8px;font-size:12px;background:#12263b;border-bottom:1px solid var(--acc);color:var(--ink)}",
       ".img-hint button{min-height:24px!important;padding:1px 8px!important;margin-left:6px}",
       "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){.img-diag:not(.bad){display:none}.img-hint{position:relative;min-height:46px;padding:3px 60px 3px 8px;font-size:11px;line-height:1.25}.img-hint button{position:absolute;right:6px;top:3px;min-width:44px;min-height:40px!important;margin:0}.img-read{min-height:0;max-height:1.5em;padding:2px 8px;font-size:11px;white-space:nowrap;text-overflow:ellipsis}}",   /* Q482: on a phone the lines of text give their height to the picture */
-      "@media (max-width:520px),(max-height:520px){#img-root button{min-height:36px}#img-root select,#img-root input[type=number]{min-height:36px}}"
+      "@media (max-width:520px),(max-height:520px){#img-root button{min-height:44px}#img-root select,#img-root input[type=number]{min-height:44px}}"   /* Q491: 44 px for a finger (was 36), as in the scan and injection windows */
     ].join("\n");
     function el(tag, attrs, kids) {
       var e = document.createElement(tag);

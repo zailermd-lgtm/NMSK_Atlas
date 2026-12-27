@@ -63,7 +63,7 @@ FRAMES = r"""() => { const U = NMSKUltrasound; window.__f = []; window.__fs = 1;
    window.__f.push({t: performance.now() - t0, sel: s.sel, d: +Math.hypot(f.O[0] - s.P[0], f.O[1] - s.P[1], f.O[2] - s.P[2]).toFixed(1), off: f.spec.off || 0, fresh: U.q479().fresh}); requestAnimationFrame(loop); })(); }"""
 
 
-def run(pl, d, W, H, shots, quick, parts="124567"):
+def run(pl, d, W, H, shots, quick, parts="12456789"):
     errs, perr = [], []
     srv, port = serve(d); phone = W < 700
     print(f"=== {d.name} @ {W}x{H} ===", flush=True)
@@ -108,6 +108,9 @@ def run(pl, d, W, H, shots, quick, parts="124567"):
             return None
 
         swap = lambda: (pg.click(".mm-swap-btn"), pg.wait_for_timeout(900)) if phone else None
+
+        def wm_y(vb):                                          # Q491: the bottom edge of the watermark: the image's, or where the tool wrote it clear of the swap button / thumbnail
+            mk = E("() => NMSKUltrasound.q479().mark || null"); return mk["box"]["y1"] if mk and mk.get("lift", 0) > 0 else vb["y"] + vb["h"]
         # ---------------- 1 the probe during a CINE ----------------
         swap()
         kinds = [("star", None), ("sweep", None), ("step", None), ("long", "long"), ("circ", "circ"), ("rot", "rot"), ("tilt", "tilt"), ("track", "track")]
@@ -223,7 +226,7 @@ def run(pl, d, W, H, shots, quick, parts="124567"):
                       len(s["L"]) >= min(6, base["n"]) and not over and len(s["q"]["info"]) >= 4 and vb["y"] >= 46 and s["chip"] == "none" and share > (0.3 if phone else 0.6))
                 ov = [(p["text"], q["text"]) for i, p in enumerate(s["L"]) for q in s["L"][i + 1:] if p["x"] < q["x"] + q["w"] and q["x"] < p["x"] + p["w"] and p["y"] < q["y"] + q["h"] and q["y"] < p["y"] + p["h"]]
                 check(f"outside ({m}): no two names overlap {ov[:2]}", not ov)
-                wm = E(PX, [vb["x"] + vb["w"] - min(150, vb["w"]), vb["y"] + vb["h"] - 24, min(150, vb["w"]), 24])
+                wm = E(PX, [vb["x"] + vb["w"] - min(150, vb["w"]), wm_y(vb) - 24, min(150, vb["w"]), 24])
                 check(f"outside ({m}): the 'simulated' watermark is on the image ({wm['red']} px)", wm["red"] > 40)
                 shot("4_out_" + m)
             E("() => NMSKUltrasound.zoomTo(null, 2, 0.5, 0.5)"); pg.wait_for_timeout(700)
@@ -232,7 +235,7 @@ def run(pl, d, W, H, shots, quick, parts="124567"):
             E("() => NMSKUltrasound.zoomTo(null, 1, 0.5, 0.5)"); pg.wait_for_timeout(300)
             pg.click("#us-menu .us-txp"); pg.wait_for_timeout(500)       # the one-tap button: outside -> hidden
             s = E("() => { const U = NMSKUltrasound, v = U.views()[U.state().sel], k = v.wrap.querySelector('.us-key'); return {p: U.q479().place, n: U.q440.labels().length, key: !!k && !k.hidden, chip: getComputedStyle(document.querySelector('.mm-chip')).display, vb: v.vbox}; }")
-            hd = E(PX, [s["vb"]["x"], 16, min(260, s["vb"]["w"]), 16]); wm = E(PX, [s["vb"]["x"] + s["vb"]["w"] - min(150, s["vb"]["w"]), s["vb"]["y"] + s["vb"]["h"] - 24, min(150, s["vb"]["w"]), 24])
+            hd = E(PX, [s["vb"]["x"], 16, min(260, s["vb"]["w"]), 16]); wm = E(PX, [s["vb"]["x"] + s["vb"]["w"] - min(150, s["vb"]["w"]), wm_y(s["vb"]) - 24, min(150, s["vb"]["w"]), 24])
             check(f"hidden: no names, key, chip or parameter lines ({s['p']}, {s['n']}, {s['key']}, {s['chip']}, {hd['blue']} px of the frame line); the watermark stays ({wm['red']} px)", s["p"] == "hide" and s["n"] == 0 and not s["key"] and s["chip"] == "none" and hd["blue"] < 12 and wm["red"] > 40)
             shot("4_hide")
             pg.click("#us-menu .us-txp"); pg.wait_for_timeout(500)
@@ -363,6 +366,40 @@ def run(pl, d, W, H, shots, quick, parts="124567"):
                 if name == "long" and not full:
                     pg.keyboard.press("ArrowLeft"); pg.wait_for_timeout(800); check(f"{tag}: an arrow while it plays freezes it", not E(SHOWN)["cine"] and E("() => NMSKUltrasound.q479().frozen"))
                 shot("7_" + name + ("_fs" if full else "")); stop(); E("() => NMSKUltrasound.fs(false)"); pg.wait_for_timeout(500)
+        # ---------------- 8 (Q491) a paused continuous CINE, then step mode, then a drag of the probe: no endless recursion ----------------
+        if "8" in parts:
+            seat(); E("() => { const U = NMSKUltrasound; U.set({mode: 'sweep', cineMode: 'continuous', view: 'single'}); }"); idle(); E("() => NMSKUltrasound.set({cine: true})"); pg.wait_for_timeout(2500)
+            E("() => NMSKUltrasound.set({cine: false})"); pg.wait_for_timeout(600); fz = E("() => NMSKUltrasound.q479().frozen"); n_err = len(perr); s0 = E(SHOWN)
+            E("() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent.trim() === 'continuous'); b.click(); }"); pg.wait_for_timeout(400); md = E("() => NMSKUltrasound.state().cineMode")
+            swap(); at = press_probe()
+            if at:
+                for k in range(1, 7):
+                    pg.mouse.move(at[0] + 2 * k, at[1] + 5 * k); pg.wait_for_timeout(90)
+                pg.mouse.up(); pg.wait_for_timeout(300)
+            try:
+                E("() => NMSKUltrasound.idle()")
+            except Exception as ex:  # noqa: BLE001
+                perr.append("idle: " + str(ex)[:200])
+            pg.wait_for_timeout(1500); s4 = E(SHOWN); swap(); new = perr[n_err:]
+            check(f"freeze, then step mode, then a drag of the probe: no script error (frozen {fz}, mode {md}, errors {[x[:60] for x in new[:2]]} x{len(new)})", fz and md == "step" and at and not new)
+            check(f"... and the picture is a plane of the new seat (probe moved {dist(s4['P'], s0['P']):.0f} mm, picture {dist(s4['O'], s4['P']):.1f} mm from it)", bool(at) and dist(s4["P"], s0["P"]) > 8 and dist(s4["O"], s4["P"]) < 40)
+            shot("8_step_drag"); stop()
+        # ---------------- 9 (Q491) phone: the "simulated" watermark is not under the swap button / the 3-D thumbnail; finger-sized bar ----------------
+        if "9" in parts:
+            seat(); E("() => NMSKUltrasound.setTextPlace('in')"); idle(900)
+            m = E("""() => { const U = NMSKUltrasound, v = U.views()[U.state().sel], q = U.q479(), vb = q.vbox, wr = v.wrap.getBoundingClientRect();
+              const mk = q.mark ? q.mark.box : {x0: vb.x + vb.w - 200, y0: vb.y + vb.h - 18, x1: vb.x + vb.w, y1: vb.y + vb.h}; let cov = 0; const who = [];
+              document.querySelectorAll('.mm-swap-btn, .mm-thumb-m, .mm-chip').forEach(e => { if (!e.offsetParent || e.contains(v.wrap)) return; const r = e.getBoundingClientRect();
+                const w = Math.min(mk.x1, r.right - wr.left) - Math.max(mk.x0, r.left - wr.left), h = Math.min(mk.y1, r.bottom - wr.top) - Math.max(mk.y0, r.top - wr.top);
+                if (w > 1 && h > 1) { cov += w * h; who.push(e.className.split(' ')[0]); }
+                if (e.classList.contains('mm-chip') && r.top - wr.top < vb.y + 40 && r.bottom - wr.top > vb.y && r.left - wr.left < vb.x + 300) who.push('chip on the header line'); });
+              return {cov: Math.round(cov), who: who, lift: q.mark ? q.mark.lift : 0, inside: mk.y0 >= vb.y + vb.h * 0.4 && mk.y1 <= vb.y + vb.h + 1}; }""")
+            check(f"the 'simulated' watermark and the image's header line are free: covered {m['cov']} px2 by {m['who']} (written {m['lift']:.0f} px above the bottom, inside the image {m['inside']})", m["cov"] == 0 and not m["who"] and m["inside"])
+            shot("9_mark"); E("() => { NMSKUltrasound.set({cineMode: 'continuous', view: 'single'}); NMSKUltrasound.set({cine: true}); NMSKUltrasound.fs(true); }"); pg.wait_for_timeout(2500); E("() => NMSKUltrasound.set({cine: false})"); pg.wait_for_timeout(800)
+            sm = E("() => Array.from(document.querySelectorAll('.fs-bar button')).map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim().slice(0, 8), Math.round(r.width), Math.round(r.height)]; })")
+            need = 44 if (phone or W < 901) else 36; low = [x for x in sm if x[2] < need or (x[0] in ("❙◀", "▶❙", "▶", "⏸") and x[1] < need)]
+            check(f"full screen: the bar's buttons are at least {need} px high, step / play also {need} px wide {low}", len(sm) >= 8 and not low)
+            shot("9_bar"); E("() => NMSKUltrasound.fs(false)"); pg.wait_for_timeout(500); stop(); E("() => NMSKUltrasound.set({cineMode: 'step'})")
         if has:                                               # full screen: the same three states from the bar
             E("() => NMSKUltrasound.setTextPlace('in')"); E("() => NMSKUltrasound.fs(true)"); pg.wait_for_timeout(5000); seq = []
             for _ in range(3):
@@ -382,7 +419,7 @@ def run(pl, d, W, H, shots, quick, parts="124567"):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("build_dir", nargs="+"); ap.add_argument("--size", action="append"); ap.add_argument("--shots"); ap.add_argument("--quick", action="store_true"); ap.add_argument("--parts", default="124567", help="which of the numbered parts to run (all by default)")
+    ap = argparse.ArgumentParser(); ap.add_argument("build_dir", nargs="+"); ap.add_argument("--size", action="append"); ap.add_argument("--shots"); ap.add_argument("--quick", action="store_true"); ap.add_argument("--parts", default="12456789", help="which of the numbered parts to run (all by default)")
     a = ap.parse_args(); n = 0
     with sync_playwright() as pl:
         for d in a.build_dir:
