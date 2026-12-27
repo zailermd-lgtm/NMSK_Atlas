@@ -96,7 +96,7 @@ var NMSKTips = (function(){
     return false;
   }
   /* Q483: on a desktop too the line steps aside while an open panel stands where it floats: it lay on the panel's last rows and their arrows */
-  var hintAt = null, OVER = ["#pose-panel", "#needle-panel", "#q301-info", "#q382-panel", "#lab-panel", "#nm-lib", "#modal .sheet"];
+  var hintAt = null, OVER = ["#pose-panel", "#needle-panel", "#q301-info", "#q382-panel", "#lab-panel", "#nm-lib", "#modal .sheet", "#cut-panel", "#ss-panel", "#q301-sheet", "#xsp-panel"];      /* Q490: the cut, selection, group and slices boxes too (a phone held sideways: the line lay on the cut box, text on text) */
   function onPanel(){
     if (hintEl && !hintEl.hidden) hintAt = hintEl.getBoundingClientRect(); if (!hintAt || !hintAt.width) return false;
     return OVER.some(function(q){ var e = document.querySelector(q); if (!shown(e)) return false; var b = e.getBoundingClientRect(); return b.left < hintAt.right && b.right > hintAt.left && b.top < hintAt.bottom && b.bottom > hintAt.top; });

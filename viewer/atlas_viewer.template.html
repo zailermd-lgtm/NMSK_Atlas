@@ -251,6 +251,11 @@ button.mini:hover{background:#f2f2f2}
 #cut-panel.cp-phone{width:auto;padding:6px 8px 7px;max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #cut-panel.cp-phone button{font-size:13px}
 #cut-panel.cp-phone .cp-head button{min-height:36px}
+/* Q490: the move handle and the dots stand IN the heading row (they lay on "Cut" and on the plane's read-out); the read-out may shorten, never the buttons */
+#cut-panel .cp-head .cp-dim{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cut-panel:not(.cp-phone) .cp-head{flex-wrap:wrap}#cut-panel:not(.cp-phone) .cp-head .cp-dim{order:9;flex:1 1 100%}      /* a narrow box: the read-out takes its own line, whole */
+@media (orientation:landscape){#cut-panel.cp-phone .cp-head{flex-wrap:wrap}#cut-panel.cp-phone .cp-head .cp-dim{order:9;flex:1 1 100%}}
+#cut-panel.cp-phone .cp-head #cut-min{min-height:44px;min-width:44px}
 #cut-panel.cp-phone button{min-height:38px}
 #cut-panel.cp-phone .cp-lbl{margin:5px 0 2px}
 #cut-panel.cp-phone .cp-keys{display:none}
@@ -899,7 +904,12 @@ body.mode-on .ssp{display:none!important}
   .ssp{left:8px;right:8px;top:auto;bottom:8px;width:auto;min-width:0;max-height:calc(40vh - 66px)}
   .ssp[data-q406-g]{max-height:var(--q406-mh)!important}
   .ssp .ss-chip .t{max-width:62vw}
+  /* Q490: Show only / Hide / Fade / Colour are the first row of the sheet and stay there while it scrolls (they stood under the names and the
+     colour question, below the fold of the sheet as it opens) */
+  .ssp-body>.ssp-main{order:-1;position:sticky;top:0;z-index:3;background:rgb(14,18,22);box-shadow:0 0 0 7px rgb(14,18,22);flex:0 0 auto}
+  html body #ss-panel .ssp-main .ssp-b{min-height:44px !important}      /* the layout's 40 px rule for every box carries four attribute tests, so it outweighs any plain selector */
 }
+@media (pointer:coarse){.ssp .ss-chip,html body #ss-panel .ss-chip button{min-height:44px !important}.ssp .ss-chip button{width:44px}.ss-phone .ss-mk{width:44px;min-height:44px}}      /* Q490: 44 px touch targets */
 /* Q430: the fade box (selection box + the workspace modes' cards): it takes the colours of the card it sits in */
 .ssfb{display:flex;flex-direction:column;gap:4px;padding:6px 7px;border:1px solid rgba(127,127,127,.35);border-radius:9px;color:inherit;font-size:12px;min-width:0;max-width:100%;box-sizing:border-box}
 .ssfb[hidden]{display:none!important}
@@ -2020,7 +2030,8 @@ body.ms-armed canvas{cursor:crosshair}
   font:500 12.5px/1.35 system-ui,-apple-system,sans-serif;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .abbr-pop[hidden]{display:none}
 [data-full]{cursor:help}
-@media (max-width:560px){.xsp{left:8px;right:8px;width:auto}.ms-bar{left:8px;right:8px;transform:none;width:auto}}
+@media (max-width:560px){.xsp{left:8px;right:8px;width:auto}.ms-bar{left:8px;right:8px;transform:none;width:auto}
+  .ms-bar .ms-row>button{min-height:44px}.ms-bar .ms-row>#ms-close{min-width:44px}}      /* Q490: 44 px touch targets */
 .hist-bar{position:fixed;z-index:2147481980;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;border-radius:12px;
   background:rgba(18,23,29,.82);border:1px solid rgba(255,255,255,.14);box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .hist-bar .hist-fb{width:38px;height:38px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;padding:0!important;touch-action:manipulation}
@@ -2160,7 +2171,7 @@ var NMSKHistory = (function(){
   }
   function applyEntry(s){
     var o; try { o = JSON.parse(s); } catch (err){ return; }
-    applyObj(o);
+    applyObj(o); lastStep = Date.now();              // Q490: when an Undo / Redo last put a state back (the automatic centring reads it)
     H[idx] = snap();                                   // normalised: what the providers really hold now (a later commit compares with this)
   }
   function undo(){
@@ -2301,6 +2312,7 @@ var NMSKHistory = (function(){
       btns.push({k:d[0], el:b});
     });
   }
+  var lastStep = 0;
   var held = false;                                   // Q462: an animation that puts the state back when it ends (Play of a muscle's action) holds the history
   var api = {
     /* Q462: hold(true) -- record nothing (an animation is running and will put the state back); hold(false) -- record again, and what changed
@@ -2342,7 +2354,7 @@ var NMSKHistory = (function(){
     snapshot:function(){ return snapObj(); }, restore:applyObj, keys:function(){ return P.map(function(p){ return p.key; }); },
     state:function(){ return {on:on, idx:idx, len:H.length, max:MAX, canUndo:idx > 0, canRedo:idx < H.length - 1, pending:!!timer, msg:lastMsg}; },
     onReset:function(f){ if (typeof f === "function") resetHooks.push(f); }, onChange:function(f){ if (typeof f === "function") changeHooks.push(f); },
-    applying:function(){ return applying; },
+    applying:function(){ return applying; }, lastStep:function(){ return lastStep; },
     beginScope:beginScope, endScope:endScope, inScope:function(){ return !!scope; }
   };
   return api;
@@ -2928,7 +2940,7 @@ var NMSKTips = (function(){
     return false;
   }
   /* Q483: on a desktop too the line steps aside while an open panel stands where it floats: it lay on the panel's last rows and their arrows */
-  var hintAt = null, OVER = ["#pose-panel", "#needle-panel", "#q301-info", "#q382-panel", "#lab-panel", "#nm-lib", "#modal .sheet"];
+  var hintAt = null, OVER = ["#pose-panel", "#needle-panel", "#q301-info", "#q382-panel", "#lab-panel", "#nm-lib", "#modal .sheet", "#cut-panel", "#ss-panel", "#q301-sheet", "#xsp-panel"];      /* Q490: the cut, selection, group and slices boxes too (a phone held sideways: the line lay on the cut box, text on text) */
   function onPanel(){
     if (hintEl && !hintEl.hidden) hintAt = hintEl.getBoundingClientRect(); if (!hintAt || !hintAt.width) return false;
     return OVER.some(function(q){ var e = document.querySelector(q); if (!shown(e)) return false; var b = e.getBoundingClientRect(); return b.left < hintAt.right && b.right > hintAt.left && b.top < hintAt.bottom && b.bottom > hintAt.top; });
@@ -3816,7 +3828,7 @@ body.q301-on #brand h1{font-size:13px}
    lose; a transform composes with the inline value instead and simply lifts it clear. --q301-bar-h is set from JS to
    the bar's measured height. The same applies to Q294's one-line notice, which shares that corner. */
 body.q301-on #sa-bar,body.q301-on .sa-bar{transform:translateY(calc(-1 * var(--q301-bar-h,96px)))}
-body.q301-on #hist-msg{transform:translateY(calc(-1 * var(--q301-bar-h,96px)))}
+body.q301-on #hist-msg{transform:translate(-50%,calc(-1 * var(--q301-bar-h,96px)))}      /* Q490: it lost its centring here (it began at the middle and ran off the right edge) */
 /* the floating Q294 group is the same three buttons: one place for them, not two */
 body.q301-on #hist-bar{display:none !important}
 /* a clinical workspace mode hides the anatomy chrome and brings its own bar (Q272); ours goes with the rest,
@@ -3867,6 +3879,11 @@ body.mode-on .qg-bar,body.mode-on .qg-sheet,body.mode-on .qi-wrap,body.mode-on .
   .qg-g,.qg-hist .qg-g{flex:0 0 auto;min-height:40px}
   .qg-bar .qg-h,.qg-bar .qg-hb,.qg-bar .qi-btn{min-height:40px}
   body.q301-on #topright{top:calc(58px + var(--safe-t,0px))}      /* the pill row sits under the one-row bar, not half under it */
+  /* Q490: Undo stays in reach. In the one-row bar it stood 650 px to the right, off the screen until the row was scrolled; now it is pinned at the
+     row's right edge whatever the scroll (the rest of the history buttons keep their place in the row). Its shadow also shows the row goes on. */
+  .qg-bar .qg-hist{display:contents}
+  .qg-bar #q301-undo{position:sticky;right:0;order:99;z-index:3;min-width:48px;background:#1d242c;border-color:rgba(255,255,255,.3);box-shadow:6px 0 0 #1d242c,-10px 0 10px -2px rgba(14,18,22,.96)}
+  .qg-bar #q301-undo[disabled]{opacity:1;color:rgba(230,237,243,.42)}
 }
 </style>
 <script>
@@ -6420,14 +6437,19 @@ var NMSKAutoFocus = (function(){
   /* entering a mode is watched rather than hooked: the CT / MR panes, the probe, the cut, the cross-sections and the
      render style are five different controllers (two of them optional add-ons), and a watcher needs no edit in any of
      them -- it only reads their own public state */
+  var prevTick = 0;         /* Q490: a mode that came back through Undo / Redo was not ENTERED by the user: its cut, probe or pane is the
+                               restored one and must stay where the history put it (Undo after Reset moved the cut to the marked structure) */
   function tickWatch(){
     if (!on) return;
+    var t0 = Date.now(), restored = false;
+    try { restored = !!(hist && hist.lastStep && hist.lastStep() >= prevTick && prevTick); } catch (e0){ restored = false; }
+    prevTick = t0;
     MODES.forEach(function(m){
       var now = false;
       try { now = !!m.probe(); } catch (err){ now = false; }
       var was = !!watch[m.key];
       watch[m.key] = now;
-      if (now && !was && want) focus(m.key, "auto");   /* Q355: on entering a mode only a success is announced, never "nothing to centre" */
+      if (now && !was && want && !restored) focus(m.key, "auto");   /* Q355: on entering a mode only a success is announced, never "nothing to centre" */
     });
   }
   var api = {
@@ -8383,7 +8405,8 @@ var NMSKQ305 = (function(){
     {key:"control",  el:"q301-bar",   into:"q301-hist", label:"the control bar",            "with":["q301-sheet"]},
     {key:"hidden",   el:"sa-bar",     into:"sa-bar", label:"the “what is hidden” bar"},   /* Q335: in its own row, never over "hidden: N" */
     {key:"info",     el:"q301-info",  at:"tl", label:"the information drawer"},
-    {key:"cut",      el:"cut-panel",  at:"tl", label:"the cut / cross-section panel"},
+    {key:"cut",      el:"cut-panel",  first:true, label:"the cut / cross-section panel",   /* Q490: in the heading row, not over "Cut" and the plane's read-out */
+     into:function(){ var p = document.getElementById("cut-panel"); return p ? p.querySelector(".cp-head") : null; }},
     {key:"card",     el:"info",       at:"tl", label:"the structure card",     light:true},
     {key:"rail",     el:"rail",       at:"tl", label:"the side panel",         light:true},
     {key:"pills",    el:"topright",   into:"topright", first:true, label:"the top row of buttons"},   /* Q335: in the row, not over a pill */
@@ -8622,7 +8645,7 @@ html body.nmsk-img.img-side.img-z #cut-panel,html body.nmsk-us.us-side.us-z #cut
    one small row under the control bar */
 body.q482-sheet .nmsk-tour{display:none !important}
 body.q482-sheet #sa-bar:not(:has(.sa-chip:not([data-load]))){display:none !important}
-body.q482-sheet #sa-bar{left:8px !important;top:62px !important;bottom:auto !important;transform:none !important;max-width:calc(100vw - 72px) !important;flex-wrap:nowrap}
+body.q482-sheet #sa-bar{left:8px !important;top:var(--q490-sa-top,62px) !important;bottom:auto !important;transform:none !important;max-width:calc(100vw - 72px) !important;flex-wrap:nowrap}
 body.q482-sheet #sa-bar :is(.nm-grip,.nm-dots,.sa-chip[data-load]){display:none !important}
 body.q482-sheet #sa-bar .sa-t{max-width:24vw !important}
 html body.q482-sheet #sa-bar :is(.sa-x,.sa-all,button.sa-t){min-height:40px !important;min-width:40px !important}
@@ -9074,6 +9097,13 @@ var NMSKLayout = (function(){
     var rm = can ? room() : null, any = !!(rm && (rm.l || rm.r || rm.t || rm.b || pane));
     lastRoom = rm;
     b.classList.toggle("q482-sheet", !!(rm && (rm.who.some(function(w){ return !/^#qc\b/.test(w); }) || pane) && (vw <= 560 || lowPhone())));      /* Q482: a phone with a sheet open: the "hidden" strip and the first-visit card step aside (layout.css); the name card is no sheet */
+    try {                                       /* Q490: with the measure bar open the "hidden" strip stands UNDER it (it lay on the bar's buttons) */
+      var msb = document.getElementById("ms-bar"), saTop = "";
+      if (b.classList.contains("q482-sheet") && msb && !msb.hidden && msb.getClientRects().length){
+        var mr = msb.getBoundingClientRect(); if (mr.left < vw * 0.6 && mr.top < 110 && mr.bottom > 58) saTop = Math.round(mr.bottom + 6) + "px";
+      }
+      if (saTop !== b.__q490sa){ b.__q490sa = saTop; if (saTop) b.style.setProperty("--q490-sa-top", saTop); else b.style.removeProperty("--q490-sa-top"); }
+    } catch (e490){}
     /* Q453: a workspace mode docks the canvas itself (viewer/modes): our fit is dropped WITHOUT the glide back to the full screen. The glide
        ended after the dock, wrote the full-screen box over it and re-sized the engine's buffer to it; the dock then put its box back, so the
        picture was drawn stretched and every click picked the pixel of another place (owner: "I click one area and another is marked") */

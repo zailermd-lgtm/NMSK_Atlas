@@ -26,6 +26,11 @@
 #cut-panel.cp-phone{width:auto;padding:6px 8px 7px;max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #cut-panel.cp-phone button{font-size:13px}
 #cut-panel.cp-phone .cp-head button{min-height:36px}
+/* Q490: the move handle and the dots stand IN the heading row (they lay on "Cut" and on the plane's read-out); the read-out may shorten, never the buttons */
+#cut-panel .cp-head .cp-dim{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cut-panel:not(.cp-phone) .cp-head{flex-wrap:wrap}#cut-panel:not(.cp-phone) .cp-head .cp-dim{order:9;flex:1 1 100%}      /* a narrow box: the read-out takes its own line, whole */
+@media (orientation:landscape){#cut-panel.cp-phone .cp-head{flex-wrap:wrap}#cut-panel.cp-phone .cp-head .cp-dim{order:9;flex:1 1 100%}}
+#cut-panel.cp-phone .cp-head #cut-min{min-height:44px;min-width:44px}
 #cut-panel.cp-phone button{min-height:38px}
 #cut-panel.cp-phone .cp-lbl{margin:5px 0 2px}
 #cut-panel.cp-phone .cp-keys{display:none}

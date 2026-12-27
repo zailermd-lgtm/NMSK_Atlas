@@ -159,7 +159,12 @@ body.mode-on .ssp{display:none!important}
   .ssp{left:8px;right:8px;top:auto;bottom:8px;width:auto;min-width:0;max-height:calc(40vh - 66px)}
   .ssp[data-q406-g]{max-height:var(--q406-mh)!important}
   .ssp .ss-chip .t{max-width:62vw}
+  /* Q490: Show only / Hide / Fade / Colour are the first row of the sheet and stay there while it scrolls (they stood under the names and the
+     colour question, below the fold of the sheet as it opens) */
+  .ssp-body>.ssp-main{order:-1;position:sticky;top:0;z-index:3;background:rgb(14,18,22);box-shadow:0 0 0 7px rgb(14,18,22);flex:0 0 auto}
+  html body #ss-panel .ssp-main .ssp-b{min-height:44px !important}      /* the layout's 40 px rule for every box carries four attribute tests, so it outweighs any plain selector */
 }
+@media (pointer:coarse){.ssp .ss-chip,html body #ss-panel .ss-chip button{min-height:44px !important}.ssp .ss-chip button{width:44px}.ss-phone .ss-mk{width:44px;min-height:44px}}      /* Q490: 44 px touch targets */
 /* Q430: the fade box (selection box + the workspace modes' cards): it takes the colours of the card it sits in */
 .ssfb{display:flex;flex-direction:column;gap:4px;padding:6px 7px;border:1px solid rgba(127,127,127,.35);border-radius:9px;color:inherit;font-size:12px;min-width:0;max-width:100%;box-sizing:border-box}
 .ssfb[hidden]{display:none!important}

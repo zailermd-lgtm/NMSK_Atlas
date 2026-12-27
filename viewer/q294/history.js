@@ -70,7 +70,7 @@ var NMSKHistory = (function(){
   }
   function applyEntry(s){
     var o; try { o = JSON.parse(s); } catch (err){ return; }
-    applyObj(o);
+    applyObj(o); lastStep = Date.now();              // Q490: when an Undo / Redo last put a state back (the automatic centring reads it)
     H[idx] = snap();                                   // normalised: what the providers really hold now (a later commit compares with this)
   }
   function undo(){
@@ -211,6 +211,7 @@ var NMSKHistory = (function(){
       btns.push({k:d[0], el:b});
     });
   }
+  var lastStep = 0;
   var held = false;                                   // Q462: an animation that puts the state back when it ends (Play of a muscle's action) holds the history
   var api = {
     /* Q462: hold(true) -- record nothing (an animation is running and will put the state back); hold(false) -- record again, and what changed
@@ -252,7 +253,7 @@ var NMSKHistory = (function(){
     snapshot:function(){ return snapObj(); }, restore:applyObj, keys:function(){ return P.map(function(p){ return p.key; }); },
     state:function(){ return {on:on, idx:idx, len:H.length, max:MAX, canUndo:idx > 0, canRedo:idx < H.length - 1, pending:!!timer, msg:lastMsg}; },
     onReset:function(f){ if (typeof f === "function") resetHooks.push(f); }, onChange:function(f){ if (typeof f === "function") changeHooks.push(f); },
-    applying:function(){ return applying; },
+    applying:function(){ return applying; }, lastStep:function(){ return lastStep; },
     beginScope:beginScope, endScope:endScope, inScope:function(){ return !!scope; }
   };
   return api;

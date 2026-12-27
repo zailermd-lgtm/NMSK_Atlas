@@ -128,7 +128,7 @@ body.q301-on #brand h1{font-size:13px}
    lose; a transform composes with the inline value instead and simply lifts it clear. --q301-bar-h is set from JS to
    the bar's measured height. The same applies to Q294's one-line notice, which shares that corner. */
 body.q301-on #sa-bar,body.q301-on .sa-bar{transform:translateY(calc(-1 * var(--q301-bar-h,96px)))}
-body.q301-on #hist-msg{transform:translateY(calc(-1 * var(--q301-bar-h,96px)))}
+body.q301-on #hist-msg{transform:translate(-50%,calc(-1 * var(--q301-bar-h,96px)))}      /* Q490: it lost its centring here (it began at the middle and ran off the right edge) */
 /* the floating Q294 group is the same three buttons: one place for them, not two */
 body.q301-on #hist-bar{display:none !important}
 /* a clinical workspace mode hides the anatomy chrome and brings its own bar (Q272); ours goes with the rest,
@@ -179,4 +179,9 @@ body.mode-on .qg-bar,body.mode-on .qg-sheet,body.mode-on .qi-wrap,body.mode-on .
   .qg-g,.qg-hist .qg-g{flex:0 0 auto;min-height:40px}
   .qg-bar .qg-h,.qg-bar .qg-hb,.qg-bar .qi-btn{min-height:40px}
   body.q301-on #topright{top:calc(58px + var(--safe-t,0px))}      /* the pill row sits under the one-row bar, not half under it */
+  /* Q490: Undo stays in reach. In the one-row bar it stood 650 px to the right, off the screen until the row was scrolled; now it is pinned at the
+     row's right edge whatever the scroll (the rest of the history buttons keep their place in the row). Its shadow also shows the row goes on. */
+  .qg-bar .qg-hist{display:contents}
+  .qg-bar #q301-undo{position:sticky;right:0;order:99;z-index:3;min-width:48px;background:#1d242c;border-color:rgba(255,255,255,.3);box-shadow:6px 0 0 #1d242c,-10px 0 10px -2px rgba(14,18,22,.96)}
+  .qg-bar #q301-undo[disabled]{opacity:1;color:rgba(230,237,243,.42)}
 }

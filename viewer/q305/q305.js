@@ -33,7 +33,8 @@ var NMSKQ305 = (function(){
     {key:"control",  el:"q301-bar",   into:"q301-hist", label:"the control bar",            "with":["q301-sheet"]},
     {key:"hidden",   el:"sa-bar",     into:"sa-bar", label:"the “what is hidden” bar"},   /* Q335: in its own row, never over "hidden: N" */
     {key:"info",     el:"q301-info",  at:"tl", label:"the information drawer"},
-    {key:"cut",      el:"cut-panel",  at:"tl", label:"the cut / cross-section panel"},
+    {key:"cut",      el:"cut-panel",  first:true, label:"the cut / cross-section panel",   /* Q490: in the heading row, not over "Cut" and the plane's read-out */
+     into:function(){ var p = document.getElementById("cut-panel"); return p ? p.querySelector(".cp-head") : null; }},
     {key:"card",     el:"info",       at:"tl", label:"the structure card",     light:true},
     {key:"rail",     el:"rail",       at:"tl", label:"the side panel",         light:true},
     {key:"pills",    el:"topright",   into:"topright", first:true, label:"the top row of buttons"},   /* Q335: in the row, not over a pill */

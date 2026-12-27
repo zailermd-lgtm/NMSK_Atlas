@@ -372,6 +372,13 @@ var NMSKLayout = (function(){
     var rm = can ? room() : null, any = !!(rm && (rm.l || rm.r || rm.t || rm.b || pane));
     lastRoom = rm;
     b.classList.toggle("q482-sheet", !!(rm && (rm.who.some(function(w){ return !/^#qc\b/.test(w); }) || pane) && (vw <= 560 || lowPhone())));      /* Q482: a phone with a sheet open: the "hidden" strip and the first-visit card step aside (layout.css); the name card is no sheet */
+    try {                                       /* Q490: with the measure bar open the "hidden" strip stands UNDER it (it lay on the bar's buttons) */
+      var msb = document.getElementById("ms-bar"), saTop = "";
+      if (b.classList.contains("q482-sheet") && msb && !msb.hidden && msb.getClientRects().length){
+        var mr = msb.getBoundingClientRect(); if (mr.left < vw * 0.6 && mr.top < 110 && mr.bottom > 58) saTop = Math.round(mr.bottom + 6) + "px";
+      }
+      if (saTop !== b.__q490sa){ b.__q490sa = saTop; if (saTop) b.style.setProperty("--q490-sa-top", saTop); else b.style.removeProperty("--q490-sa-top"); }
+    } catch (e490){}
     /* Q453: a workspace mode docks the canvas itself (viewer/modes): our fit is dropped WITHOUT the glide back to the full screen. The glide
        ended after the dock, wrote the full-screen box over it and re-sized the engine's buffer to it; the dock then put its box back, so the
        picture was drawn stretched and every click picked the pixel of another place (owner: "I click one area and another is marked") */

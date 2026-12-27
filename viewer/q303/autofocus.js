@@ -213,14 +213,19 @@ var NMSKAutoFocus = (function(){
   /* entering a mode is watched rather than hooked: the CT / MR panes, the probe, the cut, the cross-sections and the
      render style are five different controllers (two of them optional add-ons), and a watcher needs no edit in any of
      them -- it only reads their own public state */
+  var prevTick = 0;         /* Q490: a mode that came back through Undo / Redo was not ENTERED by the user: its cut, probe or pane is the
+                               restored one and must stay where the history put it (Undo after Reset moved the cut to the marked structure) */
   function tickWatch(){
     if (!on) return;
+    var t0 = Date.now(), restored = false;
+    try { restored = !!(hist && hist.lastStep && hist.lastStep() >= prevTick && prevTick); } catch (e0){ restored = false; }
+    prevTick = t0;
     MODES.forEach(function(m){
       var now = false;
       try { now = !!m.probe(); } catch (err){ now = false; }
       var was = !!watch[m.key];
       watch[m.key] = now;
-      if (now && !was && want) focus(m.key, "auto");   /* Q355: on entering a mode only a success is announced, never "nothing to centre" */
+      if (now && !was && want && !restored) focus(m.key, "auto");   /* Q355: on entering a mode only a success is announced, never "nothing to centre" */
     });
   }
   var api = {

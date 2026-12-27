@@ -95,7 +95,7 @@ html body.nmsk-img.img-side.img-z #cut-panel,html body.nmsk-us.us-side.us-z #cut
    one small row under the control bar */
 body.q482-sheet .nmsk-tour{display:none !important}
 body.q482-sheet #sa-bar:not(:has(.sa-chip:not([data-load]))){display:none !important}
-body.q482-sheet #sa-bar{left:8px !important;top:62px !important;bottom:auto !important;transform:none !important;max-width:calc(100vw - 72px) !important;flex-wrap:nowrap}
+body.q482-sheet #sa-bar{left:8px !important;top:var(--q490-sa-top,62px) !important;bottom:auto !important;transform:none !important;max-width:calc(100vw - 72px) !important;flex-wrap:nowrap}
 body.q482-sheet #sa-bar :is(.nm-grip,.nm-dots,.sa-chip[data-load]){display:none !important}
 body.q482-sheet #sa-bar .sa-t{max-width:24vw !important}
 html body.q482-sheet #sa-bar :is(.sa-x,.sa-all,button.sa-t){min-height:40px !important;min-width:40px !important}
