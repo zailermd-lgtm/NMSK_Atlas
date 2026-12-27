@@ -72,7 +72,7 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 **Owner asked:** check FREEZE; one scan picture on the phone; every explanation as a folding box with a width handle (12-25); split
 multi-headed muscles and find them by common or partial name (12-25); keep correcting the information and tightening the display (12-26);
 a one-hour sprint on the interface, computer and phone, learning from similar apps (12-27).
-**Changed:** **Live: Base M v138, Base F v135** (12-27). Info boxes (fold, width handle, remembered, "Restore layout"); phone scan pane
+**Changed:** **Live: Base M v139, Base F v136** (12-27 evening; v138 / v135 at noon without the sprint). Info boxes (fold, width handle, remembered, "Restore layout"); phone scan pane
 shows one picture with a grid button; freeze bar on the phone no longer jumps (Q483, Q484). 33 named heads per side in 16 muscles, taken
 from the source's own objects (nothing cut or sculpted), with search by common / partial / Latin / Hebrew name and a head card (Q488).
 Phone hint no longer covers the proximal/distal buttons; "More room" chip clear of the sheet; scan overlay 1 px drift; stale cine frame;
