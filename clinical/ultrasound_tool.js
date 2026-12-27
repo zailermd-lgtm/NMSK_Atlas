@@ -690,7 +690,7 @@
     var a = F.a, w = F.w, t = F.t, c = F.c, k, ext = function (ax) { var lo = 1e9, hi = -1e9; for (k = v0; k < v1; k += F.step) { var q = (pos[3 * k] - c[0]) * ax[0] + (pos[3 * k + 1] - c[1]) * ax[1] + (pos[3 * k + 2] - c[2]) * ax[2]; if (q < lo) lo = q; if (q > hi) hi = q; } return [lo, hi]; };
     var bun = o.bundle || null, pts = spec.parts || {};
     if (bun) {                                                              // Q294: a separate part mesh (Z: deltoid parts, pectoralis heads, the RF reflected head) = ONE bundle: its own origin-to-insertion axis
-      var bi = dirOf(o.dirs, bun.ins || pts.ins), bAnc = o.anchor ? o.anchor(bun.name) : null, ba = bundleAxis(pos, v0, v1, F.step, null, bi, a, bAnc);
+      var bi = dirOf(o.dirs, bun.ins || pts.ins), bAnc = o.anchor ? o.anchor(bun.name, !!bun.ins) : null, ba = bundleAxis(pos, v0, v1, F.step, null, bi, a, bAnc);
       var bf = frameAbout(dot(ba, a) < 0 ? mul(ba, -1) : ba, w, t); a = bf.a; w = bf.w; t = bf.t;
     }
     var la = ext(a);
@@ -1695,10 +1695,15 @@
     var mkReady = false;
     function anchorFn(key, side) {
       var pc = G.__partsCtl || G.partsCtl, L = pc && pc.anchors ? pc.anchors(key, side) : null; if (!L || !L.length) return null;
-      return function (name) {
+      return function (name, ownIns) {
         var words = String(name).toLowerCase().replace(/[()]/g, " ").split(/\s+/).filter(function (x) { return x && !/^(part|head|and|belly|of|the)$/.test(x); });
         var hit = function (m) { var t = (m.n + " " + m.d).toLowerCase(); return words.some(function (wd) { return t.indexOf(wd) >= 0; }); };
         var ins = L.filter(function (m) { return m.ty === "insertion_point"; }), org = L.filter(function (m) { return m.ty === "origin_part" && hit(m); })[0];
+        /* Q493: a bundle whose data row gives its OWN insertion direction (the rectus femoris reflected head: "anterior", forward from the acetabular
+           rim to join the direct tendon) is not anchored on the whole muscle's markers: since the muscle-level insertion marker (patella) and the
+           composite origin marker exist, both heads got the same origin-to-patella axis (0 deg apart) and the reflected head's own direction was lost.
+           Only a marker that names the bundle anchors it; otherwise the data's rule (origin side to insertion side of its own mesh) stands. */
+        if (ownIns && !ins.filter(hit)[0]) return null;
         var i = ins.filter(hit)[0] || ins.filter(function (m) { return /complex/.test(m.id); })[0] || ins[0];
         return i ? {o: org ? org.xyz : null, i: i.xyz} : null;
       };
@@ -2032,6 +2037,10 @@
     }
     function onDragDown(e) {
       if (!S.open || !S.P || !geo || drag.on || e.button > 0 || e.target !== api.canvas || S.pick3d) return;
+      /* Q493: in the small 3-D thumbnail (a phone's scan mode: 88 px for the whole body) the finger margin around the drawn transducer covered much of the
+         thumbnail, so a tap meant to PLACE the probe was taken as a grab of it and nothing moved. There a press is a tap (it places); the drag and the pad
+         belong to the big 3-D view, as the pad already does (same size limit as placeHandles). */
+      var cvD = api.canvas.getBoundingClientRect(); if (cvD.width < 200 || cvD.height < 160) return;
       var hit = probeHit(e.clientX, e.clientY, e.pointerType === "touch"); if (!hit) return;
       drag.on = true; drag.id = e.pointerId; drag.moved = 0; drag.last = 0; drag.slot = hit.slot; drag.ox = hit.tip[0] - e.clientX; drag.oy = hit.tip[1] - e.clientY;
       if (S.ab) { S.placeSlot = hit.slot; syncUi(); }
@@ -2420,16 +2429,19 @@
     var pumpTimer = null, pumpPending = false;
     /* Q491: a new picture that takes longer than a third of a second (a deep image, a slow phone) says so: a thin moving line on the top edge of the image,
        until the picture looked at is painted. Not during a CINE or the needle clip (they repaint all the time). It takes no clicks and moves nothing. */
-    var busyFirst = false;
+    var busyFirst = false, busyN = 0;
+    function busyShow() {                                                     // Q493: the line itself (the picture looked at, its top edge); false when there is no place for it
+      var v = views[S.sel], w = v && v.wrap; if (!S.open || S.cine || clip.on || !w || !w.offsetParent) return false;
+      var r = w.getBoundingClientRect(), t0 = Date.now(); if (r.width < 40) return false;
+      if (!ui.busyBar) { ui.busyBar = el("div", {class: "us-busybar", role: "status", "aria-label": "\u05DE\u05D7\u05E9\u05D1 \u05EA\u05DE\u05D5\u05E0\u05D4"}); document.body.appendChild(ui.busyBar); }
+      var st = ui.busyBar.style; st.left = Math.round(r.left) + "px"; st.top = Math.round(Math.max(0, r.top)) + "px"; st.width = Math.round(r.width) + "px";
+      if (ui.busyBar.hidden !== false) busyN++; ui.busyBar.hidden = false;
+      clearInterval(timers.busyI); timers.busyI = setInterval(function () { if (!busy || !busyFirst || !S.open || Date.now() - t0 > 15000) { clearInterval(timers.busyI); ui.busyBar.hidden = true; } }, 100);
+      return true;
+    }
     function busyUi() {
       if (timers.busyT || S.cine || clip.on) return;
-      timers.busyT = setTimeout(function () {
-        timers.busyT = 0; var v = views[S.sel], w = v && v.wrap; if (!busy || !busyFirst || !S.open || S.cine || clip.on || !w || !w.offsetParent) return;
-        var r = w.getBoundingClientRect(), t0 = Date.now(); if (r.width < 40) return;
-        if (!ui.busyBar) { ui.busyBar = el("div", {class: "us-busybar", role: "status", "aria-label": "\u05DE\u05D7\u05E9\u05D1 \u05EA\u05DE\u05D5\u05E0\u05D4"}); document.body.appendChild(ui.busyBar); }
-        var st = ui.busyBar.style; st.left = Math.round(r.left) + "px"; st.top = Math.round(Math.max(0, r.top)) + "px"; st.width = Math.round(r.width) + "px"; ui.busyBar.hidden = false;
-        clearInterval(timers.busyI); timers.busyI = setInterval(function () { if (!busy || !busyFirst || !S.open || Date.now() - t0 > 15000) { clearInterval(timers.busyI); ui.busyBar.hidden = true; } }, 100);
-      }, 350);
+      timers.busyT = setTimeout(function () { timers.busyT = 0; if (busy && busyFirst) busyShow(); }, 350);
     }
     function refresh(immediate) {
       clearTimeout(pumpTimer); pumpPending = true;
@@ -2447,8 +2459,14 @@
       order.sort(function (a, b) { return (a === S.sel ? -1 : 0) - (b === S.sel ? -1 : 0); });
       if (S.mode === "sweep" && S.view === "single") { /* only the selected frame is shown; the rest is computed afterwards for the matrix / cine */ }
       busy = true; setStatus("Simulating " + specs.length + " frame" + (specs.length > 1 ? "s" : "") + " ..."); busyFirst = true; busyUi();
+      /* Q493: the Q491 line was never seen: the picture is computed ON the main thread, so its 0.35 s timer could only fire after the picture was already
+         painted. When the picture looked at took longer than 0.35 s the last time, the line is shown BEFORE the work starts and the browser gets one frame
+         to paint it (the line moves by a transform, which keeps moving while the page computes). Not during a CINE, the needle clip or a drag. */
+      var pf0 = frames[order[0]], slow = !S.cine && !clip.on && !drag.on && !!pf0 && pf0.ms > 350 && busyShow();
       var k = 0, newFrames = new Array(specs.length);
-      (function next() {
+      if (slow) { var went = false, go = function () { if (went) return; went = true; next(); }; try { requestAnimationFrame(function () { setTimeout(go, 0); }); } catch (eRaf) {} setTimeout(go, 80); }
+      else next();
+      function next() {
         if (my !== gen) return;
         if (k >= order.length) {
           frames = newFrames; busy = false; if (!drag.on) livePose = null;
@@ -2465,7 +2483,7 @@
           newFrames[idx] = fr; paintView(idx, fr); if (idx === order[0]) busyFirst = false;   // Q491: the picture the user looks at is there
           setTimeout(next, 0);
         }, function (err) { busy = false; console.error("ultrasound frame:", err); setStatus("error: " + (err && err.message || err)); });
-      })();
+      }
     }
     function repaintAll() { frames.forEach(function (fr, i) { if (fr) paintView(i, fr); }); }
 
@@ -2840,7 +2858,7 @@
       "body.us-fs #us-root .us-views{padding:0;gap:0}",
       "body.us-fs #us-root .us-view{border:0;cursor:default}",
       "body.us-fs #us-root .us-schem{display:none!important}",
-      "body.us-fs #app>header,body.us-fs #app>aside,body.us-fs #inspector,body.us-fs .mob-bar,body.us-fs #tools,body.us-fs #hover,body.us-fs #frame-note,body.us-fs #axes,body.us-fs #scalebar,body.us-fs #brand,body.us-fs #topright,body.us-fs #rail,body.us-fs #info,body.us-fs #foot,body.us-fs #modal,body.us-fs #cut-panel,body.us-fs #lab-layer,body.us-fs #lab-panel,body.us-fs #pm-panel,body.us-fs #ng-panel,body.us-fs #pose-panel,body.us-fs #pose-banner,body.us-fs #sym-banner,body.us-fs #sym-panel,body.us-fs #nmsk-clinical-bar,body.us-fs #nmsk-clinical-toast,body.us-fs #us-tab3d{display:none!important}",
+      "body.us-fs #app>header,body.us-fs #app>aside,body.us-fs #inspector,body.us-fs .mob-bar,body.us-fs #tools,body.us-fs #hover,body.us-fs #frame-note,body.us-fs #axes,body.us-fs #scalebar,body.us-fs #brand,body.us-fs #topright,body.us-fs #rail,body.us-fs #info,body.us-fs #foot,body.us-fs #modal,body.us-fs #cut-panel,body.us-fs #lab-layer,body.us-fs #lab-panel,body.us-fs #pm-panel,body.us-fs #ng-panel,body.us-fs #pose-panel,body.us-fs #pose-banner,body.us-fs #sym-banner,body.us-fs #sym-panel,body.us-fs #nmsk-clinical-bar,body.us-fs #nmsk-clinical-toast,body.us-fs #us-tab3d,body.us-fs #q301-bar,body.us-fs #q301-sheet{display:none!important}",   /* Q493: the page's control bar (Q301) was not in this list: opened from the scan panel, the "clean" full screen kept it on the 3-D half (4 rows, 191 px at 1400 px), under the play button, and a probe near the top was under it */
       "body.us-fs #app{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;min-height:0!important}",
       "body.us-fs #app>#stage{grid-column:1!important;grid-row:1!important}",
       ".fs-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:2147482002;align-items:center;gap:10px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px)) 16px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font:500 13px Heebo,system-ui,sans-serif;direction:ltr;transition:opacity .45s}",
@@ -2900,7 +2918,7 @@
       /* (Q484 kept: where the bar is one tight row, 521-759 px, and on the narrowest phones, the widths are the old ones, so the longest counter still moves no button; the height is 44) */
       "@media (max-width:379px){.fs-bar .fs-esc{width:34px}}@media (max-width:359px){.fs-bar .us-stp{width:36px}.fs-bar .fs-play{width:36px;height:36px}}",
       "@media (min-width:521px) and (max-width:759px){.fs-bar .us-stp{width:36px}.fs-bar .fs-play{width:36px;height:36px}.fs-bar .fs-esc{width:28px;border-radius:999px}.fs-bar .fs-tb:not(.us-stp){min-width:30px}}",
-      ".us-busybar{position:fixed;height:3px;z-index:2147482000;pointer-events:none;overflow:hidden;background:rgba(108,180,255,.28)}.us-busybar[hidden]{display:none}.us-busybar::after{content:'';position:absolute;top:0;bottom:0;left:-35%;width:35%;background:#6cb4ff;animation:usBusyQ491 1s linear infinite}@keyframes usBusyQ491{from{left:-35%}to{left:100%}}@media (prefers-reduced-motion:reduce){.us-busybar::after{animation:none;left:0;width:100%;opacity:.7}}"
+      ".us-busybar{position:fixed;height:3px;z-index:2147482000;pointer-events:none;overflow:hidden;background:rgba(108,180,255,.28)}.us-busybar[hidden]{display:none}.us-busybar::after{content:'';position:absolute;top:0;bottom:0;left:0;width:35%;background:#6cb4ff;transform:translateX(-100%);will-change:transform;animation:usBusyQ491 1s linear infinite}@keyframes usBusyQ491{from{transform:translateX(-100%)}to{transform:translateX(286%)}}@media (prefers-reduced-motion:reduce){.us-busybar::after{animation:none;transform:none;left:0;width:100%;opacity:.7}}"
     ].join("\n");
     function el(tag, attrs, kids) {
       var e = document.createElement(tag);
@@ -4866,7 +4884,7 @@
       },
       needle: function () { return needle ? {A: needle.A.slice(), B: needle.B.slice(), r_mm: needle.r} : null; },
       idle: function () { return new Promise(function (res) { var t0 = Date.now(), t = setInterval(function () { if (!busy && !pumpPending && frames.length && Date.now() - t0 > 150) { clearInterval(t); res(true); } if (Date.now() - t0 > 120000) { clearInterval(t); res(false); } }, 60); }); },
-      frames: function () { return frames; }, views: function () { return views; }, perf: function () { return perf; },
+      frames: function () { return frames; }, views: function () { return views; }, perf: function () { return perf; }, busyLine: function () { return {shown: busyN, on: !!(ui.busyBar && !ui.busyBar.hidden)}; },
       /* Q294 test hooks: the zoom re-simulation and the depth profile of an image column (dB), at 1x (the frame) or in the zoom window */
       zoomNow: function (vi) { var v = views[vi == null ? S.sel : vi]; if (!v) return Promise.resolve(null); clearTimeout(v.zt); v.hiKey = null;
         return zoomSim(v).then(function (M) { return M ? {px: M.px, win: [M.xa, M.ya, M.xb, M.yb], Wo: M.Wo, Ho: M.Ho, k: M.k, ms: M.ms, lines: M.lines, nLt: M.nLt, ds: M.ds, basePx: frames[v.idx].plan.px} : null; }); },

@@ -4429,7 +4429,13 @@ function injectionMode(tool, api) {
         ".q381-seg button{border:0;background:transparent;border-radius:999px;padding:0 11px;font-size:13px;font-weight:500;color:#20242B;white-space:nowrap;min-width:44px;cursor:pointer}" +
         ".q381-seg button[aria-checked=true]{background:var(--mode-c,#0E7C86);color:#fff;font-weight:700}" +
         ".q381-seg.off button[aria-checked=true]{background:#C9CDD3;color:#20242B}" +
-        "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){.q381-seg button{padding:0 9px;font-size:12.5px}}";
+        "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){.q381-seg button{padding:0 9px;font-size:12.5px}}" +
+        /* Q493: (1) the plan card is a flex column with a capped height: when its content was taller, the fixed-height buttons were squeezed -- the primary
+           action "suggest entry points" was 22 px tall on a desktop (48 intended), "mark by hand" 23 px. The card scrolls instead, nothing is squeezed.
+           (2) desktop "distance from the path" list: a long structure name was cut at its START ("...umflex femoral artery"); it wraps as on a phone. */
+        "body.mode-inj .mc-right>button,body.mode-inj .mc-right>.mc-step,body.mode-inj .mc-right>.mc-row{flex-shrink:0}" +
+        "body.mode-inj .mc-left .mc-drow .nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}" +
+        "@media (pointer:coarse),(max-width:760px){body.mode-inj .mc-right .q411-cand .q411-row button{height:44px!important;min-height:44px!important}}";   /* (3) "use" on a suggested entry point: 40 -> 44 px for a finger */
       document.head.appendChild(s4);
     }
     skinCat = tool.recs.some(function (r) { return r.cat === "skin"; }) ? "skin" : null;

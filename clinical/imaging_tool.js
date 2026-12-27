@@ -1385,7 +1385,16 @@
       ".img-hint{flex:0 0 auto;padding:6px 8px;font-size:12px;background:#12263b;border-bottom:1px solid var(--acc);color:var(--ink)}",
       ".img-hint button{min-height:24px!important;padding:1px 8px!important;margin-left:6px}",
       "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){.img-diag:not(.bad){display:none}.img-hint{position:relative;min-height:46px;padding:3px 60px 3px 8px;font-size:11px;line-height:1.25}.img-hint button{position:absolute;right:6px;top:3px;min-width:44px;min-height:40px!important;margin:0}.img-read{min-height:0;max-height:1.5em;padding:2px 8px;font-size:11px;white-space:nowrap;text-overflow:ellipsis}}",   /* Q482: on a phone the lines of text give their height to the picture */
-      "@media (max-width:520px),(max-height:520px){#img-root button{min-height:44px}#img-root select,#img-root input[type=number]{min-height:44px}}"   /* Q491: 44 px for a finger (was 36), as in the scan and injection windows */
+      "@media (max-width:520px),(max-height:520px){#img-root button{min-height:44px}#img-root select,#img-root input[type=number]{min-height:44px}}",   /* Q491: 44 px for a finger (was 36), as in the scan and injection windows */
+      /* Q493, phone: the picture gets the space. The header was 107 px of a 256-338 px sheet (360x640: the picture kept 84 px): the layout button sat alone
+         beside the title and made that line 44 px tall. Now: title + honesty badge on one thin line (the badge keeps its whole text), all the buttons on one
+         row below, each at least 44 px wide (Info was 43, close 31). The page's "folded box" tab (e.g. "Cut") lay on the top-right corner of the sheet and
+         covered the layout button: on a phone it sits just above the sheet (the same kind of rule as the side-by-side cut panel above). */
+      "@media (max-width:520px),(max-height:520px){.img-head{padding:3px 6px;gap:4px;row-gap:2px}.img-head b{order:-3;font-size:13px}.img-head .img-badge{order:-2;font-size:11px;padding:1px 8px}.img-head .img-sp{order:-1;flex:1 1 100%;height:0}#img-root .img-head button{min-width:44px}}",
+      "@media (max-width:760px){html body.nmsk-img.img-stack .q406-tabs{bottom:calc(var(--img-h,40vh) + 8px)!important}}",
+      /* Q493, wide pane: the seven folded control headings stood one under another (259 px) and the four pictures kept 232 px of an 800 px window. Folded
+         headings share the rows two by two; an open one takes the whole width as before. Nothing is hidden, the order is the same. */
+      "#img-root .img-ctl.q393-img{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));column-gap:14px}#img-root .img-ctl.q393-img>*,#img-root .img-ctl.q393-img .sec>*{grid-column:1/-1}#img-root .img-ctl.q393-img details.q393-acc:not([open]){grid-column:auto}"
     ].join("\n");
     function el(tag, attrs, kids) {
       var e = document.createElement(tag);
