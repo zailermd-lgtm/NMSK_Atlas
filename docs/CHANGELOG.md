@@ -73,8 +73,18 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 transparent", and a second structure or system can be added to or compared with the first; every window can shrink to a button and
 its transparency can be chosen; in POSE the soft tissue must follow the biomechanics (pes anserinus behind the knee in flexion);
 rectus femoris = hip flexion + knee extension.
-**Running:** Q495 (selection actions, add / compare), Q496 (windows to a button, transparency, Esc), Q497 (knee soft tissue in POSE,
-rectus femoris), Q498 (open defects).
+**Done, pages updated 18:26 UTC (Base·M v140, Base·F v137):**
+- Q495: a tap or a Search pick opens the name card with Hide / Fade / Mark / Fade others / Show only. A second pick offers
+  Add / Replace / Compare; Compare colours the earlier choice blue and the new one orange, the rest see-through, with a facts table.
+- Q496: every window has one title button: collapse to a small button under the top bar, and a transparency slider 100-70 %
+  (the 70 % floor is our convention). Esc closes the window used last.
+- Q497: knee flexion in POSE now carries the pes anserinus (sartorius, gracilis, semitendinosus) behind the knee axis, as a
+  display rule (rule-based / our convention, numbers and residual error in the pose window). Rectus femoris already said and
+  played hip flexion + knee extension; nothing changed there.
+- Q498 / Q499: open defects (scan frame, needle buttons, phone Undo notice, Search list height, scaling on big screens) and the
+  integration fixes found by the full check (360 px phones, Esc inside menus, the scan explanation sheet).
+**Still open:** popliteus wrong in pose; rectus femoris knee moment arm constant (method artefact); sartorius has no knee moment
+arm; window contents not zoomed on big screens; Compare not saved in sets / share link; desktop Search chips push the list.
 
 ## 2026-12-26 / 12-27
 **Owner asked:** check FREEZE; one scan picture on the phone; every explanation as a folding box with a width handle (12-25); split
