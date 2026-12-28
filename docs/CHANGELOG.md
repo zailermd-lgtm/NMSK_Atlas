@@ -68,6 +68,14 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 ## 3. Daily log (newest first)
 
+## 2026-12-28
+**Owner asked:** keep fixing the open items; on the phone, a tap or a Search pick must offer Fade, Hide, Mark and "make the others
+transparent", and a second structure or system can be added to or compared with the first; every window can shrink to a button and
+its transparency can be chosen; in POSE the soft tissue must follow the biomechanics (pes anserinus behind the knee in flexion);
+rectus femoris = hip flexion + knee extension.
+**Running:** Q495 (selection actions, add / compare), Q496 (windows to a button, transparency, Esc), Q497 (knee soft tissue in POSE,
+rectus femoris), Q498 (open defects).
+
 ## 2026-12-26 / 12-27
 **Owner asked:** check FREEZE; one scan picture on the phone; every explanation as a folding box with a width handle (12-25); split
 multi-headed muscles and find them by common or partial name (12-25); keep correcting the information and tightening the display (12-26);
