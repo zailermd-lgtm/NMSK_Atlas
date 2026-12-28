@@ -1461,7 +1461,12 @@
     /* frame the 3-D half on the part's window (its whole length, or the set window around the probe), looking from the probe's side */
     function frameFs() {
       if (!fs.on || !mPath || !geo) return;
-      var reg = mPath.region, win = mPath.win, c = reg.c, a = reg.a, mid = add(c, mul(a, (win[0] + win[1]) / 2)), Lw = Math.max(60, win[1] - win[0]);
+      var reg = mPath.region, win = mPath.win, c = reg.c, a = reg.a, w0 = win[0], w1 = win[1];
+      /* Q498: the probe itself is always in the frame. A probe moved by hand while paused can sit beyond the end of its part's window (dragged
+         from the thigh up to the groin: the path keeps the thigh's window), and the 3-D half framed only that window: the probe and its pad were
+         off the top (q294 J, tip y = -75 px). The window is widened to the probe's seat and the path's start (+-30 mm). */
+      [S.P, mPath.P0].forEach(function (q) { if (!q) return; var tq = dot(sub(q, c), a); if (isFinite(tq)) { w0 = Math.min(w0, tq - 30); w1 = Math.max(w1, tq + 30); } });
+      var mid = add(c, mul(a, (w0 + w1) / 2)), Lw = Math.max(60, w1 - w0);
       if (mPath.kind === "track" && mPath.centre) { var bxT = boxAround(mPath.centre, 0); mid = mul(add(bxT[0], bxT[1]), 0.5); Lw = Math.max(Lw, dist3(bxT[0], bxT[1])); }   // the tracked structure's whole course, at least the part's window
       var r = fs.s3d.getBoundingClientRect(), asp = r.width > 0 ? Math.max(1, r.height / r.width) : 1;
       try { api.focus(mid, Lw * 1.3 * asp + 120); } catch (e) {}

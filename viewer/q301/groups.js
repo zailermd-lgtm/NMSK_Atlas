@@ -254,7 +254,7 @@ var NMSKGroups = (function(){
       else if (q.right < r.left + r.width - 40 && q.right > r.left) r = {left:q.right, top:r.top, width:r.left + r.width - q.right, height:r.height};
     });
     if (!(r.width > 40 && r.height > 40)) return;
-    var w = Math.max(220, Math.min(r.width - 16, 760));
+    var w = Math.max(220, Math.min(r.width - 16, 760 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--q498-z")) || 1)));   // Q498 hook: a big screen zooms the bar's content (layout.css), the bar widens with it
     bar.style.width = w + "px";
     bar.style.left = Math.round(r.left + (r.width - w) / 2) + "px";
     /* Q318: the top of the view. The owner asked for this row to BE the top row, in place of the hub /

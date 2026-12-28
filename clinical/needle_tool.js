@@ -4435,7 +4435,7 @@ function injectionMode(tool, api) {
            (2) desktop "distance from the path" list: a long structure name was cut at its START ("...umflex femoral artery"); it wraps as on a phone. */
         "body.mode-inj .mc-right>button,body.mode-inj .mc-right>.mc-step,body.mode-inj .mc-right>.mc-row{flex-shrink:0}" +
         "body.mode-inj .mc-left .mc-drow .nm{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}" +
-        "@media (pointer:coarse),(max-width:760px){body.mode-inj .mc-right .q411-cand .q411-row button{height:44px!important;min-height:44px!important}}";   /* (3) "use" on a suggested entry point: 40 -> 44 px for a finger */
+        "@media (pointer:coarse),(max-width:760px){body.mode-inj .mc-cand>button{height:44px!important;min-height:44px!important}}";   /* (3) "use" on a suggested entry point: 40 -> 44 px for a finger (Q498: the Q493 selector named .q411-cand rows inside .mc-right, which hold no such button; "use" is .mc-cand>button, modes.css / mq-pins 40 px) */
       document.head.appendChild(s4);
     }
     skinCat = tool.recs.some(function (r) { return r.cat === "skin"; }) ? "skin" : null;

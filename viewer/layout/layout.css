@@ -148,3 +148,19 @@ body [data-q410-room="b"]:not([data-q406-g]){max-height:var(--q410-band) !import
    up nothing glides, and the box's own scroll keeps the field and its list reachable */
 html.q461-kb [data-q461-kb]{scroll-padding-top:8px;overscroll-behavior:contain}
 html.q461-kb .q406-grow{display:none !important}
+/* Q498: a big desktop screen. At 1920x1080 the control bar, its sheets, the hint card and the hidden-structures strip kept their 1400 px
+   sizes (12 px text in a 760 px bar) in a corner of the screen. From about 1700 px wide (and a matching height) their CONTENT is scaled up a
+   little: 1.12, 1.2 from 1900x1000, 1.3 from 2400x1300 (bounded; our convention). Only the content inside each box is zoomed, never the
+   box itself, so the inline left / top / width the shell writes keep their meaning and the guard measures the real size. */
+@media (min-width:1700px) and (min-height:900px){:root{--q498-z:1.12}}
+@media (min-width:1900px) and (min-height:1000px){:root{--q498-z:1.2}}
+@media (min-width:2400px) and (min-height:1300px){:root{--q498-z:1.3}}
+@media (min-width:1700px) and (min-height:900px){
+  html body :is(#q301-bar,#q301-sheet,#nmsk-hint,#sa-bar)>*{zoom:var(--q498-z,1)}
+}
+/* Q498: desktop Search: the result list uses the free height of the sheet (it was capped at 30 % of the screen: 240 px at 800, so 16 rows
+   scrolled inside a box with 105 px left under it); a list under about 10 rows has no scroll of its own. 470 px = the sheet's top, the field,
+   the result row and the colour control under the list at 1400x800, in the sheet's own (zoomed) pixels. */
+@media (min-width:901px) and (min-height:501px){
+  html body .qg-sbody #list{max-height:max(30vh,calc((100vh - 470px * var(--q498-z,1)) / var(--q498-z,1)))}
+}

@@ -1996,6 +1996,11 @@ body.mode-on:has(#mode-shell.mq-on) .qc,body.mode-on:has(#mode-shell.mq-on) #q8-
 .hist-msg{position:fixed;z-index:2147482005;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:min(420px,calc(100vw - 24px));
   padding:6px 12px;border-radius:999px;background:rgba(20,24,30,.88);color:#fff;font:500 12.5px/1.3 system-ui,-apple-system,sans-serif;pointer-events:none;text-align:center}
 .hist-msg[hidden]{display:none}
+/* Q498: a phone: the notice in the one-row top bar, beside the pinned Undo (placed by history.js placeMsg): never on a sheet, never on the figure */
+.hist-msg.hm-bar{left:var(--hm-l)!important;top:var(--hm-t)!important;width:var(--hm-w)!important;height:var(--hm-h)!important;right:auto!important;bottom:auto!important;
+  max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  padding:2px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:#1d242c;overflow:hidden;font-size:12px;line-height:1.2;z-index:2147482005}
+.hist-msg.hm-bar[hidden]{display:none}
 .ms-svg{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:2147481990;pointer-events:none;overflow:visible;display:none}
 .ms-svg .ms-l{stroke:#ffd23f;stroke-width:2;fill:none}
 .ms-svg .ms-perp{stroke:#ffd23f;stroke-width:1;stroke-dasharray:3 3;opacity:.75}
@@ -2296,6 +2301,25 @@ var NMSKHistory = (function(){
     ui();
     return n;
   }
+  function placeMsg(){
+    var m = document.getElementById("hist-msg"); if (!m) return;
+    var bar = document.getElementById("q301-bar"), u = document.getElementById("q301-undo"), ok = false;
+    if (!m.hidden && bar && u && !bar.hidden && !document.body.classList.contains("mode-on") && getComputedStyle(bar).flexDirection === "row" && getComputedStyle(bar).position === "fixed"){
+      var r = bar.getBoundingClientRect(), ru = u.getBoundingClientRect();
+      if (r.width > 120 && r.height >= 30 && r.top < window.innerHeight * 0.3 && ru.width > 0){
+        var right = ru.left + ru.width / 2 > r.left + r.width / 2, L = right ? r.left + 3 : ru.right + 4, R = right ? ru.left - 4 : r.right - 3;
+        var cx = window.innerWidth / 2, half = Math.min(cx - L, R - cx);
+        if (half >= 80){ L = cx - half; R = cx + half; }          // centred on the screen where the free part of the row allows (as before, Q490)
+        if (R - L > 120){
+          var st = m.style;
+          st.setProperty("--hm-l", Math.round(L) + "px"); st.setProperty("--hm-t", Math.round(r.top + 3) + "px");
+          st.setProperty("--hm-w", Math.round(R - L) + "px"); st.setProperty("--hm-h", Math.max(30, Math.round(r.height - 6)) + "px");
+          ok = true;
+        }
+      }
+    }
+    m.classList.toggle("hm-bar", ok);
+  }
   function say(m){ lastMsg = m; var e = document.getElementById("hist-msg"); if (e){ e.textContent = m; e.hidden = !m; clearTimeout(say.t); say.t = setTimeout(function(){ e.hidden = true; }, 2200); } }
   function typing(t){ var tag = t && t.tagName; return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable); }
   function onKey(e){
@@ -2367,6 +2391,11 @@ var NMSKHistory = (function(){
         window.addEventListener("resize", place); setInterval(place, 700); setTimeout(place, 0);
       }
       var m = document.createElement("div"); m.id = "hist-msg"; m.className = "hist-msg"; m.hidden = true; m.setAttribute("aria-live", "polite"); document.body.appendChild(m);
+      /* Q498: on a phone (the one-row top bar) the notice lay for 2 s on an open sheet, and the owner does not want it over the figure either
+         (Q490 question 4). It now sits IN the bar, over the bar's own scrolled row next to the pinned Undo that was just tapped (taps pass through).
+         Every module writes this one element (Undo / Redo / Reset / show-all / fat / render / selection), so it is placed on each showing. */
+      if (window.MutationObserver){ new MutationObserver(placeMsg).observe(m, {attributes:true, attributeFilter:["hidden"], childList:true, characterData:true, subtree:true}); }
+      window.addEventListener("resize", placeMsg);
       on = true; H = [snap()]; idx = 0; ui();
       return api;
     },
@@ -5335,7 +5364,7 @@ var NMSKGroups = (function(){
       else if (q.right < r.left + r.width - 40 && q.right > r.left) r = {left:q.right, top:r.top, width:r.left + r.width - q.right, height:r.height};
     });
     if (!(r.width > 40 && r.height > 40)) return;
-    var w = Math.max(220, Math.min(r.width - 16, 760));
+    var w = Math.max(220, Math.min(r.width - 16, 760 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--q498-z")) || 1)));   // Q498 hook: a big screen zooms the bar's content (layout.css), the bar widens with it
     bar.style.width = w + "px";
     bar.style.left = Math.round(r.left + (r.width - w) / 2) + "px";
     /* Q318: the top of the view. The owner asked for this row to BE the top row, in place of the hub /
@@ -8795,6 +8824,22 @@ body [data-q410-room="b"]:not([data-q406-g]){max-height:var(--q410-band) !import
    up nothing glides, and the box's own scroll keeps the field and its list reachable */
 html.q461-kb [data-q461-kb]{scroll-padding-top:8px;overscroll-behavior:contain}
 html.q461-kb .q406-grow{display:none !important}
+/* Q498: a big desktop screen. At 1920x1080 the control bar, its sheets, the hint card and the hidden-structures strip kept their 1400 px
+   sizes (12 px text in a 760 px bar) in a corner of the screen. From about 1700 px wide (and a matching height) their CONTENT is scaled up a
+   little: 1.12, 1.2 from 1900x1000, 1.3 from 2400x1300 (bounded; our convention). Only the content inside each box is zoomed, never the
+   box itself, so the inline left / top / width the shell writes keep their meaning and the guard measures the real size. */
+@media (min-width:1700px) and (min-height:900px){:root{--q498-z:1.12}}
+@media (min-width:1900px) and (min-height:1000px){:root{--q498-z:1.2}}
+@media (min-width:2400px) and (min-height:1300px){:root{--q498-z:1.3}}
+@media (min-width:1700px) and (min-height:900px){
+  html body :is(#q301-bar,#q301-sheet,#nmsk-hint,#sa-bar)>*{zoom:var(--q498-z,1)}
+}
+/* Q498: desktop Search: the result list uses the free height of the sheet (it was capped at 30 % of the screen: 240 px at 800, so 16 rows
+   scrolled inside a box with 105 px left under it); a list under about 10 rows has no scroll of its own. 470 px = the sheet's top, the field,
+   the result row and the colour control under the list at 1400x800, in the sheet's own (zoomed) pixels. */
+@media (min-width:901px) and (min-height:501px){
+  html body .qg-sbody #list{max-height:max(30vh,calc((100vh - 470px * var(--q498-z,1)) / var(--q498-z,1)))}
+}
 /* Q421: minimize / restore button, a minimized window (title row only), the keep-or-discard question on close (see windows.js) */
 html body .nm-mx{display:none !important}
 html body .nm-min{height:auto !important;min-height:0 !important;max-height:none !important;overflow:hidden !important}

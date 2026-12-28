@@ -172,6 +172,25 @@ var NMSKHistory = (function(){
     ui();
     return n;
   }
+  function placeMsg(){
+    var m = document.getElementById("hist-msg"); if (!m) return;
+    var bar = document.getElementById("q301-bar"), u = document.getElementById("q301-undo"), ok = false;
+    if (!m.hidden && bar && u && !bar.hidden && !document.body.classList.contains("mode-on") && getComputedStyle(bar).flexDirection === "row" && getComputedStyle(bar).position === "fixed"){
+      var r = bar.getBoundingClientRect(), ru = u.getBoundingClientRect();
+      if (r.width > 120 && r.height >= 30 && r.top < window.innerHeight * 0.3 && ru.width > 0){
+        var right = ru.left + ru.width / 2 > r.left + r.width / 2, L = right ? r.left + 3 : ru.right + 4, R = right ? ru.left - 4 : r.right - 3;
+        var cx = window.innerWidth / 2, half = Math.min(cx - L, R - cx);
+        if (half >= 80){ L = cx - half; R = cx + half; }          // centred on the screen where the free part of the row allows (as before, Q490)
+        if (R - L > 120){
+          var st = m.style;
+          st.setProperty("--hm-l", Math.round(L) + "px"); st.setProperty("--hm-t", Math.round(r.top + 3) + "px");
+          st.setProperty("--hm-w", Math.round(R - L) + "px"); st.setProperty("--hm-h", Math.max(30, Math.round(r.height - 6)) + "px");
+          ok = true;
+        }
+      }
+    }
+    m.classList.toggle("hm-bar", ok);
+  }
   function say(m){ lastMsg = m; var e = document.getElementById("hist-msg"); if (e){ e.textContent = m; e.hidden = !m; clearTimeout(say.t); say.t = setTimeout(function(){ e.hidden = true; }, 2200); } }
   function typing(t){ var tag = t && t.tagName; return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable); }
   function onKey(e){
@@ -243,6 +262,11 @@ var NMSKHistory = (function(){
         window.addEventListener("resize", place); setInterval(place, 700); setTimeout(place, 0);
       }
       var m = document.createElement("div"); m.id = "hist-msg"; m.className = "hist-msg"; m.hidden = true; m.setAttribute("aria-live", "polite"); document.body.appendChild(m);
+      /* Q498: on a phone (the one-row top bar) the notice lay for 2 s on an open sheet, and the owner does not want it over the figure either
+         (Q490 question 4). It now sits IN the bar, over the bar's own scrolled row next to the pinned Undo that was just tapped (taps pass through).
+         Every module writes this one element (Undo / Redo / Reset / show-all / fat / render / selection), so it is placed on each showing. */
+      if (window.MutationObserver){ new MutationObserver(placeMsg).observe(m, {attributes:true, attributeFilter:["hidden"], childList:true, characterData:true, subtree:true}); }
+      window.addEventListener("resize", placeMsg);
       on = true; H = [snap()]; idx = 0; ui();
       return api;
     },

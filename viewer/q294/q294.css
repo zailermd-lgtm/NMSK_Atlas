@@ -6,6 +6,11 @@
 .hist-msg{position:fixed;z-index:2147482005;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:min(420px,calc(100vw - 24px));
   padding:6px 12px;border-radius:999px;background:rgba(20,24,30,.88);color:#fff;font:500 12.5px/1.3 system-ui,-apple-system,sans-serif;pointer-events:none;text-align:center}
 .hist-msg[hidden]{display:none}
+/* Q498: a phone: the notice in the one-row top bar, beside the pinned Undo (placed by history.js placeMsg): never on a sheet, never on the figure */
+.hist-msg.hm-bar{left:var(--hm-l)!important;top:var(--hm-t)!important;width:var(--hm-w)!important;height:var(--hm-h)!important;right:auto!important;bottom:auto!important;
+  max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  padding:2px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:#1d242c;overflow:hidden;font-size:12px;line-height:1.2;z-index:2147482005}
+.hist-msg.hm-bar[hidden]{display:none}
 .ms-svg{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:2147481990;pointer-events:none;overflow:visible;display:none}
 .ms-svg .ms-l{stroke:#ffd23f;stroke-width:2;fill:none}
 .ms-svg .ms-perp{stroke:#ffd23f;stroke-width:1;stroke-dasharray:3 3;opacity:.75}
