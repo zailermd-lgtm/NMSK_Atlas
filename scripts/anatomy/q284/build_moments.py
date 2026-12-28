@@ -22,8 +22,9 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / "q241"))
+sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / "q241")); sys.path.insert(0, str(HERE.parent / "q501"))
 import moments as MO  # noqa: E402
+import knee_q501 as KQ  # noqa: E402  (Q501: knee moment arms that vary with the angle)
 import model as MD  # noqa: E402
 import rig as RG  # noqa: E402
 from fk import default_pose  # noqa: E402
@@ -142,6 +143,11 @@ def lit_checks(base, part, sid, res, L, extra):
             vals = v["r"][e["dof"]]
             verdict = "agrees" if all(np.sign(x) == e["sign"] for x in vals) else "disagrees" if all(np.sign(x) == -e["sign"] for x in vals) else "agrees at some angles"
             shown = ", ".join("%+.0f" % x for x in vals) + " mm at " + "/".join("%g" % a for a in v["angles"]) + " deg"
+        elif kind == "varies_with_angle":
+            vals = v["r"][e["dof"]]
+            ch = max(vals) - min(vals)
+            verdict = "agrees (varies with the angle)" if ch >= e.get("min_change_mm", 2.0) else "disagrees (nearly constant)"
+            shown = "%s mm at %s deg (change %.1f mm)" % (", ".join("%+.0f" % x for x in vals), "/".join("%g" % a for a in v["angles"]), ch)
         elif kind == "abs_range_at":
             a = e["angle"]
             if a not in r:
@@ -194,6 +200,58 @@ def liftoff(rig, path, jid):
     return None
 
 
+# ---------------------------------------------------------------- Q501 knee
+Q501_SKIP = re.compile(r"popliteus")       # origin inside the condyle groove: the 2-D condyle wrap does not hold (Q284 value kept, open)
+Q501_PES = re.compile(r"(sartorius|gracilis)")
+Q501_MAX_STEP = 25.0                        # mm: a jump larger than this between 15-deg steps = the path switched sides -> not used
+
+
+def q501_knees(rig, B, M):
+    out = {}
+    for side in "rl":
+        jid = "knee_" + side
+        if not any(j["id"] == jid for j in rig["joints"]):
+            continue
+        kn = KQ.Knee(rig, B, jid)
+        pool = [KQ.tibial_contacts(kn, x["v"]) for x in M.S if x["sys"] == "muscle" and x.get("side") == side and "vastus" in x["id"].lower()]
+        pool = np.vstack(pool) if pool else np.zeros((0, 3))
+        out[jid] = (kn, pool.mean(0) if len(pool) >= 5 else None)
+    return out
+
+
+def q501_knee(KN, x, v, res, notc, flags, path):
+    """replace the Q284 knee entry by the Q501 condyle-profile path; -> dict for the report (or None)"""
+    side = x.get("side")
+    jid = "knee_%s" % side
+    if jid not in KN or jid in notc or Q501_SKIP.search(x["id"].lower()):
+        return None
+    kn, poolT = KN[jid]
+    pes = bool(Q501_PES.search(x["id"].lower()))
+    if jid not in res:
+        if not pes or len(KQ.tibial_contacts(kn, v)) < 5:
+            return None
+    sp, why = KQ.knee_span(kn, v, poolT if KQ.is_quad(x["id"]) else None, pes=pes)
+    if sp is None:
+        flags.append("%s: Q501 knee path not built (%s); Q284 value kept" % (jid, why))
+        return None
+    fine = KQ.arms(kn, sp, KQ.FINE)
+    if max(abs(a - b) for a, b in zip(fine, fine[1:])) > Q501_MAX_STEP:
+        flags.append("%s: Q501 knee path switches sides within 0-90 deg; Q284 value kept" % jid)
+        return None
+    r = KQ.arms(kn, sp, KQ.ANGLES)
+    res[jid] = dict(dofs=["flex"], sweep="flex", angles=list(KQ.ANGLES), r={"flex": r})
+    path["wraps"].pop(jid, None)
+    flags[:] = [f for f in flags if not f.startswith(jid + ":")]
+    L0 = KQ.span_len(kn, sp, 0.0)
+    txt = ("%s (Q501): path over this femur's condyle profile (slab +-%g mm where the muscle crosses, grown by its rest clearance %.1f mm), "
+           "anchors %g mm from the axis -- rule-based / our convention; rest span %.0f mm vs its own centre line %.0f mm" %
+           (jid, KQ.SLAB, sp["d0"], KQ.D_SPAN, L0, sp["rest_len"]))
+    if sp["notes"]:
+        txt += "; " + "; ".join(sp["notes"])
+    flags.append(txt)
+    return dict(fine_angles=KQ.FINE, fine=fine, d0=round(sp["d0"], 2), rest_span=round(L0, 1), rest_centre_line=round(sp["rest_len"], 1), notes=sp["notes"])
+
+
 # ---------------------------------------------------------------- one page
 def stored_rig(key):
     p = json.loads((DATA / ("pose_rig_%s.json" % key)).read_text(encoding="utf-8"))["rig"]
@@ -216,6 +274,7 @@ def build(key, verbose=True):
     for row in A["rows"]:
         rows_by.setdefault(row["m"], []).append(row)
     L = json.loads((DATA / "moment_arm_literature_q284.json").read_text(encoding="utf-8"))
+    KN = q501_knees(rig, B, M) if key.startswith("base") else {}      # Q501 applies to the two Base pages only (others frozen)
     S = {}
     cov = {}
     totals = dict(muscles=0, with_joint=0, none=0)
@@ -253,6 +312,7 @@ def build(key, verbose=True):
             for jid in [j for j in res if digit.match(j)]:
                 notc[jid] = "one mesh for several digits (tendon slips not separated): the path re-crosses other digit joints, not computable"
                 del res[jid]
+        k5 = q501_knee(KN, x, v, res, notc, flags, path) if KN else None
         extra = {"liftoff": {}}
         for jid in res:
             if jbase(jid) == "hip" and jid in path["wraps"]:
@@ -297,7 +357,12 @@ def build(key, verbose=True):
                           x=notc, f=flags, w={k: round(w["R"], 1) for k, w in path["wraps"].items()}, cv=cv, lv=lv,
                           lo={k: v for k, v in extra["liftoff"].items() if v is not None}, se=extra.get("sup_elbow"),
                           n=int(len(path["p"])), d=int(path.get("dropped", 0)))
-    payload = dict(v=1, key=key, label=MD.LABEL[key], round="Q284", method=L["method"], lit={e["id"]: {k: e[k] for k in ("cite", "doi", "pmid", "quote", "note") if e.get(k)} for e in L["entries"]},
+        if k5:
+            S[x["id"]]["k5"] = k5
+    method = dict(L["method"])
+    if KN:
+        method["text"] = method["text"] + " " + KQ.METHOD_TEXT
+    payload = dict(v=1, key=key, label=MD.LABEL[key], round="Q284", q501=bool(KN), method=method, lit={e["id"]: {k: e[k] for k in ("cite", "doi", "pmid", "pmc", "quote", "note") if e.get(k)} for e in L["entries"]},
                    s=S)
     report = dict(key=key, label=MD.LABEL[key], seconds=round(time.time() - t0, 1), totals=totals, coverage_by_joint=cov, cited_action_check=cited_tot)
     if verbose:

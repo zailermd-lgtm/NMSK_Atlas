@@ -115,7 +115,7 @@ def test_committed_moment_data(key):
             assert all(abs(x) <= 150 for k in dofs for x in r[k]), (sid, jid)
     lit = json.loads((REPO / "data/anatomy/moment_arm_literature_q284.json").read_text(encoding="utf-8"))
     for e in lit["entries"]:
-        assert e["quote"] and e["pmid"].isdigit() and e["doi"].startswith("10.")
+        assert e["quote"] and e["pmid"].isdigit() and (e["doi"].startswith("10.") if "doi" in e else e.get("pmc", "").startswith("PMC"))   # Q501: a 1993 article PubMed lists with a PMC id and no DOI
 
 
 def test_iliopsoas_is_a_hip_flexor_on_every_page_that_has_it():

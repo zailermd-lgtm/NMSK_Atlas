@@ -1,11 +1,11 @@
 {
  "key": "base_m",
  "label": "Base · Male",
- "seconds": 47.3,
+ "seconds": 56.4,
  "totals": {
-  "muscles": 426,
+  "muscles": 430,
   "with_joint": 316,
-  "none": 110
+  "none": 114
  },
  "coverage_by_joint": {
   "t5_mtp": {
@@ -43,7 +43,7 @@
   },
   "forearm": {
    "computed": 24,
-   "partial": 10,
+   "partial": 8,
    "not_computable": 8,
    "reasons": {
     "path crosses the joint 2 times, no slide / wrap": 22,
@@ -54,7 +54,7 @@
   },
   "wrist": {
    "computed": 22,
-   "partial": 10,
+   "partial": 8,
    "not_computable": 0,
    "reasons": {
     "path crosses the joint 2 times, no slide / wrap": 30,
@@ -64,43 +64,72 @@
    }
   },
   "hip": {
-   "computed": 43,
-   "partial": 3,
-   "not_computable": 2,
+   "computed": 32,
+   "partial": 14,
+   "not_computable": 0,
    "reasons": {
-    "the muscle's side of the joint is ambiguous, no wrap": 1,
-    "implausible path (mesh does not reach its bones)": 2,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.7 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 118 mm vs its own centre line 113 mm; leg anchor = its own tibial attachment (98 vertices within 6 mm)": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.7 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 116 mm vs its own centre line 112 mm; leg anchor = its own tibial attachment (97 vertices within 6 mm)": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.1 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 138 mm vs its own centre line 126 mm; side set by rule: held behind the knee axis (pes anserinus, Q497 display geometry), not measured": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.3 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 141 mm vs its own centre line 130 mm; side set by rule: held behind the knee axis (pes anserinus, Q497 display geometry), not measured": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 5.0 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 84 mm vs its own centre line 82 mm": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 5.0 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 84 mm vs its own centre line 82 mm": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.1 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 155 mm vs its own centre line 123 mm; side set by rule: held behind the knee axis (pes anserinus, Q497 display geometry), not measured": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.1 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 155 mm vs its own centre line 123 mm; side set by rule: held behind the knee axis (pes anserinus, Q497 display geometry), not measured": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.8 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 123 mm vs its own centre line 129 mm; leg anchor = its own tibial attachment (112 vertices within 6 mm)": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.9 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 124 mm vs its own centre line 130 mm; leg anchor = its own tibial attachment (96 vertices within 6 mm)": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.2 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 113 mm vs its own centre line 116 mm": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.3 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 113 mm vs its own centre line 116 mm": 1,
     "second end touches no bone (attachment not on this mesh)": 2
    }
   },
   "elbow": {
    "computed": 28,
    "partial": 8,
-   "not_computable": 2,
+   "not_computable": 0,
    "reasons": {
-    "path crosses the joint 2 times, no slide / wrap": 20,
-    "implausible path (mesh does not reach its bones)": 2
+    "path crosses the joint 2 times, no slide / wrap": 20
    }
   },
   "shoulder": {
    "computed": 24,
    "partial": 2,
-   "not_computable": 6,
+   "not_computable": 4,
    "reasons": {
     "path re-crosses the joint": 2,
-    "implausible path (mesh does not reach its bones)": 4,
+    "implausible path (mesh does not reach its bones)": 2,
     "first end touches no bone (attachment not on this mesh)": 1,
     "second end touches no bone (attachment not on this mesh)": 1
    }
   },
   "knee": {
-   "computed": 19,
-   "partial": 3,
-   "not_computable": 2,
+   "computed": 2,
+   "partial": 22,
+   "not_computable": 0,
    "reasons": {
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.7 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 118 mm vs its own centre line 113 mm; leg anchor = its own tibial attachment (98 vertices within 6 mm)": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.7 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 116 mm vs its own centre line 112 mm; leg anchor = its own tibial attachment (97 vertices within 6 mm)": 1,
     "joined to its separately meshed tendon": 2,
-    "the muscle's side of the joint is ambiguous, no wrap": 1,
-    "implausible path (mesh does not reach its bones)": 2
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.3 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 86 mm vs its own centre line 113 mm; thigh anchor = the muscle's femoral end (it starts within 60 mm of the axis)": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.0 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 82 mm vs its own centre line 109 mm; thigh anchor = the muscle's femoral end (it starts within 60 mm of the axis)": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.1 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 138 mm vs its own centre line 126 mm; side set by rule: held behind the knee axis (pes anserinus, Q497 display geometry), not measured": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.3 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 141 mm vs its own centre line 130 mm; side set by rule: held behind the knee axis (pes anserinus, Q497 display geometry), not measured": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.9 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 115 mm vs its own centre line 109 mm; thigh anchor = the muscle's femoral end (it starts within 60 mm of the axis)": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.0 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 115 mm vs its own centre line 109 mm; thigh anchor = the muscle's femoral end (it starts within 60 mm of the axis)": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 5.0 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 84 mm vs its own centre line 82 mm": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 5.0 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 84 mm vs its own centre line 82 mm": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.1 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 155 mm vs its own centre line 123 mm; side set by rule: held behind the knee axis (pes anserinus, Q497 display geometry), not measured": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.1 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 155 mm vs its own centre line 123 mm; side set by rule: held behind the knee axis (pes anserinus, Q497 display geometry), not measured": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.8 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 123 mm vs its own centre line 129 mm; leg anchor = its own tibial attachment (112 vertices within 6 mm)": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.9 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 124 mm vs its own centre line 130 mm; leg anchor = its own tibial attachment (96 vertices within 6 mm)": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.2 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 113 mm vs its own centre line 116 mm": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.3 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 113 mm vs its own centre line 116 mm": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.3 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 95 mm vs its own centre line 94 mm": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.4 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 92 mm vs its own centre line 91 mm": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.2 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 102 mm vs its own centre line 100 mm": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.2 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 102 mm vs its own centre line 100 mm": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.3 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 110 mm vs its own centre line 112 mm": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.3 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 112 mm vs its own centre line 113 mm": 1
    }
   },
   "cervical": {
@@ -113,23 +142,21 @@
    }
   },
   "thoracic": {
-   "computed": 84,
+   "computed": 86,
    "partial": 12,
-   "not_computable": 2,
+   "not_computable": 0,
    "reasons": {
     "first end touches no bone (attachment not on this mesh)": 6,
-    "second end touches no bone (attachment not on this mesh)": 5,
-    "implausible path (mesh does not reach its bones)": 2
+    "second end touches no bone (attachment not on this mesh)": 5
    }
   },
   "lumbar": {
-   "computed": 27,
+   "computed": 29,
    "partial": 6,
-   "not_computable": 2,
+   "not_computable": 0,
    "reasons": {
     "first end touches no bone (attachment not on this mesh)": 4,
-    "second end touches no bone (attachment not on this mesh)": 1,
-    "implausible path (mesh does not reach its bones)": 2
+    "second end touches no bone (attachment not on this mesh)": 1
    }
   },
   "t2_mtp": {
@@ -151,6 +178,15 @@
     "one mesh for several digits": 4
    }
   },
+  "f4_mcp": {
+   "computed": 0,
+   "partial": 0,
+   "not_computable": 12,
+   "reasons": {
+    "one mesh for several digits": 2,
+    "path re-crosses the joint": 10
+   }
+  },
   "f3_mcp": {
    "computed": 0,
    "partial": 0,
@@ -160,13 +196,21 @@
     "one mesh for several digits": 2
    }
   },
-  "f4_mcp": {
+  "t2_pip": {
    "computed": 0,
    "partial": 0,
-   "not_computable": 12,
+   "not_computable": 4,
    "reasons": {
-    "one mesh for several digits": 2,
-    "path re-crosses the joint": 10
+    "path re-crosses the joint": 2,
+    "one mesh for several digits": 2
+   }
+  },
+  "t4_pip": {
+   "computed": 0,
+   "partial": 0,
+   "not_computable": 4,
+   "reasons": {
+    "path re-crosses the joint": 4
    }
   },
   "t3_pip": {
@@ -194,21 +238,12 @@
     "path re-crosses the joint": 4
    }
   },
-  "t4_pip": {
+  "f4_pip": {
    "computed": 0,
    "partial": 0,
-   "not_computable": 4,
+   "not_computable": 8,
    "reasons": {
-    "path re-crosses the joint": 4
-   }
-  },
-  "t2_pip": {
-   "computed": 0,
-   "partial": 0,
-   "not_computable": 4,
-   "reasons": {
-    "path re-crosses the joint": 2,
-    "one mesh for several digits": 2
+    "path re-crosses the joint": 8
    }
   },
   "f2_pip": {
@@ -219,14 +254,6 @@
     "one mesh for several digits": 6
    }
   },
-  "f4_pip": {
-   "computed": 0,
-   "partial": 0,
-   "not_computable": 8,
-   "reasons": {
-    "path re-crosses the joint": 8
-   }
-  },
   "f5_pip": {
    "computed": 0,
    "partial": 0,
@@ -235,22 +262,30 @@
     "path re-crosses the joint": 6
    }
   },
-  "subtalar": {
-   "computed": 19,
+  "ankle": {
+   "computed": 17,
    "partial": 7,
    "not_computable": 0,
    "reasons": {
     "path crosses the joint 2 times, no slide / wrap": 1,
-    "joined to its separately meshed tendon": 4
+    "joined to its separately meshed tendon": 4,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.3 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 86 mm vs its own centre line 113 mm; thigh anchor = the muscle's femoral end (it starts within 60 mm of the axis)": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.0 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 82 mm vs its own centre line 109 mm; thigh anchor = the muscle's femoral end (it starts within 60 mm of the axis)": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.9 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 115 mm vs its own centre line 109 mm; thigh anchor = the muscle's femoral end (it starts within 60 mm of the axis)": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.0 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 115 mm vs its own centre line 109 mm; thigh anchor = the muscle's femoral end (it starts within 60 mm of the axis)": 1
    }
   },
-  "ankle": {
-   "computed": 19,
+  "subtalar": {
+   "computed": 17,
    "partial": 7,
    "not_computable": 0,
    "reasons": {
     "path crosses the joint 2 times, no slide / wrap": 1,
-    "joined to its separately meshed tendon": 4
+    "joined to its separately meshed tendon": 4,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.3 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 86 mm vs its own centre line 113 mm; thigh anchor = the muscle's femoral end (it starts within 60 mm of the axis)": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.0 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 82 mm vs its own centre line 109 mm; thigh anchor = the muscle's femoral end (it starts within 60 mm of the axis)": 1,
+    "knee_l (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 0.9 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 115 mm vs its own centre line 109 mm; thigh anchor = the muscle's femoral end (it starts within 60 mm of the axis)": 1,
+    "knee_r (Q501): path over this femur's condyle profile (slab +-12 mm where the muscle crosses, grown by its rest clearance 1.0 mm), anchors 60 mm from the axis -- rule-based / our convention; rest span 115 mm vs its own centre line 109 mm; thigh anchor = the muscle's femoral end (it starts within 60 mm of the axis)": 1
    }
   },
   "f2_dip": {
@@ -275,6 +310,14 @@
     "path re-crosses the joint": 2
    }
   },
+  "f3_dip": {
+   "computed": 0,
+   "partial": 0,
+   "not_computable": 2,
+   "reasons": {
+    "path re-crosses the joint": 2
+   }
+  },
   "f3_pip": {
    "computed": 0,
    "partial": 0,
@@ -282,14 +325,6 @@
    "reasons": {
     "path re-crosses the joint": 4,
     "one mesh for several digits": 2
-   }
-  },
-  "f3_dip": {
-   "computed": 0,
-   "partial": 0,
-   "not_computable": 2,
-   "reasons": {
-    "path re-crosses the joint": 2
    }
   },
   "t1_ip": {
@@ -306,8 +341,8 @@
   }
  },
  "cited_action_check": {
-  "agrees": 301,
-  "disagrees": 22,
-  "agrees at some angles": 45
+  "agrees": 305,
+  "disagrees": 21,
+  "agrees at some angles": 44
  }
 }

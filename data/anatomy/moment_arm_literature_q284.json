@@ -227,6 +227,27 @@
    "doi": "10.1016/0021-9290(94)00114-j",
    "quote": "Also, the peak biceps supination moment arm decreases as the elbow is extended.",
    "note": "the study compares peak values over forearm rotation in two specimens; compared here at neutral forearm rotation with the elbow at 0 and 90 deg"
+  },
+  {
+   "id": "herzog1993_knee_varies",
+   "muscles": [],
+   "structure_re": [
+    "rectus_femoris_[lr]$",
+    "vastus_(lateralis|medialis|intermedius)",
+    "biceps_femoris",
+    "semimembranosus",
+    "semitendinosus"
+   ],
+   "joint": "knee",
+   "dof": "flex",
+   "test": "varies_with_angle",
+   "min_change_mm": 2.0,
+   "cite": "Herzog W, Read LJ. Lines of action and moment arms of the major force-carrying structures crossing the human knee joint. J Anat 1993;182(Pt 2):213-230",
+   "pmid": "8376196",
+   "quote": "All lines of action and moment arms of the structures of interest were determined as a function of knee joint angles and were expressed using polynomial regression equations.",
+   "note": "Q501: the abstract (retrieved through PubMed) gives no numbers; only the statement that the sagittal moment arms of the quadriceps, biceps femoris, semimembranosus and semitendinosus were measured as functions of the knee angle is checked here (the computed knee moment arm changes by >= 2 mm over 0/45/90 deg). Any magnitude from this paper is recalled / unverified.",
+   "pmc": "PMC1259832"
   }
- ]
+ ],
+ "q501": "Q501 added herzog1993_knee_varies (test varies_with_angle: max - min of the computed knee flexion moment arm over the swept angles >= min_change_mm)."
 }
