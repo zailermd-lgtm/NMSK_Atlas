@@ -83,8 +83,13 @@ rectus femoris = hip flexion + knee extension.
   played hip flexion + knee extension; nothing changed there.
 - Q498 / Q499: open defects (scan frame, needle buttons, phone Undo notice, Search list height, scaling on big screens) and the
   integration fixes found by the full check (360 px phones, Esc inside menus, the scan explanation sheet).
-**Still open:** popliteus wrong in pose; rectus femoris knee moment arm constant (method artefact); sartorius has no knee moment
-arm; window contents not zoomed on big screens; Compare not saved in sets / share link; desktop Search chips push the list.
+**Owner: "Fix popliteus next". Done, pages updated 23:18 UTC (Base·M v141, Base·F v138):**
+- Q500: in knee flexion the popliteus no longer swings round the front of the knee into the bone; its tendon part stays 8 mm
+  behind the knee axis (rule-based / our convention). Residual: it lengthens a little again above ~105 deg.
+- Q501: the knee moment arms now change with the angle (they were the size of a fixed wrap circle): rectus femoris (Male)
+  44.5 / 37.3 / 30.2 mm at 0 / 45 / 90 deg; sartorius has a knee value; gracilis side fixed. Magnitudes from the literature stay
+  recalled / unverified.
+**Still open:** patella lever not modelled; popliteus above ~105 deg; window contents not zoomed on big screens; Compare not saved in sets / share link; desktop Search chips push the list.
 
 ## 2026-12-26 / 12-27
 **Owner asked:** check FREEZE; one scan picture on the phone; every explanation as a folding box with a width handle (12-25); split
