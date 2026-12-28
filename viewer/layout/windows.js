@@ -483,6 +483,7 @@ var NMSKWin = (function(){
     tickDock();
     for (var i = stack.length - 1; i >= 0; i--){
       var x = entry(stack[i]); if (!x || x.mode || x.el.classList.contains("nm-col") || !shown(x.el)) continue;
+      if (x.key === "selection") return false;   /* Q499: the selection box's own Esc (Q409) clears the selection and the box goes with it; closing only the box left the marks */
       var w = winFor(x);
       if (!ownClose(x.el) && !CLOSER[w.key] && w.key !== "info") continue;
       if (owns(w) && changed(w).length) showAsk(w, null); else doClose(w, "plain", null);

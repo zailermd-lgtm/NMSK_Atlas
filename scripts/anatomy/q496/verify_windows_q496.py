@@ -108,7 +108,11 @@ def esc(R, pg):
     def st(): return [pg.evaluate(SHOWN, "#q382-panel"), pg.evaluate(SHOWN, "#lab-panel")]
     close_all(pg)
     pg.evaluate(PAN["settings"]); pg.wait_for_timeout(900); pg.evaluate(CLICK % "t-labels"); pg.wait_for_timeout(1500)
-    a = st(); pg.keyboard.press("Escape"); pg.wait_for_timeout(900); b = st(); pg.keyboard.press("Escape"); pg.wait_for_timeout(900); c = st()
+    a = st(); pg.keyboard.press("Escape"); pg.wait_for_timeout(900); b = st()
+    for _ in range(8):                      # Q499: the window under it unfolds (q406) 0.8-1.2 s after the Esc on a loaded machine (probe q499/tools/probe_esc.py)
+        if b != [False, False]: break
+        pg.wait_for_timeout(300); b = st()
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(900); c = st()
     R.say(a[1] and b == [True, False] and c == [False, False], f"Esc closes the last window first [settings, labels]: {a} -> {b} -> {c}")
     close_all(pg)
     pg.evaluate(PAN["search"]); pg.wait_for_timeout(1000)

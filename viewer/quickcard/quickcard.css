@@ -123,3 +123,7 @@ body.qc-on.qc-more #info:not(.hidden){display:block !important}
 .qc .qc-ab[aria-pressed="true"]{background:#D9A227;border-color:#D9A227;color:#1b1b1b}
 @media (pointer:coarse){html body .qc .qc-act .qc-ab{min-height:44px !important}}
 .qc-act,.sp{zoom:var(--q498-z,1)}      /* Q498: big screens scale the content with the bar */
+/* Q499: the window button (Q496) made the title row one 44 px button wider; on a 360 px phone the name was squeezed to one letter per
+   line (the card grew past the screen and its action row went below it). The name keeps at least 140 px; the buttons wrap under it. */
+.qc .qc-head{flex-wrap:wrap}
+.qc .qc-head>.qc-t{min-width:min(140px,50%)}

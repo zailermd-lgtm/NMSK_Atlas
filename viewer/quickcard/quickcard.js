@@ -157,7 +157,9 @@ var NMSKQuickCard = (function(){
       b("sel", "Mark", function(id){ var c = ctl(), ids = S(); if (!c) return;
         function go(){ if (ids.length === 1) c.toggle(ids[0], true);
           else { var st = c.state(); c.markIds(ids, !every(ids, function(i){ return st.marks.indexOf(i) >= 0; }), false, false); } }
-        go();                                       /* Q409: a mark brings the selection box, which carries the same actions */
+        /* Q409: a mark brings the selection box, which carries the same actions. Q499: not on a phone held sideways (<= 500 px
+           high) - there the box would cover this card's action row and the box's own row may sit below the fold; the card keeps them. */
+        if (c.quiet && window.innerHeight <= 500 && window.innerWidth > window.innerHeight) c.quiet(go); else go();
         hist(); refresh(); });
       var rb = b("rel", "Related structures \u25be", function(){ if (relEl) relClose(true); else relOpen(); }, "qc-relb");
       rb.setAttribute("aria-haspopup", "menu"); rb.setAttribute("aria-expanded", "false");

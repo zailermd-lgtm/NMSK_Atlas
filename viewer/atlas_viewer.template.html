@@ -8901,6 +8901,8 @@ html body .nm-col{display:none !important}
 html body .nm-tr :is(.ibx-g>i,.att-grey,.img-diag,.mm-badge,.pz-badge,.ncl-disc,[class*="badge"]){background:#fff !important;color:#111 !important;opacity:1 !important}
 /* the phone workspace modes hide the boxes' small buttons; the window button stays there too */
 html body #mode-shell.mq-on .nm-wb.nm-wc{display:inline-flex !important}
+/* Q499: on a big screen the collapsed-window chips grow with the control bar (Q498 --q498-z: 1 below 1700 px wide; the dock box itself is not zoomed) */
+html body .nm-dock>.nm-chip{zoom:var(--q498-z,1)}
 </style>
 <script>
 /* Q382: what the owner asked for after testing the live page --
@@ -10493,6 +10495,7 @@ var NMSKWin = (function(){
     tickDock();
     for (var i = stack.length - 1; i >= 0; i--){
       var x = entry(stack[i]); if (!x || x.mode || x.el.classList.contains("nm-col") || !shown(x.el)) continue;
+      if (x.key === "selection") return false;   /* Q499: the selection box's own Esc (Q409) clears the selection and the box goes with it; closing only the box left the marks */
       var w = winFor(x);
       if (!ownClose(x.el) && !CLOSER[w.key] && w.key !== "info") continue;
       if (owns(w) && changed(w).length) showAsk(w, null); else doClose(w, "plain", null);
@@ -14356,6 +14359,10 @@ body.qc-on.qc-more #info:not(.hidden){display:block !important}
 .qc .qc-ab[aria-pressed="true"]{background:#D9A227;border-color:#D9A227;color:#1b1b1b}
 @media (pointer:coarse){html body .qc .qc-act .qc-ab{min-height:44px !important}}
 .qc-act,.sp{zoom:var(--q498-z,1)}      /* Q498: big screens scale the content with the bar */
+/* Q499: the window button (Q496) made the title row one 44 px button wider; on a 360 px phone the name was squeezed to one letter per
+   line (the card grew past the screen and its action row went below it). The name keeps at least 140 px; the buttons wrap under it. */
+.qc .qc-head{flex-wrap:wrap}
+.qc .qc-head>.qc-t{min-width:min(140px,50%)}
 </style>
 <script>
 /* Q321: the quick card. Owner: "when clicking an organ or a region, the FIRST thing that must open is the name of what was
@@ -14517,7 +14524,9 @@ var NMSKQuickCard = (function(){
       b("sel", "Mark", function(id){ var c = ctl(), ids = S(); if (!c) return;
         function go(){ if (ids.length === 1) c.toggle(ids[0], true);
           else { var st = c.state(); c.markIds(ids, !every(ids, function(i){ return st.marks.indexOf(i) >= 0; }), false, false); } }
-        go();                                       /* Q409: a mark brings the selection box, which carries the same actions */
+        /* Q409: a mark brings the selection box, which carries the same actions. Q499: not on a phone held sideways (<= 500 px
+           high) - there the box would cover this card's action row and the box's own row may sit below the fold; the card keeps them. */
+        if (c.quiet && window.innerHeight <= 500 && window.innerWidth > window.innerHeight) c.quiet(go); else go();
         hist(); refresh(); });
       var rb = b("rel", "Related structures \u25be", function(){ if (relEl) relClose(true); else relOpen(); }, "qc-relb");
       rb.setAttribute("aria-haspopup", "menu"); rb.setAttribute("aria-expanded", "false");

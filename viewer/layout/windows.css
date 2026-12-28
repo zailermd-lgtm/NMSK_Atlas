@@ -39,3 +39,5 @@ html body .nm-col{display:none !important}
 html body .nm-tr :is(.ibx-g>i,.att-grey,.img-diag,.mm-badge,.pz-badge,.ncl-disc,[class*="badge"]){background:#fff !important;color:#111 !important;opacity:1 !important}
 /* the phone workspace modes hide the boxes' small buttons; the window button stays there too */
 html body #mode-shell.mq-on .nm-wb.nm-wc{display:inline-flex !important}
+/* Q499: on a big screen the collapsed-window chips grow with the control bar (Q498 --q498-z: 1 below 1700 px wide; the dock box itself is not zoomed) */
+html body .nm-dock>.nm-chip{zoom:var(--q498-z,1)}

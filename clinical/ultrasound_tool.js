@@ -1952,7 +1952,15 @@
        A small pad beside the probe: rotate 15 deg either way, tilt 5 deg per tap toward the marker / away / heel / toe, upright.
        Taps, never a slider (the owner's mobile rule). The pad hides when the probe is off screen, covered, or being dragged. */
     var drag = {on: false, id: null, last: 0, moved: 0, swallow: 0, slot: "A", ox: 0, oy: 0}, livePose = null, hdl = null;
-    function probeTip() { if (!S.P) return null; var p = api.toScreen(S.P); return p && isFinite(p[0]) ? p : null; }
+    function probeTip() {
+      if (!S.P) return null;
+      /* Q499: a paused CINE draws the probe on its path frame. A seat moved by hand beyond the part's window (dragged from the thigh to the groin) is
+         up to ~80 mm from that frame, so the pad sat on bare skin at the seat while the drawn probe was elsewhere: a drag from the pad grabbed nothing
+         and orbited the camera (q294 J, JL run). The pad and the grab go with the probe as drawn. */
+      var at = S.P;
+      if (frzOn() && !drag.on && !S.ab) { var d = drawnProbes()[0]; if (d && d.O && dist3(d.O, S.P) > 30) at = d.O; }
+      var p = api.toScreen(at); return p && isFinite(p[0]) ? p : null;
+    }
     function probeGrip() { var fr = frames[S.sel] || frames[0]; if (!fr || !S.P) return null; var p = api.toScreen(toWorld(fr.O, fr.pf, 0, (fr.sim ? fr.sim.ysk : 0) - 30, 0)); return p && isFinite(p[0]) ? p : null; }
     function drawnProbes() {                                                   // the transducer(s) as drawn now: the selected frame's pose and seat (both slots in A / B)
       var out = [], f;
