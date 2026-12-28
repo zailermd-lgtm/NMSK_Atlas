@@ -62,7 +62,9 @@ def main():
             pg.wait_for_timeout(900)
             card = pg.evaluate(VISIBLE, ".qc")
             added = len(pg.evaluate(VISIBLE, None)) - idle
-            say(m is not None and len(card) <= CARD_LIMIT and "sel" in card, "a click opens the short name card: %d buttons %s (limit %d), %d added on screen" % (len(card), card, CARD_LIMIT, added))
+            # Q495, owner 2026-12-28: the action row (Hide / Fade / Mark / Fade others / Show only) must be there at once, so it is not counted
+            extra = [c for c in card if c not in ("Hide", "Unhide", "Fade", "Unfade", "Fade others", "Show only", "sel")]
+            say(m is not None and len(extra) <= CARD_LIMIT and "sel" in card, "a click opens the short name card: %d buttons %s (limit %d), %d added on screen" % (len(card), card, CARD_LIMIT, added))
             say(not any(x in card for x in ("only", "hide", "fade")), "the card has no Show only / Hide / Fade row")
             say(not box()["shown"], "a plain click opens no selection box")
             # 2. Select on the card -> the box with one chip

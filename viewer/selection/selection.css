@@ -161,7 +161,8 @@ body.mode-on .ssp{display:none!important}
   .ssp .ss-chip .t{max-width:62vw}
   /* Q490: Show only / Hide / Fade / Colour are the first row of the sheet and stay there while it scrolls (they stood under the names and the
      colour question, below the fold of the sheet as it opens) */
-  .ssp-body>.ssp-main{order:-1;position:sticky;top:0;z-index:3;background:rgb(14,18,22);box-shadow:0 0 0 7px rgb(14,18,22);flex:0 0 auto}
+  .ssp-body>.sp{order:-1}
+  .ssp-body>.ssp-main{order:-2;position:sticky;top:0;z-index:3;background:rgb(14,18,22);box-shadow:0 0 0 7px rgb(14,18,22);flex:0 0 auto}
   html body #ss-panel .ssp-main .ssp-b{min-height:44px !important}      /* the layout's 40 px rule for every box carries four attribute tests, so it outweighs any plain selector */
 }
 @media (pointer:coarse){.ssp .ss-chip,html body #ss-panel .ss-chip button{min-height:44px !important}.ssp .ss-chip button{width:44px}.ss-phone .ss-mk{width:44px;min-height:44px}}      /* Q490: 44 px touch targets */
@@ -249,3 +250,18 @@ details.sskp[open]>summary::before{content:"\25BE "}
 .ssp-q4 .q4-adj .ssp-b{font-size:12px;padding:3px 8px;text-align:left}
 .ss-phone .ssp-q4 .ssp-b{min-height:44px;font-size:13.5px}
 @media (pointer:coarse){.ssp-q4 .ssp-b,.ss-lrow>.ss-q4b{min-height:44px}}
+/* Q495: the second-selection offer and the compare table (name card + selection box) */
+.sp{display:flex;flex-direction:column;gap:4px;min-width:0;flex:0 0 auto}
+.sp[hidden]{display:none!important}
+.sp p{margin:0;font-size:12px;line-height:1.3}
+.sp-row{display:flex;gap:4px}
+html body .sp .sp-b{flex:1 1 0;min-width:0;min-height:34px;padding:3px 6px;border:1px solid rgba(127,127,127,.55);border-radius:8px;background:transparent;color:inherit;font:600 12px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
+html body .sp .sp-b[data-pair="x"]{flex:0 0 44px}
+@media (max-height:700px){.sp .sp-row{order:-1}}      /* a short screen: the three choices first, the sentence under them */
+html body .sp .sp-b[aria-pressed="true"]{background:#D9A227;border-color:#D9A227;color:#1b1b1b}
+.sp-cmp{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:26vh;overflow:auto}
+.sp-col{border-top:4px solid;padding-top:3px;min-width:0;overflow-wrap:anywhere}
+.sp-sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px}
+.sp .sp-h{font-weight:700}
+.sp .sp-f{font-size:11px;opacity:.92}
+@media (pointer:coarse){html body .sp .sp-b,html body #ss-panel .sp .sp-b{min-height:44px !important}}

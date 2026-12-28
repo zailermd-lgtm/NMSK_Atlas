@@ -9,14 +9,19 @@
    Every batch goes through NMSKSelect.markIds(ids, true, false), which takes one undo snapshot for the whole batch. */
 function NMSKMulti(E, BAR, H){
   "use strict";
-  var say = H.say, rangeArmed = false, anchor = null, LP_MS = 520, lp = null, rows = [];
+  var say = H.say, rangeArmed = false, anchor = null, LP_MS = 520, lp = null, rows = [], pairEl = null;
 
   function sel(){ return E.sel(); }
 
   function markIds(ids, what, src, inferred, why){
     var s = sel();
     if (!s){ say("The selected-structures panel is not available on this page."); return 0; }
-    var n = s.markIds(window.NMSKHeads ? NMSKHeads.take(ids) : ids, true, false, true);      /* Q488 */
+    var was = s.state().marks.slice(), take = window.NMSKHeads ? NMSKHeads.take(ids) : ids;
+    var n = s.markIds(take, true, false, true);                                               /* Q488 */
+    /* Q495: the offer is also in the Search sheet itself (on a phone the selection box is behind it) */
+    var res0 = document.getElementById("q8-res");
+    if (s.pairBox && res0 && !pairEl){ pairEl = s.pairBox(); res0.parentNode.insertBefore(pairEl, res0); }
+    if (s.pairOffer) s.pairOffer(was, take);
     say(n + (n === 1 ? " structure" : " structures") + " selected from " + what,
         ids.length + " offered, " + n + " newly selected. One undo step (Ctrl/Cmd+Z)." +
         (src ? " Source: " + src + "." : "") + (inferred ? " Inferred: " + (why || "a rule of this project, not a cited list.") : ""));
@@ -83,6 +88,14 @@ function NMSKMulti(E, BAR, H){
           if (anchor == null){ anchor = id; say("Range start: " + id + ". Now tap the last row."); }
           else closeRange(id);
         } else anchor = id;
+      });
+      /* Q495, owner (2026-12-28): picking a row of the Search list brings the structure's card -- the card only FOLLOWED a selection when
+         it was already open, so a search pick on a phone gave no Fade / Hide / Mark at all */
+      w.addEventListener("click", function(ev){
+        var b = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+        if (rangeArmed || (b && /(^| )(ss-mk|ss-q4b)( |$)/.test(b.className))) return;
+        setTimeout(function(){ var Q = window.NMSKQuick; if (!Q || !Q.open) return;
+          if (!Q.current() || (Q.current() !== id && Q.scope().indexOf(id) < 0)) Q.open(id, null, null); }, 60);
       });
       w.addEventListener("pointerdown", function(ev){
         if (ev.pointerType === "mouse") return;

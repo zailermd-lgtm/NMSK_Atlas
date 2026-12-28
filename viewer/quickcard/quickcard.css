@@ -117,3 +117,9 @@ body.qc-on.qc-more #info:not(.hidden){display:block !important}
 @media (max-width:500px){.qc-acts{gap:2px}.qc .qc-addb{padding:0 5px;font-size:11px}}
 /* Q409: the short card -- until More... is pressed it shows the name, its short info, Select and More... only */
 .qc.qc-lean:not(.qc-open) :is(.qc-acts,[data-qc="rel"],[data-qc="zoom"],.mh-card-b){display:none!important}
+/* Q495: the action row of the selected structure */
+.qc-act{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;flex:0 0 auto}
+.qc .qc-ab{min-width:0;min-height:34px;padding:3px 2px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(255,255,255,.07);color:inherit;font:600 12px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
+.qc .qc-ab[aria-pressed="true"]{background:#D9A227;border-color:#D9A227;color:#1b1b1b}
+@media (pointer:coarse){html body .qc .qc-act .qc-ab{min-height:44px !important}}
+.qc-act,.sp{zoom:var(--q498-z,1)}      /* Q498: big screens scale the content with the bar */

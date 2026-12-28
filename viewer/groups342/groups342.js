@@ -78,8 +78,10 @@ var NMSKGroups342 = (function(){
   function mark(ids, kind, key, side, extra){
     var c = ctl(); if (!c) return 0;
     ids = uniq(ids);
+    var was = c.state().marks.slice();
     var n = c.markIds(ids, true, true, true);
     hist();
+    if (c.pairOffer) c.pairOffer(was, ids);                                  /* Q495: add / compare with what was selected */
     last = {kind:kind, key:key, side:side, ids:ids, marked:n, extra:extra || null};
     return n;
   }

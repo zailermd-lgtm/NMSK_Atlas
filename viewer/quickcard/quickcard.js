@@ -110,7 +110,7 @@ var NMSKQuickCard = (function(){
     if (live.current()){ live.close(); e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
   function start(E){
-    var card = null, lead = null, cur = null, px = null, py = null, rowEl = null, chipsEl = null, detEl = null, btns = {};
+    var actEl = null, pairEl = null, lastIds = [], cur = null, card = null, lead = null, px = null, py = null, rowEl = null, chipsEl = null, detEl = null, btns = {};
     var P = prefs(), open1 = false, stale = false, home = null, QB = null, addEl = null, scope = null;
     function S(){ return scope && scope.ids.length ? scope.ids : (cur ? [cur] : []); }
     function every(ids, f){ for (var i = 0; i < ids.length; i++) if (!f(ids[i])) return false; return ids.length > 0; }
@@ -154,24 +154,50 @@ var NMSKQuickCard = (function(){
         if (isOnly(ids)) c.setMode("all"); else { c.markIds(ids, true, true, true); c.setMode("only"); }
         hist(); refresh();
       });
-      b("sel", "Select", function(id){ var c = ctl(), ids = S(); if (!c) return;
-        if (ids.length === 1) c.toggle(ids[0], true);
-        else { var st = c.state(); c.markIds(ids, !every(ids, function(i){ return st.marks.indexOf(i) >= 0; }), false, false); }
+      b("sel", "Mark", function(id){ var c = ctl(), ids = S(); if (!c) return;
+        function go(){ if (ids.length === 1) c.toggle(ids[0], true);
+          else { var st = c.state(); c.markIds(ids, !every(ids, function(i){ return st.marks.indexOf(i) >= 0; }), false, false); } }
+        go();                                       /* Q409: a mark brings the selection box, which carries the same actions */
         hist(); refresh(); });
       var rb = b("rel", "Related structures \u25be", function(){ if (relEl) relClose(true); else relOpen(); }, "qc-relb");
       rb.setAttribute("aria-haspopup", "menu"); rb.setAttribute("aria-expanded", "false");
       b("zoom", "Zoom to", function(id){ if (P.pos === "point"){ close(); E.zoom(id); return; } E.zoom(id); stale = true; leader(); }, "qc-zoom");
       b("more", "More…", function(id){ if (open1) less(); else more(id); }, "qc-more");
+      /* Q495, owner (2026-12-28): on a tap and on a Search pick the actions are THERE -- one row under the name, on phone and desktop, not
+         under More and not a preference: Hide, Fade, Mark, the others transparent, Show only. Each shows its state (pressed). */
+      actEl = el("div", "qc-act"); actEl.setAttribute("role", "toolbar"); actEl.setAttribute("aria-label", "Actions on this structure");
+      function a(key, label, title, f){ var e = el("button", "qc-ab", label); e.type = "button"; e.setAttribute("data-act", key); e.title = title;
+        e.addEventListener("click", function(ev){ ev.stopPropagation(); if (cur) step(window.NMSKHistory, function(){ var c = ctl(); if (c && c.quiet) c.quiet(f); else f(); }); }); actEl.appendChild(e); }
+      a("hide", "Hide", "Hide it (tap again: show)", function(){ each("hide"); hist(); refresh(); });
+      a("fade", "Fade", "Make it transparent (tap again: normal)", function(){ each("fade"); hist(); refresh(); });
+      /* Mark IS the card's former "Select" button (same data-qc, same action), moved into this row: one control, not two */
+      actEl.appendChild(btns.sel); btns.sel.className += " qc-ab"; btns.sel.setAttribute("data-act", "mark"); btns.sel.title = "Mark / select it (tap again: unmark)";
+      a("others", "Fade others", "Make everything that is not selected transparent (tap again: normal)", function(){
+        var c = ctl(), ids = S(); if (!c) return;
+        var st = c.state(), inSel = every(ids, function(i){ return st.marks.indexOf(i) >= 0; });
+        if (inSel && st.oth === "fade") c.setMode("all");
+        else { if (!inSel) c.markIds(ids, true, true, true); c.setGroup("sel", "show", true); c.setGroup("oth", "fade", true); }
+        hist(); refresh(); });
+      a("only", "Show only", "Hide everything else (tap again: show all)", function(){ btns.only.click(); });
       chipsEl = el("div", "qc-chips"); chipsEl.id = "qc-chips";
       detEl = el("div", "qc-det"); detEl.id = "qc-det"; detEl.setAttribute("data-nm-hosted", "");
       try { new MutationObserver(function(){ if (open1) tidyDet(); }).observe(detEl, {childList:true, subtree:true}); } catch (err){}
       addEl = el("div", "qc-add"); addEl.id = "qc-add";
-      card.appendChild(head); card.appendChild(rowEl); card.appendChild(addEl); card.appendChild(chipsEl); card.appendChild(detEl);
+      card.appendChild(head); card.appendChild(actEl); card.appendChild(rowEl); card.appendChild(addEl); card.appendChild(chipsEl); card.appendChild(detEl);
       lead = document.createElementNS("http://www.w3.org/2000/svg", "svg"); lead.setAttribute("class", "qc-lead"); lead.hidden = true; lead.setAttribute("aria-hidden", "true");
       lead.innerHTML = '<line x1="0" y1="0" x2="0" y2="0"></line><circle r="3.5" cx="0" cy="0"></circle>';
       document.body.appendChild(lead); document.body.appendChild(card);
+      if (ctl() && ctl().pairBox){ pairEl = ctl().pairBox({offer:offer, dismiss:function(){ lastIds = []; dismissed = S().join(","); }}); card.insertBefore(pairEl, rowEl); }
       dress();
       register();
+    }
+    /* Q495: the previous selection = what is marked, else the structure(s) the card showed just before this one; the new one = the card's */
+    var dismissed = "";
+    function offer(){
+      var c = ctl(); if (!c || !cur || !card || card.hidden) return null;
+      var st = c.state(), b = S(), a = st.marks.length ? st.marks : lastIds;
+      if (st.inverted || !a.length || dismissed === b.join(",") || every(b, function(i){ return a.indexOf(i) >= 0; })) return null;
+      return {a:a.slice(), b:b.slice()};
     }
     function dress(){
       if (!card) return;
@@ -596,7 +622,16 @@ var NMSKQuickCard = (function(){
       btns.only.disabled = btns.sel.disabled = !c;
       if (addB) addB.disabled = !c;
       paintSwatch();
+      paintActs(hd, fd, ids, st);
       leader();
+    }
+    function paintActs(hd, fd, ids, st){
+      if (!actEl) return;
+      var mk = !!st && every(ids, function(i){ return st.marks.indexOf(i) >= 0; });
+      var v = {hide:hd, fade:fd, mark:mk, others:mk && st.oth === "fade", only:isOnly(ids)};
+      [].forEach.call(actEl.children, function(e){ var k = e.getAttribute("data-act"); e.setAttribute("aria-pressed", String(!!v[k])); e.disabled = k !== "hide" && k !== "fade" && !st;
+        if (k === "hide") e.textContent = hd ? "Unhide" : "Hide"; if (k === "fade") e.textContent = fd ? "Unfade" : "Fade"; });
+      if (pairEl && ctl()){ pairEl.__sig = null; ctl().pairBox.repaint(); }
     }
     function rects(){
       var out = [], list = [];
@@ -730,6 +765,7 @@ var NMSKQuickCard = (function(){
     function rehome(){ try { if (window.NMSKQ298 && NMSKQ298.refresh) NMSKQ298.refresh(); } catch (err){} }
     function show(id){
       var inf = E.info(id); if (!inf){ close(); return false; }
+      if (cur && cur !== id){ lastIds = S().slice(); dismissed = ""; }                  /* Q495 */
       cur = id; scope = null;
       card.querySelector(".qc-name").textContent = inf.name; card.querySelector(".qc-sub").textContent = inf.sub || "";
       if (/^nerve\b/i.test(inf.sub || "")){ try { contData(); } catch (eC){} }      /* Q460: the nerve registry, fetched once, ready for the ADD menu */
@@ -764,7 +800,7 @@ var NMSKQuickCard = (function(){
     }
     function close(){
       relClose(false); less();
-      cur = null; if (card) card.hidden = true; if (lead) lead.hidden = true;
+      cur = null; lastIds = []; if (card) card.hidden = true; if (lead) lead.hidden = true;
       rehome();
     }
     /* the engine's select(): the docked card stays and follows the selection; "beside the point" closes as before */

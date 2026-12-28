@@ -130,7 +130,12 @@ function NMSKSelect(E){
      page-wide undo can never record them and an Undo can never bring them back after the mode is left. While mcol is set it
      REPLACES ucol for drawing (what the mode always did); setModeColours(null) puts the user's own colours back as they were. */
   var mcol = null;
-  function colOf(id){ return mcol ? mcol[id] : ucol[id]; }
+  /* Q495: COMPARE -- two sides of the selection, each in its own colour (our convention: blue = the previous selection, orange = the new
+     one). Display state of the selection like the marks: it travels with the page-wide undo and ends as soon as the marks are no longer
+     exactly the two sides; the user's own colours (ucol) are never touched. */
+  var CMP_COL = ["#2f7de1", "#f08a1d"], cmp = null;
+  function cmpSide(id){ return !cmp ? -1 : cmp.b.indexOf(id) >= 0 ? 1 : cmp.a.indexOf(id) >= 0 ? 0 : -1; }
+  function colOf(id){ if (mcol) return mcol[id]; var k = cmpSide(id); return k >= 0 ? CMP_COL[k] : ucol[id]; }
 
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function has(id){ return Object.prototype.hasOwnProperty.call(names, id); }
@@ -230,6 +235,135 @@ function NMSKSelect(E){
     if (sec && sec.classList){ sec.classList.toggle("has-marks", marks.length > 0); sec.classList.toggle("is-inverted", !!inv); }
   }
   var PRESETS = {isolate:["show", "hide"], fadeoth:["show", "fade"], fadesel:["fade", "show"], hidesel:["hide", "show"], hlsel:["hl", "show"]};
+  /* ---- Q495, owner (2026-12-28, translated): "on the phone, on a tap or on marking via search there MUST be fade, hide, mark and make the
+     unselected transparent. Then, if I mark another organ or another system - the same idea: it can be added to, compared with, etc. the
+     previous selection." a = the previous selection, b = the new pick. Each choice is one undo step. ---- */
+  var pend = null, pairEls = [];
+  function uniqIds(l){ var s = {}, o = []; (l || []).forEach(function(i){ if (has(i) && !s[i]){ s[i] = 1; o.push(i); } }); return o; }
+  function sameSet(x, y){ return x.length === y.length && x.every(function(i){ return y.indexOf(i) >= 0; }); }
+  function cmpCheck(){
+    if (cmp && !sameSet(uniqIds(cmp.a.concat(cmp.b)), marks)) cmp = null;
+    if (pend && !marks.length) pend = null;
+  }
+  /* phone: a choice made on the name card (which already carries the actions) must not make the selection sheet come up over it */
+  function quiet(f){
+    var was = panelShown(), r = f();
+    if (!was && E.isPhone && E.isPhone()){ panClosed = true; panAsked = false; ui(); }
+    return r;
+  }
+  function pairDo(how, a, b){
+    a = uniqIds(a); b = uniqIds(b); if (!b.length) return false;
+    var both = uniqIds(a.concat(b));
+    var r = quiet(function(){ return step(function(){
+      beginChange();
+      var list = how === "replace" ? b : how === "start" ? b : both, keepLook = how === "add" || how === "replace";
+      var na = null, nb = null;
+      if (how === "compare"){ nb = b; na = a.filter(function(i){ return b.indexOf(i) < 0; }); if (!na.length) return false; }
+      else if (how === "toA" || how === "toB"){
+        if (!cmp) return false;
+        na = how === "toA" ? uniqIds(cmp.a.concat(b)) : cmp.a.filter(function(i){ return b.indexOf(i) < 0; });
+        nb = how === "toB" ? uniqIds(cmp.b.concat(b)) : cmp.b.filter(function(i){ return b.indexOf(i) < 0; });
+        list = uniqIds(na.concat(nb)); keepLook = true;
+      }
+      var was = marks.length;
+      marks = []; set = {}; list.forEach(function(i){ set[i] = 1; marks.push(i); });
+      inv = null; orig = false; askQ = false; askedSel = true; lastN = marks.length; q4 = null;
+      if (!keepLook || !was){ ss = os = "show"; ghostPref = false; focSet([]); }
+      if (ss === "hide") ss = "show";
+      cmp = null;
+      if (na){ cmp = {a:na, b:nb}; ss = "show"; os = "fade"; ghostPref = false; focSet([]); keepSet([]); if (fade > 0.3 || fade <= 0.005) fade = 0.15; }
+      pend = null;
+      if (E.reveal) E.reveal(list);
+      say(how === "compare" ? "Comparing: blue = the previous selection, orange = the new one; everything else " + tp() + " % transparent. Undo goes back."
+        : (how === "add" || how === "toA" || how === "toB") ? "Added: " + marks.length + " selected." : "Selection replaced: " + marks.length + " selected.");
+      changed(); return true;
+    }); });
+    pairPaintAll();
+    return r;
+  }
+  /* a whole group / system was just picked (it replaced, or was added to, what was selected): offer the three choices */
+  function pairOffer(a, b, label){
+    a = uniqIds(a); b = uniqIds(b);
+    pend = a.length && b.length && !sameSet(a, b) && !b.every(function(i){ return a.indexOf(i) >= 0; }) ? {a:a, b:b, label:label || ""} : null;
+    if (pend && !inMode()){ panClosed = false; panAsked = true; }
+    ui(); pairPaintAll(); return !!pend;
+  }
+  function sideName(l, label){ return label || (l.length === 1 ? name(l[0]) : l.length + " structures"); }
+  function pairBtn(host, key, txt, title, f, pressed){
+    var e = document.createElement("button"); e.type = "button"; e.className = "sp-b"; e.setAttribute("data-pair", key); e.textContent = txt; e.title = title;
+    if (pressed !== undefined) e.setAttribute("aria-pressed", String(pressed));
+    e.addEventListener("click", function(ev){ ev.stopPropagation(); ev.preventDefault(); f(); });
+    host.appendChild(e); return e;
+  }
+  function factsOf(ids){
+    var out = {sys:[], nerve:[], act:[]}, S = sysMap(), G = window.NMSKGroups342, D = null, L = window.learnCtl;
+    try { D = G && G.data ? G.data() : null; if (!D && G && G.load){ var p = G.load(); if (p && p.then) p.then(function(){ pairPaintAll(true); }); } } catch (e0){}
+    function add(l, v){ if (v && l.indexOf(v) < 0) l.push(v); }
+    ids.forEach(function(id){
+      if (S){ var k = S.of(id); (S.systems() || []).forEach(function(s){ if (s.key === k) add(out.sys, s.label); }); }
+      if (D) Object.keys(D.m).forEach(function(mk){
+        var m = D.m[mk];
+        if (!["r", "l", "mid"].some(function(x){ return m[x] && m[x].indexOf(id) >= 0; }) || !(m.nv || []).length) return;
+        add(out.nerve, m.nv.map(function(n){ return String(n).replace(/_n$/, " n.").replace(/_/g, " "); }).join(", ") + (m.rt ? " (" + m.rt + ")" : "") +
+          ((m.src || []).length ? " · sources: " + m.src.join(", ") : ""));
+      });
+      var i = null; try { i = L && L.playInfo ? L.playInfo(id) : null; } catch (e1){}
+      if (i && i.items && i.items.length){ var en = i.items.filter(function(x){ return x.en !== "All together"; }).map(function(x){ return x.en; });
+        add(out.act, en.filter(function(v, n){ return en.indexOf(v) === n; }).join("; ") + " · cited (data/muscles)"); }
+    });
+    return out;
+  }
+  function cmpTable(){
+    var d = document.createElement("div"); d.className = "sp-cmp"; d.setAttribute("data-pair-cmp", "");
+    [cmp.a, cmp.b].forEach(function(l, k){
+      var c = document.createElement("div"); c.className = "sp-col"; c.setAttribute("data-side", k ? "b" : "a"); c.style.borderTopColor = CMP_COL[k];
+      var h = '<p class="sp-h"><span class="sp-sw" style="background:' + CMP_COL[k] + '"></span>' + (k ? "New" : "Previous") + " · " + l.length + "</p><p class=\"sp-n\" dir=\"auto\">" +
+        l.slice(0, 4).map(function(i){ return esc(name(i)); }).join("<br>") + (l.length > 4 ? "<br>+ " + (l.length - 4) + " more" : "") + "</p>";
+      var f = factsOf(l.slice(0, 4));
+      [["System", f.sys], ["Nerve", f.nerve], ["Action", f.act]].forEach(function(q){
+        h += '<p class="sp-f"><b>' + q[0] + "</b> " + (q[1].length ? esc(q[1].join(" | ")) : "–") + "</p>"; });
+      c.innerHTML = h; d.appendChild(c);
+    });
+    return d;
+  }
+  /* one element per host (the name card, the selection box). o() = the host's own offer {a, b, label} or null; a group offer wins */
+  function pairPaint(el, force){
+    var o = pend || (el.__offer ? el.__offer() : null);
+    if (o && marks.length === 0 && !o.a.length) o = null;
+    var c = cmp && el.__cmp !== false;
+    var third = c && o && !pend && o.b.some(function(i){ return cmpSide(i) < 0; });
+    var sig = [c ? cmp.a.join(",") + "/" + cmp.b.join(",") : "", o ? o.a.join(",") + ">" + o.b.join(",") : "", third].join("#");
+    if (!force && sig === el.__sig) return;
+    el.__sig = sig; el.textContent = "";
+    var offer = o && (!c || third) && !o.b.every(function(i){ return o.a.indexOf(i) >= 0; }) ? o : null;
+    if (pend) offer = pend;
+    el.hidden = !offer && !c;
+    if (offer){
+      var t = document.createElement("p"); t.className = "sp-t"; t.setAttribute("dir", "auto");
+      t.textContent = third ? "Add " + sideName(offer.b) + " to:" : "Previous: " + sideName(offer.a) + " · new: " + sideName(offer.b, offer.label);
+      el.appendChild(t);
+      var row = document.createElement("div"); row.className = "sp-row"; el.appendChild(row);
+      if (third){
+        pairBtn(row, "toA", "+ Blue", "Add to the blue side", function(){ pairDo("toA", offer.a, offer.b); });
+        pairBtn(row, "toB", "+ Orange", "Add to the orange side", function(){ pairDo("toB", offer.a, offer.b); });
+        pairBtn(row, "start", "Start over", "Only the new one is selected", function(){ pairDo("start", offer.a, offer.b); });
+      } else {
+        var all = uniqIds(offer.a.concat(offer.b));
+        pairBtn(row, "add", "+ Add", "Both selections together", function(){ pairDo("add", offer.a, offer.b); }, sameSet(all, marks));
+        pairBtn(row, "replace", "Replace", "Only the new one is selected", function(){ pairDo("replace", offer.a, offer.b); }, sameSet(offer.b, marks));
+        pairBtn(row, "compare", "⇄ Compare", "Previous in blue, new in orange, everything else transparent", function(){ pairDo("compare", offer.a, offer.b); });
+      }
+      pairBtn(row, "x", "×", "Close this offer (nothing changes)", function(){ pend = null; if (el.__dismiss) el.__dismiss(); pairPaintAll(true); }).setAttribute("aria-label", "Close this offer");
+    }
+    if (c) el.appendChild(cmpTable());
+  }
+  function pairPaintAll(force){ pairEls.forEach(function(e){ try { pairPaint(e, force); } catch (err){} }); }
+  function pairBox(opt){
+    var d = document.createElement("div"); d.className = "sp"; d.hidden = true;
+    d.__offer = opt && opt.offer; d.__dismiss = opt && opt.dismiss; pairEls.push(d); pairPaint(d);
+    return d;
+  }
+
   function ui(){
     var n = marks.length, md = modeOf();
     function pr(id, v){ var e = $(id); if (e) e.setAttribute("aria-pressed", String(v)); }
@@ -262,6 +396,7 @@ function NMSKSelect(E){
     scene();
     if (document.body && document.body.classList) document.body.classList.toggle("ss-marking", markMode);
     paintPanel();
+    pairPaintAll();
   }
   var LOOKW = {show:"shown", fade:"faded", hide:"hidden", ghost:"ghosted", xray:"x-ray", hl:"highlighted"};
   function histOn(){ return (typeof window !== "undefined" && window.NMSKHistory && window.NMSKHistory.active && window.NMSKHistory.active()) ? window.NMSKHistory : null; }
@@ -277,7 +412,7 @@ function NMSKSelect(E){
     beginChange(); ss = os = "show"; ghostPref = false; focSet([]); say("Everything drawn normally (the selection stays)."); changed();
   }
   /* Q294: the full state for the page-wide undo / redo (NMSKHistory) */
-  function snapshot(){ return {marks:marks.slice(), inv:inv ? baseIds() : null, ss:ss, os:os, fade:Math.round(fade * 1000) / 1000, flo:Math.round(boneFloor * 1000) / 1000, hl:hl, tint:tintOn, ghost:ghostPref, markMode:markMode, ucol:JSON.parse(JSON.stringify(ucol)), ucolNext:ucolNext, orig:orig, ask:askQ, keep:keepList(), foc:focList(), q464:1, q474:q4 ? {base:q4.base.slice(), plain:Object.keys(q4.plain), prev:q4.prev, env:q4.env.slice()} : null}; }
+  function snapshot(){ return {cmp:cmp ? {a:cmp.a.slice(), b:cmp.b.slice()} : null, marks:marks.slice(), inv:inv ? baseIds() : null, ss:ss, os:os, fade:Math.round(fade * 1000) / 1000, flo:Math.round(boneFloor * 1000) / 1000, hl:hl, tint:tintOn, ghost:ghostPref, markMode:markMode, ucol:JSON.parse(JSON.stringify(ucol)), ucolNext:ucolNext, orig:orig, ask:askQ, keep:keepList(), foc:focList(), q464:1, q474:q4 ? {base:q4.base.slice(), plain:Object.keys(q4.plain), prev:q4.prev, env:q4.env.slice()} : null}; }
   function restore(o){
     if (!o) return;
     marks = []; set = {};
@@ -289,12 +424,14 @@ function NMSKSelect(E){
     if (typeof o.fade === "number") fade = o.fade; if (o.q464 && typeof o.flo === "number" && clamp01(o.flo) !== null) boneFloor = clamp01(o.flo); else if (!o.q464) boneFloor = 0;     /* Q464: an older snapshot's floor was Q300's default, not the user's */ if (typeof o.hl === "string") hl = o.hl; tintOn = o.tint !== false; ghostPref = !!o.ghost; markMode = !!o.markMode;
     if (Array.isArray(o.keep)) keepSet(o.keep);                                 /* Q460: like the fade level, an older snapshot without it leaves it */
     focSet(Array.isArray(o.foc) ? o.foc : []);                                  /* Q464 */
+    cmp = o.cmp && o.cmp.a && o.cmp.b ? {a:o.cmp.a.filter(has), b:o.cmp.b.filter(has)} : null; pend = null;   /* Q495 */
     q4 = null; if (o.q474 && Array.isArray(o.q474.base)){ q4 = {base:o.q474.base.filter(has), plain:{}, prev:typeof o.q474.prev === "number" ? o.q474.prev : FADE0, env:Array.isArray(o.q474.env) ? o.q474.env.slice() : []}; (o.q474.plain || []).forEach(function(id){ q4.plain[id] = 1; }); }     /* Q474 */
     orig = !!o.orig && marks.length > 0; askQ = !!o.ask && marks.length > 1; askedSel = marks.length > 1;     /* Q441: an Undo / Redo never asks again; it puts the question back as it was */
     if (modeOf() === "only" && E.reveal) E.reveal(marks);
     quietAsk = true; try { changed(); } finally { quietAsk = false; }
   }
   function changed(){
+    cmpCheck();
     multiCheck(); fixStates(); renderChips(); syncButtons(); ui(); persistLast(); E.refresh();
   }
   /* ---- Q441: the question asked ONCE per selection, when a second structure is selected (marks going from 0 / 1 to 2 or more): keep the
@@ -558,7 +695,8 @@ function NMSKSelect(E){
   function setTint(v){ tintOn = !!v; changed(); }
   /* Q319: the colour of the selected. scope "all" = every structure marked NOW (the rest keep theirs); scope "next" = the colour that
      structures marked AFTER this point receive, those already marked are left alone. hex = null puts back the structure's own colour. */
-  function pickHex(){ return ucolNext ? parseInt(ucolNext.slice(1), 16) : hlHex(); }      // Q390: the tint a single click gives the picked structure (the "From now on" colour, else -- Q441 -- the selection colour)
+  function pickHex(){ var s = cmp && E.selected ? E.selected() : null, k = s ? cmpSide(s) : -1; if (k >= 0) return parseInt(CMP_COL[k].slice(1), 16);     /* Q495: the picked one keeps its side's colour */
+    return ucolNext ? parseInt(ucolNext.slice(1), 16) : hlHex(); }      // Q390: the tint a single click gives the picked structure (the "From now on" colour, else -- Q441 -- the selection colour)
   function userHex(id){ var c = colOf(id); return c ? parseInt(c.slice(1), 16) : null; }
   function setModeColours(map){
     var m = null;
@@ -1170,6 +1308,7 @@ function NMSKSelect(E){
       if (k === "hl" && scope === "oth") return false;
       if (STATES[k]){ setGroup(grp(), k); return true; }
       if (k === "e-hl"){ setGroup("sel", "hl"); return true; }                 /* Q460: the emphasis strip */
+      if (k === "oth-fade"){ setGroup("oth", "fade"); return true; }                                             /* Q495 */
       if (k === "e-fade" || k === "e-hide"){ setGroup("oth", k.slice(2)); return true; }
       if (k === "e-reset"){ showAll(); return true; }
       return false;
@@ -1444,7 +1583,8 @@ function NMSKSelect(E){
     inv0.id = "ssp-inv"; inv0.setAttribute("aria-pressed", "false");
     var on = document.createElement("span"); on.className = "ssp-on"; on.id = "ssp-on";
     body.appendChild(row("ssp-row ssp-scope", [inv0, on], "What the actions apply to"));
-    body.appendChild(row("ssp-row ssp-acts ssp-main", [B("only", "Show only"), B("hide", "Hide"), B("fade", "Fade"), B("colour", "Colour", "Colour them (a palette, or any colour)")], "Actions"));
+    body.appendChild(row("ssp-row ssp-acts ssp-main", [B("only", "Show only"), B("hide", "Hide"), B("fade", "Fade"), B("oth-fade", "Fade others", "Make everything that is not selected transparent"), B("colour", "Colour", "Colour them (a palette, or any colour)")], "Actions"));
+    body.appendChild(pairBox());                                                                                   /* Q495 */
     panBtns.colour.setAttribute("aria-expanded", "false");
     colHost = document.createElement("div"); colHost.className = "ssp-col"; colHost.id = "ssp-col"; colHost.hidden = true;
     try { colHost.appendChild(pickerBox()); } catch (eK){ pick = null; }     /* Q441: the selection colour first */
@@ -1517,7 +1657,7 @@ function NMSKSelect(E){
     pr("markmode", markMode, false); pr("markvis", false, false); pr("showall", false, !n || (ss === "show" && os === "show"));
     /* Q430 kept the fade level under More until something was faded; Q460: it sits under the emphasis strip whenever something is marked */
     pr("e-hl", n && ss === "hl", !n); pr("e-fade", n && os === "fade", !n, "Fade all the others to " + tp() + " % transparency (tap again: normal)");
-    pr("e-hide", n && os === "hide", !n); pr("e-reset", false, !n || (ss === "show" && os === "show" && !focN));
+    pr("e-hide", n && os === "hide", !n); pr("oth-fade", n && os === "fade", !n); pr("e-reset", false, !n || (ss === "show" && os === "show" && !focN));
     if (emph) emph.hidden = !n;
     /* Q409's "much fewer buttons": until an emphasis is on, the strip is Fade others + Hide others; then Highlight / Reset, the fade level
        (Q430's box, under More otherwise) and the systems kept whole come up under it */
@@ -1617,6 +1757,9 @@ function NMSKSelect(E){
     highlight:highlight, hlButton:hlButton, highlightAdd:function(ids, on){ return q4Add(ids, on !== false); }, highlightOff:q4Off,     /* Q474 */
     highlightState:function(){ return {on:q4On(), base:q4 ? q4.base.slice() : [], added:q4 ? Object.keys(q4.plain).filter(function(i){ return set[i] === 1; }) : [], level:q4Level(), prev:q4 ? q4.prev : null, env:q4 ? q4.env.length : 0, knee:q4On() ? q4Knee() : [], near:q4On() ? q4Near() : null}; }
   };
+  pairBox.repaint = function(){ pairPaintAll(); }; api.quiet = quiet; api.pairDo = pairDo; api.pairOffer = pairOffer; api.pairBox = pairBox;                        /* Q495 */
+  api.compare = function(){ return cmp ? {a:cmp.a.slice(), b:cmp.b.slice(), colours:CMP_COL.slice()} : null; };
+  api.pairPending = function(){ return pend ? {a:pend.a.slice(), b:pend.b.slice(), label:pend.label} : null; };
   try { window.NMSKSelectCtl = api; } catch (e2){}          // Q319: the Search group of the top row mounts the colour control from it
   return api;
 }
