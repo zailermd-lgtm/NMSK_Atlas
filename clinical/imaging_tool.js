@@ -1391,6 +1391,8 @@
          row below, each at least 44 px wide (Info was 43, close 31). The page's "folded box" tab (e.g. "Cut") lay on the top-right corner of the sheet and
          covered the layout button: on a phone it sits just above the sheet (the same kind of rule as the side-by-side cut panel above). */
       "@media (max-width:520px),(max-height:520px){.img-head{padding:3px 6px;gap:4px;row-gap:2px}.img-head b{order:-3;font-size:13px}.img-head .img-badge{order:-2;font-size:11px;padding:1px 8px}.img-head .img-sp{order:-1;flex:1 1 100%;height:0}#img-root .img-head button{min-width:44px}}",
+      /* Q499: the window button (Q496) added one 44 px button; on a 360 px phone the row then wrapped to two (120 px header) */
+      "@media (max-width:380px){#img-root .img-head{gap:3px;padding:3px 4px}#img-root .img-head button{padding-left:5px;padding-right:5px}}",
       "@media (max-width:760px){html body.nmsk-img.img-stack .q406-tabs{bottom:calc(var(--img-h,40vh) + 8px)!important}}",
       /* Q493, wide pane: the seven folded control headings stood one under another (259 px) and the four pictures kept 232 px of an 800 px window. Folded
          headings share the rows two by two; an open one takes the whole width as before. Nothing is hidden, the order is the same. */

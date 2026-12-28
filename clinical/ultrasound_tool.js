@@ -2809,8 +2809,8 @@
       ".fs-sheet .us-fq{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #2a3646}",
       ".us-read{font:12px/1.3 ui-monospace,Menlo,monospace;color:#cfe6ff;min-height:32px;padding:3px 8px;border-top:1px solid var(--line);flex:0 0 auto;word-break:break-word;max-height:3.9em;overflow:hidden}",
       ".us-status{color:var(--dim);font-size:11.5px}",
-      ".us-info{position:absolute;inset:36px 0 0 0;background:var(--bg);z-index:5;overflow:auto;overscroll-behavior:contain;padding:10px 12px 40px;display:none}",
-      ".us-info.show{display:block}",
+      ".us-info{position:absolute;inset:36px 0 0 0;background:var(--bg);z-index:7;overflow:auto;overscroll-behavior:contain;padding:10px 12px 40px;display:none}",
+      ".us-info.show{display:block}",   /* Q499: z 5 -> 7, above the title row's window buttons (Q496, z 6): on a phone they stood over the sheet's first arrow */
       ".us-info h3{margin:14px 0 4px;font-size:14px}.us-info p,.us-info li{color:#c3cfdd}",
       ".us-info table{border-collapse:collapse;width:100%;font-size:11.5px;margin:4px 0}.us-info td,.us-info th{border:1px solid var(--line);padding:3px 5px;text-align:left;vertical-align:top}",
       ".us-info .st-verified_abstract{color:#7fe0a0}.us-info .st-secondary_checked{color:#d9e58a}.us-info .st-recalled_unverified{color:#ffb38a}.us-info .st-derived{color:#9fd0ff}.us-info .st-assumption{color:#c9b8ff}.us-info .st-owner_supplied{color:#ffe08a}",

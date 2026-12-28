@@ -447,6 +447,9 @@ var NMSKWin = (function(){
       else if (at && at.parentNode === h) h.insertBefore(b, at); else h.appendChild(b);
     } else {
       b.classList.add("nm-corner"); b.style.bottom = "3px"; b.style.right = "3px";
+      /* Q499: the scan controls' column (desktop): its info boxes open at the bottom and, at their widest, covered the button;
+         its top corner is the 3-D thumbnail's empty margin */
+      if (x.key === "mode-side"){ b.style.top = "3px"; b.style.bottom = "auto"; }
       try { if (getComputedStyle(e).position === "static") e.style.position = "relative"; } catch (err){}
       e.appendChild(b);
     }
@@ -480,6 +483,9 @@ var NMSKWin = (function(){
     if (ask){ hideAsk(); return take(); }
     var md = document.getElementById("modal");
     if (typing(ev.target) || (window.NMSKMove && NMSKMove.menuOpen && NMSKMove.menuOpen()) || (md && shown(md))) return false;
+    /* Q499: an open menu or list inside a window (the card's Relations menu, Q343) takes its own Esc first: back one sheet, then closes */
+    var mt = ev.target && ev.target.closest ? ev.target.closest('[role="menu"],[role="listbox"]') : null;
+    if (mt && shown(mt)) return false;
     tickDock();
     for (var i = stack.length - 1; i >= 0; i--){
       var x = entry(stack[i]); if (!x || x.mode || x.el.classList.contains("nm-col") || !shown(x.el)) continue;

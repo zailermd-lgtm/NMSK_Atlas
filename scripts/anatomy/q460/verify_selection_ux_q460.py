@@ -99,7 +99,10 @@ def page_copy(src: Path) -> Path:
 CANVAS = """() => { const c = document.getElementById('view'); const r = c.getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height}; }"""
 FIND = """([fx0, fx1, fy0, fy1]) => { const c = document.getElementById('view').getBoundingClientRect(), H = window.__q334; const out = [];
   for (let fy = fy0; fy <= fy1 + 1e-9; fy += 0.04) for (let fx = fx0; fx <= fx1 + 1e-9; fx += 0.04) {
-    const x = c.width * fx, y = c.height * fy, id = H.pickAt(x, y); if (id) out.push([c.left + x, c.top + y, id]); }
+    const x = c.width * fx, y = c.height * fy, id = H.pickAt(x, y);
+    /* Q499: only a point well inside the model (its 4 neighbours 12 px away also hit), so that hiding the front structure
+       leaves one behind it; at the silhouette's edge there is nothing behind and the next click rightly selects nothing */
+    if (id && [[12, 0], [-12, 0], [0, 12], [0, -12]].every(([dx, dy]) => H.pickAt(x + dx, y + dy))) out.push([c.left + x, c.top + y, id]); }
   return out; }"""
 PICK = """([x, y]) => { const c = document.getElementById('view').getBoundingClientRect(); return window.__q334.pickAt(x - c.left, y - c.top); }"""
 HID = """(id) => { const c = NMSKShowAll.chips().map(x => x.key); return {chip: c.indexOf('hideone') >= 0, chips: c}; }"""
@@ -127,6 +130,8 @@ def main() -> int:
             srv, port = Q.V.serve(d)
             b = pl.chromium.launch(args=Q.V.ARGS, executable_path="/opt/pw-browsers/chromium")
             ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=True, is_mobile=True)
+            # Q499: the first-visit guide (Q462) opened its step card over the picked pixel on the second tap; it is not what is tested here
+            ctx.add_init_script("try { localStorage.setItem('nmsk.q462.guide', JSON.stringify({hint: false, tour: 'done'})); } catch (e) {}")
             pg = ctx.new_page(); pg.on("pageerror", lambda e: Q.V.ERRS.append("page error: " + str(e))); pg.route("**/*", Q.V.route)
             html = sorted(d.glob("atlas_viewer*.html"))[0]
             pg.goto(f"http://127.0.0.1:{port}/{html.name}", wait_until="load", timeout=240000)
@@ -190,10 +195,19 @@ def main() -> int:
                 say(y2 is not None and cur2 == y2, f"A the next click selects that one ({cur2})")
                 blur(); pg.keyboard.press("Insert"); pg.wait_for_timeout(900)
                 back = ev("(id) => NMSKShowAll.chips().map(x => x.key).indexOf('hideone') < 0", xid)
-                say(back and ev(PICK, [x, y]) == xid, f"A Insert brought {xid} back (the pixel picks it again: {ev(PICK, [x, y])})")
+                # Q499: the card opened by the second tap is taller (Q495 action row) and the camera reframes above it, so the
+                # pixel may now show another place; the structure is found again wherever it is now drawn
+                def where(i):
+                    for cx, cy, ci in ev(FIND, [0.05, 0.95, 0.05, 0.95]):
+                        if ci == i:
+                            return cx, cy
+                    return None
+                p2 = where(xid)
+                say(back and ev("() => NMSKSelectCtl.state().deleted") == 0 and p2 is not None, f"A Insert brought {xid} back (picked again at {p2})")
                 # undo / redo of a Delete
-                ev("() => { NMSKQuick.close(); NMSKHistory.commit(); }")
-                blur(); click_at(x, y)
+                ev("() => { NMSKQuick.close(); NMSKHistory.commit(); }"); pg.wait_for_timeout(700)
+                p3 = where(xid) or (x, y)
+                blur(); click_at(*p3)
                 pg.keyboard.press("Delete"); pg.wait_for_timeout(700)
                 hid1 = ev(HID, xid)["chip"]
                 ev("() => NMSKHistory.undo()"); pg.wait_for_timeout(700)

@@ -23,7 +23,11 @@ html body .nm-min-c{min-width:180px !important;min-height:34px !important;paddin
 .nm-wq button:hover,.nm-wq button:focus-visible{background:#E8F1F6}
 /* Q496: the window button, its menu, the column of collapsed windows, a see-through window */
 html body .nm-col{display:none !important}
-@media (pointer:coarse){html body .nm-wb.nm-wc{width:40px;height:40px;min-width:40px}}
+@media (pointer:coarse),(max-width:560px){html body .nm-wb.nm-wc{width:40px;height:40px;min-width:40px}}
+/* Q499: in the structure picker the window button sat on a line of its own under the title (360 px phone: the
+   "start from a skin entry" button fell off the screen); the title text and the button share the first line */
+html body .mc-pick .mc-title{display:flex;align-items:flex-start;gap:6px}
+html body .mc-pick .mc-title>.nm-wb.nm-inline{flex:0 0 auto}
 .nm-wop{position:fixed;z-index:2147483000;width:min(264px,calc(100vw - 16px));box-sizing:border-box;padding:10px;border-radius:12px;background:#fff;color:#20242B;border:1px solid #C9CED6;
   box-shadow:0 10px 28px rgba(32,36,43,.25);display:flex;flex-direction:column;gap:8px;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
 .nm-wop button{min-height:44px;border-radius:8px;border:1px solid #C9CED6;background:#F3F4F6;color:#20242B;font:inherit;cursor:pointer}
