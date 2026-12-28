@@ -3650,6 +3650,7 @@ var NMSKShowAll = (function(){
     return !!m;
   }
   function onKey(e){
+    if (window.NMSKWin && NMSKWin.esc && NMSKWin.esc(e)) return;   /* Q496: an open window takes Escape before "show everything" */
     if (!on || e.key !== "Escape" || e.altKey || e.ctrlKey || e.metaKey) return;
     if (blocked(e.target)) return;
     if (!anyActive()) return;                              // nothing is hidden: leave Escape to the page's own deselect
@@ -4444,6 +4445,7 @@ var NMSKInfo = (function(){
       (opt.openers || []).forEach(function(el){ if (el && el.appendChild) el.appendChild(mkBtn("qi-inbar")); });
       adopts = (opt.adopt || []).slice();
       window.addEventListener("keydown", function(e){
+        if (window.NMSKWin && NMSKWin.esc && NMSKWin.esc(e)) return;   /* Q496: one Escape, the window used last */
         if (e.key === "Escape" && open){ setOpen(false); e.stopImmediatePropagation(); e.preventDefault(); }
       }, true);
       on = true;
@@ -5345,6 +5347,7 @@ var NMSKGroups = (function(){
      the sheet had no key to close it, and with a phone keyboard up its close button is the only other way */
   try { window.addEventListener("keydown", function(e){
     if (e.key !== "Escape" || !cur || !sheet || sheet.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (window.NMSKWin && NMSKWin.esc && NMSKWin.esc(e)) return;   /* Q496: one Escape, the window used last */
     var t = e.target; if (!t || !sheet.contains(t)) return;
     if ((t.tagName === "INPUT" || t.tagName === "TEXTAREA") && t.value) return;
     try { t.blur(); } catch (eb){}
@@ -8525,6 +8528,7 @@ var NMSKMove = (function(){
     try { localStorage.removeItem(keyNow() === KEY ? KEY + ".phone" : KEY); } catch (err){}      /* Q382: the other screen class's layout goes too */
     save();
     try { if (window.NMSKInfoBox) NMSKInfoBox.reset(); } catch (err){}      /* Q483: the explanation boxes too: folded state and width */
+    try { if (window.NMSKWin && NMSKWin.reset) NMSKWin.reset(); } catch (err){}      /* Q496: collapsed windows open again, opacity 100 % */
     say(any ? "Every box is back where it started." : "Every box is already where it started.");
     return any;
   }
@@ -9000,6 +9004,24 @@ html body .nm-min-c{min-width:180px !important;min-height:34px !important;paddin
 .nm-wq button{min-height:34px;padding:4px 10px;border-radius:8px;border:1px solid #C9CED6;background:#F3F4F6;color:#20242B;font:inherit;text-align:right;cursor:pointer}
 .nm-wq button[data-a="discard"]{border-color:#C26A3A;background:#FFF4EC}
 .nm-wq button:hover,.nm-wq button:focus-visible{background:#E8F1F6}
+/* Q496: the window button, its menu, the column of collapsed windows, a see-through window */
+html body .nm-col{display:none !important}
+@media (pointer:coarse){html body .nm-wb.nm-wc{width:40px;height:40px;min-width:40px}}
+.nm-wop{position:fixed;z-index:2147483000;width:min(264px,calc(100vw - 16px));box-sizing:border-box;padding:10px;border-radius:12px;background:#fff;color:#20242B;border:1px solid #C9CED6;
+  box-shadow:0 10px 28px rgba(32,36,43,.25);display:flex;flex-direction:column;gap:8px;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+.nm-wop button{min-height:44px;border-radius:8px;border:1px solid #C9CED6;background:#F3F4F6;color:#20242B;font:inherit;cursor:pointer}
+.nm-wop label{display:flex;flex-direction:column;gap:4px}
+.nm-wop input{width:100%;min-height:40px;margin:0}
+.nm-dock{position:fixed;z-index:2147482000;display:flex;flex-direction:column;flex-wrap:wrap;gap:6px;align-content:flex-start;pointer-events:none}
+.nm-dock[hidden]{display:none}
+.nm-chip{pointer-events:auto;display:flex;align-items:center;gap:6px;min-width:44px;max-width:148px;height:36px;padding:0 10px;border-radius:18px;border:1px solid rgba(127,127,127,.5);
+  background:#232A33;color:#F2F5F8;box-shadow:0 3px 10px rgba(32,36,43,.25);font:600 12.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
+.nm-chip bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (pointer:coarse){.nm-chip{height:44px;border-radius:22px}}
+/* a see-through window's honesty notes turn solid black on white, so they read at the lowest opacity too */
+html body .nm-tr :is(.ibx-g>i,.att-grey,.img-diag,.mm-badge,.pz-badge,.ncl-disc,[class*="badge"]){background:#fff !important;color:#111 !important;opacity:1 !important}
+/* the phone workspace modes hide the boxes' small buttons; the window button stays there too */
+html body #mode-shell.mq-on .nm-wb.nm-wc{display:inline-flex !important}
 </style>
 <script>
 /* Q382: what the owner asked for after testing the live page --
@@ -10391,6 +10413,239 @@ var NMSKWin = (function(){
     wins().forEach(function(w){ if (elOf(w) === e) setMin(w, false); });
   });
 
+  /* ---- Q496, owner (2026-12-28, translated): "in any case, the option to collapse EVERY window to a minimum, down to a button, and to decide
+     the window's transparency." Every window (the list below, any [data-nmsk-move] window a module adds, and any other box of NMSKMove) gets one
+     small "window" button in its title row. Its menu: collapse to a button (the window is only not drawn: size, place, scroll and contents stay;
+     the button waits in one small column, #nm-dock) and the window's opacity, 100 % down to 70 % (the floor is our convention: text and the
+     honesty notes stay readable over the model). Both are remembered per window; Restore layout puts them back. Esc closes the window used
+     last, one per press (a changed window still asks keep / discard). The Q421 title-row minimize stays as it was. ---- */
+  var CKEY = "nmsk.q496.col", OKEY = "nmsk.q496.op", OMIN = 0.7;
+  /* key, where, icon, short name, title row */
+  var DOCK = [
+    ["selection", "#ss-panel", "\u2611", "Selected", ".ssp-head"], ["sheet", "#q301-sheet", "\u2315", "Menu", ".qg-shead"],
+    ["labels", "#lab-panel", "Aa", "Labels", ".lb-head"], ["legend", "#lab-legend", "AB", "Abbreviations", ".lg-head"],
+    ["pose", "#pose-panel", "\u2933", "Pose", ".pz-head"], ["settings", "#q382-panel", "\u2699", "Settings", ".q382-ph"],
+    ["cut", "#cut-panel", "\u2702", "Cut", ".cp-head"], ["measure", "#ms-bar", "\u2194", "Measure", ".ms-row"],
+    ["info", "#q301-info", "\u2139", "Info", ".qi-head"], ["slices", "#xsp-panel", "\u2261", "Slices", ".xsp-head"],
+    ["reference", "#ref-root", "\u25A3", "Reference", ".ref-head"], ["card", "#info", "\u2139", "Structure", null],
+    ["qcard", ".qc", "\u2139", "Name card", ".qc-head"], ["muscles", "#nm-mxa", "\u2315", "Muscles & nerves", ".mx-head"],
+    ["att451", "#nm-att", "\u2693", "\u05DE\u05D5\u05E6\u05D0 \u05D5\u05D0\u05D7\u05D9\u05D6\u05D4", ".at-head"], ["library", "#nm-lib", "\u2605", "\u05E1\u05E4\u05E8\u05D9\u05D4", ".lib-head"],
+    ["learn", "#ln-panel", "\u270E", "Learn", ".ln-head"], ["img", "#img-root", "\u25D0", "Imaging", ".img-head"],
+    ["x-us-root", "#us-root", "\u25D2", "Scan", ".us-head"], ["x-needle-panel", "#needle-panel", "\u2197", "Needle", ".ncl-head"],
+    ["parts", "#pm-panel", "\u2691", "Markers", null], ["attach", "#pm-att", "\u2693", "Attachments", ".pp-h"], ["expand", "#q8-float", "\u2922", "Expand", null],
+    /* the workspace modes' sheets on a phone */
+    ["mode-inn", ".inn-side", "\u2630", "Nerves", ".mq-head", true], ["mode-side", ".mm-side", "\u2630", "Controls", ".mq-head", true],
+    ["mode-pick", ".mc-pick", "\u2630", "Muscles", ".mq-head, .mc-title", true], ["mode-foot", ".mm-foot", "\u2630", "Compare", ".mq-head", true]
+  ];
+  /* the buttons that open (and close) a window: pressed while it is collapsed, they bring it back instead of closing it unseen */
+  var OPENERS = {"t-labels":"labels", "qg-labels":"labels", "qg-pose":"pose", "btn-pose":"pose", "q382-settings":"settings", "q382-gear":"settings",
+    "qg-settings":"settings", "t-needle":"x-needle-panel", "t-cut":"cut", "t-measure":"measure", "t-learn":"learn", "t-slices":"slices", "lab-legend-btn":"legend"};
+  var cols = {}, ops = {}, held = {}, wasOpen = {}, stack = [], dockEl = null, dockSig = "", opEl = null, opFor = null, lastPress = 0;
+  function rdj(k){ try { var j = JSON.parse(localStorage.getItem(k) || "null"); if (j && typeof j === "object") return j; } catch (e){} return {}; }
+  function wrj(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e){} }
+  function entries(){
+    var out = [], used = [];
+    function add(key, e, icon, name, head, mode){ if (!e || used.indexOf(e) >= 0) return; used.push(e); out.push({key:key, el:e, icon:icon, name:name, head:head, mode:!!mode}); }
+    DOCK.forEach(function(d){ add(d[0], q(d[1]), d[2], d[3], d[4], d[5]); });
+    /* a module's own floating window takes part by its markup, any other box of NMSKMove by being one */
+    [].slice.call(document.querySelectorAll("[data-nmsk-move][id]")).forEach(function(e){ add("x-" + e.id, e, "\u25A2", (e.getAttribute("data-nmsk-move") || e.id).replace(/^the /, ""), null); });
+    wins().forEach(function(w){ add(w.key, elOf(w), "\u25A2", label(w), HEAD[w.key] || null); });
+    return out;
+  }
+  function entry(k){ return entries().filter(function(x){ return x.key === k; })[0] || null; }
+  function winFor(x){ return wins().filter(function(w){ return elOf(w) === x.el; })[0] || {key:x.key, b:{el:function(){ return x.el; }, label:x.name}}; }
+  /* is the window open, whether or not we are holding it collapsed */
+  function isOpen(x){
+    var e = x.el; if (!e.isConnected || e.hidden) return false;
+    if (!e.classList.contains("nm-col")) return shown(e);
+    var sc = held[x.key]; e.classList.remove("nm-col"); var on = shown(e); e.classList.add("nm-col"); if (sc) sc.hid = true; return on;
+  }
+  function nameOf(x){
+    var t = (x.key === "sheet" || x.mode) ? x.el.querySelector(x.mode ? ".mq-t" : ".qg-shead b, .qg-shead h2, .qg-shead") : null;
+    var s = t ? String(t.textContent || "").replace(/[\u00D7\u2013]/g, "").trim() : "";
+    s = s || x.name; return s.split(/\s+/).slice(0, 3).join(" ");
+  }
+  function scrolls(e){ return [e].concat([].slice.call(e.getElementsByTagName("*"))).filter(function(n){ return n.scrollTop || n.scrollLeft; }).map(function(n){ return [n, n.scrollTop, n.scrollLeft]; }); }
+  function unscroll(sc){ (sc || []).forEach(function(a){ a[0].scrollTop = a[1]; a[0].scrollLeft = a[2]; }); }
+  function relayout(){ try { if (window.NMSKLayout && NMSKLayout.guard) setTimeout(function(){ NMSKLayout.guard(); }, 30); } catch (e){} }
+  function collapse(k){
+    var x = entry(k); if (!x || x.el.classList.contains("nm-col") || !shown(x.el)) return false;
+    closeOp();
+    var h = {sc:scrolls(x.el), st:null};
+    if (x.mode && window.NMSKModes && NMSKModes.sheet){ var s = NMSKModes.sheet(); if (s){ h.st = s.st; NMSKModes.sheet("min"); } }
+    held[k] = h; x.el.classList.add("nm-col"); cols[k] = 1; wrj(CKEY, cols); wasOpen[k] = true;
+    paintDock(); relayout();
+    var c = dockEl && dockEl.querySelector('[data-k="' + k + '"]'); if (c){ try { c.focus({preventScroll:true}); } catch (e){} }
+    return true;
+  }
+  function expand(k, keep){
+    var x = entry(k), h = held[k];
+    if (!keep){ delete cols[k]; wrj(CKEY, cols); }
+    if (x){
+      x.el.classList.remove("nm-col");
+      if (h && h.st && window.NMSKModes) NMSKModes.sheet(h.st);
+      if (h){ unscroll(h.sc); requestAnimationFrame(function(){ unscroll(h.sc); }); [60, 250, 600].forEach(function(ms){ setTimeout(function(){ unscroll(h.sc); }, ms); }); }
+      if (!keep) raise(k);
+    }
+    delete held[k];
+    paintDock(); relayout();
+    return !!x;
+  }
+  function raise(k){ var i = stack.indexOf(k); if (i >= 0) stack.splice(i, 1); stack.push(k); }
+
+  /* ---- the column of collapsed windows: under the top bar, at a side, moved past whatever stands there ---- */
+  function paintDock(){
+    var list = entries().filter(function(x){ return x.el.classList.contains("nm-col"); });
+    if (!dockEl){
+      if (!list.length) return;
+      dockEl = document.createElement("div"); dockEl.id = "nm-dock"; dockEl.className = "nm-dock"; dockEl.setAttribute("role", "toolbar"); dockEl.setAttribute("aria-label", "חלונות מכווצים (Collapsed windows)");
+      dockEl.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+      dockEl.addEventListener("click", function(e){ var b = e.target.closest ? e.target.closest("button[data-k]") : null; if (b){ e.stopPropagation(); expand(b.getAttribute("data-k")); } });
+      document.body.appendChild(dockEl);
+    }
+    var sig = list.map(function(x){ return x.key + ":" + nameOf(x); }).join("|");
+    if (sig !== dockSig){
+      dockSig = sig; dockEl.textContent = "";
+      list.forEach(function(x){
+        var b = document.createElement("button"); b.type = "button"; b.className = "nm-chip"; b.setAttribute("data-k", x.key);
+        var i = document.createElement("span"); i.setAttribute("aria-hidden", "true"); i.textContent = x.icon; var n = document.createElement("bdi"); n.textContent = nameOf(x);
+        b.appendChild(i); b.appendChild(n); b.title = "פתח שוב (Open again): " + nameOf(x); b.setAttribute("aria-label", b.title);
+        dockEl.appendChild(b);
+      });
+    }
+    dockEl.hidden = !list.length;
+    if (list.length) seatDock();
+  }
+  function seatDock(){
+    var vw = innerWidth, vh = innerHeight, top = 8, left = 8;
+    ["#q301-bar", "#topright", "#mode-shell .mw-top", "#mb-bar", "#sa-bar"].forEach(function(s){ var e = q(s); if (e && shown(e)){ var r = e.getBoundingClientRect(); if (r.top < 70 && r.height < 120 && r.left < vw * 0.4) top = Math.max(top, r.bottom + 8); } });
+    var open = entries().filter(function(x){ return !x.el.classList.contains("nm-col") && shown(x.el); }).map(function(x){ return x.el.getBoundingClientRect(); });
+    for (var pass = 0; pass < 3; pass++){
+      dockEl.style.left = left + "px"; dockEl.style.top = Math.round(top) + "px"; dockEl.style.maxHeight = Math.max(48, Math.round(vh - top - 8)) + "px";
+      var d = dockEl.getBoundingClientRect(), hit = open.filter(function(r){ return r.left < d.right && r.right > d.left && r.top < d.bottom && r.bottom > d.top; })[0];
+      if (!hit) break;
+      if (hit.width < vw * 0.5 && hit.right + d.width < vw * 0.6) left = Math.round(hit.right + 8);
+      else if (hit.bottom + d.height < vh) top = hit.bottom + 8;
+      else { dockEl.style.maxHeight = Math.max(48, Math.round(hit.top - top - 6)) + "px"; break; }
+    }
+  }
+
+  /* ---- the window's button and its menu ---- */
+  function setOp(k, v){
+    v = Math.max(OMIN, Math.min(1, v));
+    if (v >= 0.999) delete ops[k]; else ops[k] = Math.round(v * 100) / 100;
+    wrj(OKEY, ops); var x = entry(k); if (x) paintOp(x);
+  }
+  function paintOp(x){
+    var v = ops[x.key], e = x.el;
+    if (v){ v = Math.max(OMIN, Math.min(1, +v || 1)); if (e.style.opacity !== String(v)) e.style.setProperty("opacity", String(v), "important"); e.classList.add("nm-tr"); }
+    else if (e.classList.contains("nm-tr")){ e.style.removeProperty("opacity"); e.classList.remove("nm-tr"); }
+  }
+  function closeOp(){ if (!opEl) return false; if (opEl.parentNode) opEl.parentNode.removeChild(opEl); if (opFor) opFor.setAttribute("aria-expanded", "false"); opEl = null; opFor = null; return true; }
+  function openOp(k, btn){
+    closeOp();
+    var m = document.createElement("div"); m.id = "nm-wop"; m.className = "nm-wop"; m.setAttribute("role", "dialog"); m.setAttribute("dir", "rtl"); m.setAttribute("aria-label", "אפשרויות החלון (Window options)");
+    var c = document.createElement("button"); c.type = "button"; c.className = "nm-wop-col"; c.textContent = "⤓ כווץ לכפתור · Collapse to a button";
+    var lb = document.createElement("label"), t = document.createElement("span"), r = document.createElement("input");
+    r.type = "range"; r.min = String(OMIN * 100); r.max = "100"; r.step = "5"; r.value = String(Math.round((ops[k] || 1) * 100)); r.setAttribute("aria-label", "אטימות החלון (Window opacity)"); r.dir = "ltr";
+    function say(){ t.textContent = "אטימות · Opacity " + r.value + "% (70% מינימום, מוסכמה שלנו · floor, our convention)"; }
+    say(); lb.appendChild(t); lb.appendChild(r);
+    r.addEventListener("input", function(){ say(); setOp(k, +r.value / 100); });
+    c.addEventListener("click", function(e){ e.stopPropagation(); closeOp(); collapse(k); });
+    m.appendChild(c); m.appendChild(lb);
+    m.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+    m.addEventListener("click", function(e){ e.stopPropagation(); });
+    document.body.appendChild(m); opEl = m; opFor = btn; btn.setAttribute("aria-expanded", "true");
+    var b = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight, y = b.bottom + 4;
+    if (y + h > innerHeight - 8) y = Math.max(8, b.top - 4 - h);
+    m.style.left = Math.round(Math.max(8, Math.min(innerWidth - 8 - w, b.left + b.width / 2 - w / 2))) + "px"; m.style.top = Math.round(y) + "px";
+  }
+  function seatMenu(x){
+    var e = x.el, b = e.querySelector(".nm-wc"), h = x.head ? e.querySelector(x.head) : null;
+    if (!h){ var g = e.querySelector(".nm-grip.nm-inline"); if (g && g.parentNode !== e) h = g.parentNode; }
+    if (b && e.contains(b) && (!h || b.parentNode === h)) return;
+    if (b) b.parentNode.removeChild(b);
+    b = mkBtn("nm-wc", "\u25F1"); b.setAttribute("data-k", x.key); b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false");
+    b.title = "החלון: כיווץ לכפתור, שקיפות (Window: collapse to a button, transparency)"; b.setAttribute("aria-label", b.title);
+    b.addEventListener("pointerdown", function(ev){ ev.stopPropagation(); });
+    b.addEventListener("click", function(ev){ ev.preventDefault(); ev.stopPropagation(); if (opFor === b) closeOp(); else openOp(b.getAttribute("data-k"), b); });
+    if (h){
+      b.classList.add("nm-inline");
+      var cl = ownClose(e), mb = h.querySelector(".nm-wmin"), at = mb || (cl && cl.parentNode === h ? cl : null);
+      /* a title row that scrolls sideways (the measure bar): the button stands at its start, where it is seen */
+      var dt = h.querySelector(".nm-dots, .nm-grip");
+      if (h.scrollWidth > h.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(h).overflowX)) h.insertBefore(b, dt && dt.parentNode === h ? dt.nextSibling : h.firstChild);
+      else if (at && at.parentNode === h) h.insertBefore(b, at); else h.appendChild(b);
+    } else {
+      b.classList.add("nm-corner"); b.style.bottom = "3px"; b.style.right = "3px";
+      try { if (getComputedStyle(e).position === "static") e.style.position = "relative"; } catch (err){}
+      e.appendChild(b);
+    }
+  }
+  function tickDock(){
+    entries().forEach(function(x){
+      var on = isOpen(x), k = x.key, col = x.el.classList.contains("nm-col");
+      if (!on){
+        if (col){ x.el.classList.remove("nm-col"); delete held[k]; }
+        wasOpen[k] = false; var i = stack.indexOf(k); if (i >= 0) stack.splice(i, 1);
+        return;
+      }
+      if (!col){
+        seatMenu(x); paintOp(x);
+        if (!wasOpen[k]){
+          raise(k);
+          /* a window the user has just asked for opens; one that comes back by itself (a reload, a rebuild) keeps its button */
+          if (cols[k]){ if (Date.now() - lastPress < 1500){ delete cols[k]; wrj(CKEY, cols); } else { held[k] = {sc:[], st:null}; x.el.classList.add("nm-col"); } }
+        }
+      }
+      wasOpen[k] = true;
+    });
+    paintDock();
+  }
+  function typing(t){ if (!t) return false; if (t.isContentEditable || t.tagName === "TEXTAREA" || t.tagName === "SELECT") return true; return t.tagName === "INPUT" && !/^(range|checkbox|radio|button|submit|reset|color|file)$/i.test(t.type || "text"); }
+  /* Esc: the window used last closes (its own close, with the keep / discard question where there is something to keep) */
+  function esc(ev){
+    if (!ready || !ev || ev.key !== "Escape" || ev.altKey || ev.ctrlKey || ev.metaKey) return false;
+    function take(){ ev.preventDefault(); ev.stopImmediatePropagation(); return true; }
+    if (closeOp()) return take();
+    if (ask){ hideAsk(); return take(); }
+    var md = document.getElementById("modal");
+    if (typing(ev.target) || (window.NMSKMove && NMSKMove.menuOpen && NMSKMove.menuOpen()) || (md && shown(md))) return false;
+    tickDock();
+    for (var i = stack.length - 1; i >= 0; i--){
+      var x = entry(stack[i]); if (!x || x.mode || x.el.classList.contains("nm-col") || !shown(x.el)) continue;
+      var w = winFor(x);
+      if (!ownClose(x.el) && !CLOSER[w.key] && w.key !== "info") continue;
+      if (owns(w) && changed(w).length) showAsk(w, null); else doClose(w, "plain", null);
+      stack.splice(i, 1); wasOpen[x.key] = false;
+      return take();
+    }
+    return false;
+  }
+  window.addEventListener("keydown", function(ev){ if (!ev.defaultPrevented) esc(ev); }, true);
+  document.addEventListener("pointerdown", function(ev){
+    var t = ev.target;
+    if (opEl && !opEl.contains(t) && !(opFor && opFor.contains(t))) closeOp();
+    if (!ready || (dockEl && dockEl.contains(t))) return;
+    lastPress = Date.now();
+    entries().forEach(function(x){ if (x.el.contains(t)) raise(x.key); });
+  }, true);
+  window.addEventListener("click", function(ev){
+    if (!ready) return;
+    var b = ev.target && ev.target.closest ? ev.target.closest("button[id]") : null; if (!b) return;
+    lastPress = Date.now();
+    var k = OPENERS[b.id] || (/^qg-/.test(b.id) ? "sheet" : null); if (!k) return;
+    var x = entry(k); if (!x || !x.el.classList.contains("nm-col")) return;
+    var toggles = k !== "sheet" || b.getAttribute("aria-expanded") === "true";
+    expand(k);
+    if (toggles){ ev.preventDefault(); ev.stopImmediatePropagation(); }
+  }, true);
+  window.addEventListener("resize", function(){ closeOp(); if (dockEl && !dockEl.hidden) seatDock(); });
+  function resetDock(){
+    closeOp(); Object.keys(held).forEach(function(k){ expand(k); }); cols = {}; ops = {}; wrj(CKEY, cols); wrj(OKEY, ops);
+    entries().forEach(paintOp); paintDock();
+  }
+
   /* ---- the slow pass: new windows get their buttons, opened windows their captured state, minimized windows stay minimized ---- */
   function tick(){
     var Mv = M(); if (!Mv) return;
@@ -10405,14 +10660,18 @@ var NMSKWin = (function(){
       if (mins[w.key] && !isMin(w, e)) setMin(w, true, true);
       else if (mins[w.key] && !ownMin(e)){ var h = headOf(w, e); if (h) hideRest(h, e); }   /* rebuilt content stays hidden */
     });
+    tickDock();
   }
   function boot(){
     if (ready) return;
     if (!M() || !H()){ if (++tries > 400 && timer){ clearInterval(timer); timer = 0; } return; }
     clearInterval(timer); timer = 0;
-    mins = rd(); ready = true; tick(); setInterval(tick, 300);
+    mins = rd(); cols = rdj(CKEY); ops = rdj(OKEY); ready = true; tick(); setInterval(tick, 300);
   }
   var api = {
+    collapse:function(k){ return collapse(k); }, expand:function(k){ return expand(k); }, opacity:function(k, v){ if (v != null) setOp(k, v); return ops[k] || 1; },
+    esc:esc, reset:resetDock,
+    dock:function(){ return entries().map(function(x){ return {key:x.key, open:isOpen(x), collapsed:x.el.classList.contains("nm-col"), button:!!x.el.querySelector(".nm-wc"), opacity:ops[x.key] || 1}; }); },
     start:function(){ if (ready || timer) return api; boot(); if (!ready) timer = setInterval(boot, 250); return api; },
     ready:function(){ return ready; },
     wins:function(){ return wins().map(function(w){ return w.key; }); },

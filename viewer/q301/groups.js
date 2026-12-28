@@ -98,6 +98,7 @@ var NMSKGroups = (function(){
      the sheet had no key to close it, and with a phone keyboard up its close button is the only other way */
   try { window.addEventListener("keydown", function(e){
     if (e.key !== "Escape" || !cur || !sheet || sheet.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (window.NMSKWin && NMSKWin.esc && NMSKWin.esc(e)) return;   /* Q496: one Escape, the window used last */
     var t = e.target; if (!t || !sheet.contains(t)) return;
     if ((t.tagName === "INPUT" || t.tagName === "TEXTAREA") && t.value) return;
     try { t.blur(); } catch (eb){}

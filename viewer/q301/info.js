@@ -87,6 +87,7 @@ var NMSKInfo = (function(){
       (opt.openers || []).forEach(function(el){ if (el && el.appendChild) el.appendChild(mkBtn("qi-inbar")); });
       adopts = (opt.adopt || []).slice();
       window.addEventListener("keydown", function(e){
+        if (window.NMSKWin && NMSKWin.esc && NMSKWin.esc(e)) return;   /* Q496: one Escape, the window used last */
         if (e.key === "Escape" && open){ setOpen(false); e.stopImmediatePropagation(); e.preventDefault(); }
       }, true);
       on = true;

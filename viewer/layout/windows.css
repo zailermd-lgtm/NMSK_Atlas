@@ -21,3 +21,21 @@ html body .nm-min-c{min-width:180px !important;min-height:34px !important;paddin
 .nm-wq button{min-height:34px;padding:4px 10px;border-radius:8px;border:1px solid #C9CED6;background:#F3F4F6;color:#20242B;font:inherit;text-align:right;cursor:pointer}
 .nm-wq button[data-a="discard"]{border-color:#C26A3A;background:#FFF4EC}
 .nm-wq button:hover,.nm-wq button:focus-visible{background:#E8F1F6}
+/* Q496: the window button, its menu, the column of collapsed windows, a see-through window */
+html body .nm-col{display:none !important}
+@media (pointer:coarse){html body .nm-wb.nm-wc{width:40px;height:40px;min-width:40px}}
+.nm-wop{position:fixed;z-index:2147483000;width:min(264px,calc(100vw - 16px));box-sizing:border-box;padding:10px;border-radius:12px;background:#fff;color:#20242B;border:1px solid #C9CED6;
+  box-shadow:0 10px 28px rgba(32,36,43,.25);display:flex;flex-direction:column;gap:8px;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+.nm-wop button{min-height:44px;border-radius:8px;border:1px solid #C9CED6;background:#F3F4F6;color:#20242B;font:inherit;cursor:pointer}
+.nm-wop label{display:flex;flex-direction:column;gap:4px}
+.nm-wop input{width:100%;min-height:40px;margin:0}
+.nm-dock{position:fixed;z-index:2147482000;display:flex;flex-direction:column;flex-wrap:wrap;gap:6px;align-content:flex-start;pointer-events:none}
+.nm-dock[hidden]{display:none}
+.nm-chip{pointer-events:auto;display:flex;align-items:center;gap:6px;min-width:44px;max-width:148px;height:36px;padding:0 10px;border-radius:18px;border:1px solid rgba(127,127,127,.5);
+  background:#232A33;color:#F2F5F8;box-shadow:0 3px 10px rgba(32,36,43,.25);font:600 12.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
+.nm-chip bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (pointer:coarse){.nm-chip{height:44px;border-radius:22px}}
+/* a see-through window's honesty notes turn solid black on white, so they read at the lowest opacity too */
+html body .nm-tr :is(.ibx-g>i,.att-grey,.img-diag,.mm-badge,.pz-badge,.ncl-disc,[class*="badge"]){background:#fff !important;color:#111 !important;opacity:1 !important}
+/* the phone workspace modes hide the boxes' small buttons; the window button stays there too */
+html body #mode-shell.mq-on .nm-wb.nm-wc{display:inline-flex !important}

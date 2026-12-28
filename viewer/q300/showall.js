@@ -225,6 +225,7 @@ var NMSKShowAll = (function(){
     return !!m;
   }
   function onKey(e){
+    if (window.NMSKWin && NMSKWin.esc && NMSKWin.esc(e)) return;   /* Q496: an open window takes Escape before "show everything" */
     if (!on || e.key !== "Escape" || e.altKey || e.ctrlKey || e.metaKey) return;
     if (blocked(e.target)) return;
     if (!anyActive()) return;                              // nothing is hidden: leave Escape to the page's own deselect
