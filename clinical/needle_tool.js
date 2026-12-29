@@ -4477,6 +4477,7 @@ function injectionMode(tool, api) {
       (ui.mobHalo = h("button", {type: "button", class: "mc-sec", text: "הילה", "aria-pressed": "true", onclick: toggleHalo})),
       h("button", {type: "button", class: "mc-sec", text: "עוד…", onclick: moreToggle})
     ]);
+    buildPhoneCard();   // Q511
     ui.step3 = h("div", {class: "mc-step off"}, [h("div", {class: "mc-num", text: "3"}), h("div", {class: "mc-lbl", text: "בדיקת מסלול"})]);
     ui.report = h("div", {class: "mc-hint"});
     /* Q325: the planned path played in the probe image (the scan tool aligns its plane on the needle) */
@@ -4499,8 +4500,8 @@ function injectionMode(tool, api) {
     c.main.appendChild(h("div", {class: "mc mc-left mi"}, [h("div", {class: "mc-title", text: ctx.isPhone() ? "הקרובים ביותר" : "מרחק מהמסלול"}), (ui.dhint = h("p", {class: "mc-hint", text: ""})), ui.rows, ui.pass, ui.foot, ui.edit]));
     /* Q482: the phone sheet: the target, the suggestion and the row (by hand / halo / more) stay in the peek; the distance card moves into the sheet, off the model */
     ui.tgtBtn = h("button", {type: "button", class: "mc-sec mc-tgt mc-mob", text: "", title: "שנה מטרה", onclick: function () { openPicker("tip"); }});
-    ui.sheetEl = c.main.querySelector(".mc-right"); ui.sheetEl.insertBefore(ui.tgtBtn, ui.plan);
-    ui.sheet = c.sheet ? c.sheet(ui.sheetEl, {title: "תכנון הזרקה", pins: [[ui.tgtBtn, ui.primary], ui.cands, ui.longBtn, ui.mobRow], adopt: [c.main.querySelector(".mc-left")]}) : null;
+    ui.sheetEl = c.main.querySelector(".mc-right"); ui.sheetEl.insertBefore(ui.tgtBtn, ui.plan); ui.sheetEl.insertBefore(ui.qp, ui.plan);   /* Q511 */
+    ui.sheet = c.sheet ? c.sheet(ui.sheetEl, {title: "תכנון הזרקה", pins: [[ui.tgtBtn, ui.primary], ui.qp, ui.cands, ui.longBtn, ui.mobRow], adopt: [c.main.querySelector(".mc-left")]}) : null;
     /* bottom pills */
     ui.pHalo = h("button", {type: "button", class: "mp", text: "הילה", "aria-pressed": "true", onclick: toggleHalo});
     ui.pPost = h("button", {type: "button", class: "mp", text: "תנוחה ספסטית", "aria-pressed": "false", onclick: cyclePosture});
@@ -4518,8 +4519,85 @@ function injectionMode(tool, api) {
     if (!(api.parts && api.parts())) ui.pParts.disabled = true;
     if (!skinCat) ui.pSkin.hidden = true;
   }
+  /* Q511: the phone's compact plan card (shown only in the phone sheet, and only once a path exists): depth, what the straight path crosses and
+     what runs nearest (the same measurements as the distance card, no new ones), the entry point moved in steps or dragged on the skin with one
+     finger (the tip stays: the needle's direction turns), the scan view in-plane / out-of-plane, save (the library) and undo. */
+  var Q511_CSS = ".q511-qp{display:none}" +
+    "@media (max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape){" +
+    "#mode-shell .mq-pins .q511-qp:not([hidden]){display:flex;flex-direction:column;gap:6px;border:1px solid #D8DCE2;border-radius:12px;padding:7px 8px;background:#fff;direction:rtl}" +
+    ".q511-d{font:700 15px Heebo,system-ui,sans-serif;color:#20242B}.q511-l{font:500 12.5px/1.35 Heebo,system-ui,sans-serif;color:#20242B;overflow-wrap:anywhere}" +
+    ".q511-n{font:500 11px/1.3 Heebo,system-ui,sans-serif;color:#4A5361}" +
+    ".q511-r{display:flex;gap:6px;direction:ltr}.q511-r button{flex:1 1 0;min-width:44px;height:44px;border-radius:10px;border:1px solid #B9C0C9;background:#fff;color:#20242B;font:700 13px Heebo,system-ui,sans-serif;padding:0 3px;text-align:center}" +
+    "body.mode-inj #mode-shell .mc-right button,body.mode-inj #mode-shell .mc-left button,body.mode-inj #mode-shell .mc-right summary,body.mode-inj #mode-shell #mode-bar button{min-height:44px!important}" +
+    "body.mode-inj #mode-shell .mc-right input[type=number],body.mode-inj #mode-shell .mc-right select{min-height:44px!important}}";
+  function buildPhoneCard() {
+    if (!document.getElementById("q511-inj-css")) { var st = document.createElement("style"); st.id = "q511-inj-css"; st.textContent = Q511_CSS; document.head.appendChild(st); }
+    function b(txt, key, label, fn) { return h("button", {type: "button", "data-q511": key, "aria-label": label, title: label, text: txt, onclick: fn}); }
+    ui.qpD = h("div", {class: "q511-d", "data-q511": "depth"}); ui.qpX = h("div", {class: "q511-l", "data-q511": "crossed"});
+    ui.qpR = h("div", {class: "q511-l", "data-q511": "risk"}); ui.qpS = h("div", {class: "q511-n", "data-q511": "status", text: ""});
+    ui.qp = h("div", {class: "q511-qp mi", hidden: true}, [ui.qpD, ui.qpX, ui.qpR,
+      h("div", {class: "q511-r"}, [b("◀", "left", "הזז את נקודת הכניסה שמאלה 5 מ\"מ", function () { nudge(-1, 0); }), b("▲", "up", "הזז את נקודת הכניסה למעלה 5 מ\"מ", function () { nudge(0, -1); }),
+        b("▼", "down", "הזז את נקודת הכניסה למטה 5 מ\"מ", function () { nudge(0, 1); }), b("▶", "right", "הזז את נקודת הכניסה ימינה 5 מ\"מ", function () { nudge(1, 0); })]),
+      h("div", {class: "q511-r"}, [b("במישור", "inplane", "הצג בסריקה: מחט במישור התמונה", function () { scanPlane(false); }), b("מחוץ למישור", "oop", "הצג בסריקה: מחט חוצה את מישור התמונה", function () { scanPlane(true); }),
+        b("שמור", "save", "שמור את התוכנית בספרייה", savePlan), b("ספרייה", "library", "פתח את הספרייה: ייצוא ושיתוף", function () { if (global.NMSKLibrary) global.NMSKLibrary.open(); }),
+        b("בטל", "undo", "בטל את הצעד האחרון", function () { var H = global.NMSKHistory; if (H && H.undo) H.undo(); setTimeout(refresh, 250); })]),
+      ui.qpS, h("div", {class: "q511-n", text: "מדידה גאומטרית על המשים של המודל · לא הנחיה קלינית · גררו את טבעת הכניסה באצבע אחת"})]);
+    bindEntryDrag();
+    /* the entry point as an undo step (the phone card's moves): recorded on a phone only, so the desktop's history is as before */
+    var H = global.NMSKHistory;
+    if (H && H.register) { try { H.register("inj_entry_q511", {get: function () { return ctx && ctx.isPhone() ? {e: tool.entry ? q432Pt(tool, tool.entry) : null} : null; },
+      set: function (v) { if (!v) return; tool.entry = v.e ? tool.q432Pt(v.e) : null; tool.clearSuggestions(); tool.update(); refresh(); }}); } catch (eH) {} }
+  }
+  function renderPhoneCard() {
+    if (!ui.qp) return;
+    var E = tool.entry, T = tool.target; ui.qp.hidden = !(E && T);
+    if (ui.qp.hidden) { ui.qpKey = null; return; }
+    var key = E.p.concat(T.p).map(function (v) { return v.toFixed(1); }).join(",") + "|" + tool.poseKey();
+    if (ui.qpKey !== key) {
+      ui.qpKey = key; ui.qpS.textContent = "";
+      var L = Math.hypot(T.p[0] - E.p[0], T.p[1] - E.p[1], T.p[2] - E.p[2]);
+      ui.qpD.textContent = "עומק (כניסה ← קצה): " + fmt(L) + " מ\"מ";
+      var names = tool.pathTissues(E.p, T.p).filter(function (x) { return x.kind !== "skin"; }).map(function (x) { return x.name; });
+      ui.qpX.textContent = "עובר דרך: " + (names.length ? names.slice(0, 5).join(" · ") + (names.length > 5 ? " · +" + (names.length - 5) : "") : "אין מבנה ממודל בדרך");
+    }
+    var c = tool.corr, near = c && c.items ? c.items.slice().sort(function (a, b) { return a.d - b.d; }).slice(0, 3) : [];
+    ui.qpR.textContent = "קרובים למסלול: " + (near.length ? near.map(function (it) { return it.name + " " + fmt(it.d) + " מ\"מ"; }).join(" · ") : "אין כלי-דם או עצב ברדיוס " + (c ? c.R : "") + " מ\"מ");
+  }
+  function entryScreen() { var E = tool.entry; return E && tool.api.toScreen ? tool.api.toScreen(E.p) : null; }
+  function skinAt(x, y) { var hit = tool.pickSkin({clientX: x, clientY: y}), E = tool.entry; return hit && E && Math.hypot(hit.p[0] - E.p[0], hit.p[1] - E.p[1], hit.p[2] - E.p[2]) < 40 ? hit : null; }
+  function nudge(dx, dy) {
+    var s = entryScreen(), E = tool.entry; if (!s) return;
+    var pxmm = 0;
+    [0, 1, 2].forEach(function (k) { var q = E.p.slice(); q[k] += 10; var a = tool.api.toScreen(q); if (a) pxmm = Math.max(pxmm, Math.hypot(a[0] - s[0], a[1] - s[1]) / 10); });
+    var step = 5 * pxmm, hit = step ? skinAt(s[0] + dx * step, s[1] + dy * step) : null;
+    if (!hit) { ui.qpS.textContent = "אין עור בכיוון הזה במבט הנוכחי: סובבו את המודל כך שנקודת הכניסה פונה אליכם."; return; }
+    tool.plEntrySet(hit); refresh(); if (global.NMSKHistory) global.NMSKHistory.commit();
+  }
+  function scanPlane(oop) { var U = global.NMSKUltrasound; if (U && U.needleClip) U.needleClip.show({oop: oop}); }
+  function savePlan() {
+    var L = global.NMSKLibrary; if (!L || !L.save) return;
+    ui.qpS.textContent = "שומר…";
+    L.save({}).then(function (r) { ui.qpS.textContent = r && r.ok ? "התוכנית נשמרה בספרייה." : "לא נשמר: פתחו את הספרייה לפרטים."; }, function () { ui.qpS.textContent = "לא נשמר: פתחו את הספרייה לפרטים."; });
+  }
+  function bindEntryDrag() {
+    if (ui.qpDragBound) return; ui.qpDragBound = true;
+    var d = null, swallow = 0;
+    function stop(e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    global.addEventListener("pointerdown", function (e) {
+      if (d || e.button > 0 || e.target !== tool.api.canvas || tool.armFn || !document.body.classList.contains("mode-inj") || !tool.entry || !tool.target) return;
+      var s = entryScreen(); if (!s || Math.hypot(e.clientX - s[0], e.clientY - s[1]) > 28) return;
+      d = {id: e.pointerId, ox: s[0] - e.clientX, oy: s[1] - e.clientY, t: 0, moved: false}; stop(e);
+      try { tool.api.canvas.setPointerCapture(e.pointerId); } catch (eC) {}
+    }, true);
+    function move(e) { var hit = skinAt(e.clientX + d.ox, e.clientY + d.oy); if (hit) { tool.plEntrySet(hit); d.moved = true; refresh(); } }
+    global.addEventListener("pointermove", function (e) { if (!d || e.pointerId !== d.id) return; stop(e); if (Date.now() - d.t < 70) return; d.t = Date.now(); move(e); }, true);
+    function up(e) { if (!d || e.pointerId !== d.id) return; stop(e); if (e.type === "pointerup" && d.moved) move(e); if (d.moved && global.NMSKHistory) global.NMSKHistory.commit(); d = null; swallow = Date.now(); }
+    global.addEventListener("pointerup", up, true); global.addEventListener("pointercancel", up, true);
+    global.addEventListener("click", function (e) { if (Date.now() - swallow < 450 && e.target === tool.api.canvas) { swallow = 0; stop(e); } }, true);
+  }
   function refresh() {
     if (!ctx) return;
+    renderPhoneCard();   // Q511
     var r = targetRec(), hasT = !!tool.target, hasE = !!tool.entry, c = tool.corr;
     setRecLabel(ui.chipName, r, "בחר מטרה…"); setRecLabel(ui.mobText, r, "בחר מטרה…");
     ui.s1ok.textContent = r ? "נבחרה ✓" : ""; ui.step1Btn.hidden = !!r; ui.step1.classList.toggle("off", false);

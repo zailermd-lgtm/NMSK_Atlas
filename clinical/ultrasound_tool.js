@@ -4694,7 +4694,7 @@
           ui2.swap.setAttribute("aria-pressed", String(on)); ui2.swap.textContent = on ? "הצג סריקה" : "הצג מודל תלת-ממד";
           try { window.dispatchEvent(new Event("resize")); } catch (e) {} setTimeout(function () { try { window.dispatchEvent(new Event("resize")); } catch (e) {} }, 60);
         }});
-        var hero = ui2.hero = h("div", {class: "mm-hero"}, [ui2.heroSlot, ui2.chip, h("div", {class: "mm-badge", text: "סימולציה מהמשים – לא אולטרסאונד"}), ui2.thumbM, ui2.swap]);
+        var hero = ui2.hero = h("div", {class: "mm-hero"}, [ui2.heroSlot, ui2.chip, h("div", {class: "mm-badge", text: "סימולציה מהמשים – לא אולטרסאונד"}), ui2.thumbM, ui2.swap, buildSplit()]);
         ui2.play = h("button", {type: "button", class: "mm-play", "aria-label": "הפעל/עצור", onclick: function () { setCine(!S.cine); refreshUi(); }}, [playIcon()]);
         ui2.scrub = h("input", {type: "range", min: "0", max: "8", step: "1", value: "0", "aria-label": "CINE", "data-q479-scrub": "1", oninput: function () { G.NMSKUltrasound.set({sel: +this.value}); refreshUi(); }});
         ui2.frame = h("div", {class: "lb fr", text: ""});
@@ -4761,8 +4761,69 @@
         modeRedock = function () { c.dock(root, ui2.heroSlot, 81); c.modelDock([ui2.thumbSlot, ui2.thumbMSlot], 85); };   // Q289: back from the full-screen CINE
         modeRefresh = refreshUi; modeToast = function (m) { toast(m); };
       }
+      /* Q511: the phone's split view -- the 3-D model above, the scan image below, a bar between them (model / split / scan, freeze or play,
+         names, save). Entered by one tap ("split") next to the 3-D switch, left by the bar or by swiping it (up: the scan, down: the model);
+         the choice is remembered. In it the sheet folds to its title row, so both pictures have room. */
+      var SPLIT_KEY = "nmsk-us-split", phoneMQ = "(max-width:760px),(max-width:900px) and (max-height:500px) and (orientation:landscape),(pointer:coarse) and (max-width:960px) and (max-height:500px) and (orientation:landscape)";
+      function splitOn() { return !!(ui2.hero && ui2.hero.classList.contains("mm-split")); }
+      function setSwap(on) { if (ui2.hero.classList.contains("mm-swap") !== on) ui2.swap.click(); }
+      function setSplit(on, then, keep) {
+        ui2.hero.classList.toggle("mm-split", on); if (ui2.splitBtn) ui2.splitBtn.hidden = on;
+        if (on) { ui2.hero.classList.remove("mm-swap"); ui2.swap.setAttribute("aria-pressed", "false"); ui2.swap.textContent = "הצג מודל תלת-ממד"; }
+        if (!keep) { try { G.localStorage.setItem(SPLIT_KEY, on ? "1" : "0"); } catch (e) {} }
+        if (ui2.sheet) ui2.sheet.set(on ? "min" : "peek");
+        if (!on) setSwap(then === "model");
+        namesLabel();
+        [0, 80, 400].forEach(function (ms) { setTimeout(function () { try { window.dispatchEvent(new Event("resize")); } catch (e) {} }, ms); });
+      }
+      function namesLabel() { if (ui2.vbNames) ui2.vbNames.textContent = "שמות: " + ({"in": "על", out: "בצד", hide: "כבוי"}[TX.place] || "על"); }
+      function buildSplit() {
+        function b(txt, key, label, fn) { return h("button", {type: "button", "data-q511": key, "aria-label": label, title: label, text: txt, onclick: fn}); }
+        ui2.vbNames = b("שמות", "names", "שמות המבנים: על התמונה / בצד / כבוי", function () { cyclePlace(); namesLabel(); });
+        ui2.vbPlay = b("▶ CINE", "freeze", "הפעל CINE / הקפא", function () { ui2.play.click(); refreshUi(); });
+        var bar = h("div", {class: "q511-vb mi", role: "toolbar", "aria-label": "תצוגה"}, [
+          b("מודל", "model", "מודל תלת-ממד על כל המסך", function () { setSplit(false, "model"); }),
+          b("סריקה", "scan", "תמונת הסריקה על כל המסך", function () { setSplit(false, "scan"); }),
+          ui2.vbPlay, ui2.vbNames, b("שמור", "save", "שמור תמונה", function () { ui2.save.click(); })]);
+        var y0 = null;
+        bar.addEventListener("pointerdown", function (e) { y0 = e.clientY; });
+        bar.addEventListener("pointerup", function (e) { if (y0 == null) return; var dy = e.clientY - y0; y0 = null; if (Math.abs(dy) > 36) setSplit(false, dy > 0 ? "model" : "scan"); });
+        ui2.splitBtn = h("button", {type: "button", class: "q511-split mi", "data-q511": "split", "aria-label": "תצוגה מפוצלת: מודל למעלה, סריקה למטה", text: "פיצול", onclick: function () { setSplit(true); }});
+        return h("div", {class: "q511-wrap"}, [bar]);
+      }
+      function splitCss() {
+        if (document.getElementById("q511-us-css")) return;
+        var st = document.createElement("style"); st.id = "q511-us-css";
+        st.textContent = ".q511-wrap{display:none}.q511-split{display:none}" +
+          "@media " + phoneMQ + "{.q511-wrap{display:contents}" +
+          "#mode-shell .q511-split{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;height:44px;min-width:56px;padding:0 10px;border-radius:999px;background:#1B222C;color:#fff;border:1px solid #6B7686;font:700 13px Heebo,system-ui,sans-serif}#mode-shell .q511-split[hidden]{display:none}" +
+          "" +
+          "@media (min-height:700px){body.mode-us .mm-swap-btn{height:44px}body.mode-us .mm-side .mm-tog,body.mode-us .mm-side .us-stp,body.mode-us .mm-side .mm-play{min-height:44px;min-width:44px}}" +
+          ".us-hdl{grid-template-columns:repeat(3,44px)}.us-hdl button{width:44px;height:44px}" +
+          ".q511-vb{display:none;position:absolute;z-index:8;gap:4px;padding:2px 4px;box-sizing:border-box;background:#0E131A;touch-action:none;direction:rtl}" +
+          ".q511-vb button{flex:1 1 0;min-width:44px;min-height:44px;border-radius:10px;border:1px solid #4A5568;background:#1B2532;color:#E6EDF5;font:700 12.5px Heebo,system-ui,sans-serif;padding:0 2px;text-align:center}" +
+          "body.mode-us .mm-hero.mm-split .q511-vb{display:flex;left:0;right:0;top:var(--q511-top,44%);height:48px}" +
+          "body.mode-us .mm-hero.mm-split>.mslot:first-child{position:absolute;left:0;right:0;bottom:0;top:calc(var(--q511-top,44%) + 48px);height:auto}" +
+          "body.mode-us .mm-hero.mm-split .mm-thumb-m{inset:0 0 auto 0;width:auto;height:var(--q511-top,44%);border:0;border-radius:0;pointer-events:auto}" +
+          "body.mode-us .mm-hero.mm-split .mm-swap-btn,body.mode-us .mm-hero.mm-split .mm-badge,body.mode-us .mm-hero.mm-split .mm-chip{display:none}}" +
+          "@media (max-height:500px) and (orientation:landscape) and (max-width:960px){body.mode-us .mm-hero.mm-split .mm-thumb-m{inset:0 auto 0 0;width:63%;height:auto}" +
+          "body.mode-us .mm-hero.mm-split>.mslot:first-child{left:63%;top:0;bottom:100px}" +
+          "body.mode-us .mm-hero.mm-split .q511-vb{left:63%;top:auto;bottom:0;height:100px;flex-wrap:wrap}body.mode-us .mm-hero.mm-split .q511-vb button{flex:1 1 30%}}";
+        document.head.appendChild(st);
+      }
+      function splitEnter() {
+        splitCss();
+        if (ui2.splitBtn && ctx.bar && ctx.bar.chips) { ui2.splitBtn.hidden = false; ctx.bar.chips.appendChild(ui2.splitBtn); }
+        ui2.hero.style.setProperty("--q511-top", Math.round(Math.max(window.innerHeight * 0.45, 190)) + "px");
+        var want = false; try { want = G.localStorage.getItem(SPLIT_KEY) === "1"; } catch (e) {}
+        var ph = false; try { ph = window.matchMedia(phoneMQ).matches; } catch (e) {}
+        if (ph && want) setTimeout(function () { if (ctx) setSplit(true, null, true); }, 350);
+        else { ui2.hero.classList.remove("mm-split"); if (ui2.splitBtn) ui2.splitBtn.hidden = false; }
+        namesLabel();
+      }
       function refreshUi() {
         if (!ctx) return;
+        if (ui2.vbPlay) ui2.vbPlay.textContent = S.cine ? "❚❚ הקפא" : "▶ CINE";
         var n = Math.max(1, frames.length), cont = S.cineMode === "continuous";
         ui2.play.innerHTML = ""; ui2.play.appendChild(S.cine ? pauseIcon() : playIcon());
         ui2.scrub.max = String(n - 1); ui2.scrub.value = String(Math.min(S.sel, n - 1)); ui2.scrub.disabled = !!(S.cine && cont);
@@ -4795,6 +4856,7 @@
         modeArm = true; S.placing = true; syncUi();
         c.dock(root, ui2.heroSlot, 81);
         injEnter(c);                                                     // Q411
+        splitEnter();                                                    // Q511
         refreshUi();
       }
       function injEnter(c) {                                             // Q411: the needle tool's injection section, mounted once, entered with the mode
