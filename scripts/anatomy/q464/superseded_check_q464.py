@@ -26,7 +26,7 @@ def table():
     js = (REPO / "viewer/q300/superseded.js").read_text(encoding="utf-8")
     sup = {m.group(1): re.findall(r'"([^"]+)"', m.group(2)) for m in re.finditer(r'"([a-z0-9_]+)":\s*\{by:\[([^\]]*)\]', js)}
     wh = set(re.findall(r'"([a-z0-9_]+)":\s*\{kind:', js))      # withheld and (Q506) deleted entries
-    for p in re.findall(r'\["(lactiferous_ducts_)", "(areola_)", "(nipple_)", "(breast_suspensory_ligaments_)"\]', js):
+    for p in re.findall(r'\["(lactiferous_ducts_)", "(breast_suspensory_ligaments_)"\]', js):      # Q508: areola_ / nipple_ restored
         for q in p:
             wh |= {q + "l", q + "r"}
     return sup, wh

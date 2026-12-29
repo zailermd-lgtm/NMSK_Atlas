@@ -3794,7 +3794,7 @@ var NMSKBoneRead = (function(){
      is untouched. A structure with no corrected counterpart is never in this list.
    deleted: id -> {kind, why} (Q506). Shapes that are not current and have no replacement (sculpted / misplaced): removed the same way.
    withheld: id -> {kind, why}. Kept on the page, hidden at load, listed under the chip with this reason and a Show button:
-     kind "variant"   -- a rule-based structure for a variable anatomy, not demonstrated on this body (absent in many people).
+     kind "variant"   -- an anatomical variant present in 10 % of people or fewer (Q508 rule, the table in viewer/variants).
    deleted kinds: "sculpted" (a reference shape sculpted from scratch, not donor data, with no measured counterpart on the page),
      "misplaced" (a shape whose placement failed this page's checks).
    Evidence for every entry: data/derived/Q292_page_report.json (hidden_default, added), data/derived/Q292_base_f_report.json (female_set),
@@ -3820,15 +3820,16 @@ var NMSKSuperseded = (function(){
     "suspensory_ligament_ovary_r": {kind:"misplaced", why:"the right suspensory ligament of the ovary failed its placement check (70% of its volume inside psoas major); no corrected shape exists"}
   };
   ["l", "r"].forEach(function(s){
-    ["lactiferous_ducts_", "areola_", "nipple_", "breast_suspensory_ligaments_"].forEach(function(p){
+    /* Q508, owner (2026-12-29): "The breast must have a nipple and areola" -- areola_ / nipple_ are back on the page (drawn at load with
+       the badge "illustrative shape (sculpted reference, not measured)", viewer/variants); the ducts and suspensory ligaments stay deleted */
+    ["lactiferous_ducts_", "breast_suspensory_ligaments_"].forEach(function(p){
       DEL[p + s] = {kind:"sculpted", why:"HRA reference shape sculpted from scratch, with no measured counterpart on the page (her CT does not separate it)"};
     });
   });
-  /* still on the page and hidden at load: rule-based variable muscles only */
-  var WH = {
-    "psoas_minor_l": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"},
-    "psoas_minor_r": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"}
-  };
+  /* still on the page and hidden at load: none since Q508. Psoas minor (present in about 60 % of people) is drawn at load with a "variant"
+     badge; any variant present in 10 % of people or fewer is hidden at load by the variants table (viewer/variants, nmsk-variants) and is
+     reported here as kind "variant" */
+  var WH = {};
   function plan(meshes){
     var have = {}, out = {};
     (meshes || []).forEach(function(m){ if (m && m.id) have[m.id] = 1; });
@@ -3841,11 +3842,240 @@ var NMSKSuperseded = (function(){
     });
     return out;
   }
-  function withheld(id){ return Object.prototype.hasOwnProperty.call(WH, id) ? {kind:WH[id].kind, why:WH[id].why} : null; }
+  function withheld(id){
+    if (Object.prototype.hasOwnProperty.call(WH, id)) return {kind:WH[id].kind, why:WH[id].why};
+    if (window.NMSKVariants && NMSKVariants.hiddenVariant && NMSKVariants.hiddenVariant(id)) return {kind:"variant", why:NMSKVariants.tip(id)};      // Q508
+    return null;
+  }
   return {plan:plan, withheld:withheld, list:function(){ return JSON.parse(JSON.stringify({superseded:SUP, deleted:DEL, withheld:WH})); }};
 })();
 </script>
 <!-- Q300 html end -->
+<!-- Q508 variants begin -->
+<script type="application/json" id="nmsk-variants">{"_doc":"Q508 anatomical variants: present_pct = share of people who HAVE the structure. Rule (owner 2026-12-29): > 10 % -> shown at load with a 'variant' badge; <= 10 % -> hidden at load. Sources found with PubMed; 'recalled / unverified' where no source was checked.","threshold_pct":10,"regions":{"head_neck":"ראש וצוואר / head & neck","upper_limb":"גפה עליונה / upper limb","trunk":"גו / trunk","pelvis":"אגן / pelvis","lower_limb":"גפה תחתונה / lower limb"},"groups":{"psoas_minor":{"name":"Psoas minor","he":"פסואס מינור","region":"trunk","present_pct":60,"range":"40-66 %","source":"cadaver series (no meta-analysis found): Neumann & Garceau 2015, 65.6 % of 32 hips; Patra et al. 2024, 12 of 30 bodies (40 %); Dragieva et al. 2018, 6 of 10 (60 %)","doi":"10.1002/ca.22467","doi_more":["10.5603/fm.99128","10.7759/cureus.2447"],"method":"series","ids":["psoas_minor_l","psoas_minor_r"],"note":"our mesh is rule-based (Q308) on this page's own T12, L1 and hip bone, not demonstrated on this body","text_forms":[]},"palmaris_longus":{"name":"Palmaris longus","he":"פלמריס לונגוס","region":"upper_limb","present_pct":80,"source":"Yammine 2013, systematic review and meta-analysis of 26 studies: absent in 20.25 % (pooled; 4.5 % East Asian to 41.7 % Arab Middle Eastern)","doi":"10.1002/ca.22289","method":"meta-analysis","ids":["zan_palmaris_longus_muscle_l","zan_palmaris_longus_muscle_r"],"text_forms":[{"name":"digastric palmaris longus","pct":5.1,"source":"Yammine et al. 2020, meta-analysis of fetal limbs","doi":"10.1007/s00276-019-02391-9"},{"name":"reversed (inverted) palmaris longus: belly distal","pct":1.9,"source":"Yammine et al. 2020, meta-analysis of fetal limbs","doi":"10.1007/s00276-019-02391-9"},{"name":"duplicated palmaris longus","pct":1.36,"source":"Yammine et al. 2020, meta-analysis of fetal limbs","doi":"10.1007/s00276-019-02391-9"},{"name":"bifid tendon","pct":2,"source":"Yammine et al. 2020, meta-analysis of fetal limbs","doi":"10.1007/s00276-019-02391-9"}]},"plantaris":{"name":"Plantaris","he":"פלנטריס","region":"lower_limb","present_pct":93,"source":"Yammine et al. 2019, meta-analysis of 41 cadaver studies (10 062 legs): true prevalence about 93 %","doi":"10.1142/S2424835519500280","method":"meta-analysis","ids":["plantaris_l","plantaris_r"],"text_forms":[]},"pyramidalis":{"name":"Pyramidalis","he":"פירמידליס","region":"trunk","present_pct":89,"source":"Cirocchi et al. 2021, systematic review and meta-analysis (11 studies, 1548 sides): bilateral 82.3 %, unilateral 6.3 %, absent both sides 11.3 %","doi":"10.1007/s00276-020-02622-4","method":"meta-analysis","ids":["pyramidalis_l","pyramidalis_r"],"text_forms":[{"name":"present on one side only","pct":6.3,"source":"Cirocchi et al. 2021","doi":"10.1007/s00276-020-02622-4"}]},"fibularis_tertius":{"name":"Fibularis (peroneus) tertius","he":"פרוניאוס טרטיוס","region":"lower_limb","present_pct":93,"source":"Yammine & Eric 2017, meta-analysis of 35 studies (7601 legs): adult cadaver frequency 93.2 % (clinical 80 %)","doi":"10.1155/2017/6021707","method":"meta-analysis","ids":["fibularis_tertius_l","fibularis_tertius_r"],"text_forms":[]},"accessory_parotid_gland":{"name":"Accessory parotid gland","he":"בלוטת פרוטיס נלווית","region":"head_neck","present_pct":32,"source":"Rosa et al. 2020, pooled analysis of 13 studies (3115 subjects): 32.1 % (cadaver 35.8 %, CT 21.5 %); unilateral in 77.8 % when present","doi":"10.1097/SCS.0000000000006092","method":"meta-analysis","ids":["zan_accessory_parotid_gland_l","zan_accessory_parotid_gland_r"],"text_forms":[]}},"text_only":[{"name":"Sternalis","region":"trunk","present_pct":6,"source":"Asghar et al. 2022, meta-analysis of 98 studies (27 470 adults)","doi":"10.1007/s12565-021-00632-9"},{"name":"Accessory head(s) of biceps brachii","region":"upper_limb","present_pct":9.6,"source":"Benes et al. 2022, systematic review and meta-analysis (10 603 limbs)","doi":"10.1111/joa.13666"},{"name":"Cervical rib","region":"head_neck","present_pct":1.1,"source":"Henry et al. 2018, meta-analysis of 141 studies (healthy individuals)","doi":"10.1016/j.wneu.2017.11.148"},{"name":"Fabella (ossified)","region":"lower_limb","present_pct":null,"source":"recalled / unverified: about 1 in 3 knees in a large meta-analysis; varies with age and ancestry","doi":""},{"name":"Peroneus (fibularis) quartus","region":"lower_limb","present_pct":null,"source":"recalled / unverified: about 10 %","doi":""},{"name":"Os trigonum","region":"lower_limb","present_pct":null,"source":"recalled / unverified: about 10-25 % of ankles","doi":""},{"name":"Accessory soleus","region":"lower_limb","present_pct":null,"source":"recalled / unverified: rare (about 1-6 %)","doi":""}],"illustrative":{"nipple_l":{"badge":"illustrative shape (sculpted reference, not measured)","he":"צורה להמחשה (ייחוס מפוסל, לא נמדד)","offset_mm":[0.0,0.0,35.25]},"nipple_r":{"badge":"illustrative shape (sculpted reference, not measured)","he":"צורה להמחשה (ייחוס מפוסל, לא נמדד)","offset_mm":[0.0,0.0,50.67]},"areola_l":{"badge":"illustrative shape (sculpted reference, not measured)","he":"צורה להמחשה (ייחוס מפוסל, לא נמדד)","offset_mm":[0.0,0.0,17.58]},"areola_r":{"badge":"illustrative shape (sculpted reference, not measured)","he":"צורה להמחשה (ייחוס מפוסל, לא נמדד)","offset_mm":[0.0,0.0,24.33]}}}</script>
+<style>
+/* Q508: the variant badge (list row, name card, quick card), the switcher and the Variants panel */
+.vr-badge{display:inline-block;margin:0 0 0 6px;padding:1px 6px;border-radius:9px;font-size:10.5px;line-height:15px;font-weight:600;
+  background:rgba(180,120,255,.18);color:#d9c2ff;border:1px solid rgba(180,120,255,.55);vertical-align:middle;white-space:nowrap;cursor:help}
+.vr-badge.vr-ill{background:rgba(255,190,90,.16);color:#ffd9a0;border-color:rgba(255,190,90,.55);white-space:normal}
+.vr-card{margin:4px 0 6px}
+.vr-sw{margin:6px 0 2px;padding:6px 8px;border:1px solid rgba(180,120,255,.35);border-radius:8px;background:rgba(120,80,200,.08)}
+.vr-sw-h{font-weight:700;font-size:12px;margin-bottom:3px}
+.vr-src{font-size:11px;opacity:.85;margin:2px 0 4px;line-height:1.35}
+.vr-form{margin:2px 4px 2px 0;padding:3px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:11.5px;cursor:pointer;min-height:28px}
+.vr-form.on{background:rgba(180,120,255,.35);border-color:rgba(200,160,255,.9)}
+.vr-txt{font-size:11px;opacity:.8;margin:3px 0;line-height:1.35}
+.qc-vr{display:block;margin:2px 0}
+.vr-open{margin-left:6px;padding:2px 8px;border-radius:7px;border:1px solid rgba(180,120,255,.6);background:rgba(180,120,255,.15);color:inherit;font:inherit;font-size:11px;cursor:pointer}
+#vr-panel{position:fixed;right:12px;top:112px;width:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 150px);overflow:auto;z-index:60;
+  background:rgba(18,20,28,.96);color:#e8e8f0;border:1px solid rgba(180,120,255,.45);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#vr-panel[hidden]{display:none}
+.vr-p-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.vr-x{min-width:32px;min-height:32px;border:0;border-radius:8px;background:rgba(255,255,255,.08);color:inherit;font-size:18px;cursor:pointer}
+.vr-row{display:flex;align-items:center;gap:6px;margin:5px 0;cursor:pointer;min-height:30px}
+.vr-row input{width:18px;height:18px}
+.vr-row small{opacity:.65}
+.vr-all{font-weight:700}
+.vr-reg{border-top:1px solid rgba(255,255,255,.1);padding-top:4px;margin-top:4px}
+.vr-g.vr-focus .vr-sw{border-color:#c9a6ff;box-shadow:0 0 0 2px rgba(200,160,255,.45)}
+@media (max-width:900px){
+  #vr-panel{left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;max-height:62vh;border-radius:12px 12px 0 0;font-size:13px}
+  .vr-x{min-width:44px;min-height:44px}
+  .vr-row{min-height:44px}
+  .vr-form{min-height:44px;padding:4px 10px}
+  .vr-open{min-height:44px}
+  #t-variants{min-height:44px}
+}
+</style>
+<script>
+/* Q508, owner (2026-12-29, translated): "Psoas minor: show it, with a small mark showing that it is a variant that is not always present.
+   The same for palmaris longus, and any other relevant one: as long as it is present in more than 10 % [of people] - show it with the mark.
+   If present in fewer, hide it, with an option to 'switch on' all the variants at once [all, or by region], and if a variant is selected
+   [by tap, by search, or by switching on the variants of that region] allow showing the different variants and choosing one of them.
+   The breast must have a nipple and areola."
+
+   THE ONE TABLE of anatomical variants is the data block nmsk-variants (data/anatomy/variants_q508.json, synced by
+   scripts/sync_variants_q508.py): group -> {name, region, present_pct, source, doi, ids:[mesh ids], text_forms:[forms we have no geometry for]}.
+   present_pct is the share of people who HAVE the structure (literature; "recalled / unverified" where no source was checked).
+     present_pct >  threshold (10 %) -> drawn at load, with a "variant" badge (list row, name card, label; hover / tap says the prevalence + source)
+     present_pct <= threshold        -> hidden at load (the engine's own hidden-at-load flag), switched on from the Variants panel
+   "illustrative" ids (the female nipple / areola, sculpted HRA reference shapes) are drawn at load with their own badge.
+
+   The engine adaptor calls:  NMSKVariants.hdAtLoad(id, hd) while it builds the scene;  .attach(E) once the scene exists, where
+     E = {toolbar, has(id), isHidden(id), setHidden(ids, hide), refresh(), commit(), select(id)}.
+   Showing / hiding goes through the engine's own one-by-one hide, so Undo / Redo and the model reset already cover it; the state
+   relative to the load default travels with saved sets and the share link (selection.js: pack field vr, link field "v:"). */
+var NMSKVariants = (function(){
+  "use strict";
+  var D = null;
+  try { var el0 = document.getElementById("nmsk-variants"); if (el0) D = JSON.parse(el0.textContent); } catch (err){ D = null; }
+  var G = (D && D.groups) || {}, TXT = (D && D.text_only) || [], ILL = (D && D.illustrative) || {}, THR = D && typeof D.threshold_pct === "number" ? D.threshold_pct : 10;
+  var REG = (D && D.regions) || {}, RK = ["head_neck", "upper_limb", "trunk", "pelvis", "lower_limb"];
+  var BY = {};
+  Object.keys(G).forEach(function(k){ (G[k].ids || []).forEach(function(id){ BY[id] = k; }); });
+  var E = null, panel = null, btn = null, focusG = null, pending = null;
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]; }); }
+  function shownAtLoad(k){ var g = G[k]; return !!g && typeof g.present_pct === "number" && g.present_pct > THR; }
+  function hdAtLoad(id, hd){
+    if (Object.prototype.hasOwnProperty.call(ILL, id)) return false;
+    var k = BY[id]; if (!k) return hd;
+    return !shownAtLoad(k);
+  }
+  function pctText(p){ return typeof p === "number" ? "about " + (p >= 10 ? Math.round(p) : p) + " %" : "recalled / unverified"; }
+  function tip(id){
+    var k = BY[id];
+    if (k){ var g = G[k]; return "variant \u2014 present in " + pctText(g.present_pct) + " of people (" + g.source + (g.doi ? "; doi " + g.doi : "") + ")" + (g.note ? ". " + g.note : ""); }
+    if (Object.prototype.hasOwnProperty.call(ILL, id)) return ILL[id].badge + " \u2014 " + ILL[id].he + (ILL[id].offset_mm ? "; moved " + Math.round(Math.hypot.apply(null, ILL[id].offset_mm)) + " mm, unchanged in shape, onto her breast surface (rule-based / our convention)" : "");
+    return "";
+  }
+  function badge(id){
+    var k = BY[id];
+    if (k) return '<span class="vr-badge" data-vr="' + esc(k) + '" title="' + esc(tip(id)) + '" tabindex="0">variant \u00b7 ' + esc(pctText(G[k].present_pct).replace("about ", "~")) + '</span>';
+    if (Object.prototype.hasOwnProperty.call(ILL, id)) return '<span class="vr-badge vr-ill" title="' + esc(tip(id)) + '" tabindex="0">illustrative shape (sculpted reference, not measured)</span>';
+    return "";
+  }
+  function labelSuffix(id){ return BY[id] ? " (variant)" : Object.prototype.hasOwnProperty.call(ILL, id) ? " (illustrative)" : ""; }
+  function groupOf(id){ return BY[id] || null; }
+  function offset(id){ var e = Object.prototype.hasOwnProperty.call(ILL, id) ? ILL[id] : null; return e && Array.isArray(e.offset_mm) && e.offset_mm.length === 3 ? e.offset_mm.slice() : null; }
+
+  /* ---- state against the load default ---- */
+  function ids(){ return Object.keys(BY).filter(function(id){ return E && E.has(id); }); }
+  function defHidden(id){ return !shownAtLoad(BY[id]); }
+  function encode(){
+    if (!E) return "";
+    return ids().filter(function(id){ return E.isHidden(id) !== defHidden(id); }).map(function(id){ return (E.isHidden(id) ? "-" : "+") + id; }).join(",");
+  }
+  function decode(s, noCommit){
+    if (typeof s !== "string") return false;
+    if (!E){ pending = s; return false; }                                         /* a link opened at load: applied once the scene is attached */
+    var want = {}; ids().forEach(function(id){ want[id] = defHidden(id); });
+    if (s && s !== "=") s.split(",").forEach(function(t){ var id = t.slice(1); if (Object.prototype.hasOwnProperty.call(want, id)) want[id] = t.charAt(0) === "-"; });
+    var hide = [], show = [];
+    Object.keys(want).forEach(function(id){ if (E.isHidden(id) !== want[id]) (want[id] ? hide : show).push(id); });
+    if (hide.length) E.setHidden(hide, true); if (show.length) E.setHidden(show, false);
+    if (hide.length || show.length){ E.refresh(); if (!noCommit) E.commit(); }
+    paint(); return true;
+  }
+  /* ---- forms of one group: which of its meshes are drawn ---- */
+  function formsOf(k){
+    var g = G[k], mine = (g.ids || []).filter(function(id){ return E && E.has(id); }), f = [];
+    if (mine.length === 2){
+      f.push({key:"both", label:"present on both sides", show:mine});
+      mine.forEach(function(id){ var r = /_r$/.test(id); f.push({key:r ? "r" : "l", label:(r ? "right" : "left") + " side only", show:[id]}); });
+    } else if (mine.length === 1) f.push({key:"one", label:"present", show:mine});
+    f.push({key:"none", label:"absent (not drawn)", show:[]});
+    return {ids:mine, forms:f};
+  }
+  function formNow(k){
+    var o = formsOf(k), vis = o.ids.filter(function(id){ return !E.isHidden(id); });
+    for (var i = 0; i < o.forms.length; i++){ var s = o.forms[i].show; if (s.length === vis.length && s.every(function(id){ return vis.indexOf(id) >= 0; })) return o.forms[i].key; }
+    return "";
+  }
+  function choose(k, key){
+    var o = formsOf(k), f = o.forms.filter(function(x){ return x.key === key; })[0]; if (!f) return;
+    var hide = o.ids.filter(function(id){ return f.show.indexOf(id) < 0 && !E.isHidden(id); }), show = f.show.filter(function(id){ return E.isHidden(id); });
+    if (hide.length) E.setHidden(hide, true); if (show.length) E.setHidden(show, false);
+    E.refresh(); E.commit(); paint();
+  }
+  function setRegion(r, on){
+    var t = ids().filter(function(id){ return r === "*" || G[BY[id]].region === r; }).filter(function(id){ return E.isHidden(id) === on; });
+    if (t.length){ E.setHidden(t, !on); E.refresh(); E.commit(); }
+    paint();
+  }
+  function regionState(r){
+    var t = ids().filter(function(id){ return r === "*" || G[BY[id]].region === r; }); if (!t.length) return null;
+    var v = t.filter(function(id){ return !E.isHidden(id); }).length;
+    return v === t.length ? "on" : v ? "mixed" : "off";
+  }
+  /* ---- the switcher: "Variants of <structure>" ---- */
+  function switcherHtml(k){
+    var g = G[k]; if (!g || !E) return "";
+    var o = formsOf(k), now = formNow(k), h = '<div class="vr-sw" data-vr-group="' + esc(k) + '"><div class="vr-sw-h">\u05d5\u05e8\u05d9\u05d0\u05e0\u05d8\u05d9\u05dd / Variants of ' + esc(g.name) + '</div>';
+    h += '<div class="vr-src">present in ' + esc(pctText(g.present_pct)) + ' of people' + (g.range ? ' (' + esc(g.range) + ')' : '') + ' \u2014 ' + esc(g.source) + (g.doi ? ' \u00b7 doi ' + esc(g.doi) : '') + '</div>';
+    o.forms.forEach(function(f){
+      h += '<button type="button" class="vr-form' + (f.key === now ? ' on' : '') + '" data-vr-form="' + esc(f.key) + '" aria-pressed="' + (f.key === now) + '">' + esc(f.label) + '</button>';
+    });
+    (g.text_forms || []).forEach(function(t){
+      h += '<div class="vr-txt">' + esc(t.name) + ' \u2014 ' + esc(pctText(t.pct)) + ' (' + esc(t.source) + (t.doi ? ', doi ' + esc(t.doi) : '') + ') <i>\u2014 no 3-D shape on this page</i></div>';
+    });
+    return h + '</div>';
+  }
+  function bindSwitcher(root){
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll(".vr-sw"), function(sw){
+      var k = sw.getAttribute("data-vr-group");
+      Array.prototype.forEach.call(sw.querySelectorAll(".vr-form"), function(b){ b.onclick = function(ev){ ev.stopPropagation(); choose(k, b.getAttribute("data-vr-form")); }; });
+    });
+  }
+  function cardHtml(id){
+    var b = badge(id); if (!b) return "";
+    var k = BY[id];
+    return '<div class="vr-card">' + b + (k ? switcherHtml(k) : '<div class="vr-src">' + esc(tip(id)) + '</div>') + '</div>';
+  }
+  function bindCard(root){ bindSwitcher(root); }
+  /* the badge and a "Variants..." button (opens the switcher) right after a name element: the phone's quick card, the selected-name row */
+  function decorate(host, id){
+    if (!host || !host.parentNode) return;
+    var old = host.parentNode.querySelector(":scope > .qc-vr"); if (old) old.parentNode.removeChild(old);
+    var b = badge(id); if (!b) return;
+    var w = document.createElement("span"); w.className = "qc-vr"; w.innerHTML = b;
+    if (BY[id]){ var o = document.createElement("button"); o.type = "button"; o.className = "vr-open"; o.textContent = "\u05d5\u05e8\u05d9\u05d0\u05e0\u05d8\u05d9\u05dd / Variants\u2026";
+      o.title = "Variants of " + G[BY[id]].name + ": choose the form drawn"; o.onclick = function(ev){ ev.stopPropagation(); openPanel(true, BY[id]); }; w.appendChild(o); }
+    host.parentNode.insertBefore(w, host.nextSibling);
+  }
+  function decorateQuick(card, id){ if (card) decorate(card.querySelector(".qc-name"), id); }
+  /* ---- the Variants panel: all / per region, each group with its forms, plus the text-only variants ---- */
+  function paint(){
+    if (btn){ var a = regionState("*"); btn.classList.toggle("on", !!panel && !panel.hidden); btn.setAttribute("aria-pressed", String(!!panel && !panel.hidden)); btn.title = "Anatomical variants (" + ids().length + " shapes): show all / by region, choose a form" + (a ? " \u2014 now " + a : ""); }
+    if (!panel || panel.hidden || !E) return;
+    var h = '<div class="vr-p-h"><b>\u05d5\u05e8\u05d9\u05d0\u05e0\u05d8\u05d9\u05dd / Variants</b><button type="button" class="vr-x" aria-label="Close">&times;</button></div>';
+    h += '<p class="vr-src">Structures absent or different in part of the population. Rule: present in more than ' + THR + ' % of people \u2192 drawn at load with a badge; ' + THR + ' % or fewer \u2192 hidden at load.</p>';
+    var a = regionState("*");
+    h += '<label class="vr-row vr-all"><input type="checkbox" data-vr-reg="*"' + (a === "on" ? " checked" : "") + '> <span>\u05d4\u05e6\u05d2 \u05d0\u05ea \u05db\u05dc \u05d4\u05d5\u05e8\u05d9\u05d0\u05e0\u05d8\u05d9\u05dd / Show all variants</span></label>';
+    RK.forEach(function(r){
+      var gs = Object.keys(G).filter(function(k){ return G[k].region === r && formsOf(k).ids.length; }), ts = TXT.filter(function(t){ return t.region === r; });
+      if (!gs.length && !ts.length) return;
+      var st = regionState(r);
+      h += '<div class="vr-reg" data-vr-region="' + r + '"><label class="vr-row"><input type="checkbox" data-vr-reg="' + r + '"' + (st === "on" ? " checked" : "") + (st ? "" : " disabled") + '> <span>' + esc(REG[r] || r) + '</span> <small>' + gs.length + ' with a shape, ' + ts.length + ' text only</small></label>';
+      gs.forEach(function(k){ h += '<div class="vr-g' + (k === focusG ? ' vr-focus' : '') + '">' + switcherHtml(k) + '</div>'; });
+      ts.forEach(function(t){ h += '<div class="vr-txt">' + esc(t.name) + ' \u2014 present in ' + esc(pctText(t.present_pct)) + ' of people (' + esc(t.source) + (t.doi ? ', doi ' + esc(t.doi) : '') + ') <i>\u2014 no 3-D shape on this page</i></div>'; });
+      h += '</div>';
+    });
+    panel.innerHTML = h;
+    Array.prototype.forEach.call(panel.querySelectorAll("input[data-vr-reg]"), function(cb){
+      var r = cb.getAttribute("data-vr-reg"); if (regionState(r) === "mixed") cb.indeterminate = true;
+      cb.onchange = function(){ setRegion(r, cb.checked); };
+    });
+    panel.querySelector(".vr-x").onclick = function(){ openPanel(false); };
+    bindSwitcher(panel);
+    if (focusG){ var f = panel.querySelector(".vr-focus"); if (f && f.scrollIntoView) try { f.scrollIntoView({block:"nearest"}); } catch (err){} }
+  }
+  function openPanel(on, k){
+    if (!panel) return;
+    focusG = k || null;
+    panel.hidden = !on; paint();
+  }
+  function attach(e){
+    E = e; if (!E) return;
+    var tb = E.toolbar;
+    panel = document.createElement("div"); panel.id = "vr-panel"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Variants");
+    document.body.appendChild(panel);
+    if (tb){
+      btn = document.createElement("button"); btn.type = "button"; btn.id = "t-variants"; btn.className = E.toolClass || "pill"; btn.textContent = "Variants";
+      btn.onclick = function(){ openPanel(panel.hidden); };
+      tb.appendChild(btn);      /* in the top-right group (#topright), which stays on screen at every size */
+    }
+    paint();
+    if (pending != null){ var pv = pending; pending = null; decode(pv, true); }
+  }
+  return {hdAtLoad:hdAtLoad, offset:offset, badge:badge, tip:tip, labelSuffix:labelSuffix, groupOf:groupOf, cardHtml:cardHtml, bindCard:bindCard, decorateQuick:decorateQuick, decorate:decorate,
+          attach:attach, encode:encode, decode:decode, openPanel:openPanel, choose:choose, setRegion:setRegion, regionState:regionState, formNow:formNow,
+          paint:paint, isVariant:function(id){ return !!BY[id]; }, hiddenVariant:function(id){ return !!BY[id] && !shownAtLoad(BY[id]); },
+          table:function(){ return JSON.parse(JSON.stringify(D || {})); }, threshold:THR};
+})();
+</script>
+<!-- Q508 variants end -->
 <!-- Q301 html begin -->
 <style>
 /* Q301: one control bar, groups that unfold, a small circled i. Sized for a 390 px phone first (358 px of usable width
@@ -15167,6 +15397,7 @@ var NMSKQuickCard = (function(){
       if (cur && cur !== id){ lastIds = S().slice(); dismissed = ""; }                  /* Q495 */
       cur = id; scope = null;
       card.querySelector(".qc-name").textContent = inf.name; card.querySelector(".qc-sub").textContent = inf.sub || "";
+      if (window.NMSKVariants && NMSKVariants.decorateQuick) NMSKVariants.decorateQuick(card, id);      /* Q508: the variant badge + its switcher */
       if (/^nerve\b/i.test(inf.sub || "")){ try { contData(); } catch (eC){} }      /* Q460: the nerve registry, fetched once, ready for the ADD menu */
       if (card.hidden){ card.hidden = false; card.style.left = "0px"; card.style.top = "0px"; }
       addons(id);
@@ -17689,6 +17920,7 @@ function NMSKQ298Bar(E, D, H){
     var c = EXP.counts(id);
     eb.hidden = false;
     $("q8-selname").textContent = EXP.nameOf(id);
+    if (window.NMSKVariants && NMSKVariants.decorate) NMSKVariants.decorate($("q8-selname"), id);      /* Q508: the variant badge + Variants... */
     [["q8-adj", c.adj, "Adjacent"], ["q8-rel", c.rel, "Related"], ["q8-grp", c.grp, "Functional group"]]
       .forEach(function(t){
         var b = $(t[0]);
@@ -22475,6 +22707,7 @@ function NMSKLabels(E){
   function labelText(i, sel){
     var s = S[i], t = P.text === "abbr" ? abbr[i] : full[i];
     if (P.text === "full" && P.side){ var sl = sideL(s.side); if (sl) t += " (" + sl + ")"; }
+    if (window.NMSKVariants && NMSKVariants.labelSuffix) t += NMSKVariants.labelSuffix(s.id);      // Q508: "(variant)" / "(illustrative)"
     return t;
   }
   /* ---- state ---- */
@@ -23391,6 +23624,7 @@ function NMSKSelect(E){
     if (orig) p.orig = true;                                                    // Q441
     if (keepN) p.keep = keepList();                                             // Q460
     if (cmp) p.cmp = {a:cmp.a.slice(), b:cmp.b.slice()};                        // Q506: Compare travels with saved sets and the link
+    if (window.NMSKVariants && NMSKVariants.encode) p.vr = NMSKVariants.encode() || "=";   // Q508: which variants are drawn ("=" = the page's load default)
     return p;
   }
   function persistLast(){
@@ -24117,6 +24351,7 @@ function NMSKSelect(E){
     orig = !!p.orig && marks.length > 0; askQ = false; askedSel = true; lastN = marks.length;     /* Q441: a loaded selection is not asked about */
     fixStates();
     if (modeOf() === "only" && E.reveal) E.reveal(marks);
+    if (typeof p.vr === "string" && window.NMSKVariants && NMSKVariants.decode) NMSKVariants.decode(p.vr, true);      // Q508: older packs (no vr) leave the variants as they are
     return dropped;
   }
   /* ---- saved sets ---- */
@@ -24167,6 +24402,7 @@ function NMSKSelect(E){
     if (p.orig) q.push("o");                                                    // Q441: shown in the original colours
     var f = [encodeURIComponent(MODEL), p.mode, p.ghost ? 1 : 0, p.ids.map(encodeURIComponent).join(","), q.join(".")];
     if (p.cmp) f.push("c:" + p.cmp.b.map(encodeURIComponent).join(","));         // Q506: the orange side; the blue side is the rest of the ids
+    if (typeof p.vr === "string" && p.vr !== "=") f.push("v:" + encodeURIComponent(p.vr));      // Q508: variants switched away from the load default
     return "#nmsksel=" + f.join("~");
   }
   function parseHash(h){
@@ -24181,6 +24417,8 @@ function NMSKSelect(E){
       if (q.length >= 4){ pk.ss = q[0]; pk.os = q[1]; pk.fade = Math.max(0, Math.min(100, parseFloat(q[2]))) / 100; pk.inv = q[3] === "1"; if (q[4]) pk.hl = "#" + q[4]; if (q[5] && isFinite(parseFloat(q[5]))) pk.flo = Math.max(0, Math.min(100, parseFloat(q[5]))) / 100; if (q[6] === "o") pk.orig = true; }
     }
     if (cb) pk.cmp = {a:ids.filter(function(i){ return cb.indexOf(i) < 0; }), b:cb};
+    pk.vr = "=";                                                                 // Q508: a link carries the variants' state (none = the load default)
+    f.slice(5).forEach(function(x){ if (x.indexOf("v:") === 0){ try { pk.vr = decodeURIComponent(x.slice(2)); } catch (err){ pk.vr = x.slice(2); } } });
     return {model:model, pack:pk};
   }
   function importText(t){

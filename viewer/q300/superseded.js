@@ -9,7 +9,7 @@
      is untouched. A structure with no corrected counterpart is never in this list.
    deleted: id -> {kind, why} (Q506). Shapes that are not current and have no replacement (sculpted / misplaced): removed the same way.
    withheld: id -> {kind, why}. Kept on the page, hidden at load, listed under the chip with this reason and a Show button:
-     kind "variant"   -- a rule-based structure for a variable anatomy, not demonstrated on this body (absent in many people).
+     kind "variant"   -- an anatomical variant present in 10 % of people or fewer (Q508 rule, the table in viewer/variants).
    deleted kinds: "sculpted" (a reference shape sculpted from scratch, not donor data, with no measured counterpart on the page),
      "misplaced" (a shape whose placement failed this page's checks).
    Evidence for every entry: data/derived/Q292_page_report.json (hidden_default, added), data/derived/Q292_base_f_report.json (female_set),
@@ -35,15 +35,16 @@ var NMSKSuperseded = (function(){
     "suspensory_ligament_ovary_r": {kind:"misplaced", why:"the right suspensory ligament of the ovary failed its placement check (70% of its volume inside psoas major); no corrected shape exists"}
   };
   ["l", "r"].forEach(function(s){
-    ["lactiferous_ducts_", "areola_", "nipple_", "breast_suspensory_ligaments_"].forEach(function(p){
+    /* Q508, owner (2026-12-29): "The breast must have a nipple and areola" -- areola_ / nipple_ are back on the page (drawn at load with
+       the badge "illustrative shape (sculpted reference, not measured)", viewer/variants); the ducts and suspensory ligaments stay deleted */
+    ["lactiferous_ducts_", "breast_suspensory_ligaments_"].forEach(function(p){
       DEL[p + s] = {kind:"sculpted", why:"HRA reference shape sculpted from scratch, with no measured counterpart on the page (her CT does not separate it)"};
     });
   });
-  /* still on the page and hidden at load: rule-based variable muscles only */
-  var WH = {
-    "psoas_minor_l": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"},
-    "psoas_minor_r": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"}
-  };
+  /* still on the page and hidden at load: none since Q508. Psoas minor (present in about 60 % of people) is drawn at load with a "variant"
+     badge; any variant present in 10 % of people or fewer is hidden at load by the variants table (viewer/variants, nmsk-variants) and is
+     reported here as kind "variant" */
+  var WH = {};
   function plan(meshes){
     var have = {}, out = {};
     (meshes || []).forEach(function(m){ if (m && m.id) have[m.id] = 1; });
@@ -56,6 +57,10 @@ var NMSKSuperseded = (function(){
     });
     return out;
   }
-  function withheld(id){ return Object.prototype.hasOwnProperty.call(WH, id) ? {kind:WH[id].kind, why:WH[id].why} : null; }
+  function withheld(id){
+    if (Object.prototype.hasOwnProperty.call(WH, id)) return {kind:WH[id].kind, why:WH[id].why};
+    if (window.NMSKVariants && NMSKVariants.hiddenVariant && NMSKVariants.hiddenVariant(id)) return {kind:"variant", why:NMSKVariants.tip(id)};      // Q508
+    return null;
+  }
   return {plan:plan, withheld:withheld, list:function(){ return JSON.parse(JSON.stringify({superseded:SUP, deleted:DEL, withheld:WH})); }};
 })();

@@ -334,6 +334,7 @@ function NMSKLabels(E){
   function labelText(i, sel){
     var s = S[i], t = P.text === "abbr" ? abbr[i] : full[i];
     if (P.text === "full" && P.side){ var sl = sideL(s.side); if (sl) t += " (" + sl + ")"; }
+    if (window.NMSKVariants && NMSKVariants.labelSuffix) t += NMSKVariants.labelSuffix(s.id);      // Q508: "(variant)" / "(illustrative)"
     return t;
   }
   /* ---- state ---- */

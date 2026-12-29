@@ -2,7 +2,7 @@
 """Q464: real headless-Chromium check of the two Base pages (1400x800 and 390x844).
 
 A  superseded shapes are REMOVED, not hidden: the page's own table (NMSKSuperseded) names, per page, the shapes replaced by a corrected
-   version of the same structure (Base F 17 = 8 replaced + 9 deleted by Q506, Base M 0); each replacing id is on the page; none of them is drawn, counted as hidden, found by
+   version of the same structure (Base F 13 = 8 replaced + 5 deleted by Q506 and kept deleted by Q508, Base M 0); each replacing id is on the page; none of them is drawn, counted as hidden, found by
    the search (shared matcher and the list box), selectable (markIds), offered to add-ons (geometry null) or brought back by Show
    everything; everything the page still hides at load is in the table's 'withheld' list (deliberate: variant only, since Q506) and
    the chip says so; the pose rig still covers the page (count = page order).
@@ -81,7 +81,7 @@ def run(pl, d: Path, w: int, h: int):
           out.listN = parseInt((document.getElementById('search') || {}).placeholder.replace(/\\D+/g, ' ').trim().split(' ')[0] || '0', 10);
           return out; }""")
         page = "f" if "female" in d.name else "m"
-        say(A["n"] == (17 if page == "f" else 0) and A["byOk"], f"[{tag}] A superseded on this page: {A['n']} ({A['names']}); every replacing id present {A['byOk']}")
+        say(A["n"] == (13 if page == "f" else 0) and A["byOk"], f"[{tag}] A superseded on this page: {A['n']} ({A['names']}); every replacing id present {A['byOk']}")
         say(A["markable"] == 0 and not A["q298"] and A["alphas"] == 0, f"[{tag}] A they cannot be selected ({A['markable']}), searched ({A['q298']}) or reached by id ({A['alphas']})")
         say(A["listN"] == A["pageN"] - A["n"], f"[{tag}] A the search box counts {A['listN']} structures = {A['pageN']} - {A['n']} removed")
         say(A["rig"] in (None, A["pageN"]), f"[{tag}] A the pose rig still covers the page order ({A['rig']} / {A['pageN']})")
@@ -94,13 +94,13 @@ def run(pl, d: Path, w: int, h: int):
         ad = ev("""() => { const api = window.__q339 ? window.__q339.api() : null; if (!api) return null; const L = api.list();
           const ids = Object.keys(window.__q464.superseded()); return L.filter(r => ids.indexOf(r.id.replace('~superseded~', '')) >= 0 && r.id.indexOf('~superseded~') === 0).map(r => [api.geometry(r.i), api.visible(r.i)]).filter(x => x[0] || x[1]).length; }""")
         say(ad in (None, 0), f"[{tag}] A add-ons get no geometry and no visibility for them ({ad})")
-        W = ev("""() => { const v = window.__viewerState(), man = window.__ANATOMY_MANIFEST__.meshes, hd = man.filter(m => m.hd).map(m => m.id), sup = window.__q464.superseded();
+        W = ev("""() => { const v = window.__viewerState(), man = window.__ANATOMY_MANIFEST__.meshes, hd = man.filter(m => window.NMSKVariants ? NMSKVariants.hdAtLoad(m.id, !!m.hd) : m.hd).map(m => m.id), sup = window.__q464.superseded();
           const kept = hd.filter(k => !sup[k]); return {hidden: v.hidden, kept: kept, unexplained: kept.filter(k => !NMSKSuperseded.withheld(k)),
             kinds: kept.map(k => (NMSKSuperseded.withheld(k) || {}).kind)}; }""")
         say(W["hidden"] == len(W["kept"]) and not W["unexplained"], f"[{tag}] A hidden at load {W['hidden']} = only deliberate ones {sorted(set(W['kinds']))} (unexplained {W['unexplained']})")
         chip = ev("() => { const c = document.querySelector('#sa-bar .sa-chip[data-sa=hideone] .sa-t'); return c ? {t: c.textContent, title: c.title} : null; }")
         if W["hidden"]:
-            say(chip is not None and "בטעינה" in chip["t"] and "לא את/ה" in chip["title"] and ("rule-based" in chip["title"]) and (page == "m" or "נמחקו מהעמוד 17" in chip["title"]),
+            say(chip is not None and "בטעינה" in chip["t"] and "לא את/ה" in chip["title"] and ("rule-based" in chip["title"]) and (page == "m" or "נמחקו מהעמוד 13" in chip["title"]),
                 f"[{tag}] A the chip names the page's own reasons ({chip and chip['title'][:150]})")
         ev("() => NMSKShowAll.clearAll()"); pg.wait_for_timeout(400)
         back = ev("() => ({hidden: window.__viewerState().hidden, drawn: Object.keys(window.__q464.superseded()).map(k => window.__q464.alpha('~superseded~' + k)).filter(x => x && x.a > 0).length})")

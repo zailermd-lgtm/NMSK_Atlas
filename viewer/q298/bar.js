@@ -153,6 +153,7 @@ function NMSKQ298Bar(E, D, H){
     var c = EXP.counts(id);
     eb.hidden = false;
     $("q8-selname").textContent = EXP.nameOf(id);
+    if (window.NMSKVariants && NMSKVariants.decorate) NMSKVariants.decorate($("q8-selname"), id);      /* Q508: the variant badge + Variants... */
     [["q8-adj", c.adj, "Adjacent"], ["q8-rel", c.rel, "Related"], ["q8-grp", c.grp, "Functional group"]]
       .forEach(function(t){
         var b = $(t[0]);

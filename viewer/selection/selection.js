@@ -173,6 +173,7 @@ function NMSKSelect(E){
     if (orig) p.orig = true;                                                    // Q441
     if (keepN) p.keep = keepList();                                             // Q460
     if (cmp) p.cmp = {a:cmp.a.slice(), b:cmp.b.slice()};                        // Q506: Compare travels with saved sets and the link
+    if (window.NMSKVariants && NMSKVariants.encode) p.vr = NMSKVariants.encode() || "=";   // Q508: which variants are drawn ("=" = the page's load default)
     return p;
   }
   function persistLast(){
@@ -899,6 +900,7 @@ function NMSKSelect(E){
     orig = !!p.orig && marks.length > 0; askQ = false; askedSel = true; lastN = marks.length;     /* Q441: a loaded selection is not asked about */
     fixStates();
     if (modeOf() === "only" && E.reveal) E.reveal(marks);
+    if (typeof p.vr === "string" && window.NMSKVariants && NMSKVariants.decode) NMSKVariants.decode(p.vr, true);      // Q508: older packs (no vr) leave the variants as they are
     return dropped;
   }
   /* ---- saved sets ---- */
@@ -949,6 +951,7 @@ function NMSKSelect(E){
     if (p.orig) q.push("o");                                                    // Q441: shown in the original colours
     var f = [encodeURIComponent(MODEL), p.mode, p.ghost ? 1 : 0, p.ids.map(encodeURIComponent).join(","), q.join(".")];
     if (p.cmp) f.push("c:" + p.cmp.b.map(encodeURIComponent).join(","));         // Q506: the orange side; the blue side is the rest of the ids
+    if (typeof p.vr === "string" && p.vr !== "=") f.push("v:" + encodeURIComponent(p.vr));      // Q508: variants switched away from the load default
     return "#nmsksel=" + f.join("~");
   }
   function parseHash(h){
@@ -963,6 +966,8 @@ function NMSKSelect(E){
       if (q.length >= 4){ pk.ss = q[0]; pk.os = q[1]; pk.fade = Math.max(0, Math.min(100, parseFloat(q[2]))) / 100; pk.inv = q[3] === "1"; if (q[4]) pk.hl = "#" + q[4]; if (q[5] && isFinite(parseFloat(q[5]))) pk.flo = Math.max(0, Math.min(100, parseFloat(q[5]))) / 100; if (q[6] === "o") pk.orig = true; }
     }
     if (cb) pk.cmp = {a:ids.filter(function(i){ return cb.indexOf(i) < 0; }), b:cb};
+    pk.vr = "=";                                                                 // Q508: a link carries the variants' state (none = the load default)
+    f.slice(5).forEach(function(x){ if (x.indexOf("v:") === 0){ try { pk.vr = decodeURIComponent(x.slice(2)); } catch (err){ pk.vr = x.slice(2); } } });
     return {model:model, pack:pk};
   }
   function importText(t){

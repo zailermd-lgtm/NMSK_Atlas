@@ -1,0 +1,224 @@
+{
+ "_doc": "Q508 anatomical variants: present_pct = share of people who HAVE the structure. Rule (owner 2026-12-29): > 10 % -> shown at load with a 'variant' badge; <= 10 % -> hidden at load. Sources found with PubMed; 'recalled / unverified' where no source was checked.",
+ "threshold_pct": 10,
+ "regions": {
+  "head_neck": "ראש וצוואר / head & neck",
+  "upper_limb": "גפה עליונה / upper limb",
+  "trunk": "גו / trunk",
+  "pelvis": "אגן / pelvis",
+  "lower_limb": "גפה תחתונה / lower limb"
+ },
+ "groups": {
+  "psoas_minor": {
+   "name": "Psoas minor",
+   "he": "פסואס מינור",
+   "region": "trunk",
+   "present_pct": 60,
+   "range": "40-66 %",
+   "source": "cadaver series (no meta-analysis found): Neumann & Garceau 2015, 65.6 % of 32 hips; Patra et al. 2024, 12 of 30 bodies (40 %); Dragieva et al. 2018, 6 of 10 (60 %)",
+   "doi": "10.1002/ca.22467",
+   "doi_more": [
+    "10.5603/fm.99128",
+    "10.7759/cureus.2447"
+   ],
+   "method": "series",
+   "ids": [
+    "psoas_minor_l",
+    "psoas_minor_r"
+   ],
+   "note": "our mesh is rule-based (Q308) on this page's own T12, L1 and hip bone, not demonstrated on this body",
+   "text_forms": []
+  },
+  "palmaris_longus": {
+   "name": "Palmaris longus",
+   "he": "פלמריס לונגוס",
+   "region": "upper_limb",
+   "present_pct": 80,
+   "source": "Yammine 2013, systematic review and meta-analysis of 26 studies: absent in 20.25 % (pooled; 4.5 % East Asian to 41.7 % Arab Middle Eastern)",
+   "doi": "10.1002/ca.22289",
+   "method": "meta-analysis",
+   "ids": [
+    "zan_palmaris_longus_muscle_l",
+    "zan_palmaris_longus_muscle_r"
+   ],
+   "text_forms": [
+    {
+     "name": "digastric palmaris longus",
+     "pct": 5.1,
+     "source": "Yammine et al. 2020, meta-analysis of fetal limbs",
+     "doi": "10.1007/s00276-019-02391-9"
+    },
+    {
+     "name": "reversed (inverted) palmaris longus: belly distal",
+     "pct": 1.9,
+     "source": "Yammine et al. 2020, meta-analysis of fetal limbs",
+     "doi": "10.1007/s00276-019-02391-9"
+    },
+    {
+     "name": "duplicated palmaris longus",
+     "pct": 1.36,
+     "source": "Yammine et al. 2020, meta-analysis of fetal limbs",
+     "doi": "10.1007/s00276-019-02391-9"
+    },
+    {
+     "name": "bifid tendon",
+     "pct": 2,
+     "source": "Yammine et al. 2020, meta-analysis of fetal limbs",
+     "doi": "10.1007/s00276-019-02391-9"
+    }
+   ]
+  },
+  "plantaris": {
+   "name": "Plantaris",
+   "he": "פלנטריס",
+   "region": "lower_limb",
+   "present_pct": 93,
+   "source": "Yammine et al. 2019, meta-analysis of 41 cadaver studies (10 062 legs): true prevalence about 93 %",
+   "doi": "10.1142/S2424835519500280",
+   "method": "meta-analysis",
+   "ids": [
+    "plantaris_l",
+    "plantaris_r"
+   ],
+   "text_forms": []
+  },
+  "pyramidalis": {
+   "name": "Pyramidalis",
+   "he": "פירמידליס",
+   "region": "trunk",
+   "present_pct": 89,
+   "source": "Cirocchi et al. 2021, systematic review and meta-analysis (11 studies, 1548 sides): bilateral 82.3 %, unilateral 6.3 %, absent both sides 11.3 %",
+   "doi": "10.1007/s00276-020-02622-4",
+   "method": "meta-analysis",
+   "ids": [
+    "pyramidalis_l",
+    "pyramidalis_r"
+   ],
+   "text_forms": [
+    {
+     "name": "present on one side only",
+     "pct": 6.3,
+     "source": "Cirocchi et al. 2021",
+     "doi": "10.1007/s00276-020-02622-4"
+    }
+   ]
+  },
+  "fibularis_tertius": {
+   "name": "Fibularis (peroneus) tertius",
+   "he": "פרוניאוס טרטיוס",
+   "region": "lower_limb",
+   "present_pct": 93,
+   "source": "Yammine & Eric 2017, meta-analysis of 35 studies (7601 legs): adult cadaver frequency 93.2 % (clinical 80 %)",
+   "doi": "10.1155/2017/6021707",
+   "method": "meta-analysis",
+   "ids": [
+    "fibularis_tertius_l",
+    "fibularis_tertius_r"
+   ],
+   "text_forms": []
+  },
+  "accessory_parotid_gland": {
+   "name": "Accessory parotid gland",
+   "he": "בלוטת פרוטיס נלווית",
+   "region": "head_neck",
+   "present_pct": 32,
+   "source": "Rosa et al. 2020, pooled analysis of 13 studies (3115 subjects): 32.1 % (cadaver 35.8 %, CT 21.5 %); unilateral in 77.8 % when present",
+   "doi": "10.1097/SCS.0000000000006092",
+   "method": "meta-analysis",
+   "ids": [
+    "zan_accessory_parotid_gland_l",
+    "zan_accessory_parotid_gland_r"
+   ],
+   "text_forms": []
+  }
+ },
+ "text_only": [
+  {
+   "name": "Sternalis",
+   "region": "trunk",
+   "present_pct": 6,
+   "source": "Asghar et al. 2022, meta-analysis of 98 studies (27 470 adults)",
+   "doi": "10.1007/s12565-021-00632-9"
+  },
+  {
+   "name": "Accessory head(s) of biceps brachii",
+   "region": "upper_limb",
+   "present_pct": 9.6,
+   "source": "Benes et al. 2022, systematic review and meta-analysis (10 603 limbs)",
+   "doi": "10.1111/joa.13666"
+  },
+  {
+   "name": "Cervical rib",
+   "region": "head_neck",
+   "present_pct": 1.1,
+   "source": "Henry et al. 2018, meta-analysis of 141 studies (healthy individuals)",
+   "doi": "10.1016/j.wneu.2017.11.148"
+  },
+  {
+   "name": "Fabella (ossified)",
+   "region": "lower_limb",
+   "present_pct": null,
+   "source": "recalled / unverified: about 1 in 3 knees in a large meta-analysis; varies with age and ancestry",
+   "doi": ""
+  },
+  {
+   "name": "Peroneus (fibularis) quartus",
+   "region": "lower_limb",
+   "present_pct": null,
+   "source": "recalled / unverified: about 10 %",
+   "doi": ""
+  },
+  {
+   "name": "Os trigonum",
+   "region": "lower_limb",
+   "present_pct": null,
+   "source": "recalled / unverified: about 10-25 % of ankles",
+   "doi": ""
+  },
+  {
+   "name": "Accessory soleus",
+   "region": "lower_limb",
+   "present_pct": null,
+   "source": "recalled / unverified: rare (about 1-6 %)",
+   "doi": ""
+  }
+ ],
+ "illustrative": {
+  "nipple_l": {
+   "badge": "illustrative shape (sculpted reference, not measured)",
+   "he": "צורה להמחשה (ייחוס מפוסל, לא נמדד)",
+   "offset_mm": [
+    0.0,
+    0.0,
+    35.25
+   ]
+  },
+  "nipple_r": {
+   "badge": "illustrative shape (sculpted reference, not measured)",
+   "he": "צורה להמחשה (ייחוס מפוסל, לא נמדד)",
+   "offset_mm": [
+    0.0,
+    0.0,
+    50.67
+   ]
+  },
+  "areola_l": {
+   "badge": "illustrative shape (sculpted reference, not measured)",
+   "he": "צורה להמחשה (ייחוס מפוסל, לא נמדד)",
+   "offset_mm": [
+    0.0,
+    0.0,
+    17.58
+   ]
+  },
+  "areola_r": {
+   "badge": "illustrative shape (sculpted reference, not measured)",
+   "he": "צורה להמחשה (ייחוס מפוסל, לא נמדד)",
+   "offset_mm": [
+    0.0,
+    0.0,
+    24.33
+   ]
+  }
+ }
+}

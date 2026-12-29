@@ -770,6 +770,7 @@ var NMSKQuickCard = (function(){
       if (cur && cur !== id){ lastIds = S().slice(); dismissed = ""; }                  /* Q495 */
       cur = id; scope = null;
       card.querySelector(".qc-name").textContent = inf.name; card.querySelector(".qc-sub").textContent = inf.sub || "";
+      if (window.NMSKVariants && NMSKVariants.decorateQuick) NMSKVariants.decorateQuick(card, id);      /* Q508: the variant badge + its switcher */
       if (/^nerve\b/i.test(inf.sub || "")){ try { contData(); } catch (eC){} }      /* Q460: the nerve registry, fetched once, ready for the ADD menu */
       if (card.hidden){ card.hidden = false; card.style.left = "0px"; card.style.top = "0px"; }
       addons(id);
