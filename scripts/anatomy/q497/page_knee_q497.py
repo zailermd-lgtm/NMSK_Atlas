@@ -56,7 +56,7 @@ def main():
                 pg.wait_for_function("window.__poseApi && __poseApi.ready()", timeout=240000)
                 pg.evaluate(VP.JS_LIB)
                 idx = pg.evaluate("() => { const o = window.__poseIndex(), r = {}; for (const k in o) r[k] = o[k].index; return r; }")
-                pg.evaluate("() => { const P = window.__poseApi; P.open(false); P.rings(false); P.reset(); }")
+                pg.evaluate("() => { const P = window.__poseApi; P.open(false); P.rings(false); if (P.bulge) P.bulge(false); P.reset(); }")
                 for ang in (45, 90, 120):
                     pg.evaluate("(v) => { window.__poseApi.reset(); window.__poseApi.set('knee_r', 'flex', v); }", ang)
                     pg.wait_for_timeout(300)
