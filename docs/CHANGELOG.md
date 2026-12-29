@@ -69,6 +69,18 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 ## 3. Daily log (newest first)
 
 ## 2026-12-29
+**Owner asked (evening 12-29):** anchor the ligaments; a muscle stretches, tendons and ligaments almost do not (unless torn);
+variants present in > 10 % shown with a small mark, rarer ones hidden with a switch (all / by region) and a choice between forms;
+the breast must have nipple and areola; start the tendon and joint-axis fixes; a phone UI for the scan tool and injection planning "tomorrow".
+**Done, pages updated 21:50 UTC (Base·M v144, Base·F v141):**
+- Q507: 30 ligaments per page (cruciates, collaterals, hip capsule ligaments, elbow collaterals, annular) and the iliotibial tract
+  keep their bony ends on the bone; slack ligaments bow. Pinning showed the simple knee/elbow hinges stretch ligaments far past
+  what is real (ACL +33 %, PCL +82 % at knee 140; elbow RCL +65 %, but nearly isometric in the literature) and that tendons,
+  not bellies, take the stretch: both are being fixed (Q509, Q510).
+- Q508: variants with prevalence from PubMed (psoas minor ~60 %, palmaris longus 80 %, plantaris 93 %, pyramidalis 89 %,
+  fibularis tertius 93 %, accessory parotid 32 %) are shown with a "variant ~N %" badge; Variants panel (all / by region) and
+  a switcher of forms. Female nipple and areola are back, marked "illustrative shape (sculpted reference, not measured)".
+
 **Owner asked (later 12-29):** the tendon is anchored to the bone and the bone cannot change shape with the posture; fix
 what can be fixed now, parallel agents are fine; the structures hidden at load because they are not current can simply be deleted.
 **Done, pages updated 18:01 UTC (Base·M v143, Base·F v140):**
