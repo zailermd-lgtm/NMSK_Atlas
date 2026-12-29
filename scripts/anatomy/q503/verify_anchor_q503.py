@@ -74,7 +74,7 @@ def check(d, rigp, out):
     exc = [s for s in mus if (key, s["sid"], s["bid"]) in RU.EXCLUDE or (key, s["sid"][:-2], s["bid"][:-2]) in RU.EXCLUDE]
     mus = [s for s in mus if s not in exc]
     for x in A.drift(rg, exc, P):
-        print("EXCLUDED [%s] footprint %s %s on %s: drift %.2f mm (%s) - left as it is by the rule (anchoring it put its centre line into bone, Q497 cell)" % (
+        print("EXCLUDED [%s] footprint %s %s on %s: drift %.2f mm (%s) - left as it is by the rule (see anchor_rule_q503.EXCLUDE)" % (
             tag, x["sid"], x["type"], x["bid"], x["worst_mm"], x["pose"]))
     dr = A.drift(rg, mus, P)
     for x in sorted(dr, key=lambda x: (x["sid"], x["type"])):

@@ -49,7 +49,7 @@ def fade_of(key, struct, bone, default):
     return SITE_FADE.get((key, struct, bone), SITE_FADE.get((struct, bone), default))
 
 
-EXCLUDE = {("base_f", "semitendinosus_r", "tibia_r")}   # (page, structure[, side], bone) left as it is: anchoring it put one centre-line slab into bone at knee 90/120 (Q497 cell); Q503 summary
+EXCLUDE = {("base_f", "semitendinosus_r", "tibia_r"), ("base_m", "biceps_brachii", "radius"), ("base_f", "biceps_brachii", "radius")}    # left as they are: anchoring put the semitendinosus centre line into bone (Q497 cell) and kinked the biceps at elbow 120 (q384 kink > 35 deg); Q503 summary
 SITE_PLATEAU = {}      # (structure, bone) -> mm beyond the footprint still fully carried by the bone
 RETARGET = {"popliteus"}   # knee correctives re-solved per node (keeps the Q502 path beyond the fade)
 
