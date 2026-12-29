@@ -68,6 +68,20 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 ## 3. Daily log (newest first)
 
+## 2026-12-29
+**Owner asked:** muscles must lengthen and shorten with the posture, their length is not constant; add sources for what
+the popliteus does.
+**Done, pages updated 06:36 UTC (Base·M v142, Base·F v139):**
+- The popliteus is no longer held near its rest length. It now follows its own path: slightly shorter at 45 deg, then
+  longer, about +5 % at 120 deg and +8-9 % at 140 deg, the shape measured in living knees (Kozanek 2009). It stays inside
+  the skin and sits less inside bone than before.
+- Sources (PubMed): Nyland 2005 (unlocks the knee and turns the shin inward as bending starts), Buford 2001 (internal
+  rotator), Jadhav 2014 (stabilizes the back-outer corner of the knee), Kozanek 2009 (length in living knees). "Weak knee
+  flexion" stays recalled / unverified: none of them measures it.
+- Every muscle crossing the knee, hip or elbow was measured (M and F): none of our rules holds a length fixed any more.
+**Still open:** pectineus and adductor longus change length the wrong way at the hip (from the skinning, not a rule);
+a small flap where the popliteus tendon leaves the femur at 120 deg; muscle bellies stretch but do not get thicker or thinner.
+
 ## 2026-12-28
 **Owner asked:** keep fixing the open items; on the phone, a tap or a Search pick must offer Fade, Hide, Mark and "make the others
 transparent", and a second structure or system can be added to or compared with the first; every window can shrink to a button and
