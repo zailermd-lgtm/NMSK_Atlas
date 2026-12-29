@@ -33,6 +33,7 @@ poseCtl = NMSKPose({
   page:function(){ return "zan:" + ((MAN && MAN.variant) || "base_male") + ":" + OBJ.length; },
   count:function(){ return OBJ.length; },
   nverts:function(i){ return OBJ[i].vc; },
+  layer:function(i){ return OBJ[i].layer; },      // Q505: the belly rule is applied to muscles only
   rest:poseRestOfZ,
   live:function(i){ var L = poseLiveZ[i]; if (!L){ var r = poseRestOfZ(i); L = poseLiveZ[i] = {pos:new Float32Array(r.pos), nrm:new Float32Array(r.nrm)}; } return L; },
   touch:function(i){

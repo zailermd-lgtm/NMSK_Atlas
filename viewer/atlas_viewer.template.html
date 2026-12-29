@@ -20171,7 +20171,120 @@ var NMSKPoseCore = (function(){
     return out;
   }
 
-  return {corWeights:corWeights, corEntry:corEntry, corApply:corApply, planeShare:planeShare, dqMix:dqMix, decodeSkin:decodeSkin, dqPalette:dqPalette, skinDQ:skinDQ, rotM:rotM, mul3:mul3, tr3:tr3, mv3:mv3, prepare:prepare, jointR:jointR, elevation:elevation, defaultPose:defaultPose, anatomicalPose:anatomicalPose, fk:fk, sameM:sameM, rigid:rigid, skin:skin, clamp:clamp, levelRange:levelRange, levelTotal:levelTotal};
+  /* Q505: MUSCLE BELLY THICKNESS (rule-based / our convention, not a simulation). Muscle keeps its volume nearly constant, so when the pose
+     shortens a muscle its belly gets thicker and when it lengthens the belly gets thinner. The muscle's centre line = slab centres along its
+     first principal axis at rest (as scripts/anatomy/q384/pose_metrics_q384.py slabs). Each vertex is moved away from (or towards) the posed
+     centre line, perpendicular to it, by (s_v - 1) x its distance, s_v = 1 + (S - 1) w(u): u = 0..1 along the rest axis, w = 1 in the middle
+     BULGE.mid of it (the belly) and a half-cosine down to 0 at both ends (tendon / attachment footprints keep their size). S is solved each pose
+     so the muscle's tube volume (sum over slabs of centre-line length x mean radius^2) equals its rest volume -- with an even stretch and no
+     easing that is S = sqrt(L0 / L) -- then clamped to [BULGE.lo, BULGE.hi]. An outward move is at most half the vertex's distance to the
+     skin less BULGE.gap mm (distance along the move to its nearest skin vertex at rest, posed). Only elongated muscles (principal axis >= BULGE.elong x the next one):
+     a flat or fan muscle has no single line of action. Normals are not recomputed. Same maths as scripts/anatomy/q505/verify_bulge_q505.py. */
+  var BULGE = {lo:0.85, hi:1.18, elong:2.0, mid:0.4, eps:0.002, gap:3.0};
+  function bulgePrep(rp, nv){
+    var c = [0, 0, 0], i, k;
+    for (i = 0; i < nv; i++){ c[0] += rp[3*i]; c[1] += rp[3*i+1]; c[2] += rp[3*i+2]; }
+    c[0] /= nv; c[1] /= nv; c[2] /= nv;
+    var A = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (i = 0; i < nv; i++){
+      var x = rp[3*i] - c[0], y = rp[3*i+1] - c[1], z = rp[3*i+2] - c[2];
+      A[0] += x*x; A[1] += x*y; A[2] += x*z; A[4] += y*y; A[5] += y*z; A[8] += z*z;
+    }
+    A[3] = A[1]; A[6] = A[2]; A[7] = A[5];
+    var e = [1, 0.7, 0.4], l1 = 0, it;
+    for (it = 0; it < 60; it++){ var f = mv3(A, e), n = Math.hypot(f[0], f[1], f[2]) || 1; e = [f[0]/n, f[1]/n, f[2]/n]; l1 = n; }
+    var B = A.slice(); for (i = 0; i < 3; i++) for (k = 0; k < 3; k++) B[3*i + k] -= l1 * e[i] * e[k];      /* deflated: its largest = the second */
+    var g = [e[1] - e[2], e[2] - e[0], e[0] - e[1]], l2 = 0;
+    for (it = 0; it < 60; it++){ var f2 = mv3(B, g), n2 = Math.hypot(f2[0], f2[1], f2[2]) || 1; g = [f2[0]/n2, f2[1]/n2, f2[2]/n2]; l2 = n2; }
+    if (!(l1 > 0) || Math.sqrt(l1 / Math.max(l2, 1e-9)) < BULGE.elong) return null;
+    var t = new Float32Array(nv), lo = 1e9, hi = -1e9;
+    for (i = 0; i < nv; i++){ t[i] = (rp[3*i] - c[0]) * e[0] + (rp[3*i+1] - c[1]) * e[1] + (rp[3*i+2] - c[2]) * e[2]; if (t[i] < lo) lo = t[i]; if (t[i] > hi) hi = t[i]; }
+    var L = hi - lo; if (!(L > 1)) return null;
+    var h = clamp(L / 40, 12, 25), nb = Math.max(3, Math.round(L / h)), bin = new Uint16Array(nv), cnt = new Int32Array(nb);
+    for (i = 0; i < nv; i++){ var b = Math.min(Math.floor((t[i] - lo) / L * nb), nb - 1); bin[i] = b; cnt[b]++; }
+    var V = []; for (k = 0; k < nb; k++) if (cnt[k] >= 3) V.push(k);
+    if (V.length < 3) return null;
+    var slot = new Int16Array(nb).fill(-1); V.forEach(function(b, j){ slot[b] = j; });
+    var j0 = new Uint16Array(nv), fr = new Float32Array(nv), w = new Float32Array(nv), sb = new Int16Array(nv), ed = (1 - BULGE.mid) / 2;
+    var cpos = V.map(function(b){ return (b + 0.5) / nb; });
+    for (i = 0; i < nv; i++){
+      var u = (t[i] - lo) / L, j = 0;
+      while (j < V.length - 2 && cpos[j + 1] < u) j++;
+      j0[i] = j; fr[i] = clamp((u - cpos[j]) / (cpos[j + 1] - cpos[j]), 0, 1);
+      w[i] = u <= ed ? 0.5 - 0.5 * Math.cos(Math.PI * u / ed) : u >= 1 - ed ? 0.5 - 0.5 * Math.cos(Math.PI * (1 - u) / ed) : 1;
+      sb[i] = slot[bin[i]];
+    }
+    var n3 = V.length, o = {nv:nv, V:n3, sb:sb, j0:j0, fr:fr, w:w, C:new Float64Array(3 * n3), T:new Float64Array(3 * n3), N:new Int32Array(n3), R:new Float64Array(n3), wb:new Float64Array(n3), L0:0, V0:0, s:1, L:0, sv:null};
+    for (i = 0; i < nv; i++) if (sb[i] >= 0){ o.N[sb[i]]++; o.wb[sb[i]] += w[i]; }
+    for (k = 0; k < n3; k++) o.wb[k] /= o.N[k];
+    o.L0 = bulgeCentres(o, rp); o.V0 = bulgeVol(o, rp);
+    return o;
+  }
+  /* slab centres of positions p -> o.C, their unit tangents -> o.T; returns the centre-line length */
+  function bulgeCentres(o, p){
+    var C = o.C, T = o.T, n = o.V, i, k, L = 0;
+    C.fill(0);
+    for (i = 0; i < o.nv; i++){ k = o.sb[i]; if (k < 0) continue; C[3*k] += p[3*i]; C[3*k+1] += p[3*i+1]; C[3*k+2] += p[3*i+2]; }
+    for (k = 0; k < n; k++){ C[3*k] /= o.N[k]; C[3*k+1] /= o.N[k]; C[3*k+2] /= o.N[k]; }
+    for (k = 0; k < n; k++){
+      var a = Math.max(0, k - 1), b = Math.min(n - 1, k + 1), dx = C[3*b] - C[3*a], dy = C[3*b+1] - C[3*a+1], dz = C[3*b+2] - C[3*a+2], m = Math.hypot(dx, dy, dz) || 1;
+      T[3*k] = dx / m; T[3*k+1] = dy / m; T[3*k+2] = dz / m;
+      if (k) L += Math.hypot(C[3*k] - C[3*k-3], C[3*k+1] - C[3*k-2], C[3*k+2] - C[3*k-1]);
+    }
+    return L;
+  }
+  /* (after bulgeCentres) each slab's mean distance from its centre, across the line -> o.R; returns the tube volume / pi */
+  function bulgeVol(o, p){
+    var C = o.C, T = o.T, R = o.R, n = o.V, i, k, vol = 0;
+    R.fill(0);
+    for (i = 0; i < o.nv; i++){
+      k = o.sb[i]; if (k < 0) continue;
+      var rx = p[3*i] - C[3*k], ry = p[3*i+1] - C[3*k+1], rz = p[3*i+2] - C[3*k+2], d = rx * T[3*k] + ry * T[3*k+1] + rz * T[3*k+2];
+      R[k] += Math.hypot(rx - d * T[3*k], ry - d * T[3*k+1], rz - d * T[3*k+2]);
+    }
+    for (k = 0; k < n; k++){ R[k] /= o.N[k]; vol += bulgeSeg(o, k) * R[k] * R[k]; }
+    return vol;
+  }
+  function bulgeSeg(o, k){      /* the centre-line length that belongs to node k: half of each neighbouring segment */
+    var C = o.C, s = 0;
+    if (k > 0) s += 0.5 * Math.hypot(C[3*k] - C[3*k-3], C[3*k+1] - C[3*k-2], C[3*k+2] - C[3*k-1]);
+    if (k < o.V - 1) s += 0.5 * Math.hypot(C[3*k+3] - C[3*k], C[3*k+4] - C[3*k+1], C[3*k+5] - C[3*k+2]);
+    return s;
+  }
+  /* the rule on posed positions p (in place). sk (optional) = {P:[posed skin arrays], ss:Int16Array (which array, -1 none), sv:Uint32Array (vertex)}:
+     each vertex's nearest skin vertex. Returns S. */
+  function bulge(o, p, sk){
+    var L = bulgeCentres(o, p), a = 0, b = 0, c = -o.V0, k, i;
+    bulgeVol(o, p);
+    for (k = 0; k < o.V; k++){ var q = bulgeSeg(o, k) * o.R[k] * o.R[k], wb = o.wb[k]; a += q * wb * wb; b += 2 * q * wb; c += q; }
+    var disc = b * b - 4 * a * c, x = a > 1e-12 ? (disc >= 0 ? (-b + Math.sqrt(disc)) / (2 * a) : -b / (2 * a)) : 0;
+    var s = clamp(1 + x, BULGE.lo, BULGE.hi);
+    o.s = s; o.L = L;
+    if (Math.abs(s - 1) < BULGE.eps) return s;
+    var C = o.C, T = o.T, gap = BULGE.gap;
+    if (typeof sk === "function") sk = s > 1 ? sk() : null;
+    for (i = 0; i < o.nv; i++){
+      var j = o.j0[i], f = o.fr[i], g = 1 - f, a3 = 3 * j, b3 = a3 + 3;
+      var cx = g * C[a3] + f * C[b3], cy = g * C[a3+1] + f * C[b3+1], cz = g * C[a3+2] + f * C[b3+2];
+      var tx = g * T[a3] + f * T[b3], ty = g * T[a3+1] + f * T[b3+1], tz = g * T[a3+2] + f * T[b3+2], tm = Math.hypot(tx, ty, tz) || 1;
+      tx /= tm; ty /= tm; tz /= tm;
+      var rx = p[3*i] - cx, ry = p[3*i+1] - cy, rz = p[3*i+2] - cz, d = rx * tx + ry * ty + rz * tz;
+      rx -= d * tx; ry -= d * ty; rz -= d * tz;
+      var kk = (s - 1) * o.w[i];
+      if (kk > 0 && sk && sk.ss[i] >= 0){      /* outward: at most half the way to the skin, less gap mm, along the move */
+        var rl = Math.hypot(rx, ry, rz);
+        if (rl > 1e-9){
+          var Q = sk.P[sk.ss[i]], v = 3 * sk.sv[i], hgt = ((Q[v] - p[3*i]) * rx + (Q[v+1] - p[3*i+1]) * ry + (Q[v+2] - p[3*i+2]) * rz) / rl;
+          var dmax = Math.max(0, 0.5 * hgt - gap);
+          if (kk * rl > dmax) kk = dmax / rl;
+        }
+      }
+      p[3*i] += kk * rx; p[3*i+1] += kk * ry; p[3*i+2] += kk * rz;
+    }
+    return s;
+  }
+
+  return {BULGE:BULGE, bulgePrep:bulgePrep, bulge:bulge, bulgeCentres:bulgeCentres, corWeights:corWeights, corEntry:corEntry, corApply:corApply, planeShare:planeShare, dqMix:dqMix, decodeSkin:decodeSkin, dqPalette:dqPalette, skinDQ:skinDQ, rotM:rotM, mul3:mul3, tr3:tr3, mv3:mv3, prepare:prepare, jointR:jointR, elevation:elevation, defaultPose:defaultPose, anatomicalPose:anatomicalPose, fk:fk, sameM:sameM, rigid:rigid, skin:skin, clamp:clamp, levelRange:levelRange, levelTotal:levelTotal};
 })();
 
 /* Q316, owner: "RENDER and other panels should be movable on screen too". Left alone on a narrow screen, where the
@@ -20199,7 +20312,7 @@ function NMSKPose(E){
   "use strict";
   var C = NMSKPoseCore, $ = function(id){ return document.getElementById(id); };
   var KEY = "nmsk.pose.v1:" + (E.page ? E.page() : "page");
-  var st = {ready:false, failed:"", open:false, rig:null, P:null, pose:null, rest:null, M:[], last:[], rigidBy:[], skins:[], skinOf:{}, link:false, ms:0, lastChanged:0, updates:0, raf:0, vtx:0, verts:{rigid:0, skin:0}};
+  var st = {ready:false, failed:"", open:false, rig:null, P:null, pose:null, rest:null, M:[], last:[], rigidBy:[], skins:[], skinOf:{}, link:false, bulgeOn:true, ms:0, lastChanged:0, updates:0, raf:0, vtx:0, verts:{rigid:0, skin:0}};
   var panel = $("pose-panel"), banner = $("pose-banner"), body = $("pz-body"), btn = null, statusEl = $("pz-status"), cells = [];
   var GROUP_ORDER = ["Shoulder", "Elbow / forearm", "Wrist / hand", "Thumb", "Fingers", "Hip", "Knee", "Ankle / foot", "Toes", "Lumbar spine", "Thoracic spine", "Head / neck (cervical spine + atlanto-occipital)"];
 
@@ -20231,6 +20344,7 @@ function NMSKPose(E){
       var si = s[0], nv = s[1], K = s[2], pal = s[3], off = s[4], nc = s[5];
       if (E.nverts(si) !== nv) bad++;
       var o = {i:si, kc:K, nc:nc, pal:Int16Array.from(pal), off:off, nv:nv, blob:blob, ready:false, k:3, idx:null, w:null, PM:new Float64Array(12 * pal.length), DQ:rig.blend === "dq" ? new Float64Array(8 * pal.length) : null};
+      o.mus = !!(E.layer && E.layer(si) === "muscle");      /* Q505: the belly rule is for muscles only (an engine without E.layer: off) */
       st.skins.push(o); st.skinOf[si] = o; st.verts.skin += nv;
     });
     if (bad){ st.failed = "The pose rig does not match this page's geometry (" + bad + " structures differ). Pose is off."; return false; }
@@ -20287,6 +20401,7 @@ function NMSKPose(E){
         E.touch(si); changed.push(si);
       }
     }
+    var bz = [];
     var CW = [], corDirty = [];      /* Q403: the correctives' node weights for this pose, and which of them changed */
     for (q = 0; q < st.cor.length; q++){
       var cj = st.cor[q].src;
@@ -20304,7 +20419,17 @@ function NMSKPose(E){
       if (home){ l2.pos.set(r2.pos); l2.nrm.set(r2.nrm); }
       else if (o.DQ){ C.dqPalette(o.PM, o.pal.length, o.DQ); C.skinDQ(o, o.DQ, rp2, r2.nrm, l2.pos, l2.nrm); }
       else C.skin(o, o.PM, rp2, r2.nrm, l2.pos, l2.nrm);
+      if (!home && o.mus && st.bulgeOn){ bz.push(o); continue; }      /* Q505: the belly rule runs after every skin is posed (below) */
       E.touch(o.i); changed.push(o.i);
+    }
+    for (i = 0; i < bz.length; i++){      /* Q505: a shortened belly thickens, a lengthened one thins (C.bulge), kept gap mm inside the skin */
+      var ob = bz[i];
+      if (ob.bz === undefined) ob.bz = C.bulgePrep(E.rest(ob.i).pos, ob.nv);
+      if (ob.bz) C.bulge(ob.bz, E.live(ob.i).pos, (function(z, i0){ return function(){      /* the skin limit, prepared the first time this muscle thickens */
+        if (!z.sl) skinNear(z, E.rest(i0).pos);
+        return {P:z.sl.map(function(si){ return E.live(si).pos; }), ss:z.ss, sv:z.sv};
+      }; })(ob.bz, ob.i));
+      E.touch(ob.i); changed.push(ob.i);
     }
     for (s = 0; s < n; s++) if (dirty[s]) st.last[s].set(st.M[s]);
     st.ms = performance.now() - t0; st.lastChanged = changed.length; st.updates++;
@@ -20317,6 +20442,43 @@ function NMSKPose(E){
       try { window.dispatchEvent(new CustomEvent("nmsk-pose-rev", {detail:{rev:window.__poseRev, ids:changed.slice(), rest:atRest}})); } catch (e) {}
     }
     chrome();
+  }
+  /* Q505: each vertex of a ruled muscle -> its nearest skin vertex at rest within 30 mm (o.sl = the skin structures used, o.ss / o.sv per vertex);
+     a 30 mm grid of every skin vertex, built once (exact nearest within 30 mm, as scipy cKDTree in the verifier; ties may pick another of two
+     coincident vertices) */
+  function skinNear(o, rp){
+    var H = 30, R = 30, g = st.skinGrid, i, v;      /* 30 mm cells: every skin vertex within 30 mm of a point is in its 27 neighbouring cells */
+    if (!g){
+      g = st.skinGrid = {cells:new Map(), ids:[], P:[]};
+      for (i = 0; i < E.count(); i++){
+        if (E.layer(i) !== "skin") continue;
+        var p = E.rest(i).pos, sid = g.ids.length; g.ids.push(i); g.P.push(p);
+        for (v = 0; v < p.length / 3; v++){
+          var key = (Math.floor(p[3*v] / H) + 512) * 1048576 + (Math.floor(p[3*v+1] / H) + 512) * 1024 + (Math.floor(p[3*v+2] / H) + 512), L = g.cells.get(key);
+          if (!L) g.cells.set(key, L = []);
+          L.push(sid, v);
+        }
+      }
+    }
+    var used = {}, sl = [], ss = new Int16Array(o.nv).fill(-1), sv = new Uint32Array(o.nv), cand = new Map();
+    for (i = 0; i < o.nv; i++){
+      var x = rp[3*i], y = rp[3*i+1], z = rp[3*i+2], cx = Math.floor(x / H), cy = Math.floor(y / H), cz = Math.floor(z / H), best = R * R, bs = -1, bv = 0;
+      var ck = (cx + 512) * 1048576 + (cy + 512) * 1024 + (cz + 512), Lc = cand.get(ck), a, b, c, q;
+      if (!Lc){      /* the skin vertices of the 27 cells around this cell, gathered once per cell */
+        Lc = [];
+        for (a = -1; a <= 1; a++) for (b = -1; b <= 1; b++) for (c = -1; c <= 1; c++){ var Lq = g.cells.get(ck + a * 1048576 + b * 1024 + c); if (Lq) for (q = 0; q < Lq.length; q++) Lc.push(Lq[q]); }
+        cand.set(ck, Lc);
+      }
+      for (q = 0; q < Lc.length; q += 2){
+        var P = g.P[Lc[q]], w = 3 * Lc[q + 1], dx = P[w] - x, dy = P[w+1] - y, dz = P[w+2] - z, d2 = dx*dx + dy*dy + dz*dz;
+        if (d2 < best){ best = d2; bs = Lc[q]; bv = Lc[q + 1]; }
+      }
+      if (bs < 0) continue;
+      var si = g.ids[bs];
+      if (used[si] === undefined){ used[si] = sl.length; sl.push(si); }
+      ss[i] = used[si]; sv[i] = bv;
+    }
+    o.sl = sl; o.ss = ss; o.sv = sv;
   }
   function schedule(){
     if (st.raf) return;
@@ -20633,7 +20795,12 @@ function NMSKPose(E){
         Math.abs(rig.q502.goal_mm || 8) + " mm behind the knee's flexion axis, without a kink along it and out of the bones, and its length is not held: it stretches or shortens with the path. " +
         "Cited: it unlocks the extended knee and turns the tibia inward at the start of flexion (Nyland et al. 2005, doi:10.2519/jospt.2005.35.3.165; an internal rotator, Buford et al. 2001, doi:10.1016/s0968-0160(01)00106-5 - knee rotation is not a motion of this rig) and stabilizes the posterolateral knee (Jadhav et al. 2014, doi:10.1148/rg.342125082); that it weakly flexes the knee is recalled / unverified. " +
         "In living knees its length dips slightly to 30-60 degrees and then grows to 120 degrees (middle bundle 92.3, 90.8 and 101.7 mm at 0, 30 and 120 degrees; Kozanek et al. 2009, doi:10.1177/0363546508325664). Measured here: about 3.5 percent shorter at 45 degrees, back to rest length near 90, 5 to 6 percent longer at 120 and 8 to 9 percent at 140 (without the rule up to 24 percent, with the earlier Q500 rule held within 5 percent); where the tendon leaves its femoral footprint its angle changes with the knee (up to about 60 degrees at 105-120), and less of its surface lies inside bone than with skinning alone. " : "") +
-      "Clavicle and scapula follow the shoulder with a fixed 3:1 scapulohumeral rhythm. Pose preview: kinematic approximation, soft tissue not simulated (no collision, no volume preservation) - expect tissue to pass through bone and to stretch or crumple near extreme angles. " +
+      /* Q505, brief: bellies thicken when they shorten and thin when they lengthen (C.bulge); measured by scripts/anatomy/q505/verify_bulge_q505.py */
+      (E.layer ? "Muscle bellies (rule-based / our convention, not a simulation): muscle keeps its volume nearly constant - in living muscle that shortens along its line of action the belly bulges, mostly in thickness (tibialis anterior, isometric contractions; Raiteri et al. 2016, doi:10.7717/peerj.2260); that the same holds when a joint position lengthens or shortens a relaxed muscle is recalled / unverified. " +
+        "So when the pose changes a muscle's centre-line length from L0 to L, its cross-section is scaled about that centre line: fully in the middle " + Math.round(100 * C.BULGE.mid) + " percent of the muscle (the belly), easing to no change at both ends (the tendons and attachment footprints) along a half-cosine, " +
+        "by the factor that keeps the muscle's volume at its rest volume (for an even stretch that is the square root of L0 / L), limited to " + C.BULGE.lo + " .. " + C.BULGE.hi + "; a surface point moves outward at most half its distance to the skin less " + C.BULGE.gap + " mm, so a belly does not grow through the skin - " +
+        "the limits, the 40 percent, the easing and the skin margin are our choice. The scale is the same in every direction across the muscle (the source saw more thickness than width). Flat and fan-shaped muscles (no single line of action) are left as they are. " : "") +
+      "Clavicle and scapula follow the shoulder with a fixed 3:1 scapulohumeral rhythm. Pose preview: kinematic approximation, soft tissue not simulated (no collision; apart from the muscle-belly rule, no volume preservation) - expect tissue to pass through bone and to stretch or crumple near extreme angles. " +
       "The clinical add-on tools (imaging, needle and the like) use the rest-pose meshes: reset the pose before using them.");
     help.appendChild(p1); help.appendChild(p2);
     /* Q452: the rule that ends a turn, with its number, said where the page says what is ours */
@@ -21170,6 +21337,10 @@ function NMSKPose(E){
     rig:function(){ return st.rig; }, matrices:function(){ return st.M.map(function(m){ return Array.prototype.slice.call(m); }); },
     stats:function(){ return {ready:st.ready, ms:st.ms, changed:st.lastChanged, updates:st.updates, rigidVerts:st.verts.rigid, skinVerts:st.verts.skin, skinned:st.skins.length, failed:st.failed}; },
     setLink:function(on){ st.link = !!on; },
+    /* Q505: the belly rule on / off (for the check: on is the page's default), and each ruled muscle's scale in this pose */
+    bulge:function(on){ if (on != null && !!on !== st.bulgeOn){ st.bulgeOn = !!on; st.last.forEach(function(m){ m[0] = 99; }); flush(); } return st.bulgeOn; },
+    bulgeState:function(){ var out = {}; st.skins.forEach(function(o){ if (o.bz) out[o.i] = {s:o.bz.s, L:o.bz.L, L0:o.bz.L0}; }); return out; },
+    bulgeNear:function(i){ var o = st.skinOf[i], z = o && o.bz; return z && z.sl ? {sl:z.sl.slice(), ss:Array.from(z.ss), sv:Array.from(z.sv)} : null; },
     /* Q318, for the browser check as much as for the page: the rings' own state, and the two steps a drag is */
     rings:ringsOn, screen:function(p){ return scr(p); },
     ringState:function(){
