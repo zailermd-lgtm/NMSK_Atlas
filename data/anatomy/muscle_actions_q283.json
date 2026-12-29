@@ -46,6 +46,21 @@
    "pmcid": "PMC3740358",
    "quote": "In the uninjured contralateral knee, the apparent length of the middle bundle was 92.3 \u00b1 8.6 mm at 0\u00b0, decreased to 90.8 \u00b1 9.4 mm at 30\u00b0, and then increased to 101.7 \u00b1 10.9 mm at 120\u00b0.",
    "note": "Q502: in vivo (MR models + dual fluoroscopy, single-leg lunge, 14 uninjured contralateral knees), full text opened 2026-12-29. Popliteus muscle-tendon unit apparent length (bone-surface path): superior bundle 80.4 (0 deg) -> 77.0 (60) -> 81.5 mm (120); middle 92.3 -> 90.8 (30) -> 101.7 (120); inferior 102.9 -> 101.2 (30) -> 117.3 (120). Used as the reference for the popliteus length in POSE (scripts/anatomy/q502/verify_popliteus_q502.py); no flexion moment arm is given."
+  },
+  "nemeth1985": {
+   "citation": "N\u00e9meth G, Ohls\u00e9n H. In vivo moment arm lengths for hip extensor muscles at different angles of hip flexion. J Biomech 1985;18(2):129-40",
+   "doi": "10.1016/0021-9290(85)90005-3",
+   "pmid": "3988782",
+   "quote": "Moment arm lengths of three hip extensor muscles, the gluteus maximus, the hamstrings and the adductor magnus, were determined at hip flexion angles from 0 degrees to 90 degrees ... With the joint in its anatomical position the moment arm ... for the adductor magnus 15 mm. ... The corresponding figures for the adductor magnus moment arm showed an increase up to 75 degrees and then a decrease.",
+   "note": "Abstract opened 2026-12-29 (Q504). CT + autopsy, straight-line model: adductor magnus is a hip extensor whose moment arm grows from 15 mm (0 deg) to 75 deg, so the muscle lengthens with hip flexion by at least 15 mm per radian. Used by scripts/anatomy/q504/verify_hip_lengths_q504.py (adductor magnus longer by >= 23.6 mm at hip 90)."
+  },
+  "chen2025": {
+   "citation": "Chen Z, Franklin DW. Muscle Moment Arm-Joint Angle Relations in the Hip, Knee, and Ankle: A Visualization of Datasets. Ann Biomed Eng 2025;53(8):1757-1776",
+   "doi": "10.1007/s10439-025-03735-w",
+   "pmid": "40343628",
+   "pmcid": "PMC12283864",
+   "quote": "In the hip, there are only six studies with relevant data: none is reported for the gluteus minimus, adductor longus/brevis/magnus, pectineus, or gemelli",
+   "note": "Full text opened 2026-12-29 (Q504): systematic collection of 300 moment-arm datasets; no measured sagittal-plane moment-arm vs angle data for pectineus or adductor longus/brevis. So the length change of these muscles in POSE has its SIGN from the cited action rows (flexes hip) and its size from the rig's bone-carried attachments (our convention); the adductor longus losing its flexion arm at high hip flexion stays recalled / unverified. Sartorius and gracilis knee moment arms are measured in Spoor & van Leeuwen 1992 (doi:10.1016/0021-9290(92)90276-7), Buford 1997 (doi:10.1109/86.650292), Wretenberg 1996 (doi:10.1016/s0268-0033(96)00030-7) - abstracts only opened, no value taken."
   }
  },
  "none_reasons": {
