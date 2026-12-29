@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Q500: the popliteus in POSE, measured on the page's own rig blob (offline replica, as verify_knee_glide_q497.py).
 
+SUPERSEDED by scripts/anatomy/q502/verify_popliteus_q502.py (owner 2026-12-29: the length is not constant in every position): the
+"within 5 % of rest" cells below encode the rejected Q500 goal and FAIL on purpose on the Q502 build. Kept for the record.
+
     python3 scripts/anatomy/q500/verify_popliteus_q500.py <built page dir> [<another>] [--json OUT]
 
 Cells per side and knee angle 45 / 90 / 120 / 140 (hip at rest); the limits are this project's convention for the Q500 display rule:

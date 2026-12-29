@@ -17,6 +17,35 @@
    "pmid": "9755041",
    "note": "Cadaveric tendon-excursion moment arms of the thumb muscles at the IP, MCP and CMC joints (seven hands). The abstract gives each muscle's overall role; the joints a muscle crosses are those of its course (Gray's / Moore).",
    "quote": "It was found that the flexor pollicis longus was a pure flexor while flexor pollicis brevis was an adductor as well as a flexor, the extensor pollicis longus was an extensor and an adductor, extensor pollicis brevis was an extensor and a mild abductor, the abductor pollicis longus was an extensor as well as an abductor, the abductor pollicis brevis was mainly an abductor, the adductor pollicis was a major flexor as well as an adductor, and the opponents pollicis was a flexor and an abductor."
+  },
+  "nyland2005": {
+   "citation": "Nyland J, Lachman N, Kocabey Y, Brosky J, Altun R, Caborn D. Anatomy, function, and rehabilitation of the popliteus musculotendinous complex. J Orthop Sports Phys Ther 2005;35(3):165-79",
+   "doi": "10.2519/jospt.2005.35.3.165",
+   "pmid": "15839310",
+   "quote": "unlocking and internally rotating the knee joint (tibia) during flexion initiation",
+   "note": "Q502: clinical commentary (abstract opened 2026-12-29). Knee rotation is not a degree of freedom of the pose rig: listed under not_animated, not animated."
+  },
+  "buford2001": {
+   "citation": "Buford WL, Ivey FM, Nakamura T, Patterson RM, Nguyen DK. Internal/external rotation moment arms of muscles at the knee: moment arms for the normal knee and the ACL-deficient knee. Knee 2001;8(4):293-303",
+   "doi": "10.1016/s0968-0160(01)00106-5",
+   "pmid": "11706692",
+   "quote": "the gracilis, sartorious, semimembranosis, semitendonosus and popliteus, functioning as internal rotators",
+   "note": "Q502: cadaveric tendon-excursion study, 17 specimens (abstract opened 2026-12-29); popliteus internal-rotation moment arm 0.0-10.4 mm at 30 deg of knee flexion."
+  },
+  "jadhav2014": {
+   "citation": "Jadhav SP, More SR, Riascos RF, Lemos DF, Swischuk LE. Comprehensive review of the anatomy, function, and imaging of the popliteus and associated pathologic conditions. Radiographics 2014;34(2):496-513",
+   "doi": "10.1148/rg.342125082",
+   "pmid": "24617694",
+   "quote": "acts as a major stabilizer of the posterolateral knee",
+   "note": "Q502: review (abstract opened 2026-12-29). A stabilizing role, not a joint motion."
+  },
+  "kozanek2009": {
+   "citation": "Kozanek M, Fu EC, Van de Velde SK, Gill TJ, Li G. Posterolateral structures of the knee in posterior cruciate ligament deficiency. Am J Sports Med 2009;37(3):534-41",
+   "doi": "10.1177/0363546508325664",
+   "pmid": "19088056",
+   "pmcid": "PMC3740358",
+   "quote": "In the uninjured contralateral knee, the apparent length of the middle bundle was 92.3 \u00b1 8.6 mm at 0\u00b0, decreased to 90.8 \u00b1 9.4 mm at 30\u00b0, and then increased to 101.7 \u00b1 10.9 mm at 120\u00b0.",
+   "note": "Q502: in vivo (MR models + dual fluoroscopy, single-leg lunge, 14 uninjured contralateral knees), full text opened 2026-12-29. Popliteus muscle-tendon unit apparent length (bone-surface path): superior bundle 80.4 (0 deg) -> 77.0 (60) -> 81.5 mm (120); middle 92.3 -> 90.8 (30) -> 101.7 (120); inferior 102.9 -> 101.2 (30) -> 117.3 (120). Used as the reference for the popliteus length in POSE (scripts/anatomy/q502/verify_popliteus_q502.py); no flexion moment arm is given."
   }
  },
  "none_reasons": {
@@ -2589,6 +2618,24 @@
    "c": null,
    "what": "knee (through the iliotibial tract)",
    "why": "The cited knee action is a stabilisation ('tenses the IT band to stabilize the knee in extension'), not a movement: the iliotibial tract passes in front of the knee's flexion axis near extension and behind it in deeper flexion, so no single knee direction is animated. Its hip actions (flexion, abduction, internal rotation) are."
+  },
+  {
+   "m": "popliteus",
+   "c": null,
+   "what": "knee (tibial) internal rotation, unlocking the knee at the start of flexion",
+   "why": "Cited: Nyland et al. 2005 (doi:10.2519/jospt.2005.35.3.165): \"unlocking and internally rotating the knee joint (tibia) during flexion initiation\"; Buford et al. 2001 (doi:10.1016/s0968-0160(01)00106-5): the popliteus is one of the knee's internal rotators (rotation moment arm 0.0-10.4 mm at 30 degrees of flexion). Knee rotation is not a degree of freedom of the pose rig, so it is not animated."
+  },
+  {
+   "m": "popliteus",
+   "c": null,
+   "what": "posterolateral stability of the knee",
+   "why": "Cited: Jadhav et al. 2014 (doi:10.1148/rg.342125082): it \"acts as a major stabilizer of the posterolateral knee\" - a stabilizing role, not a joint motion."
+  },
+  {
+   "m": "popliteus",
+   "c": null,
+   "what": "knee flexion",
+   "why": "That the popliteus weakly flexes the knee is recalled / unverified: no source opened here gives its flexion moment arm. Its LENGTH in flexion is cited (Kozanek et al. 2009, doi:10.1177/0363546508325664, in vivo): slightly shorter to 30-60 degrees, then longer to 120 degrees (middle bundle 92.3 mm at 0, 90.8 at 30, 101.7 at 120) - in POSE its length follows the knee in that way (rule-based / our convention, Q502)."
   }
  ],
  "none_lists": {
