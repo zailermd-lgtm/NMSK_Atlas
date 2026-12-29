@@ -69,6 +69,24 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 ## 3. Daily log (newest first)
 
 ## 2026-12-29
+**Owner asked (later 12-29):** the tendon is anchored to the bone and the bone cannot change shape with the posture; fix
+what can be fixed now, parallel agents are fine; the structures hidden at load because they are not current can simply be deleted.
+**Done, pages updated 18:01 UTC (Base·M v143, Base·F v140):**
+- Q503: bones were checked rigid in every listed pose (0.000 mm). Muscle footprints that slid on their bone (up to 28 mm)
+  are now pinned to it, 66 structures in M and 62 in F (rule-based / our convention, 5 mm fade). The popliteus attaches by its
+  tendon tip only (LaPrade 2003); the flap where it leaves the femur is gone (3-5 deg at 120 deg).
+- Q504: pectineus, adductor longus and brevis shorten and adductor magnus lengthens when the hip bends; sartorius and gracilis
+  pass further behind the knee and shorten more. Sources: Nemeth & Ohlsen 1985; Chen & Franklin 2025 (no measured moment arms
+  for pectineus / adductor longus). Adductor longus becoming an extensor in deep flexion stays recalled / unverified.
+- Q505: muscle bellies thicken when they shorten and thin when they lengthen, keeping their volume (rule-based / our
+  convention; Raiteri 2016 for active muscle, relaxed muscle recalled / unverified).
+- Q506: Female: 9 non-current hidden shapes deleted (ovary suspensory ligament R; ducts, areola, nipple, breast ligaments L+R).
+  Psoas minor (a variant) stays hidden. Desktop search chips sit under the list; Compare is kept in sets and the share link;
+  windows scale on big screens.
+**Found, not fixed:** knee/hip ligaments and the iliotibial tract still slide on bone (up to 47 mm); biceps radial end slides
+~10 mm at elbow 140 (anchoring it kinked the muscle); F adductor longus shortens 1.8 % at hip 90 (our 2 % threshold); 1-12
+belly vertices cross the skin at extreme poses; saphenous nerve ~6 mm off sartorius at the knee.
+
 **Owner asked:** muscles must lengthen and shorten with the posture, their length is not constant; add sources for what
 the popliteus does.
 **Done, pages updated 06:36 UTC (Base·M v142, Base·F v139):**
