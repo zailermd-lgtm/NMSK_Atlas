@@ -172,6 +172,7 @@ function NMSKSelect(E){
     if (inv) p.inv = true;
     if (orig) p.orig = true;                                                    // Q441
     if (keepN) p.keep = keepList();                                             // Q460
+    if (cmp) p.cmp = {a:cmp.a.slice(), b:cmp.b.slice()};                        // Q506: Compare travels with saved sets and the link
     return p;
   }
   function persistLast(){
@@ -866,6 +867,12 @@ function NMSKSelect(E){
     say("Selection reset: everything is shown again (layers, X-ray and the cut plane are unchanged).");
     changed();
   }
+  /* Q506: a stored comparison -> the two sides, only when both still have a structure of this model */
+  function cmpOf(c){
+    if (!c || !Array.isArray(c.a) || !Array.isArray(c.b)) return null;
+    var a = c.a.filter(has), b = c.b.filter(has);
+    return a.length && b.length ? {a:a, b:b} : null;
+  }
   function stOK(s, isOth){ return typeof s === "string" && STATES[s] === 1 && !(isOth && s === "hl"); }
   function applyPack(p){
     p = p || {};
@@ -876,6 +883,7 @@ function NMSKSelect(E){
       eligibleIds().forEach(function(id){ if (left[id] !== 1){ set[id] = 1; marks.push(id); } });
       if (marks.length) inv = left;
     } else ids.forEach(function(id){ if (set[id] !== 1){ set[id] = 1; marks.push(id); } });
+    cmp = cmpOf(p.cmp);                                                          // Q506
     if (stOK(p.ss, false) || stOK(p.os, true)){ ss = stOK(p.ss, false) ? p.ss : "show"; os = stOK(p.os, true) ? p.os : "show"; ghostPref = false; }
     else {                                                  // a Q227 pack: mode + ghost
       var gh = !!p.ghost;
@@ -939,18 +947,22 @@ function NMSKSelect(E){
     var q = [p.ss || "show", p.os || "show", Math.round((p.fade == null ? 0.15 : p.fade) * 100), p.inv ? 1 : 0, String(p.hl || HL0).replace("#", "")];
     if ((typeof p.flo === "number" && Math.round(p.flo * 100) !== Math.round(FLOOR0 * 100)) || p.orig) q.push(Math.round((typeof p.flo === "number" ? p.flo : FLOOR0) * 100));
     if (p.orig) q.push("o");                                                    // Q441: shown in the original colours
-    return "#nmsksel=" + [encodeURIComponent(MODEL), p.mode, p.ghost ? 1 : 0, p.ids.map(encodeURIComponent).join(","), q.join(".")].join("~");
+    var f = [encodeURIComponent(MODEL), p.mode, p.ghost ? 1 : 0, p.ids.map(encodeURIComponent).join(","), q.join(".")];
+    if (p.cmp) f.push("c:" + p.cmp.b.map(encodeURIComponent).join(","));         // Q506: the orange side; the blue side is the rest of the ids
+    return "#nmsksel=" + f.join("~");
   }
   function parseHash(h){
     var m = /nmsksel=([^&]*)/.exec(h || ""); if (!m) return null;
     var f = m[1].split("~"); if (f.length < 4) return null;
     var ids = f[3] ? f[3].split(",").map(function(s){ try { return decodeURIComponent(s); } catch (err){ return s; } }) : [];
     var model; try { model = decodeURIComponent(f[0]); } catch (err){ model = f[0]; }
+    var cb = f[5] && f[5].indexOf("c:") === 0 ? f[5].slice(2).split(",").map(function(s){ try { return decodeURIComponent(s); } catch (err){ return s; } }) : null;      // Q506
     var pk = {ids:ids, mode:f[1], ghost:f[2] === "1"};
     if (f[4]){
       var q = f[4].split(".");
       if (q.length >= 4){ pk.ss = q[0]; pk.os = q[1]; pk.fade = Math.max(0, Math.min(100, parseFloat(q[2]))) / 100; pk.inv = q[3] === "1"; if (q[4]) pk.hl = "#" + q[4]; if (q[5] && isFinite(parseFloat(q[5]))) pk.flo = Math.max(0, Math.min(100, parseFloat(q[5]))) / 100; if (q[6] === "o") pk.orig = true; }
     }
+    if (cb) pk.cmp = {a:ids.filter(function(i){ return cb.indexOf(i) < 0; }), b:cb};
     return {model:model, pack:pk};
   }
   function importText(t){
@@ -981,6 +993,7 @@ function NMSKSelect(E){
       if (s.inv) one.inv = true;
       if (Array.isArray(s.keep)) one.keep = s.keep.filter(function(k){ return KEEP_ALL.indexOf(k) >= 0; });     // Q460
       if (Array.isArray(s.foc)) one.foc = s.foc.filter(function(k){ return KEEP_ALL.indexOf(k) >= 0; });        // Q464
+      var c = cmpOf(s.cmp); if (c) one.cmp = c;                                   // Q506
       data.sets[nm] = one; added++;
     });
     persistLast(); listSets();

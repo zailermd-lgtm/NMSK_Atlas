@@ -3792,10 +3792,11 @@ var NMSKBoneRead = (function(){
      brought back by 'Show everything', or kept in a saved set. It is removed ONLY when (1) the page itself flags it hidden at load (manifest hd)
      and (2) EVERY replacing id is present on that page -- so the same id on a page without the correction (e.g. the Z bladder on Base · Male)
      is untouched. A structure with no corrected counterpart is never in this list.
+   deleted: id -> {kind, why} (Q506). Shapes that are not current and have no replacement (sculpted / misplaced): removed the same way.
    withheld: id -> {kind, why}. Kept on the page, hidden at load, listed under the chip with this reason and a Show button:
-     kind "variant"   -- a rule-based structure for a variable anatomy, not demonstrated on this body (absent in many people);
-     kind "sculpted"  -- a reference shape sculpted from scratch (not donor data) that has NO measured counterpart on the page;
-     kind "misplaced" -- a real shape whose placement failed this page's checks (it would be drawn inside another structure).
+     kind "variant"   -- a rule-based structure for a variable anatomy, not demonstrated on this body (absent in many people).
+   deleted kinds: "sculpted" (a reference shape sculpted from scratch, not donor data, with no measured counterpart on the page),
+     "misplaced" (a shape whose placement failed this page's checks).
    Evidence for every entry: data/derived/Q292_page_report.json (hidden_default, added), data/derived/Q292_base_f_report.json (female_set),
    scripts/anatomy/q292/page_q292.py (why each was hidden), and the geometric check in scripts/anatomy/q464/superseded_check_q464.py.
 
@@ -3813,20 +3814,27 @@ var NMSKSuperseded = (function(){
     "mammary_gland_l":         {by:["breast_fgt_ct_l"], round:"Q292", why:"the HRA mammary gland lobes (sculpted from scratch); her own fibroglandular tissue from her CT replaces it"},
     "mammary_gland_r":         {by:["breast_fgt_ct_r"], round:"Q292", why:"the HRA mammary gland lobes (sculpted from scratch); her own fibroglandular tissue from her CT replaces it"}
   };
-  var WH = {
-    "psoas_minor_l": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"},
-    "psoas_minor_r": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"},
-    "suspensory_ligament_ovary_r": {kind:"misplaced", why:"המיקום נכשל: 70% מנפחו בתוך ה-psoas major (placement failed the Q292 check; no corrected shape yet)"}
+  /* Q506, owner (2026-12-29, translated): structures hidden at load because they are not current can simply be deleted. Removed exactly like
+     a superseded shape (no replacement needed), only where the page itself flags them hidden at load. */
+  var DEL = {
+    "suspensory_ligament_ovary_r": {kind:"misplaced", why:"the right suspensory ligament of the ovary failed its placement check (70% of its volume inside psoas major); no corrected shape exists"}
   };
   ["l", "r"].forEach(function(s){
     ["lactiferous_ducts_", "areola_", "nipple_", "breast_suspensory_ligaments_"].forEach(function(p){
-      WH[p + s] = {kind:"sculpted", why:"צורת ייחוס מפוסלת (HRA, sculpted from scratch) ללא מקבילה מדודה בעמוד; השד שלה מה-CT אינו מפריד אותה"};
+      DEL[p + s] = {kind:"sculpted", why:"HRA reference shape sculpted from scratch, with no measured counterpart on the page (her CT does not separate it)"};
     });
   });
+  /* still on the page and hidden at load: rule-based variable muscles only */
+  var WH = {
+    "psoas_minor_l": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"},
+    "psoas_minor_r": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"}
+  };
   function plan(meshes){
     var have = {}, out = {};
     (meshes || []).forEach(function(m){ if (m && m.id) have[m.id] = 1; });
     (meshes || []).forEach(function(m){
+      var d = m && m.id && m.hd && Object.prototype.hasOwnProperty.call(DEL, m.id) ? DEL[m.id] : null;
+      if (d) out[m.id] = {by:[], round:"Q506", why:d.why, kind:d.kind};
       var e = m && m.id && Object.prototype.hasOwnProperty.call(SUP, m.id) ? SUP[m.id] : null;
       if (!e || !m.hd) return;
       if (e.by.every(function(b){ return have[b] === 1; })) out[m.id] = {by:e.by.slice(), round:e.round, why:e.why};
@@ -3834,7 +3842,7 @@ var NMSKSuperseded = (function(){
     return out;
   }
   function withheld(id){ return Object.prototype.hasOwnProperty.call(WH, id) ? {kind:WH[id].kind, why:WH[id].why} : null; }
-  return {plan:plan, withheld:withheld, list:function(){ return JSON.parse(JSON.stringify({superseded:SUP, withheld:WH})); }};
+  return {plan:plan, withheld:withheld, list:function(){ return JSON.parse(JSON.stringify({superseded:SUP, deleted:DEL, withheld:WH})); }};
 })();
 </script>
 <!-- Q300 html end -->
@@ -8853,12 +8861,24 @@ html.q461-kb .q406-grow{display:none !important}
 @media (min-width:2400px) and (min-height:1300px){:root{--q498-z:1.3}}
 @media (min-width:1700px) and (min-height:900px){
   html body :is(#q301-bar,#q301-sheet,#nmsk-hint,#sa-bar)>*{zoom:var(--q498-z,1)}
+  /* Q506: the name card, the Selected box and the Labels box follow the same scale (they stayed at 12-13 px beside zoomed windows) */
+  html body :is(.qc,#ss-panel,#lab-panel)>*{zoom:var(--q498-z,1)}
+  html body .qc{max-width:min(calc(560px * var(--q498-z,1)),calc(100vw - 16px))}
+  html body #ss-panel{width:calc(300px * var(--q498-z,1))}
+  html body #lab-panel{width:calc(268px * var(--q498-z,1))}
 }
 /* Q498: desktop Search: the result list uses the free height of the sheet (it was capped at 30 % of the screen: 240 px at 800, so 16 rows
    scrolled inside a box with 105 px left under it); a list under about 10 rows has no scroll of its own. 470 px = the sheet's top, the field,
    the result row and the colour control under the list at 1400x800, in the sheet's own (zoomed) pixels. */
 @media (min-width:901px) and (min-height:501px){
   html body .qg-sbody #list{max-height:max(30vh,calc((100vh - 470px * var(--q498-z,1)) / var(--q498-z,1)))}
+}
+/* Q506: desktop Search: the count / group chips come AFTER the result list, so the list does not jump down when they appear (47 px on every
+   query before; more when a group is named). DOM order is unchanged (bar.js). */
+@media (min-width:901px) and (min-height:501px){
+  html body .qg-sbody div:has(> #q8-bar):has(> #list){display:flex;flex-direction:column}
+  html body .qg-sbody div:has(> #list) > #q8-bar{order:1}
+  html body .qg-sbody div:has(> #list) > #list{flex:0 0 auto}
 }
 /* Q421: minimize / restore button, a minimized window (title row only), the keep-or-discard question on close (see windows.js) */
 html body .nm-mx{display:none !important}
@@ -23370,6 +23390,7 @@ function NMSKSelect(E){
     if (inv) p.inv = true;
     if (orig) p.orig = true;                                                    // Q441
     if (keepN) p.keep = keepList();                                             // Q460
+    if (cmp) p.cmp = {a:cmp.a.slice(), b:cmp.b.slice()};                        // Q506: Compare travels with saved sets and the link
     return p;
   }
   function persistLast(){
@@ -24064,6 +24085,12 @@ function NMSKSelect(E){
     say("Selection reset: everything is shown again (layers, X-ray and the cut plane are unchanged).");
     changed();
   }
+  /* Q506: a stored comparison -> the two sides, only when both still have a structure of this model */
+  function cmpOf(c){
+    if (!c || !Array.isArray(c.a) || !Array.isArray(c.b)) return null;
+    var a = c.a.filter(has), b = c.b.filter(has);
+    return a.length && b.length ? {a:a, b:b} : null;
+  }
   function stOK(s, isOth){ return typeof s === "string" && STATES[s] === 1 && !(isOth && s === "hl"); }
   function applyPack(p){
     p = p || {};
@@ -24074,6 +24101,7 @@ function NMSKSelect(E){
       eligibleIds().forEach(function(id){ if (left[id] !== 1){ set[id] = 1; marks.push(id); } });
       if (marks.length) inv = left;
     } else ids.forEach(function(id){ if (set[id] !== 1){ set[id] = 1; marks.push(id); } });
+    cmp = cmpOf(p.cmp);                                                          // Q506
     if (stOK(p.ss, false) || stOK(p.os, true)){ ss = stOK(p.ss, false) ? p.ss : "show"; os = stOK(p.os, true) ? p.os : "show"; ghostPref = false; }
     else {                                                  // a Q227 pack: mode + ghost
       var gh = !!p.ghost;
@@ -24137,18 +24165,22 @@ function NMSKSelect(E){
     var q = [p.ss || "show", p.os || "show", Math.round((p.fade == null ? 0.15 : p.fade) * 100), p.inv ? 1 : 0, String(p.hl || HL0).replace("#", "")];
     if ((typeof p.flo === "number" && Math.round(p.flo * 100) !== Math.round(FLOOR0 * 100)) || p.orig) q.push(Math.round((typeof p.flo === "number" ? p.flo : FLOOR0) * 100));
     if (p.orig) q.push("o");                                                    // Q441: shown in the original colours
-    return "#nmsksel=" + [encodeURIComponent(MODEL), p.mode, p.ghost ? 1 : 0, p.ids.map(encodeURIComponent).join(","), q.join(".")].join("~");
+    var f = [encodeURIComponent(MODEL), p.mode, p.ghost ? 1 : 0, p.ids.map(encodeURIComponent).join(","), q.join(".")];
+    if (p.cmp) f.push("c:" + p.cmp.b.map(encodeURIComponent).join(","));         // Q506: the orange side; the blue side is the rest of the ids
+    return "#nmsksel=" + f.join("~");
   }
   function parseHash(h){
     var m = /nmsksel=([^&]*)/.exec(h || ""); if (!m) return null;
     var f = m[1].split("~"); if (f.length < 4) return null;
     var ids = f[3] ? f[3].split(",").map(function(s){ try { return decodeURIComponent(s); } catch (err){ return s; } }) : [];
     var model; try { model = decodeURIComponent(f[0]); } catch (err){ model = f[0]; }
+    var cb = f[5] && f[5].indexOf("c:") === 0 ? f[5].slice(2).split(",").map(function(s){ try { return decodeURIComponent(s); } catch (err){ return s; } }) : null;      // Q506
     var pk = {ids:ids, mode:f[1], ghost:f[2] === "1"};
     if (f[4]){
       var q = f[4].split(".");
       if (q.length >= 4){ pk.ss = q[0]; pk.os = q[1]; pk.fade = Math.max(0, Math.min(100, parseFloat(q[2]))) / 100; pk.inv = q[3] === "1"; if (q[4]) pk.hl = "#" + q[4]; if (q[5] && isFinite(parseFloat(q[5]))) pk.flo = Math.max(0, Math.min(100, parseFloat(q[5]))) / 100; if (q[6] === "o") pk.orig = true; }
     }
+    if (cb) pk.cmp = {a:ids.filter(function(i){ return cb.indexOf(i) < 0; }), b:cb};
     return {model:model, pack:pk};
   }
   function importText(t){
@@ -24179,6 +24211,7 @@ function NMSKSelect(E){
       if (s.inv) one.inv = true;
       if (Array.isArray(s.keep)) one.keep = s.keep.filter(function(k){ return KEEP_ALL.indexOf(k) >= 0; });     // Q460
       if (Array.isArray(s.foc)) one.foc = s.foc.filter(function(k){ return KEEP_ALL.indexOf(k) >= 0; });        // Q464
+      var c = cmpOf(s.cmp); if (c) one.cmp = c;                                   // Q506
       data.sets[nm] = one; added++;
     });
     persistLast(); listSets();

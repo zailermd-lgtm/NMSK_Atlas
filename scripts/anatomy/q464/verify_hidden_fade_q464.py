@@ -2,9 +2,9 @@
 """Q464: real headless-Chromium check of the two Base pages (1400x800 and 390x844).
 
 A  superseded shapes are REMOVED, not hidden: the page's own table (NMSKSuperseded) names, per page, the shapes replaced by a corrected
-   version of the same structure (Base F 8, Base M 0); each replacing id is on the page; none of them is drawn, counted as hidden, found by
+   version of the same structure (Base F 17 = 8 replaced + 9 deleted by Q506, Base M 0); each replacing id is on the page; none of them is drawn, counted as hidden, found by
    the search (shared matcher and the list box), selectable (markIds), offered to add-ons (geometry null) or brought back by Show
-   everything; everything the page still hides at load is in the table's 'withheld' list (deliberate: variant / sculpted / misplaced) and
+   everything; everything the page still hides at load is in the table's 'withheld' list (deliberate: variant only, since Q506) and
    the chip says so; the pose rig still covers the page (count = page order).
 B  the fade is honest: with the others faded at transparency T in {30, 50, 70, 90} %, the opacity the scene gives a bone, a cartilage, a
    muscle, a nerve and an artery (and skin, viscera) is exactly 1 - T/100 (no class floor, no layer cap, no fixed 0.18); the value reaches
@@ -81,7 +81,7 @@ def run(pl, d: Path, w: int, h: int):
           out.listN = parseInt((document.getElementById('search') || {}).placeholder.replace(/\\D+/g, ' ').trim().split(' ')[0] || '0', 10);
           return out; }""")
         page = "f" if "female" in d.name else "m"
-        say(A["n"] == (8 if page == "f" else 0) and A["byOk"], f"[{tag}] A superseded on this page: {A['n']} ({A['names']}); every replacing id present {A['byOk']}")
+        say(A["n"] == (17 if page == "f" else 0) and A["byOk"], f"[{tag}] A superseded on this page: {A['n']} ({A['names']}); every replacing id present {A['byOk']}")
         say(A["markable"] == 0 and not A["q298"] and A["alphas"] == 0, f"[{tag}] A they cannot be selected ({A['markable']}), searched ({A['q298']}) or reached by id ({A['alphas']})")
         say(A["listN"] == A["pageN"] - A["n"], f"[{tag}] A the search box counts {A['listN']} structures = {A['pageN']} - {A['n']} removed")
         say(A["rig"] in (None, A["pageN"]), f"[{tag}] A the pose rig still covers the page order ({A['rig']} / {A['pageN']})")
@@ -100,7 +100,7 @@ def run(pl, d: Path, w: int, h: int):
         say(W["hidden"] == len(W["kept"]) and not W["unexplained"], f"[{tag}] A hidden at load {W['hidden']} = only deliberate ones {sorted(set(W['kinds']))} (unexplained {W['unexplained']})")
         chip = ev("() => { const c = document.querySelector('#sa-bar .sa-chip[data-sa=hideone] .sa-t'); return c ? {t: c.textContent, title: c.title} : null; }")
         if W["hidden"]:
-            say(chip is not None and "בטעינה" in chip["t"] and "לא את/ה" in chip["title"] and ("rule-based" in chip["title"]) and (page == "m" or "Q464" in chip["title"]),
+            say(chip is not None and "בטעינה" in chip["t"] and "לא את/ה" in chip["title"] and ("rule-based" in chip["title"]) and (page == "m" or "נמחקו מהעמוד 17" in chip["title"]),
                 f"[{tag}] A the chip names the page's own reasons ({chip and chip['title'][:150]})")
         ev("() => NMSKShowAll.clearAll()"); pg.wait_for_timeout(400)
         back = ev("() => ({hidden: window.__viewerState().hidden, drawn: Object.keys(window.__q464.superseded()).map(k => window.__q464.alpha('~superseded~' + k)).filter(x => x && x.a > 0).length})")

@@ -7,10 +7,11 @@
      brought back by 'Show everything', or kept in a saved set. It is removed ONLY when (1) the page itself flags it hidden at load (manifest hd)
      and (2) EVERY replacing id is present on that page -- so the same id on a page without the correction (e.g. the Z bladder on Base · Male)
      is untouched. A structure with no corrected counterpart is never in this list.
+   deleted: id -> {kind, why} (Q506). Shapes that are not current and have no replacement (sculpted / misplaced): removed the same way.
    withheld: id -> {kind, why}. Kept on the page, hidden at load, listed under the chip with this reason and a Show button:
-     kind "variant"   -- a rule-based structure for a variable anatomy, not demonstrated on this body (absent in many people);
-     kind "sculpted"  -- a reference shape sculpted from scratch (not donor data) that has NO measured counterpart on the page;
-     kind "misplaced" -- a real shape whose placement failed this page's checks (it would be drawn inside another structure).
+     kind "variant"   -- a rule-based structure for a variable anatomy, not demonstrated on this body (absent in many people).
+   deleted kinds: "sculpted" (a reference shape sculpted from scratch, not donor data, with no measured counterpart on the page),
+     "misplaced" (a shape whose placement failed this page's checks).
    Evidence for every entry: data/derived/Q292_page_report.json (hidden_default, added), data/derived/Q292_base_f_report.json (female_set),
    scripts/anatomy/q292/page_q292.py (why each was hidden), and the geometric check in scripts/anatomy/q464/superseded_check_q464.py.
 
@@ -28,20 +29,27 @@ var NMSKSuperseded = (function(){
     "mammary_gland_l":         {by:["breast_fgt_ct_l"], round:"Q292", why:"the HRA mammary gland lobes (sculpted from scratch); her own fibroglandular tissue from her CT replaces it"},
     "mammary_gland_r":         {by:["breast_fgt_ct_r"], round:"Q292", why:"the HRA mammary gland lobes (sculpted from scratch); her own fibroglandular tissue from her CT replaces it"}
   };
-  var WH = {
-    "psoas_minor_l": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"},
-    "psoas_minor_r": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"},
-    "suspensory_ligament_ovary_r": {kind:"misplaced", why:"המיקום נכשל: 70% מנפחו בתוך ה-psoas major (placement failed the Q292 check; no corrected shape yet)"}
+  /* Q506, owner (2026-12-29, translated): structures hidden at load because they are not current can simply be deleted. Removed exactly like
+     a superseded shape (no replacement needed), only where the page itself flags them hidden at load. */
+  var DEL = {
+    "suspensory_ligament_ovary_r": {kind:"misplaced", why:"the right suspensory ligament of the ovary failed its placement check (70% of its volume inside psoas major); no corrected shape exists"}
   };
   ["l", "r"].forEach(function(s){
     ["lactiferous_ducts_", "areola_", "nipple_", "breast_suspensory_ligaments_"].forEach(function(p){
-      WH[p + s] = {kind:"sculpted", why:"צורת ייחוס מפוסלת (HRA, sculpted from scratch) ללא מקבילה מדודה בעמוד; השד שלה מה-CT אינו מפריד אותה"};
+      DEL[p + s] = {kind:"sculpted", why:"HRA reference shape sculpted from scratch, with no measured counterpart on the page (her CT does not separate it)"};
     });
   });
+  /* still on the page and hidden at load: rule-based variable muscles only */
+  var WH = {
+    "psoas_minor_l": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"},
+    "psoas_minor_r": {kind:"variant", why:"שריר משתנה: חסר אצל רבים (כ-40%, recalled / unverified); נבנה לפי כלל ולא הודגם בגוף הזה (variable muscle, rule-based, not demonstrated on this body)"}
+  };
   function plan(meshes){
     var have = {}, out = {};
     (meshes || []).forEach(function(m){ if (m && m.id) have[m.id] = 1; });
     (meshes || []).forEach(function(m){
+      var d = m && m.id && m.hd && Object.prototype.hasOwnProperty.call(DEL, m.id) ? DEL[m.id] : null;
+      if (d) out[m.id] = {by:[], round:"Q506", why:d.why, kind:d.kind};
       var e = m && m.id && Object.prototype.hasOwnProperty.call(SUP, m.id) ? SUP[m.id] : null;
       if (!e || !m.hd) return;
       if (e.by.every(function(b){ return have[b] === 1; })) out[m.id] = {by:e.by.slice(), round:e.round, why:e.why};
@@ -49,5 +57,5 @@ var NMSKSuperseded = (function(){
     return out;
   }
   function withheld(id){ return Object.prototype.hasOwnProperty.call(WH, id) ? {kind:WH[id].kind, why:WH[id].why} : null; }
-  return {plan:plan, withheld:withheld, list:function(){ return JSON.parse(JSON.stringify({superseded:SUP, withheld:WH})); }};
+  return {plan:plan, withheld:withheld, list:function(){ return JSON.parse(JSON.stringify({superseded:SUP, deleted:DEL, withheld:WH})); }};
 })();
