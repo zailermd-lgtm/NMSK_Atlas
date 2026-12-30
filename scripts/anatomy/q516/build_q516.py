@@ -23,6 +23,7 @@ The regen never runs this script: scripts/anatomy/q322/build_sidecar_q322.py mer
 from __future__ import annotations
 
 import base64
+import copy
 import datetime
 import json
 import re
@@ -36,6 +37,9 @@ from scipy.spatial import cKDTree
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "scripts/anatomy/q340"))
 from conform_palm_q340 import read_page, dec, stem_of  # noqa: E402
+# Q524: the public sidecar's banned terms (scripts/anatomy/q322/build_sidecar_q322.py BAN), kept out of the base64 border field too
+BAN = re.compile(r"ultrasound|hounsfield|t1_se|imaging_tissues|tissue table|nmskultrasound|acoustic|mrayl|b-mode|inject|botul|toxin|needle|"
+                 r"bont|\bdose|motor.point|sonograph", re.I)
 
 PAGES = {"base_m": "viewer_zan_atlas", "base_f": "viewer_base_female"}
 OUT = REPO / "data/derived/Q516_skin_{page}.json"
@@ -602,7 +606,9 @@ class Body:
         ear_v3 = ear & ~conch & ((reg == "tragus") | (reg == "anterior_notch_of_auricle") | ((z > tr[2] - 4) & (y > tr[1] + 2)))
         D = np.where(ear, DI["C2"], D); D = np.where(ear_v3, DI["CN V3"], D); D = np.where(conch, DI["CN X"], D)
         # ---- neck: below the jaw / behind and below C2: C3, down to the cape (C4) over the clavicle and shoulder
-        neck_z = np.mean([self.Vm[self.reg == "posterior_region_of_neck"][:, 2].mean(), self.Vm[self.reg == "muscular_triangle"][:, 2].mean()])
+        neck_z = getattr(self, "neck_z", None)      # Q524: kept from the body's own run (a probe point set has no neck region of its own)
+        if neck_z is None:
+            neck_z = self.neck_z = np.mean([self.Vm[self.reg == "posterior_region_of_neck"][:, 2].mean(), self.Vm[self.reg == "muscular_triangle"][:, 2].mean()])
         R = np.hypot(X, z - neck_z)
         mcl_pt = np.array([L.x_mcl, L.clav_y(L.x_mcl) + 14, 0]); acj = L.acj
         Rm = np.hypot(mcl_pt[0], 0.0 + 0 * (mcl_pt[2] - neck_z)); Ra = np.hypot(acj[0], acj[2] - neck_z)
@@ -850,11 +856,14 @@ class Body:
 
     def thigh_borders(self, idx, t, th):
         """L1 | L2 and L2 | L3 in band coordinate b = t - 0.14 sin(theta): midway between the ISNCSCI L1, L2, L3 points located here"""
+        if getattr(self, "b1223", None) is not None:       # Q524: kept from the body's own run (probe points carry no key points)
+            return self.b1223
         kp = self.thigh_kp()
         pos = {v: i for i, v in enumerate(idx)}
         b = {lv: t[pos[i]] - 0.14 * np.sin(np.radians(th[pos[i]])) for lv, i in kp.items() if lv != "T12"}
         self.thigh_b = b
-        return (b["L1"] + b["L2"]) / 2, (b["L2"] + b["L3"]) / 2
+        self.b1223 = ((b["L1"] + b["L2"]) / 2, (b["L2"] + b["L3"]) / 2)
+        return self.b1223
 
     def thigh_kp(self):
         L = self.L; V = self.Vm
@@ -943,7 +952,7 @@ def graph(B: Body):
     return A, areas, tree
 
 
-def smooth(lab, tree, V, radius, keep=None, iters=1):
+def smooth(lab, tree, V, radius, keep=None, iters=1, share=0.5):
     lab = lab.copy()
     for _ in range(iters):
         nb = tree.query_ball_point(V, radius)
@@ -952,7 +961,7 @@ def smooth(lab, tree, V, radius, keep=None, iters=1):
             if len(L) < 3:
                 continue
             c = Counter(lab[L].tolist()).most_common(1)[0]
-            if c[0] != lab[i] and c[1] > 0.5 * len(L):
+            if c[0] != lab[i] and c[1] > share * len(L):
                 new[i] = c[0]
         if keep is not None:
             new[keep] = lab[keep]
@@ -1009,6 +1018,162 @@ def mirror_v(B, i):
     return int(m[cKDTree(B.V[m]).query(q)[1]])
 
 
+# ------------------------------------------------------------------------------------------------ Q524: straight borders
+# The labels stay per vertex (the data; clicks, cards and verifiers read them). For the DRAWN border, every mesh edge whose two ends carry
+# different labels is cut where the labelling RULE itself changes along the edge (the rule is evaluated at points on the edge: binary search,
+# 1/128 of the edge); the cut points of each triangle are joined into border segments, and each vertex near a border stores its distance to
+# the nearest segment towards each neighbouring label (up to 2). The viewer turns that into slot weights (own label 1, neighbour 1 - e / R),
+# so the shader's line, where the two strongest weights are equal, runs straight through the triangles along the rule's own line instead
+# of zig-zagging along the vertices. Edges whose end labels were changed by the smoothing / island clean-up are cut at their mid-point.
+# Rule-based / our convention (display only).
+SMOOTH_SHARE = 0.8
+R_FIELD = 36.0        # mm: the field's reach (> the largest distance from a border-triangle vertex to its border, 34.5 mm on the Female page)
+N_BISECT = 7
+NORMAL_MM = 15.0      # the nearest-segment search adds this many mm per unit of normal difference (keeps fingers / thighs / the inner arm
+                      # from taking a border on the facing surface)
+
+
+def probe(B, pts, nrm, reg):
+    """the rule's (dermatome, nerve) labels at arbitrary points on the skin (positions, normals, region of the mesh they lie on)"""
+    Q = copy.copy(B)
+    Q.V = pts; Q.N = nrm; Q.reg = reg; Q.n = len(pts)
+    Q.X = np.abs(pts[:, 0]); Q.side = np.where(pts[:, 0] >= 0, 1.0, -1.0)
+    Q.Vm = pts.copy(); Q.Vm[:, 0] = Q.X
+    Q.Nm = nrm.copy(); Q.Nm[:, 0] *= Q.side
+    Q.derm = np.full(Q.n, -1, np.int16); Q.cut = np.full(Q.n, -1, np.int16)
+    with np.errstate(all="ignore"):
+        Q.axial(); Q.upper(); Q.lower()
+    return Q.derm, Q.cut
+
+
+def mesh_edges(B):
+    E = []
+    for k in B.ids:
+        F = B.skin[k]["F"] + B.off[k]
+        e = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+        E.append(np.unique(np.sort(e, 1), axis=0))
+    return np.vstack(E)
+
+
+def border_fields(B, raw, fin):
+    """raw / fin: [derm, cut] per-vertex labels before / after the clean-up. Returns per layer: {vertex: (n1, q1, n2, q2)} arrays and stats."""
+    E = mesh_edges(B)
+    jobs = []                       # per layer: edges, t
+    for li in range(2):
+        f, r = fin[li], raw[li]
+        e = E[f[E[:, 0]] != f[E[:, 1]]]
+        good = lambda a, b: (r[a] == f[a]) & (r[b] != f[a])          # the rule leaves a's label somewhere between a and b
+        sw = ~good(e[:, 0], e[:, 1]) & good(e[:, 1], e[:, 0])
+        e[sw] = e[sw][:, ::-1]
+        ok = good(e[:, 0], e[:, 1])
+        jobs.append(dict(e=e, ok=ok, lo=np.zeros(len(e)), hi=np.ones(len(e))))
+    for _ in range(N_BISECT):
+        pts, nrm, reg, sl = [], [], [], []
+        o = 0
+        for j in jobs:
+            e = j["e"][j["ok"]]; mid = (j["lo"][j["ok"]] + j["hi"][j["ok"]]) / 2
+            a, b = e[:, 0], e[:, 1]
+            pts.append(B.V[a] + (B.V[b] - B.V[a]) * mid[:, None]); nrm.append(unit(B.N[a] * (1 - mid[:, None]) + B.N[b] * mid[:, None]))
+            reg.append(B.reg[a]); sl.append(slice(o, o + len(e))); o += len(e)
+        lab = probe(B, np.vstack(pts), np.vstack(nrm), np.concatenate(reg))
+        for li, j in enumerate(jobs):
+            same = lab[li][sl[li]] == fin[li][j["e"][j["ok"], 0]]
+            mid = (j["lo"][j["ok"]] + j["hi"][j["ok"]]) / 2
+            j["lo"][j["ok"]] = np.where(same, mid, j["lo"][j["ok"]]); j["hi"][j["ok"]] = np.where(same, j["hi"][j["ok"]], mid)
+    out, stats = [], []
+    Fall = np.vstack([B.skin[k]["F"] + B.off[k] for k in B.ids])
+    tn = unit(np.cross(B.V[Fall[:, 1]] - B.V[Fall[:, 0]], B.V[Fall[:, 2]] - B.V[Fall[:, 0]]))
+    for li, j in enumerate(jobs):
+        f = fin[li]; e = j["e"]
+        t = np.where(j["ok"], (j["lo"] + j["hi"]) / 2, 0.5)
+        P = B.V[e[:, 0]] + (B.V[e[:, 1]] - B.V[e[:, 0]]) * t[:, None]
+        key = np.minimum(e[:, 0], e[:, 1]).astype(np.int64) * B.n + np.maximum(e[:, 0], e[:, 1])
+        order = np.argsort(key); key = key[order]
+        def cross_id(a, b):
+            k = np.minimum(a, b).astype(np.int64) * B.n + np.maximum(a, b)
+            i = np.clip(np.searchsorted(key, k), 0, len(key) - 1)
+            return np.where(key[i] == k, order[i], -1)
+        fl = f[Fall]
+        nd = (fl[:, 0] != fl[:, 1]).astype(int) + (fl[:, 1] != fl[:, 2]) + (fl[:, 2] != fl[:, 0])
+        bt = np.where(nd > 0)[0]
+        segs = []                   # (p0, p1, la, lb, normal)
+        cid = np.stack([cross_id(Fall[bt, 0], Fall[bt, 1]), cross_id(Fall[bt, 1], Fall[bt, 2]), cross_id(Fall[bt, 2], Fall[bt, 0])], 1)
+        pa = np.stack([fl[bt, 0], fl[bt, 1], fl[bt, 2]], 1); pb = np.stack([fl[bt, 1], fl[bt, 2], fl[bt, 0]], 1)
+        two = nd[bt] == 2
+        for (i0, i1) in ((0, 1), (1, 2), (0, 2)):
+            m = two & (cid[:, i0] >= 0) & (cid[:, i1] >= 0)
+            segs.append((P[cid[m, i0]], P[cid[m, i1]], pa[m, i0], pb[m, i0], tn[bt[m]]))
+        three = np.where(nd[bt] == 3)[0]
+        if len(three):
+            C = P[cid[three]].mean(1)
+            for i0 in range(3):
+                segs.append((P[cid[three, i0]], C, pa[three, i0], pb[three, i0], tn[bt[three]]))
+        p0 = np.vstack([s_[0] for s_ in segs]); p1 = np.vstack([s_[1] for s_ in segs])
+        la = np.concatenate([s_[2] for s_ in segs]); lb = np.concatenate([s_[3] for s_ in segs]); sn = np.vstack([s_[4] for s_ in segs])
+        ln = np.linalg.norm(p1 - p0, axis=1); ns = np.maximum(1, np.ceil(ln / 0.5)).astype(int) + 1
+        rep = np.repeat(np.arange(len(p0)), ns); u = np.concatenate([np.linspace(0, 1, k) for k in ns])
+        S = p0[rep] + (p1[rep] - p0[rep]) * u[:, None]; Sn = sn[rep]; Sa = np.minimum(la, lb)[rep]; Sb = np.maximum(la, lb)[rep]
+        # every vertex within R_FIELD of a border of its own label: the distance to it, per neighbouring label (the nearest two). All of
+        # them, not only the vertices of the border triangles: the weights must fall off evenly (1 / R per mm) on both sides of a border,
+        # or the shader's "two strongest equal" test also fires inside a band where a neighbour's weight drops to 0 within one triangle.
+        e1 = np.full(B.n, np.inf); n1 = np.full(B.n, 255, np.int16); e2 = np.full(B.n, np.inf); n2 = np.full(B.n, 255, np.int16)
+        skey = Sa.astype(np.int64) * 1024 + Sb
+        for kk in np.unique(skey):
+            sm = skey == kk; X_, Y_ = int(kk // 1024), int(kk % 1024)
+            Ss = S[sm]; lo_, hi_ = Ss.min(0) - R_FIELD, Ss.max(0) + R_FIELD
+            v = np.where(((f == X_) | (f == Y_)) & (B.V >= lo_).all(1) & (B.V <= hi_).all(1))[0]
+            if not len(v):
+                continue
+            tr6 = cKDTree(np.hstack([Ss, NORMAL_MM * Sn[sm]]))
+            _, k = tr6.query(np.hstack([B.V[v], NORMAL_MM * B.N[v]]))
+            d = np.linalg.norm(B.V[v] - Ss[k], axis=1)
+            keep_ = d < R_FIELD; v = v[keep_]; d = d[keep_]
+            other = np.where(f[v] == X_, Y_, X_)
+            b1 = d < e1[v]; b2 = ~b1 & (d < e2[v])
+            e2[v] = np.where(b1, e1[v], np.where(b2, d, e2[v])); n2[v] = np.where(b1, n1[v], np.where(b2, other, n2[v]))
+            e1[v] = np.where(b1, d, e1[v]); n1[v] = np.where(b1, other, n1[v])
+        # the vertices of the border triangles (their field must reach across the triangle)
+        bv = np.unique(Fall[bt])
+        # per mesh its own reach R: 15 % past the farthest border-triangle vertex of that mesh (4..36 mm), so a fine mesh stores a thin band
+        # only; q = distance / R in 1/254 steps (the viewer's weight 1 - q / 255 does not need R)
+        Rv = np.full(B.n, R_FIELD); Rm = {}
+        isb = np.zeros(B.n, bool); isb[bv] = True
+        for k in B.ids:
+            o = B.off[k]; nn = len(B.skin[k]["V"]); m = isb[o:o + nn] & np.isfinite(e1[o:o + nn])
+            Rm[k] = round(float(np.clip(1.15 * e1[o:o + nn][m].max(), 4.0, R_FIELD)) if m.any() else 4.0, 1)
+            Rv[o:o + nn] = Rm[k]
+        q = lambda e: np.where(e < Rv, np.clip(np.round(e / Rv * 254), 0, 254), 255).astype(np.uint8)
+        q1, q2 = q(e1), q(e2)
+        n1 = np.where(q1 == 255, 255, n1); n2 = np.where(q2 == 255, 255, n2)
+        out.append((n1, q1, n2, q2, Rm))
+        stats.append(dict(edges=int(len(e)), probed=int(j["ok"].sum()), segments=int(len(p0)), field_vertices=int(np.isfinite(e1).sum()),
+                          two_neighbours=int(np.isfinite(e2).sum()), border_tri_vertices_beyond_R=int((~np.isfinite(e1[bv])).sum())))
+    return out, stats
+
+
+def enc_field(n1, q1, n2, q2, Rm, o, n):
+    """sparse: [u16 vertex][u8 n1][u8 q1][u8 n2][u8 q2] per vertex of this mesh that stores a neighbour"""
+    s = slice(o, o + n)
+    v = np.nonzero(n1[s] != 255)[0]
+    if not len(v):
+        return None
+    assert n <= 65535
+    rec = np.zeros(len(v), dtype=[("v", "<u2"), ("n1", "u1"), ("q1", "u1"), ("n2", "u1"), ("q2", "u1")])
+    rec["v"] = v; rec["n1"] = n1[s][v]; rec["q1"] = q1[s][v]; rec["n2"] = np.where(n2[s][v] < 0, 255, n2[s][v]); rec["q2"] = q2[s][v]
+    # the public sidecar refuses its banned terms anywhere, base64 included: a record whose text spells one has its distance step(s)
+    # moved by one (<= R / 254 mm, below the display's precision) until none is left
+    for _ in range(200):
+        b = base64.b64encode(rec.tobytes()).decode("ascii")
+        hit = BAN.search(b)
+        if not hit:
+            return b
+        for r_ in range(hit.start() * 3 // 4 // 6, min(len(rec), (hit.end() * 3 // 4) // 6 + 1)):
+            for f_ in ("q1", "q2"):
+                if rec[f_][r_] != 255:
+                    rec[f_][r_] = rec[f_][r_] + 1 if rec[f_][r_] < 254 else 253
+    raise SystemExit("enc_field: could not avoid a banned term")
+
+
 def enc(a):
     a = np.asarray(a)
     a = np.where(a < 0, 255, a).astype(np.uint8)
@@ -1027,6 +1192,7 @@ def build(key, src):
     rawl = {lv: DERM[B.derm[mirror_v(B, i)]] for lv, i in kp.items()}
     print(key, "RAW wrong R", {k: v for k, v in raw.items() if v != k}, "L", {k: v for k, v in rawl.items() if v != k}, "missing", sorted(set(KEY_TEXT) - set(kp)))
     keep = np.array(sorted(kp.values()))
+    raw_lab = [B.derm.copy(), B.cut.copy()]
     for name in ("derm", "cut"):
         lab = getattr(B, name).astype(np.int16)
         # key point neighbourhoods keep their own level (a 6 mm disc), the rest is smoothed and cleaned of islands
@@ -1034,9 +1200,15 @@ def build(key, src):
             for lv, i in kp.items():
                 near = tree.query_ball_point(B.V[i], 6.0)
                 lab[near] = DI[lv] if lv in DI else lab[i]
-        lab = smooth(lab, tree, B.V, 5.0, keep=keep)
+        # Q524: a vertex is flipped only when 80 % of the vertices within 5 mm agree (was 50 %): that still removes single-vertex noise, but
+        # no longer moves a straight rule border by a vertex where the mesh is denser on one side (which made the bands wave)
+        lab = smooth(lab, tree, B.V, 5.0, keep=keep, share=SMOOTH_SHARE)
         lab, ch = islands(lab, A, areas, 150.0, keep)
         setattr(B, name, lab)
+    import time as _t
+    t0 = _t.time()
+    fields, fstats = border_fields(B, raw_lab, [B.derm, B.cut])
+    print(key, "Q524 border fields", round(_t.time() - t0, 1), "s", fstats)
     d2, dd = second(B.derm, B.V, 20.0)
     c2, cd = second(B.cut, B.V, 12.0)
     # Q520: a border that runs exactly along a seam between two skin meshes (no triangle crosses it, so the viewer's in-triangle border
@@ -1052,6 +1224,10 @@ def build(key, src):
     for k in B.ids:
         o = B.off[k]; n = len(B.skin[k]["V"]); s = slice(o, o + n)
         meshes[k] = {"vc": n, "d": enc(B.derm[s]), "d2": enc(d2[s]), "c": enc(B.cut[s]), "c2": enc(c2[s])}
+        for nm, fd in (("dz", fields[0]), ("cz", fields[1])):        # Q524: the border field (see border_fields)
+            z = enc_field(*fd, o, n)
+            if z:
+                meshes[k][nm] = z; meshes[k][nm + "r"] = fd[4][k]
         if sb[s].any():
             meshes[k]["sb"] = [[int(v), int(sb[o + v])] for v in np.nonzero(sb[s])[0]]
     # Q520: the Female page's nipple (its own illustrative mesh, drawn in the skin layers) carries the labels of the skin point in front of
@@ -1127,7 +1303,10 @@ def build(key, src):
                   "in the page's own vertex order (vc checked by the viewer). Q520: t = display tint per vertex (>= 128 inside the areola disc, linear 32 per mm across its edge; 255 on the nipple; "
                   "Female page only); sb = [[vertex, flags]] seam borders (bit 0 dermatome, bit 1 nerve: the label differs at a coincident vertex of another skin mesh); "
                   "ill = an illustrative non-skin mesh drawn in the skin layers with the labels of the skin point in front of it "
-                  "(region = the skin region its card names). Built by scripts/anatomy/q516/build_q516.py.",
+                  "(region = the skin region its card names). Q524: dz / cz = the drawn border's field (dermatome / nerve), records "
+                  "[u16 vertex][n1][q1][n2][q2] for each vertex near a border: the labels across it and the distance to the rule's border "
+                  "line in steps of R / 254 (dzr / czr = R in mm, the mesh's own reach; 255 = none); the viewer's slot weights are own 1, neighbour "
+                  "1 - q / 255. Built by scripts/anatomy/q516/build_q516.py.",
            "derm_levels": DERM, "cut_nerves": CUT, "derm_colours": DERM_COLOURS, "cut_colours": CUT_COLOURS, "bands_mm": {"derm": 20, "cut": 12}, "borders": BORDERS, "sources": SOURCES,
            "key_points": kpo, "key_points_left": kpl, "landmarks": rnd(lms), "regions_derm": summ_d, "regions_cut": summ_c,
            "meshes": meshes, "counts": {"vertices": int(B.n), "meshes": len(B.ids)}}

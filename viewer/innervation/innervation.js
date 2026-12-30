@@ -33,7 +33,23 @@ var NMSKInnervation = (function(){
     if (LAB[id]) return LAB[id];
     function dec(b){ var t = atob(b), a = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; }
     var sb = new Uint8Array(m.vc); (m.sb || []).forEach(function(q){ if (q[0] < m.vc) sb[q[0]] = q[1]; });       // Q520: seam borders (bit 0 derm, bit 1 cut)
-    return (LAB[id] = {vc:m.vc, d:dec(m.d), d2:dec(m.d2), c:dec(m.c), c2:dec(m.c2), t:m.t ? dec(m.t) : null, sb:sb, ill:m.ill || null});
+    /* Q524: the border field (build_q516 border_fields): per vertex near a border, the labels across it (n1, n2) and the distance to it in
+       steps of R / 254 (q1, q2; R = the mesh's own reach, dzr / czr; 255 = none), from records [u16 vertex][n1][q1][n2][q2] */
+    function fld(b){ if (!b) return null; var r = dec(b), f = {n1:new Uint8Array(m.vc).fill(255), q1:new Uint8Array(m.vc).fill(255), n2:new Uint8Array(m.vc).fill(255), q2:new Uint8Array(m.vc).fill(255)};
+      for (var i = 0; i + 5 < r.length; i += 6){ var v = r[i] | (r[i+1] << 8); if (v < m.vc){ f.n1[v] = r[i+2]; f.q1[v] = r[i+3]; f.n2[v] = r[i+4]; f.q2[v] = r[i+5]; } }
+      return f; }
+    return (LAB[id] = {vc:m.vc, d:dec(m.d), d2:dec(m.d2), c:dec(m.c), c2:dec(m.c2), t:m.t ? dec(m.t) : null, sb:sb, ill:m.ill || null, dz:fld(m.dz), cz:fld(m.cz)});
+  }
+  /* Q524: the label the drawn map shows at barycentric (b0, b1, b2) of triangle (i0, i1, i2): the strongest interpolated slot weight
+     (own label 1, a neighbour 1 - distance / R), the same rule as the shader's */
+  function fieldLabel(lab, z, tri, bc){
+    var acc = {}, best = -1, bl = lab[tri[0]];
+    for (var c = 0; c < 3; c++){ var v = tri[c];
+      acc[lab[v]] = (acc[lab[v]] || 0) + bc[c];
+      if (z && z.n1[v] !== 255) acc[z.n1[v]] = (acc[z.n1[v]] || 0) + bc[c] * (1 - z.q1[v] / 255);
+      if (z && z.n2[v] !== 255) acc[z.n2[v]] = (acc[z.n2[v]] || 0) + bc[c] * (1 - z.q2[v] / 255); }
+    Object.keys(acc).forEach(function(k){ if (acc[k] > best){ best = acc[k]; bl = +k; } });
+    return bl;
   }
   /* Q520: border LINES between labels, drawn by the engine's shader (setModeSplit {vcol, w, l, pal}). Each label of a mesh gets one of 8
      slots so that labels meeting within a few rings never share one (greedy colouring of the label-conflict graph); w = the slot weights
@@ -41,7 +57,7 @@ var NMSKInnervation = (function(){
      in each slot near the vertex. The shader paints the dominant slot's label from the palette and a thin dark line where the two
      strongest slots are equal, a constant width on screen. Rule-based / our convention (display only; the labels are the data). */
   var SLOT = {};
-  function slotAttrs(id, lab, vc){
+  function slotAttrs(id, lab, vc, z){
     var key = st.layer + ":" + id; if (SLOT[key] !== undefined) return SLOT[key];
     SLOT[key] = null;
     var rec = IX.byId[id], g = null; try { g = rec ? api.geometry(rec.i) : null; } catch (e){ g = null; }
@@ -55,6 +71,39 @@ var NMSKInnervation = (function(){
     var nb = new Uint32Array(cnt[vc]), fill = cnt.slice(0, vc);
     for (k = 0; k < I.length; k += 3){ var a = I[k], b = I[k+1], c = I[k+2]; nb[fill[a]++] = b; nb[fill[a]++] = c; nb[fill[b]++] = a; nb[fill[b]++] = c; nb[fill[c]++] = a; nb[fill[c]++] = b; }
     function pc(x){ x = x - ((x >>> 1) & 0x55555555); x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; }
+    function colour(M){      // slots: labels met at one vertex (or its ring) never share one; null if 8 are not enough
+      var conf = new Uint32Array(L.length), q, s4;
+      for (var v1 = 0; v1 < vc; v1++){ var m1 = M[v1]; if (m1 & (m1 - 1)) for (q = 0; q < L.length; q++) if (m1 & (1 << q)) conf[q] |= m1; }
+      var ord = L.map(function(x, i){ return i; }).sort(function(p, r){ return pc(conf[r]) - pc(conf[p]); }), sl = new Int8Array(L.length).fill(-1), okc = true;
+      ord.forEach(function(i){ var used = 0; for (q = 0; q < L.length; q++) if (q !== i && (conf[i] & (1 << q)) && sl[q] >= 0) used |= 1 << sl[q];
+        for (s4 = 0; s4 < 8; s4++) if (!(used & (1 << s4))){ sl[i] = s4; return; }
+        okc = false; sl[i] = 0; });
+      return okc ? sl : null;
+    }
+    /* Q524: with the build's border field the weights come straight from it (own label 255, a neighbour 255 - its distance step), so the
+       line where the two strongest are equal is the rule's own border cut through the triangles; no smoothing over the mesh */
+    if (z){
+      var zl = [z.n1, z.n2];
+      for (v = 0; v < vc; v++) for (k = 0; k < 2; k++){ var x = zl[k][v]; if (x !== 255 && li[x] === undefined){ li[x] = L.length; L.push(x); } }
+      if (L.length <= 32){
+        var S0 = new Uint32Array(vc), Mz = new Uint32Array(vc);
+        for (v = 0; v < vc; v++){ S0[v] = 1 << li[lab[v]]; if (z.n1[v] !== 255) S0[v] |= 1 << li[z.n1[v]]; if (z.n2[v] !== 255) S0[v] |= 1 << li[z.n2[v]]; }
+        for (v = 0; v < vc; v++){ Mz[v] = S0[v]; for (j = cnt[v]; j < cnt[v+1]; j++) Mz[v] |= S0[nb[j]]; }
+        var sz = colour(Mz);
+        if (sz){
+          var wz = new Uint8Array(vc * 8), lz = new Uint8Array(vc * 8);
+          for (v = 0; v < vc; v++){
+            wz[v*8 + sz[li[lab[v]]]] = 255;
+            if (z.n1[v] !== 255) wz[v*8 + sz[li[z.n1[v]]]] = 255 - z.q1[v];
+            if (z.n2[v] !== 255) wz[v*8 + sz[li[z.n2[v]]]] = Math.max(wz[v*8 + sz[li[z.n2[v]]]], 255 - z.q2[v]);
+            for (k = 0; k < L.length; k++) if (Mz[v] & (1 << k)) lz[v*8 + sz[k]] = L[k];
+          }
+          return (SLOT[key] = {w:wz, l:lz, depth:"field", slots:true});      // Q524: "field" = weights from the build (not a smoothing depth)
+        }
+      }
+      L = []; li = {};      // too many labels for the slots: the Q520 way below
+      for (v = 0; v < vc; v++) if (li[lab[v]] === undefined){ li[lab[v]] = L.length; L.push(lab[v]); }
+    }
     for (var depth = 7; depth >= 1; depth--){
       var M = new Uint32Array(vc), M2;
       for (v = 0; v < vc; v++) M[v] = 1 << li[lab[v]];
@@ -264,7 +313,7 @@ var NMSKInnervation = (function(){
     for (var i = 0; i < 256; i++){ var c0 = pal[i] || [154, 163, 171]; P8[i*4] = c0[0]; P8[i*4+1] = c0[1]; P8[i*4+2] = c0[2]; P8[i*4+3] = 255; }
     Object.keys(IX.skin).forEach(function(id){
       var L = labs(id); if (!L) return;
-      var a = derm ? L.d : L.c, out = new Uint8Array(L.vc * 4), sa = slotAttrs(id, a, L.vc);
+      var a = derm ? L.d : L.c, out = new Uint8Array(L.vc * 4), sa = slotAttrs(id, a, L.vc, derm ? L.dz : L.cz);
       if (sa){        // Q520: r = a border along a mesh seam, g = the areola / nipple tint (Female page), the colour from the palette
         for (var v = 0; v < L.vc; v++){ out[v*4] = L.sb[v] & bit ? 255 : 0; out[v*4+1] = L.t ? L.t[v] : 0; out[v*4+3] = 255; }
         map[id] = {vcol:out, w:sa.w, l:sa.l, pal:P8, show:!!L.ill}; nl++; dh[sa.depth] = (dh[sa.depth] || 0) + 1; if (sa.depth < 7) (dh.low = dh.low || []).push(id + ':' + sa.depth);
@@ -286,7 +335,7 @@ var NMSKInnervation = (function(){
     var P = g.pos; try { var pl = window.__poseLive ? window.__poseLive(rec.i) : null; if (pl && pl.length === P.length) P = pl; } catch (e2){}
     var r = null; try { r = api.ray({clientX:lastPtr.x, clientY:lastPtr.y}); } catch (e3){ r = null; }
     if (!r) return null;
-    var o = r.o, d = r.d, I = g.idx, best = Infinity, bv = -1;
+    var o = r.o, d = r.d, I = g.idx, best = Infinity, bv = -1, tri = null, bc = null;
     for (var k = 0; k < I.length; k += 3){
       var a = I[k]*3, b = I[k+1]*3, c = I[k+2]*3;
       var e1x = P[b]-P[a], e1y = P[b+1]-P[a+1], e1z = P[b+2]-P[a+2], e2x = P[c]-P[a], e2y = P[c+1]-P[a+1], e2z = P[c+2]-P[a+2];
@@ -295,10 +344,12 @@ var NMSKInnervation = (function(){
       var iv = 1 / det, tx = o[0]-P[a], ty = o[1]-P[a+1], tz = o[2]-P[a+2], u = (tx*px + ty*py + tz*pz) * iv; if (u < 0 || u > 1) continue;
       var qx = ty*e1z - tz*e1y, qy = tz*e1x - tx*e1z, qz = tx*e1y - ty*e1x, w = (d[0]*qx + d[1]*qy + d[2]*qz) * iv; if (w < 0 || u + w > 1) continue;
       var t = (e2x*qx + e2y*qy + e2z*qz) * iv; if (t <= 0 || t >= best) continue;
-      best = t; var z = 1 - u - w; bv = z >= u && z >= w ? I[k] : u >= w ? I[k+1] : I[k+2];
+      best = t; var z = 1 - u - w; bv = z >= u && z >= w ? I[k] : u >= w ? I[k+1] : I[k+2]; tri = [I[k], I[k+1], I[k+2]]; bc = [z, u, w];
     }
     if (bv < 0) return null;
-    return {v:bv, d:L.d[bv], d2:L.d2[bv], c:L.c[bv], c2:L.c2[bv], t:L.t ? L.t[bv] : 0, p:[P[bv*3], P[bv*3+1], P[bv*3+2]].map(function(x){ return Math.round(x * 10) / 10; })};
+    // Q524: the label the map shows at the point (the border field cut through the triangle); the vertex's own label becomes the neighbour
+    var fd = fieldLabel(L.d, L.dz, tri, bc), fc = fieldLabel(L.c, L.cz, tri, bc);
+    return {v:bv, d:fd, d2:fd !== L.d[bv] ? L.d[bv] : L.d2[bv], c:fc, c2:fc !== L.c[bv] ? L.c[bv] : L.c2[bv], t:L.t ? L.t[bv] : 0, p:[P[bv*3], P[bv*3+1], P[bv*3+2]].map(function(x){ return Math.round(x * 10) / 10; })};
   }
   function splitMap(){
     if (skinView()) return skinSplit();
@@ -708,8 +759,11 @@ var NMSKInnervation = (function(){
     h.push('<dl class="inn-kv">' + ptDermHtml(v) + '<dt>' + (v.pt ? "This region" : "Dermatome") + '</dt><dd><span class="inn-tags" data-inn="derm">' + '<span class="inn-tag lv" style="background:' + esc(lvColour(d.dom)) + '">' + esc(d.dom) + "</span></span>" +
            '<div class="inn-sub">' + (S() ? "the level covering most of this region's area (the skin is painted per vertex)" : "the colour: the level covering most of this region (our reading of the map)") + '</div></dd>');
     h.push('<dt>Touches</dt><dd class="inn-tags" data-inn="spans">' + d.spans.map(function(l){ return '<span class="inn-tag lv" style="background:' + esc(lvColour(l)) + '">' + esc(l) + "</span>"; }).join("") + "</dd>");
-    var kq = keyPts(v.base), kp = kq || Object.keys(De.key_points).filter(function(l){ return De.key_points[l].region === v.base; });
-    if (kp.length) h.push('<dt>Key point</dt><dd data-inn="keypoint">' + kp.map(function(l){ return "<b>" + esc(l) + "</b>: " + esc(kq ? S().key_points[l].text : De.key_points[l].where); }).join("<br>") + ' <span class="inn-sub">(ISNCSCI 2019, located on this body)</span></dd>');
+    // Q524: the key points located on this region's skin, plus the ones the Q450 key-point table assigns to this region (T10: the umbilicus;
+    // on this body the point is located at the midclavicular line, on the abdomen beside it)
+    var kq = keyPts(v.base), kp = (kq || []).slice();
+    Object.keys(De.key_points).forEach(function(l){ if (De.key_points[l].region === v.base && kp.indexOf(l) < 0) kp.push(l); });
+    if (kp.length) h.push('<dt>Key point</dt><dd data-inn="keypoint">' + kp.map(function(l){ var k5 = S() && S().key_points[l]; return "<b>" + esc(l) + "</b>: " + esc(k5 ? k5.text : De.key_points[l].where) + (k5 && IX.skin[k5.mesh] !== v.base ? ' <span class="inn-sub">(on this body the point lies on the ' + esc(skinName(IX.skin[k5.mesh] || "")) + " skin)</span>" : ""); }).join("<br>") + ' <span class="inn-sub">(ISNCSCI 2019, located on this body)</span></dd>');
     h.push("</dl>");
     h.push('<p class="inn-rule" data-inn="conv"><b>Convention.</b> ' + esc(De.convention) + "</p>");
     h.push('<p class="inn-rule" data-inn="bound"><b>Error bound.</b> ' + esc(De.error_bound) + "</p>");
@@ -1114,8 +1168,8 @@ var NMSKInnervation = (function(){
     }
     ui.legend.innerHTML = h.join("");
     ui.legend.setAttribute("data-show", skinView() ? st.layer : st.by);
-    ui.rule.textContent = S() && st.layer === "derm" ? "Dermatomes, per point of the skin (Q516): borders run between landmarks of this body (the 28 ISNCSCI key points, joints, digit rays; face: trigeminal V1-V3). Click the skin for the level at that point (and its neighbour near a border); click a level to paint it alone. Thin dark lines = the borders (smoothed inside the triangles; display only). Rule-based / our convention." :
-      S() && st.layer === "cut" ? "Cutaneous nerves, per point of the skin (Q516): textbook territories drawn between landmarks of this body; fingers, toes and nail beds resolved. Click the skin for the nerve at that point (and its neighbour near a border), its origin and the dermatome there; click a nerve to paint it alone. Thin dark lines = the borders (smoothed inside the triangles; display only). Rule-based / our convention." :
+    ui.rule.textContent = S() && st.layer === "derm" ? "Dermatomes, per point of the skin (Q516): borders run between landmarks of this body (the 28 ISNCSCI key points, joints, digit rays; face: trigeminal V1-V3). Click the skin for the level at that point (and its neighbour near a border); click a level to paint it alone. Thin dark lines = the borders, cut through the triangles where the rule between the landmarks changes (Q524; display only). Rule-based / our convention." :
+      S() && st.layer === "cut" ? "Cutaneous nerves, per point of the skin (Q516): textbook territories drawn between landmarks of this body; fingers, toes and nail beds resolved. Click the skin for the nerve at that point (and its neighbour near a border), its origin and the dermatome there; click a nerve to paint it alone. Thin dark lines = the borders, cut through the triangles where the rule between the landmarks changes (Q524; display only). Rule-based / our convention." :
       st.layer === "derm" ? "Dermatomes: each skin region in the colour of its dominant level (face: trigeminal V1-V3). Click a region for every level it touches, the key point and the error bound." :
       st.layer === "cut" ? "Cutaneous nerves (peripheral): each skin region in the colour of the named nerve covering most of it -- rule-based, our region-level convention; " +
         "a mixed region lists every nerve; fingers / toes are not resolved (grey). Click a region for its nerve, origin and the overlapping dermatome; click a nerve to paint its territory." :

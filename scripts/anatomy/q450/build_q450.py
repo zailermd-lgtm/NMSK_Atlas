@@ -285,8 +285,8 @@ ROWS = [
      ["urethral_sphincter_cvh", "urethral_sphincter_raphe_cvh", "urethral_compressor_cvh", "urethrovaginal_sphincter_cvh"], None,
      dict(nerve=["pudendal_n"], roots="S2-S4", src=X, note="Perineal branch of the pudendal nerve (somatic, voluntary).")),
     # ---- urinary bladder (autonomic)
-    ("urinary_bladder", "Urinary bladder (detrusor, smooth muscle)", "שלפוחית השתן", "bladder", ["zan_urinary_bladder", "urinary_bladder"], None,
-     dict(nerve=["inferior_hypogastric_plexus_l", "inferior_hypogastric_plexus_r"], roots="", kind="autonomic", src=X,
+    ("urinary_bladder", "Urinary bladder (detrusor, smooth muscle)", "שלפוחית השתן", "bladder", ["urinary_bladder", "zan_urinary_bladder"], None,
+     dict(one_of=True, nerve=["inferior_hypogastric_plexus_l", "inferior_hypogastric_plexus_r"], roots="", kind="autonomic", src=X,
           autonomic={"sympathetic": "T11-L2 (lumbar splanchnic nerves -> superior / inferior hypogastric plexus); sources give T10-L2 to T12-L2",
                      "parasympathetic": "S2-S4 (pelvic splanchnic nerves -> inferior hypogastric (vesical) plexus): contracts the detrusor",
                      "somatic": "External urethral sphincter: pudendal nerve S2-S4 (its own record)",
@@ -604,6 +604,8 @@ def main() -> int:
         srcs = src if isinstance(src, list) else [src]          # Q521: a record may cite a paper and a recalled textbook
         src = srcs[0]
         st = struct(bases)
+        if ov.get("one_of"):        # Q524: one mesh per page, the first base the page has (the Female page shows her own CT bladder; the Z-Anatomy one is hidden there)
+            st = {pg: next(([i for i in ids if i in (b, b + "_l", b + "_r")] for b in bases if any(i in (b, b + "_l", b + "_r") for i in ids)), []) for pg, ids in st.items()}
         if not any(st.values()):
             problems.append(f"{key}: no page structure for {bases}")
         nerves_out = []
