@@ -76,6 +76,8 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 **Changed:** Q511 phone UI live as Base·M v145 / Base·F v142 (r37). Q510 elbow axis + Q509 stiff tendons + Q512 fixes live 04:55 UTC as Base·M v146 / Base·F v143 (build q512c). r38 guards had found new FAILs vs r36 (brachialis inside humerus, F biceps out of skin at elbow 140, adductor magnus hip-90 lengthening shortened by Q509 centre-line smoothing, F ECU in bone); Q512 fixed them with rule-based elbow bone/skin clearance and a unit-length-preserving carry. Remaining: F biceps insertion drift on radius 11.2 mm vs 9.35 (re-solved elbow glide; keeping the footprint out of it kinks the biceps).
 
+**Literature DB (Q513):** owner asked for papers on attachment points, fibre twist and crossings, a database for the atlas, a tracking list, and verification before use. `data/literature/`: 283 papers tracked, 259 records, 92 verified by an independent second reader against the source, 162 abstract-only (shown as 'recalled / unverified'), 0 mismatches left. Only verified records may be used.
+
 **Found, not fixed:** knee PCL +6 % / FCL slack -18 % with one fixed hinge (needs femoral roll-back); excluded RF/vasti and fan-shaped muscles still stretch at the tendon; split view landscape hides the sheet; injection card last row needs a small scroll.
 
 ## 2026-12-29
