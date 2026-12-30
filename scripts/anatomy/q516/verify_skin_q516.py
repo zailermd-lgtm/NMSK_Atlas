@@ -49,7 +49,17 @@ def main():
         P = Q.load_page(src, key)
         B = Q.Body(key, P)
         skin_ids = sorted(k for k, v in P.items() if v["sys"] == "skin")
-        ok(sorted(d["meshes"]) == skin_ids, f"labels for every skin mesh ({len(skin_ids)})")
+        ok(sorted(k for k in d["meshes"] if not d["meshes"][k].get("ill")) == skin_ids, f"labels for every skin mesh ({len(skin_ids)})")
+        # Q520: the Female page's illustrative nipples carry T4 and an intercostal (T3-T6) cutaneous branch; the areola tint is on the breast skin
+        ill = {k: v for k, v in d["meshes"].items() if v.get("ill")}
+        if key == "base_f":
+            nl = {k: (d["derm_levels"][dec(v["d"])[0]], d["cut_nerves"][dec(v["c"])[0]], v["vc"] == len(P[k]["V"])) for k, v in ill.items()}
+            ok(sorted(ill) == ["nipple_l", "nipple_r"] and all(x[0] == "T4" and x[1] in ("intercostal_cut", "intercostal_lat_cut") and x[2] for x in nl.values()),
+               f"Female nipples drawn in the skin layers: T4 + an intercostal cutaneous branch, vc matches ({nl})")
+            ta = {k: int((dec(v["t"]) >= 128).sum()) for k, v in d["meshes"].items() if "t" in v and not v.get("ill")}
+            ok(all(any(n > 40 for k, n in ta.items() if k.endswith(sd)) for sd in "lr"), f"areola tint on the breast skin, both sides ({ta})")
+        else:
+            ok(not ill and not any("t" in v for v in d["meshes"].values()), "Male page: no illustrative meshes, no tint")
         derm = np.concatenate([dec(d["meshes"][k]["d"]) for k in B.ids])
         cut = np.concatenate([dec(d["meshes"][k]["c"]) for k in B.ids])
         vcok = all(d["meshes"][k]["vc"] == len(P[k]["V"]) == len(dec(d["meshes"][k]["d"])) for k in B.ids)

@@ -162,11 +162,27 @@ def load_page(src: Path, key: str):
     man, blob, _ = read_page(d, stem_of(d))
     out = {}
     for m in man["meshes"]:
-        if m.get("sys") not in ("skin", "bone"):
+        if m.get("sys") not in ("skin", "bone") and m["id"] not in ILL:
             continue
         V, F = dec(m, blob)
         out[m["id"]] = dict(sys=m["sys"], V=V, F=F.astype(np.int64), vc=int(m["vc"]))
     return out
+
+
+# Q520: the restored (sculpted, illustrative) nipple / areola of the Female page: drawn in the skin layers too. Their runtime offset onto
+# her breast surface (Q508, data/anatomy/variants_q508.json -> illustrative.<id>.offset_mm) is applied here the same way.
+ILL = ("nipple_l", "nipple_r", "areola_l", "areola_r")
+ILL_OFF = {k: v.get("offset_mm") for k, v in json.loads((REPO / "data/anatomy/variants_q508.json").read_text(encoding="utf-8")).get("illustrative", {}).items()}
+BREAST_R = 35.0     # mm: the reach of the breast warp of the trunk bands (Gaussian radius around the nipple; rule-based / our convention)
+NIP_MARGIN = 8.0    # mm: the nipple is put at least this far inside the T4 band (about the areola's radius minus a few mm)
+
+
+def ill_V(P, k):
+    V = P[k]["V"].astype(float).copy()
+    o = ILL_OFF.get(k)
+    if o:
+        V += np.asarray(o, float)
+    return V
 
 
 def region_of(mid):
@@ -300,6 +316,11 @@ class Body:
         for k in self.ids:
             self.reg[self.off[k]:self.off[k] + len(skin[k]["V"])] = region_of(k)
         self.X = np.abs(self.V[:, 0])
+        # Q520: the nipple (Female page): the skin vertex in front of the moved nipple, mirrored to the right side and averaged
+        self.nip = None
+        if all(k in P for k in ILL):
+            c = [ill_V(P, "nipple_r").mean(0), ill_V(P, "nipple_l").mean(0) * np.array([-1, 1, 1.0])]
+            self.nip = np.mean(c, 0)
         self.side = np.where(self.V[:, 0] >= 0, 1.0, -1.0)
         self.Vm = self.V.copy(); self.Vm[:, 0] = self.X          # mirrored to the right side
         self.Nm = self.N.copy(); self.Nm[:, 0] *= self.side
@@ -412,7 +433,19 @@ class Body:
         slope = (L.asis[1] - L.ptub[1]) / max(1.0, L.asis[0] - L.ptub[0])
         ing_mid_x = (L.asis[0] + L.ptub[0]) / 2
         out = np.full(len(idx), DI["C4"], np.int16)
-        for lv, ya, yp in self.trunk_profiles():
+        prof = self.trunk_profiles()
+        if self.nip is not None:
+            # Q520: on the female breast the bands are bent so that the nipple lies in T4 (T4 = the nipple; T3-T5 over the breast): heights
+            # near the nipple are read shifted by the least amount that puts the nipple NIP_MARGIN inside the T4 band, fading out with
+            # distance from the nipple (Gaussian, BREAST_R) and only on the front of the chest; the ISNCSCI T4-T6 key points keep their
+            # levels (checked). Rule-based / our convention.
+            n = self.nip
+            dn = np.hypot(X - n[0], y - n[1])
+            w = np.exp(-(dn / BREAST_R) ** 2) * (self.Vm[idx, 2] > zc)
+            K = self.K; b34 = (K["T3"] + K["T4"]) / 2; b45 = (K["T4"] + K["T5"]) / 2
+            self.nip_shift = float(np.clip(n[1], b45 + NIP_MARGIN, b34 - NIP_MARGIN) - n[1])     # 0 when the nipple already lies in T4
+            y = y + w * self.nip_shift
+        for lv, ya, yp in prof:
             ya_v = np.full(len(idx), ya, float)
             if lv in ("T12", "L1", "L2", "L3"):
                 w = 1.0 if lv != "T12" else 0.6
@@ -421,7 +454,7 @@ class Body:
             out[y < h] = DI[lv]
         # the axilla: T2 (ISNCSCI T2 = apex of the axilla) -- a 50 mm zone around the apex on the chest wall, above 45 mm below it
         ax = np.linalg.norm(self.Vm[idx] - self.axilla, axis=1)
-        out[(ax < 50) & (y > self.axilla[1] - 45) & (out != DI["C4"])] = DI["T2"]
+        out[(ax < 50) & (self.Vm[idx, 1] > self.axilla[1] - 45) & (out != DI["C4"])] = DI["T2"]
         return out, phi, zc, beta
 
     # ---------------------------------------------------------------- limb frames
@@ -1006,10 +1039,52 @@ def build(key, src):
         setattr(B, name, lab)
     d2, dd = second(B.derm, B.V, 20.0)
     c2, cd = second(B.cut, B.V, 12.0)
+    # Q520: a border that runs exactly along a seam between two skin meshes (no triangle crosses it, so the viewer's in-triangle border
+    # line cannot see it): sb = bit 0 dermatome / bit 1 cutaneous nerve differs at a coincident vertex (<= 1.5 mm) of another skin mesh
+    mid = np.concatenate([np.full(len(B.skin[k]["V"]), i) for i, k in enumerate(B.ids)])
+    pr = tree.query_pairs(1.5, output_type="ndarray")
+    pr = pr[mid[pr[:, 0]] != mid[pr[:, 1]]]
+    sb = np.zeros(B.n, np.uint8)
+    for bit, lab in ((1, B.derm), (2, B.cut)):
+        q = pr[lab[pr[:, 0]] != lab[pr[:, 1]]]
+        sb[q[:, 0]] |= bit; sb[q[:, 1]] |= bit
     meshes = {}
     for k in B.ids:
         o = B.off[k]; n = len(B.skin[k]["V"]); s = slice(o, o + n)
         meshes[k] = {"vc": n, "d": enc(B.derm[s]), "d2": enc(d2[s]), "c": enc(B.cut[s]), "c2": enc(c2[s])}
+        if sb[s].any():
+            meshes[k]["sb"] = [[int(v), int(sb[o + v])] for v in np.nonzero(sb[s])[0]]
+    # Q520: the Female page's nipple (its own illustrative mesh, drawn in the skin layers) carries the labels of the skin point in front of
+    # it; the areola (its mesh lies under her skin, up to 7 mm) is shown as a tint of the skin: a disc around that skin point, radius = the
+    # areola mesh's own size (geometric mean of its two half-extents). t = 0..255 per vertex, linear in the distance to the disc's edge
+    # (128 = on the edge, 32 per mm), so the viewer draws the edge as a smooth circle; 255 on the nipple. Display only, the labels stay
+    # those of the point. Rule-based / our convention.
+    ill_info = {}
+    if B.nip is not None:
+        tint = np.zeros(B.n, np.uint8)
+        for sd in "lr":
+            Vn = ill_V(P, "nipple_" + sd); cn = Vn.mean(0)
+            j = int(tree.query(cn)[1])
+            Va = ill_V(P, "areola_" + sd); Xa = Va - Va.mean(0)
+            ext = (lambda pr: (pr.max(0) - pr.min(0)) / 2)(Xa @ np.linalg.svd(Xa, full_matrices=False)[2].T)
+            r_ar = float(np.sqrt(ext[0] * ext[1]))
+            dist = np.linalg.norm(B.V - B.V[j], axis=1)
+            near_a = np.where((dist < r_ar + 8) & (np.sign(B.V[:, 0]) == np.sign(B.V[j, 0])) & (B.N[:, 2] > -0.2))[0]
+            tv = np.clip(128 + (r_ar - dist[near_a]) * 32, 0, 255).astype(np.uint8)
+            tint[near_a] = np.maximum(tint[near_a], tv)
+            inside = tv >= 128
+            k = "nipple_" + sd; n = len(Vn)
+            full = lambda a: np.full(n, a, np.int16)
+            meshes_ill = {"vc": n, "d": enc(full(B.derm[j])), "d2": enc(full(d2[j])), "c": enc(full(B.cut[j])), "c2": enc(full(c2[j])),
+                          "t": base64.b64encode(np.full(n, 255, np.uint8).tobytes()).decode("ascii"), "ill": "nipple", "region": "mammary_region"}
+            ill_info[k] = meshes_ill
+            print(key, k, "skin point", np.round(B.V[j], 1).tolist(), "derm", DERM[B.derm[j]], "cut", CUT[B.cut[j]],
+                  "areola radius (mm)", round(r_ar, 1), "skin vertices inside", int(inside.sum()), "nipple shift of the bands (mm)", round(getattr(B, "nip_shift", 0.0), 1))
+        for k in B.ids:
+            o = B.off[k]; n = len(B.skin[k]["V"]); tt = tint[o:o + n]
+            if tt.any():
+                meshes[k]["t"] = base64.b64encode(tt.tobytes()).decode("ascii")
+        meshes.update(ill_info)
     # region summaries (area-weighted shares) -> the cards' region tables
     regs = {}
     for k in B.ids:
@@ -1049,7 +1124,10 @@ def build(key, src):
     out = {"schema": "nmsk.skin_labels.q516.v1", "round": "Q516", "page": key, "generated": datetime.date.today().isoformat(),
            "doc": "Per-vertex skin labels of this page: d = dermatome index into derm_levels, c = cutaneous nerve index into cut_nerves, "
                   "d2 / c2 = the nearest other label within the border band (derm 20 mm, cut 12 mm), 255 = none; one byte per vertex, base64, "
-                  "in the page's own vertex order (vc checked by the viewer). Built by scripts/anatomy/q516/build_q516.py.",
+                  "in the page's own vertex order (vc checked by the viewer). Q520: t = display tint per vertex (>= 128 inside the areola disc, linear 32 per mm across its edge; 255 on the nipple; "
+                  "Female page only); sb = [[vertex, flags]] seam borders (bit 0 dermatome, bit 1 nerve: the label differs at a coincident vertex of another skin mesh); "
+                  "ill = an illustrative non-skin mesh drawn in the skin layers with the labels of the skin point in front of it "
+                  "(region = the skin region its card names). Built by scripts/anatomy/q516/build_q516.py.",
            "derm_levels": DERM, "cut_nerves": CUT, "derm_colours": DERM_COLOURS, "cut_colours": CUT_COLOURS, "bands_mm": {"derm": 20, "cut": 12}, "borders": BORDERS, "sources": SOURCES,
            "key_points": kpo, "key_points_left": kpl, "landmarks": rnd(lms), "regions_derm": summ_d, "regions_cut": summ_c,
            "meshes": meshes, "counts": {"vertices": int(B.n), "meshes": len(B.ids)}}

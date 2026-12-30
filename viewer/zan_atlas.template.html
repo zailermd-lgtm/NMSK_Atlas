@@ -16515,7 +16515,52 @@ var NMSKInnervation = (function(){
     var s = S(), m = s && s.meshes[id]; if (!m) return null;
     if (LAB[id]) return LAB[id];
     function dec(b){ var t = atob(b), a = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; }
-    return (LAB[id] = {vc:m.vc, d:dec(m.d), d2:dec(m.d2), c:dec(m.c), c2:dec(m.c2)});
+    var sb = new Uint8Array(m.vc); (m.sb || []).forEach(function(q){ if (q[0] < m.vc) sb[q[0]] = q[1]; });       // Q520: seam borders (bit 0 derm, bit 1 cut)
+    return (LAB[id] = {vc:m.vc, d:dec(m.d), d2:dec(m.d2), c:dec(m.c), c2:dec(m.c2), t:m.t ? dec(m.t) : null, sb:sb, ill:m.ill || null});
+  }
+  /* Q520: border LINES between labels, drawn by the engine's shader (setModeSplit {vcol, w, l, pal}). Each label of a mesh gets one of 8
+     slots so that labels meeting within a few rings never share one (greedy colouring of the label-conflict graph); w = the slot weights
+     (one-hot, smoothed over the mesh K times, so the border is a smooth curve inside the triangles, not a vertex zig-zag), l = the label held
+     in each slot near the vertex. The shader paints the dominant slot's label from the palette and a thin dark line where the two
+     strongest slots are equal, a constant width on screen. Rule-based / our convention (display only; the labels are the data). */
+  var SLOT = {};
+  function slotAttrs(id, lab, vc){
+    var key = st.layer + ":" + id; if (SLOT[key] !== undefined) return SLOT[key];
+    SLOT[key] = null;
+    var rec = IX.byId[id], g = null; try { g = rec ? api.geometry(rec.i) : null; } catch (e){ g = null; }
+    if (!g || !g.idx || g.pos.length !== vc * 3) return null;
+    var I = g.idx, li = {}, L = [], v, k, j;
+    for (v = 0; v < vc; v++) if (li[lab[v]] === undefined){ li[lab[v]] = L.length; L.push(lab[v]); }
+    if (L.length > 32) return null;
+    var cnt = new Uint32Array(vc + 1);
+    for (k = 0; k < I.length; k++) cnt[I[k] + 1] += 2;
+    for (v = 0; v < vc; v++) cnt[v + 1] += cnt[v];
+    var nb = new Uint32Array(cnt[vc]), fill = cnt.slice(0, vc);
+    for (k = 0; k < I.length; k += 3){ var a = I[k], b = I[k+1], c = I[k+2]; nb[fill[a]++] = b; nb[fill[a]++] = c; nb[fill[b]++] = a; nb[fill[b]++] = c; nb[fill[c]++] = a; nb[fill[c]++] = b; }
+    function pc(x){ x = x - ((x >>> 1) & 0x55555555); x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; }
+    for (var depth = 7; depth >= 1; depth--){
+      var M = new Uint32Array(vc), M2;
+      for (v = 0; v < vc; v++) M[v] = 1 << li[lab[v]];
+      for (var it = 0; it < depth; it++){ M2 = M.slice(); for (v = 0; v < vc; v++) for (j = cnt[v]; j < cnt[v+1]; j++) M2[v] |= M[nb[j]]; M = M2; }
+      var conf = new Uint32Array(L.length);
+      for (v = 0; v < vc; v++){ var m = M[v]; if (m & (m - 1)) for (k = 0; k < L.length; k++) if (m & (1 << k)) conf[k] |= m; }
+      var ord = L.map(function(x, i){ return i; }).sort(function(p, q){ return pc(conf[q]) - pc(conf[p]); }), slot = new Int8Array(L.length).fill(-1), okc = true;
+      ord.forEach(function(i){ var used = 0; for (var q = 0; q < L.length; q++) if (q !== i && (conf[i] & (1 << q)) && slot[q] >= 0) used |= 1 << slot[q];
+        for (var s4 = 0; s4 < 8; s4++) if (!(used & (1 << s4))){ slot[i] = s4; return; }
+        okc = false; slot[i] = 0; });
+      if (!okc && depth > 1) continue;
+      var W = new Float32Array(vc * 8), Wn, lo = new Uint8Array(vc * 8), K = Math.max(0, depth - 1);
+      for (v = 0; v < vc; v++){ W[v*8 + slot[li[lab[v]]]] = 1; var mm = M[v]; for (k = 0; k < L.length; k++) if (mm & (1 << k)) lo[v*8 + slot[k]] = L[k]; }
+      for (it = 0; it < K; it++){
+        Wn = new Float32Array(vc * 8);
+        for (v = 0; v < vc; v++){ var n = cnt[v+1] - cnt[v], f = n ? 0.5 / n : 0;
+          for (var s = 0; s < 8; s++){ var acc = 0; for (j = cnt[v]; j < cnt[v+1]; j++) acc += W[nb[j]*8 + s]; Wn[v*8 + s] = n ? 0.5 * W[v*8 + s] + f * acc : W[v*8 + s]; } }
+        W = Wn;
+      }
+      var wb = new Uint8Array(vc * 8); for (k = 0; k < vc * 8; k++) wb[k] = Math.round(W[k] * 255);
+      return (SLOT[key] = {w:wb, l:lo, depth:depth, slots:okc});
+    }
+    return null;
   }
   function dermKey(lv){ return lv === "S4" || lv === "S5" ? "S4-5" : lv; }
   /* Q480: st.by = "root" (myotome: roots only) | "plexus" (at the level st.lv: root / trunk / division / cord / nerve) | "nerve" (peripheral).
@@ -16555,7 +16600,8 @@ var NMSKInnervation = (function(){
       var dr = (q.dermatomes || {}).regions || {};
       (api.list() || []).forEach(function(r){
         var m = /^zan_skin_(.+?)(_[lr])?$/.exec(r.id || "");
-        var b5 = !m && D.q516 && D.q516.meshes && D.q516.meshes[r.id] ? base(r.id) : null;      // Q516: a skin mesh outside the zan_skin_ set (the female perineum / vulva)
+        var q5m = !m && D.q516 && D.q516.meshes ? D.q516.meshes[r.id] : null;
+        var b5 = q5m ? (q5m.region || base(r.id)) : null;      // Q516: a skin mesh outside the zan_skin_ set (the female perineum / vulva); Q520: an illustrative nipple -> its skin region
         if (m && dr[m[1]]){ skin[r.id] = m[1]; (skinIds[m[1]] = skinIds[m[1]] || []).push(r.id); }
         else if (b5 && dr[b5]){ skin[r.id] = b5; (skinIds[b5] = skinIds[b5] || []).push(r.id); }
       });
@@ -16697,13 +16743,21 @@ var NMSKInnervation = (function(){
     var s = S(); if (!s) return null;
     var derm = st.layer === "derm", names = derm ? s.derm_levels : s.cut_nerves, f = focusKey(), pal = [], map = {};
     names.forEach(function(n, i){ var hx = derm ? lvColour(n) : (cutN(n) ? cutN(n).colour : GREY); if (f && n !== f) hx = "#d5d9dc"; pal[i] = rgb(hx); });
+    var P8 = new Uint8Array(256 * 4), bit = derm ? 1 : 2, t0 = Date.now(), nl = 0, dh = {};      // Q520: the palette the shader reads the labels from
+    for (var i = 0; i < 256; i++){ var c0 = pal[i] || [154, 163, 171]; P8[i*4] = c0[0]; P8[i*4+1] = c0[1]; P8[i*4+2] = c0[2]; P8[i*4+3] = 255; }
     Object.keys(IX.skin).forEach(function(id){
       var L = labs(id); if (!L) return;
-      var a = derm ? L.d : L.c, out = new Uint8Array(L.vc * 4);
-      for (var v = 0; v < L.vc; v++){ var c = pal[a[v]] || [154, 163, 171]; out[v*4] = c[0]; out[v*4+1] = c[1]; out[v*4+2] = c[2]; out[v*4+3] = 255; }
-      map[id] = {vcol:out};
+      var a = derm ? L.d : L.c, out = new Uint8Array(L.vc * 4), sa = slotAttrs(id, a, L.vc);
+      if (sa){        // Q520: r = a border along a mesh seam, g = the areola / nipple tint (Female page), the colour from the palette
+        for (var v = 0; v < L.vc; v++){ out[v*4] = L.sb[v] & bit ? 255 : 0; out[v*4+1] = L.t ? L.t[v] : 0; out[v*4+3] = 255; }
+        map[id] = {vcol:out, w:sa.w, l:sa.l, pal:P8, show:!!L.ill}; nl++; dh[sa.depth] = (dh[sa.depth] || 0) + 1; if (sa.depth < 7) (dh.low = dh.low || []).push(id + ':' + sa.depth);
+        return;
+      }
+      for (v = 0; v < L.vc; v++){ var c = pal[a[v]] || [154, 163, 171]; out[v*4] = c[0]; out[v*4+1] = c[1]; out[v*4+2] = c[2]; out[v*4+3] = 255; }
+      map[id] = {vcol:out, show:!!L.ill};
     });
     st.skinFocus = st.layer + ":" + f;
+    st.lines = {n:nl, of:Object.keys(map).length, ms:Date.now() - t0, depth:dh};      // Q520: meshes drawn with border lines, and the time it took
     return map;
   }
   /* Q516: the labels at the clicked point: the ray hits the clicked skin mesh (posed vertices if posed), the hit triangle's nearest vertex */
@@ -16727,7 +16781,7 @@ var NMSKInnervation = (function(){
       best = t; var z = 1 - u - w; bv = z >= u && z >= w ? I[k] : u >= w ? I[k+1] : I[k+2];
     }
     if (bv < 0) return null;
-    return {v:bv, d:L.d[bv], d2:L.d2[bv], c:L.c[bv], c2:L.c2[bv], p:[P[bv*3], P[bv*3+1], P[bv*3+2]].map(function(x){ return Math.round(x * 10) / 10; })};
+    return {v:bv, d:L.d[bv], d2:L.d2[bv], c:L.c[bv], c2:L.c2[bv], t:L.t ? L.t[bv] : 0, p:[P[bv*3], P[bv*3+1], P[bv*3+2]].map(function(x){ return Math.round(x * 10) / 10; })};
   }
   function splitMap(){
     if (skinView()) return skinSplit();
@@ -17092,19 +17146,27 @@ var NMSKInnervation = (function(){
   }
   /* Q516: the card's first row after a click on the skin -- the label AT the point, and the neighbour if the point is in the border band */
   function dtag(lv){ return '<span class="inn-tag lv" style="background:' + esc(lvColour(lv)) + '">' + esc(lv) + "</span>"; }
+  /* Q520: the Female page's nipple (its own mesh) and areola (a tint of the skin) in the skin layers keep their "illustrative" badge */
+  function illHtml(v){
+    var L = v && v.id ? labs(v.id) : null, pt = v && v.pt, sd = sideOf(v && v.id) || (pt && pt.p && pt.p[0] < 0 ? "l" : "r");
+    var k = L && L.ill ? L.ill : pt && pt.t >= 128 ? "areola" : null; if (!k) return "";
+    var id = k + "_" + sd, V = window.NMSKVariants, b = V && V.badge ? V.badge(id) : "";
+    return '<dt>Shape</dt><dd data-inn="ill">' + (k === "nipple" ? "Nipple" : "Areola") + " " + (b || '<span class="inn-badge q">illustrative shape (sculpted reference, not measured)</span>') +
+           '<div class="inn-sub">painted with the labels of the skin point here (rule-based / our convention)</div></dd>';
+  }
   function ptDermHtml(v){
-    var s = S(), pt = v && v.pt; if (!s || !pt) return "";
+    var s = S(), pt = v && v.pt; if (!s || !pt) return illHtml(v);
     var a = s.derm_levels[pt.d], b = pt.d2 < 255 ? s.derm_levels[pt.d2] : null;
     return '<dt>At this point</dt><dd data-inn="pt-derm"><span class="inn-tags">' + dtag(a) + "</span>" +
            (b ? ' <span class="inn-sub">within ' + s.bands_mm.derm + ' mm of the border with</span> <span class="inn-tags" data-inn="pt-derm2">' + dtag(b) + "</span>" : "") +
-           '<div class="inn-sub">painted per vertex between landmarks of this body (rule-based / our convention)</div></dd>';
+           '<div class="inn-sub">painted per vertex between landmarks of this body (rule-based / our convention)</div></dd>' + illHtml(v);
   }
   function ptCutHtml(v){
-    var s = S(), pt = v && v.pt; if (!s || !pt) return "";
+    var s = S(), pt = v && v.pt; if (!s || !pt) return illHtml(v);
     var a = s.cut_nerves[pt.c], b = pt.c2 < 255 ? s.cut_nerves[pt.c2] : null;
     return '<dt>At this point</dt><dd data-inn="pt-cut"><span class="inn-tags">' + cutTag(a) + "</span>" +
            (b ? ' <span class="inn-sub">within ' + s.bands_mm.cut + ' mm of the border with</span> <span class="inn-tags" data-inn="pt-cut2">' + cutTag(b) + "</span>" : "") +
-           '<div class="inn-sub">dermatome at the same point: ' + dtag(s.derm_levels[pt.d]) + "</div></dd>";
+           '<div class="inn-sub">dermatome at the same point: ' + dtag(s.derm_levels[pt.d]) + "</div></dd>" + illHtml(v);
   }
   function keyPts(b){ var s = S(); if (!s) return null; return Object.keys(s.key_points).filter(function(l){ return IX.skin[s.key_points[l].mesh] === b; }); }
   function skinHtml(v){
@@ -17519,8 +17581,8 @@ var NMSKInnervation = (function(){
     }
     ui.legend.innerHTML = h.join("");
     ui.legend.setAttribute("data-show", skinView() ? st.layer : st.by);
-    ui.rule.textContent = S() && st.layer === "derm" ? "Dermatomes, per point of the skin (Q516): borders run between landmarks of this body (the 28 ISNCSCI key points, joints, digit rays; face: trigeminal V1-V3). Click the skin for the level at that point (and its neighbour near a border); click a level to paint it alone. Rule-based / our convention." :
-      S() && st.layer === "cut" ? "Cutaneous nerves, per point of the skin (Q516): textbook territories drawn between landmarks of this body; fingers, toes and nail beds resolved. Click the skin for the nerve at that point (and its neighbour near a border), its origin and the dermatome there; click a nerve to paint it alone. Rule-based / our convention." :
+    ui.rule.textContent = S() && st.layer === "derm" ? "Dermatomes, per point of the skin (Q516): borders run between landmarks of this body (the 28 ISNCSCI key points, joints, digit rays; face: trigeminal V1-V3). Click the skin for the level at that point (and its neighbour near a border); click a level to paint it alone. Thin dark lines = the borders (smoothed inside the triangles; display only). Rule-based / our convention." :
+      S() && st.layer === "cut" ? "Cutaneous nerves, per point of the skin (Q516): textbook territories drawn between landmarks of this body; fingers, toes and nail beds resolved. Click the skin for the nerve at that point (and its neighbour near a border), its origin and the dermatome there; click a nerve to paint it alone. Thin dark lines = the borders (smoothed inside the triangles; display only). Rule-based / our convention." :
       st.layer === "derm" ? "Dermatomes: each skin region in the colour of its dominant level (face: trigeminal V1-V3). Click a region for every level it touches, the key point and the error bound." :
       st.layer === "cut" ? "Cutaneous nerves (peripheral): each skin region in the colour of the named nerve covering most of it -- rule-based, our region-level convention; " +
         "a mixed region lists every nerve; fingers / toes are not resolved (grey). Click a region for its nerve, origin and the overlapping dermatome; click a nerve to paint its territory." :
@@ -17809,7 +17871,7 @@ var NMSKInnervation = (function(){
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0);
   window.__innState = function(){
-    return {loaded:!!D, on:on, by:st.by, lv:st.lv, splits:api && api.modeSplitN ? api.modeSplitN() : 0, q516:S() ? Object.keys(S().meshes).length : 0, pt:(st.view && st.view.pt) || null, focus:focusKey(), layer:st.layer, iz:st.iz, pick:st.pick ? {kind:st.pick.kind, key:st.pick.key, n:st.pick.muscles.length, skin:st.pick.skin ? st.pick.skin.length : 0} : null,
+    return {loaded:!!D, on:on, by:st.by, lines:st.lines || null, lv:st.lv, splits:api && api.modeSplitN ? api.modeSplitN() : 0, q516:S() ? Object.keys(S().meshes).length : 0, pt:(st.view && st.view.pt) || null, focus:focusKey(), layer:st.layer, iz:st.iz, pick:st.pick ? {kind:st.pick.kind, key:st.pick.key, n:st.pick.muscles.length, skin:st.pick.skin ? st.pick.skin.length : 0} : null,
             view:st.view ? {kind:st.view.kind, key:st.view.key || st.view.base || st.view.id, side:st.view.side || null} : null, drawn:drawn, q:st.q,
             axis:!!(ui.legend && ui.legend.querySelector("[data-inn=axis]")),
             cats:api ? {skin:!!api.categoryOn("skin"), muscle:!!api.categoryOn("muscle"), skinAlpha:api.categoryAlpha ? api.categoryAlpha("skin") : null} : null, plexus:ui.legend ? ui.legend.querySelectorAll(".inn-px").length : 0,
@@ -19670,13 +19732,15 @@ window.__ANATOMY_MANIFEST__=__MANIFEST_JSON__;
     // ================= shaders (with clip plane + isolation box) =================
     var VS = "attribute vec3 aPos;attribute vec3 aNrm;uniform mat4 uMVP;uniform mat3 uN;uniform float uSymOn;uniform vec4 uSym;" +      // Q237: uSym = (n, d) of the midsagittal plane, reflected when uSymOn is set
              "attribute vec2 aSp;varying vec2 vSp;" +      // Q480: (place along the muscle, part) of a structure drawn in several colours
-             "attribute vec4 aCol;varying vec3 vCol;" +    // Q516: a colour per vertex (the skin by dermatome / cutaneous nerve)
+             "attribute vec4 aCol;varying vec4 vCol;" +    // Q516: a colour per vertex (the skin by dermatome / cutaneous nerve)
+             "attribute vec4 aW;attribute vec4 aL;varying vec4 vW;varying vec4 vL;attribute vec4 aW2;attribute vec4 aL2;varying vec4 vW2;varying vec4 vL2;" +    // Q520: 8 slot weights + the label in each slot (border lines)
              "varying vec3 vN;varying vec3 vP;" +
-             "void main(){vSp=aSp;vCol=aCol.rgb;vec3 p=aPos;vec3 q=aNrm;if(uSymOn>0.5){float s=dot(p,uSym.xyz)-uSym.w;p=p-2.0*s*uSym.xyz;q=q-2.0*dot(q,uSym.xyz)*uSym.xyz;}vN=uN*q;vP=p;gl_Position=uMVP*vec4(p,1.0);}";
+             "void main(){vSp=aSp;vCol=aCol;vW=aW;vL=aL;vW2=aW2;vL2=aL2;vec3 p=aPos;vec3 q=aNrm;if(uSymOn>0.5){float s=dot(p,uSym.xyz)-uSym.w;p=p-2.0*s*uSym.xyz;q=q-2.0*dot(q,uSym.xyz)*uSym.xyz;}vN=uN*q;vP=p;gl_Position=uMVP*vec4(p,1.0);}";
     var FS = "precision mediump float;varying vec3 vN;varying vec3 vP;" +
       "uniform vec3 uColor;uniform float uAlpha;uniform float uHL;uniform vec3 uHLc;" +
       "uniform float uXr;uniform float uMu;uniform float uD0;uniform float uFlat;" +      // Q301: the radiographic style
-      "varying vec2 vSp;uniform float uSpOn;uniform float uSpN;uniform float uSpK;uniform sampler2D uSpT;varying vec3 vCol;" +      // Q480: palette rows = parts, columns = bands; lower half = the stripe colour, alpha = its share
+      "varying vec2 vSp;uniform float uSpOn;uniform float uSpN;uniform float uSpK;uniform sampler2D uSpT;varying vec4 vCol;" +
+      "varying vec4 vW;varying vec4 vL;varying vec4 vW2;varying vec4 vL2;uniform sampler2D uPal;uniform float uLw;" +      // Q520: the label palette, the border line's half width (device px)      // Q480: palette rows = parts, columns = bands; lower half = the stripe colour, alpha = its share
 
       "uniform vec4 uClip;uniform vec4 uClip2;uniform float uClipOn;uniform vec3 uBoxMin;uniform vec3 uBoxMax;uniform float uBoxOn;" +
       "void main(){" +
@@ -19686,13 +19750,25 @@ window.__ANATOMY_MANIFEST__=__MANIFEST_JSON__;
       " float d=max(dot(n,normalize(vec3(0.45,0.72,0.55))),0.0);" +
       " float f=max(dot(n,normalize(vec3(-0.55,0.05,-0.5))),0.0)*0.32;" +
       " float rim=pow(1.0-abs(n.z),2.5)*0.26;" +
-      " vec3 bc=uColor;" +
-      " if(uSpOn>1.5){ bc=vCol; } else if(uSpOn>0.5){ float r=(min(floor(vSp.y*uSpN),uSpN-1.0)+0.5)/(2.0*uSpN); vec4 s1=texture2D(uSpT,vec2(vSp.x,r)); vec4 s2=texture2D(uSpT,vec2(vSp.x,r+0.5)); bc=fract(vSp.x*uSpK)<s2.a*0.999?s2.rgb:s1.rgb; }" +
+      " vec3 bc=uColor;float lnA=0.0;" +
+      " if(uSpOn>2.5){ vec4 w=vW; vec4 w2=vW2; vec4 m4=max(w,w2); float a=max(max(m4.x,m4.y),max(m4.z,m4.w)); vec4 s=step(a-0.00001,w); vec4 s2=step(a-0.00001,w2);" +      // Q520: the dominant slot's label, a line where the two strongest slots meet
+      "  float ns=dot(s,vec4(1.0))+dot(s2,vec4(1.0)); float lb=floor(255.0*(dot(vL,s)+dot(vL2,s2))/ns+0.5); vec4 r=max(w-2.0*s,w2-2.0*s2);" +
+      "  float b=ns>1.5?a:max(max(max(r.x,r.y),max(r.z,r.w)),0.0); float dd=a-b;" +
+      "  lnA=1.0-smoothstep(uLw-0.75,uLw+0.75,dd/max(FW(dd),0.00001));" +
+      "  float sm=vCol.r; if(sm>0.002) lnA=max(lnA,1.0-smoothstep(uLw-0.75,uLw+0.75,(1.0-sm)/max(FW(sm),0.00001)));" +      // a border along a mesh seam (each side draws its half)
+      "  bc=texture2D(uPal,vec2((lb+0.5)/256.0,0.5)).rgb; float tn=vCol.g; bc=mix(bc,bc*0.62,smoothstep(0.35,0.65,tn));" +      // the areola / nipple: darker, with a fainter outline
+      "  if(tn>0.002&&tn<0.998) lnA=max(lnA,0.55*(1.0-smoothstep(0.6*uLw-0.5,0.6*uLw+0.5,abs(tn-0.5)/max(FW(tn),0.00001)))); lnA*=0.85; }" +
+      " else if(uSpOn>1.5){ bc=vCol.rgb; } else if(uSpOn>0.5){ float r=(min(floor(vSp.y*uSpN),uSpN-1.0)+0.5)/(2.0*uSpN); vec4 s1=texture2D(uSpT,vec2(vSp.x,r)); vec4 s2=texture2D(uSpT,vec2(vSp.x,r+0.5)); bc=fract(vSp.x*uSpK)<s2.a*0.999?s2.rgb:s1.rgb; }" +
       " vec3 c=bc*(0.34+d*0.74+f)+rim*bc;" +
       " if(uFlat>0.0) c=bc*mix(0.34+d*0.74+f,1.0,uFlat)+rim*bc*(1.0-uFlat);" +   // Q301: in CT / MRI the grey IS the datum, so the shading must not swamp it
+      " c=mix(c,vec3(0.1,0.1,0.12),lnA);" +      // Q520: the border line
       " c=mix(c,uHLc,uHL*0.6);" +      // Q405: after the CT / MRI flattening (which used to overwrite it), so the picked structure shows in every style
       " if(uXr>0.5){gl_FragColor=vec4(mix(vec3(1.0),uHLc,uHL*0.6),max(clamp(1.0-exp(-uMu*uD0),0.004,0.995),uHL*0.35));}" +   // Q301: a DRR; Q405: the picked structure keeps its tint, at least faintly opaque (a soft-tissue shell alone is nearly clear)
       " else gl_FragColor=vec4(c,uAlpha);}";
+    /* Q520: a border line of constant width on screen needs the derivative functions (WebGL 1 extension); without them a fixed share of
+       the slot weights (a line whose width follows the triangle size) */
+    var q520D = !!gl.getExtension("OES_standard_derivatives");
+    FS = (q520D ? "#extension GL_OES_standard_derivatives : enable\n#define FW(x) fwidth(x)\n" : "#define FW(x) 0.04\n") + FS;
     function sh(t, s) {
       var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
       if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
@@ -19701,7 +19777,7 @@ window.__ANATOMY_MANIFEST__=__MANIFEST_JSON__;
     var prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
     gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
-    gl.bindAttribLocation(prog, 0, "aPos"); gl.bindAttribLocation(prog, 1, "aNrm"); gl.bindAttribLocation(prog, 2, "aSp"); gl.bindAttribLocation(prog, 3, "aCol");
+    gl.bindAttribLocation(prog, 0, "aPos"); gl.bindAttribLocation(prog, 1, "aNrm"); gl.bindAttribLocation(prog, 2, "aSp"); gl.bindAttribLocation(prog, 3, "aCol"); gl.bindAttribLocation(prog, 4, "aW"); gl.bindAttribLocation(prog, 5, "aL"); gl.bindAttribLocation(prog, 6, "aW2"); gl.bindAttribLocation(prog, 7, "aL2");
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
     gl.useProgram(prog);
@@ -19713,6 +19789,7 @@ window.__ANATOMY_MANIFEST__=__MANIFEST_JSON__;
       U[n] = gl.getUniformLocation(prog, n);
     });
     ["uSpOn","uSpN","uSpK","uSpT"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    ["uPal","uLw"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });      // Q520
     /* Q480 begin: a workspace mode may draw a structure in SEVERAL colours (display only, beside its single mode colour): solid parts, bands
        along its long axis, stripes. aSp is computed from the REST geometry, so the colours stay on the tissue when the model is posed. */
     var q480Map = null, q480Dead = [];
@@ -19744,10 +19821,26 @@ window.__ANATOMY_MANIFEST__=__MANIFEST_JSON__;
       gl.activeTexture(gl.TEXTURE0); return tx;
     }
     /* Q516: {id: {vcol: Uint8Array RGBA per vertex}} -- the skin painted vertex by vertex (rest-vertex order, so it stays on the skin when posed) */
-    function q516Attr(o, c){
+    function q516Attr(o, c, w, l){
       var B = o.batch; if (!B || !c || c.length !== o.vc * 4) return false;
-      if (!B.cb){ var nv = 0; B.objs.forEach(function(x){ nv = Math.max(nv, x.vOff + x.vc); }); B.cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, B.cb); gl.bufferData(gl.ARRAY_BUFFER, nv * 4, gl.DYNAMIC_DRAW); }
-      gl.bindBuffer(gl.ARRAY_BUFFER, B.cb); gl.bufferSubData(gl.ARRAY_BUFFER, o.vOff * 4, c); return true;
+      function buf(k, n){ if (!B[k]){ var nv = 0; B.objs.forEach(function(x){ nv = Math.max(nv, x.vOff + x.vc); }); B[k] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, B[k]); gl.bufferData(gl.ARRAY_BUFFER, nv * n, gl.DYNAMIC_DRAW); } return B[k]; }
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf("cb", 4)); gl.bufferSubData(gl.ARRAY_BUFFER, o.vOff * 4, c);
+      if (w && l && w.length === 2 * c.length && l.length === 2 * c.length){      // Q520: the 8 slot weights and labels per vertex (border lines)
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf("wb", 8)); gl.bufferSubData(gl.ARRAY_BUFFER, o.vOff * 8, w);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf("lb", 8)); gl.bufferSubData(gl.ARRAY_BUFFER, o.vOff * 8, l);
+        return 2;
+      }
+      return 1;
+    }
+    var q520Pal = null, q520PalSrc = null;      // Q520: the label palette (256 x 1 RGBA), uploaded when the mode's palette changes
+    function q520SetPal(p){
+      if (!p || p.length !== 1024 || p === q520PalSrc) return;
+      q520PalSrc = p; if (!q520Pal) q520Pal = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, q520Pal);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, p);
+      [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function(q){ gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); });
+      gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);
     }
     function q480Set(map){       // {id: {g:geometry record, rows:[...], k:stripes along the muscle}} or null
       if (q480Map) q480Map.forEach(function(v){ if (v.tx) q480Dead.push(v.tx); });
@@ -19756,7 +19849,7 @@ window.__ANATOMY_MANIFEST__=__MANIFEST_JSON__;
       var M = new Map();
       OBJ.forEach(function(o){
         var q = map[o.id]; if (!q || o.gone || !o.batch) return;
-        if (q.vcol){ if (q516Attr(o, q.vcol)) M.set(o, {vc:1}); return; }      // Q516
+        if (q.vcol){ var k5 = q516Attr(o, q.vcol, q.w, q.l); if (k5 === 2) q520SetPal(q.pal); if (k5) M.set(o, {vc:1, lab:k5 === 2 && !!q520Pal, show:!!q.show}); return; }      // Q516; Q520: + border lines, + shown though its layer is off (the nipple)
         if (o.q480g !== q.g && !q480Attr(o, q.g)) return;
         M.set(o, {tx:q480Tex(q.rows), n:q.rows.length, k:q.k || 1});
       });
@@ -19769,14 +19862,23 @@ window.__ANATOMY_MANIFEST__=__MANIFEST_JSON__;
     function q480Draw(o, v){
       if (v.vc){      // Q516: per-vertex colours
         gl.bindBuffer(gl.ARRAY_BUFFER, o.batch.cb); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 0, 0); gl.uniform1f(U.uSpOn, 2);
+        if (v.lab){      // Q520: the labels from the palette + the border lines
+          gl.bindBuffer(gl.ARRAY_BUFFER, o.batch.wb); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.UNSIGNED_BYTE, true, 8, 0); gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 4, gl.UNSIGNED_BYTE, true, 8, 4);
+          gl.bindBuffer(gl.ARRAY_BUFFER, o.batch.lb); gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.UNSIGNED_BYTE, true, 8, 0); gl.enableVertexAttribArray(7); gl.vertexAttribPointer(7, 4, gl.UNSIGNED_BYTE, true, 8, 4);
+          gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, q520Pal); gl.uniform1i(U.uPal, 6); gl.activeTexture(gl.TEXTURE0);
+          gl.uniform1f(U.uLw, 1.15 * dpr); gl.uniform1f(U.uSpOn, 3);
+        }
         gl.drawElements(gl.TRIANGLES, o.iCount, gl.UNSIGNED_SHORT, o.iStart * 2);
-        gl.uniform1f(U.uSpOn, 0); gl.disableVertexAttribArray(3); return;
+        gl.uniform1f(U.uSpOn, 0); gl.disableVertexAttribArray(3);
+        if (v.lab){ gl.disableVertexAttribArray(4); gl.disableVertexAttribArray(5); gl.disableVertexAttribArray(6); gl.disableVertexAttribArray(7); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); }
+        return;
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, o.batch.sb); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
       gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, v.tx); gl.uniform1i(U.uSpT, 7); gl.uniform1f(U.uSpN, v.n); gl.uniform1f(U.uSpK, v.k); gl.uniform1f(U.uSpOn, 1);
       gl.drawElements(gl.TRIANGLES, o.iCount, gl.UNSIGNED_SHORT, o.iStart * 2);
       gl.uniform1f(U.uSpOn, 0); gl.disableVertexAttribArray(2); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);
     }
+    function q520Show(o){ var v = q480Map && q480Map.get(o); return !!(v && v.show); }
     function q480Tintless(o){ return !!(q480Map && ((o.layer === "muscle" && selCtl && selCtl.userHex && selCtl.userHex(o.id) != null) || (q480Map.get(o) || {}).vc)); }      // Q516: a skin painted per vertex keeps its colours when clicked      // the click tint would hide the very colours the mode shows
     /* Q480 end */
 
@@ -19947,7 +20049,7 @@ window.__ANATOMY_MANIFEST__=__MANIFEST_JSON__;
       return s.sel === "fade" || s.oth === "fade" || s.sel === "xray" || s.oth === "xray";
     }
     function vis(o) {
-      if (!on[o.layer] || alphaFor[o.layer] <= 0.01) return false;
+      if ((!on[o.layer] || alphaFor[o.layer] <= 0.01) && !q520Show(o)) return false;      // Q520: a mode may show one structure of a layer that is off (the nipple in the skin layers)
       if (symPass ? !symIsSrc(o) : symHide(o)) return false;      // Q237 Symmetric view: the mirrored pass paints only the source side; the other side's originals are hidden while it is on
       if (q452Peek && q452Peek(o)) return (!soloLayer || o.layer === soloLayer) && passClip(o) && passBox(o) && (symPass ? symSideOK(o) : sideOK(o));      // Q452: a ghost while its chip's list is open (past the three vetoes below only)
       if (hidden.has(o)) return false;

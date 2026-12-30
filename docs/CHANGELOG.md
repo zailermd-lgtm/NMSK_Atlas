@@ -84,6 +84,8 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 **Literature from owner PDFs (Q519):** 11 full texts supplied by the owner, all already tracked. 16 abstract-only records verified, 4 had a wrong n (corrected to the full text), 41 new verified records (footprint 16, twist 12, attachment 10, overlap 3). Edama 2016 cohort settled. Now 157 verified / 142 abstract-only / 1 unverified of 300. Olewnik is an SSRN preprint and DePhillipo an accepted manuscript (noted on the records). Still-needed list: data/literature/STILL_NEEDED_q519.md.
 
+**Border lines and breast (Q520):** owner asked for border lines between dermatomes and a breast on the female innervation model. Thin dark lines at every dermatome and cutaneous-nerve border; female nipples and areolae now show in both skin layers (they were in the hidden viscera layer), coloured by the skin in front (T4, 4th intercostal lateral branch), badge "illustrative shape" kept. Live Base·M v148 / Base·F v145. Still wavy: some trunk bands.
+
 **Found, not fixed:** knee PCL +6 % / FCL slack -18 % with one fixed hinge (needs femoral roll-back); excluded RF/vasti and fan-shaped muscles still stretch at the tendon; split view landscape hides the sheet; injection card last row needs a small scroll.
 
 ## 2026-12-29
