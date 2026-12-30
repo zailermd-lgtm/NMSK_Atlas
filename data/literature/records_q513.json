@@ -471,8 +471,8 @@
    "quantity": "MKH position relative to navicular tuberosity, medial malleolus and hallux IP joint",
    "value": 26.28,
    "sd": 4.75,
-   "min": null,
-   "max": null,
+   "min": 17.93,
+   "max": 40.91,
    "unit": "mm (under NT)",
    "n": 62,
    "population": "62 feet of 31 soft cadavers (9 M, 22 F)",
@@ -481,16 +481,16 @@
    "description": "MKH lay 26.28 mm under (plantar to) the navicular tuberosity, 59.58 mm distal to the medial malleolus and 117.11 mm proximal to the hallux IP joint (values in quote).",
    "source": {
     "paper_id": "pmid:32301100",
-    "locator": "Abstract, Results",
-    "quote": "MKH was located at a mean distance of 117.11 ± 1.00 mm proximal to IP, 26.28 ± 4.75 mm under NT and 59.58 ± 7.51 mm distal to MM"
+    "locator": "Table 2 (MKH-NT, Total column: 26.28 ± 4.75, range 17.93–40.91) + Results \"Surface landmark and location of MKH\" (p. 418)",
+    "quote": "26.28 ± 4.75 mm under NT and 59.58 ± 7.51 mm distal to MM"
    },
    "extracted_by": "q513-crossing-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q515-verifier (full text) + orchestrator quote/table check",
     "on": "2026-12-30",
-    "note": "abstract checked (PubMed abstract, quote verbatim). Source prints MKH-IP as '117.11 ± 1.00 mm' (SD implausibly small vs others; possible typo in source; not used in value fields)."
+    "note": "Full text (Folia Morphol 2021, publisher PDF). Value/SD/n/unit match. Table 2 Total column gives range \"26.28 ± 4.75 (17.93–40.91)\" -> min/max added. Population matches Methods: \"62 legs from 31 Thai soft cadavers (9 male and 22 female)\", mean age 78.39 ± 10.60 y; method = dissection with digital Vernier calliper. Intro states \"MKH is where the tendon of flexor digitorum longus (FDL) crosses over  | full text: https://journals.viamedica.pl/folia_morphologica/article/download/FM.a2020.0045/50650"
    },
    "atlas_use": "rig check: MKH ~26 mm plantar to navicular tuberosity and ~60 mm distal to medial malleolus",
    "topic_file": "crossing"
@@ -524,16 +524,16 @@
    "description": "Anterior to NT in 66.1%, at NT 27.4%, posterior 6.5%.",
    "source": {
     "paper_id": "pmid:32301100",
-    "locator": "Abstract, Results",
-    "quote": "MKH was located anterior to NT (66.1%), at NT (27.4%) and posterior to NT (6.5%) on the MC-NT line."
+    "locator": "Results p. 418 + Table 3 (Total n = 62: anterior to NT 41 (66.1%))",
+    "quote": "Point A could be resided anterior to NT (66.1%), at NT (27.4%) and posterior to NT (6.5%) (Table 3)."
    },
    "extracted_by": "q513-crossing-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q515-verifier (full text) + orchestrator quote/table check",
     "on": "2026-12-30",
-    "note": "abstract checked (PubMed abstract, quote verbatim)."
+    "note": "Full text: Table 3 Total column: anterior 41 (66.1%), at NT 17 (27.4%), posterior 4 (6.5%) of 62. \"Point A\" = perpendicular projection of MKH on the MC-NT surface line (Methods / Fig. 1A), i.e. a surface-landmark position; record quantity and description match. | full text: https://journals.viamedica.pl/folia_morphologica/article/download/FM.a2020.0045/50650"
    },
    "atlas_use": "rig check: MKH usually at or just distal to the navicular tuberosity",
    "topic_file": "crossing"
@@ -557,8 +557,8 @@
    "quantity": "distance from lateral plantar neurovascular bundle to MKH",
    "value": 17.13,
    "sd": 3.55,
-   "min": null,
-   "max": null,
+   "min": 7.11,
+   "max": 30.29,
    "unit": "mm",
    "n": 62,
    "population": "62 feet of 31 soft cadavers",
@@ -567,16 +567,16 @@
    "description": "Medial plantar neurovascular bundle lay directly on the MKH (no distance).",
    "source": {
     "paper_id": "pmid:32301100",
-    "locator": "Abstract, Results",
-    "quote": "No distance was found between medial plantar neurovascular bundle (MPNVB) and MKH. Mean distance of 17.13 ± 3.55 mm was found between lateral plantar neurovascular bundle (LPNVB) and MKH."
+    "locator": "Table 2 (MKH-LPNVB, Total column: 17.13 ± 3.55, range 7.11–30.29) + Results \"Relationship between MKH and plantar neurovascular bundle\"",
+    "quote": "a mean distance of 17.13 ± 3.55 mm was observed between LPNVB and MKH without a statistically significant difference between genders (Table 2)."
    },
    "extracted_by": "q513-crossing-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q515-verifier (full text) + orchestrator quote/table check",
     "on": "2026-12-30",
-    "note": "abstract checked (PubMed abstract, quote verbatim)."
+    "note": "Full text: Table 2 Total \"17.13 ± 3.55 (7.11–30.29)\" -> min/max added; MKH-MPNVB = 0 in every column (matches description). Distances measured midpoint to midpoint with digital calliper (Methods). | full text: https://journals.viamedica.pl/folia_morphologica/article/download/FM.a2020.0045/50650"
    },
    "atlas_use": null,
    "topic_file": "crossing"
@@ -833,23 +833,23 @@
    "min": null,
    "max": null,
    "unit": null,
-   "n": null,
-   "population": "embalmed cadaveric limbs (number not in abstract)",
+   "n": 6,
+   "population": "six embalmed cadaveric limbs",
    "method": "CT",
    "landmark": null,
    "description": "FDL passes superficial (plantar) to FHL at the decussation in the plantar midfoot.",
    "source": {
     "paper_id": "pmid:28394676",
-    "locator": "Abstract",
+    "locator": "Discussion (last paragraph) and Methods; JAPMA 2017;107(2):166-170, HTML full text (CC licence, hosted by MDPI)",
     "quote": "the master knot of Henry (the location in the plantar aspect of the midfoot where the FHL and FDL tendons decussate, with the FDL passing superficially over the FHL)"
    },
    "extracted_by": "q513-crossing-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q515-verifier (full text) + orchestrator quote/table check",
     "on": "2026-12-30",
-    "note": "abstract checked (PubMed abstract, quote verbatim)."
+    "note": "Full text: quote verbatim in Abstract and Discussion. Methods: \"we performed computed tomographic scans (CT) and subsequent anatomical dissection on six embalmed cadaveric limbs\" -> n=6, method CT + dissection. CAVEAT: the FDL-superficial-to-FHL relation is stated as background/definition (Introduction: \"the FDL passes relatively superficial to the FHL, distal to the tarsal tunnel and deep to the  | full text: https://doi.org/10.7547/14-148"
    },
    "atlas_use": "rig check: FDL plantar (superficial) to FHL at knot of Henry",
    "topic_file": "crossing"

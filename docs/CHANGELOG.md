@@ -78,6 +78,8 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 **Literature DB (Q513):** owner asked for papers on attachment points, fibre twist and crossings, a database for the atlas, a tracking list, and verification before use. `data/literature/`: 283 papers tracked, 259 records, 92 verified by an independent second reader against the source, 162 abstract-only (shown as 'recalled / unverified'), 0 mismatches left. Only verified records may be used.
 
+**Literature full-text pass (Q515):** owner said yes to reading full texts. Legal open-access copies only (Unpaywall, OpenAlex, Europe PMC, publisher). 4 more records verified (knot of Henry: Wan-Ae-Loh 2021, Ali 2017; min/max added from Table 2, Ali n = 6); now 96 verified / 158 abstract-only / 5 unverified. Only 3 of 88 papers downloadable; 17 free copies blocked by bot checks (list: data/literature/OA_BLOCKED_q515.md). Kamineni brachialis: text and figure legend contradict each other, stays unverified. Gluteus medius, cuff and peroneus longus conflicts still open (CONFLICTS_q515.md).
+
 **Found, not fixed:** knee PCL +6 % / FCL slack -18 % with one fixed hinge (needs femoral roll-back); excluded RF/vasti and fan-shaped muscles still stretch at the tendon; split view landscape hides the sheet; injection card last row needs a small scroll.
 
 ## 2026-12-29
