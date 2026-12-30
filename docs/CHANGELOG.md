@@ -68,6 +68,16 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 ## 3. Daily log (newest first)
 
+## 2026-12-30
+
+**Owner asked:** (12-29 late) start both fixes (stiff tendons, knee/elbow axes); a phone UI for ultrasound and injection planning "already tomorrow".
+
+**Decisions / rules / definitions:** tendon stretch cap 3 % = our convention (no source; Herbert 2002 shows passive tendon stretch). Knee axis re-fit held back: it broke two cited muscle rules; elbow only. Phone split view is one tap, not the default (open question). Entry step 5 mm = our convention.
+
+**Changed:** Q511 phone UI live as Base·M v145 / Base·F v142 (r37). Q510 elbow axis + Q509 stiff tendons merged on the branch, build r38 under test.
+
+**Found, not fixed:** knee PCL +6 % / FCL slack -18 % with one fixed hinge (needs femoral roll-back); excluded RF/vasti and fan-shaped muscles still stretch at the tendon; split view landscape hides the sheet; injection card last row needs a small scroll.
+
 ## 2026-12-29
 **Owner asked (evening 12-29):** anchor the ligaments; a muscle stretches, tendons and ligaments almost do not (unless torn);
 variants present in > 10 % shown with a small mark, rarer ones hidden with a switch (all / by region) and a choice between forms;
