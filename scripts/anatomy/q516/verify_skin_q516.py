@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Q516 verifier (data level): the per-vertex skin labels of both Base pages against this body's geometry.
+
+Checks, per page:
+  1. every skin mesh of the page has labels, vc matches the page, no vertex unlabelled (255) in either layer;
+  2. every ISNCSCI key sensory point (28) carries its own dermatome, right side and the mirrored left side;
+  3. continuity: no island (connected same-label patch, mesh edges + seam links) smaller than MIN_AREA mm2 in either layer;
+  4. left / right symmetry: >= 97 % of right-side vertices carry the label of their mirrored left twin (both layers);
+  5. hand and foot cutaneous rules at points located on the bones (median 3 1/2 palmar, ulnar 1 1/2, dorsum split on the middle-finger axis,
+     median dorsal finger tips, sole: medial calcaneal / medial plantar / lateral plantar, dorsum: superficial / deep fibular, sural, saphenous).
+
+    python3 scripts/anatomy/q516/verify_skin_q516.py [--src /abs/build/q309]   -> Q516_SKIN_OK / Q516_SKIN_FAIL n
+"""
+from __future__ import annotations
+
+import base64
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import build_q516 as Q  # noqa: E402
+
+MIN_AREA = 150.0
+bad = 0
+
+
+def ok(cond, msg):
+    global bad
+    print(("  OK   " if cond else "  FAIL ") + msg, flush=True)
+    if not cond:
+        bad += 1
+
+
+def dec(b):
+    return np.frombuffer(base64.b64decode(b), np.uint8)
+
+
+def main():
+    a = sys.argv[1:]
+    src = Path(a[a.index("--src") + 1]) if "--src" in a else Q.REPO / "build/q309"
+    for key in Q.PAGES:
+        print(key, flush=True)
+        d = json.loads(Path(str(Q.OUT).format(page=key)).read_text(encoding="utf-8"))
+        P = Q.load_page(src, key)
+        B = Q.Body(key, P)
+        skin_ids = sorted(k for k, v in P.items() if v["sys"] == "skin")
+        ok(sorted(d["meshes"]) == skin_ids, f"labels for every skin mesh ({len(skin_ids)})")
+        derm = np.concatenate([dec(d["meshes"][k]["d"]) for k in B.ids])
+        cut = np.concatenate([dec(d["meshes"][k]["c"]) for k in B.ids])
+        vcok = all(d["meshes"][k]["vc"] == len(P[k]["V"]) == len(dec(d["meshes"][k]["d"])) for k in B.ids)
+        ok(vcok, "vertex counts match the page")
+        ok(int((derm == 255).sum()) == 0 and int((cut == 255).sum()) == 0, f"every one of {B.n} vertices has a dermatome and a nerve")
+        names_d, names_c = d["derm_levels"], d["cut_nerves"]
+        # 2. key points (located again here, independently of the stored indices)
+        B.axial(); B.upper(); B.lower()
+        kp = B.key_points()
+        wrong = {lv: names_d[derm[i]] for lv, i in kp.items() if names_d[derm[i]] != lv}
+        wl = {}
+        for lv, i in kp.items():
+            j = Q.mirror_v(B, i)
+            if names_d[derm[j]] != lv:
+                wl[lv] = names_d[derm[j]]
+        ok(len(kp) == 28 and not wrong, f"28 key points carry their own level, right side ({len(kp)} located; wrong {wrong})")
+        ok(not wl, f"key points, left side (mirrored twin) ({'wrong ' + str(wl) if wl else 'all 28'})")
+        # 3. islands
+        A, areas, tree = Q.graph(B)
+        import scipy.sparse as sp
+        import scipy.sparse.csgraph as cg
+        r, c = A.nonzero()
+        for nm, lab in (("dermatome", derm), ("cutaneous", cut)):
+            same = lab[r] == lab[c]
+            S = sp.coo_matrix((np.ones(same.sum()), (r[same], c[same])), shape=A.shape).tocsr()
+            n, comp = cg.connected_components(S, directed=False)
+            ca = np.bincount(comp, weights=areas, minlength=n)
+            # an island = a small patch that touches another label (a small skin piece that is a whole mesh of its own, joined to nothing, is not)
+            touch = np.zeros(n, bool); touch[comp[r[~same]]] = True
+            isl = np.where((ca < MIN_AREA) & touch)[0]
+            names = d["derm_levels"] if nm == "dermatome" else d["cut_nerves"]
+            det = [f"{names[lab[comp == k][0]]}@{B.reg[comp == k][0]} {ca[k]:.0f}mm2" for k in isl[:6]]
+            ok(len(isl) == 0, f"{nm}: {n} connected patches, {len(isl)} islands below {MIN_AREA:.0f} mm2 {det if det else ''}")
+        # 4. symmetry
+        R = np.where(B.V[:, 0] > 2)[0]; Lf = np.where(B.V[:, 0] < -2)[0]
+        tl = cKDTree(B.V[Lf] * np.array([-1, 1, 1.0]))
+        dd, jj = tl.query(B.V[R])
+        m = dd < 3.0
+        for nm, lab in (("dermatome", derm), ("cutaneous", cut)):
+            agree = float((lab[R][m] == lab[Lf][jj[m]]).mean())
+            ok(agree >= 0.97, f"{nm}: left / right agreement {agree * 100:.1f} % of {int(m.sum())} twin vertices")
+        # 5. hand and foot rules
+        up, ui = B.up, B.up_idx
+        def hand(ray, ph, dorsal, across=None):
+            msk = (up["ray"] == ray) & (up["ph"] == ph) & up["hand"] & ((up["side"] <= 0) if dorsal else (up["side"] > 0))
+            if across is not None:
+                msk &= (np.sign(up["r"] - ray) == across) & (np.abs(up["r"] - ray) > 0.1)
+            return ui[msk]
+        def share(ii, k):
+            return float((cut[ii] == names_c.index(k)).mean()) if len(ii) else 0.0
+        rules = [("palmar thumb", hand(1, 1, False), "median_digital"), ("palmar index", hand(2, 2, False), "median_digital"),
+                 ("palmar middle", hand(3, 2, False), "median_digital"), ("palmar ring, radial half", np.concatenate([hand(4, 1, False, -1), hand(4, 2, False, -1)]), "median_digital"),
+                 ("palmar ring, ulnar half", hand(4, 2, False, 1), "ulnar_superficial"), ("palmar little", hand(5, 2, False), "ulnar_superficial"),
+                 ("dorsal thumb proximal phalanx", hand(1, 1, True), "superficial_radial"), ("dorsal index proximal phalanx", hand(2, 1, True), "superficial_radial"),
+                 ("dorsal middle proximal, radial half", hand(3, 1, True, -1), "superficial_radial"),
+                 ("dorsal middle proximal, ulnar half", hand(3, 1, True, 1), "dorsal_ulnar"),
+                 ("dorsal ring proximal phalanx", hand(4, 1, True), "dorsal_ulnar"), ("dorsal little proximal phalanx", hand(5, 1, True), "dorsal_ulnar"),
+                 ("dorsal index distal phalanx (median tip)", hand(2, 3, True), "median_digital"),
+                 ("dorsal middle distal phalanx (median tip)", hand(3, 3, True), "median_digital"),
+                 ("dorsal thumb distal phalanx (median nail bed)", hand(1, 3, True), "median_digital")]
+        lo, li = B.lo, B.lo_idx
+        def foot(cond):
+            return li[cond & lo["foot"]]
+        down = B.Nm[li, 1] < -0.7                                    # skin facing the ground (not the heel's sides, which are the border band)
+        rules += [("heel, plantar", foot((lo["side"] < 0) & (lo["f"] < 0.18) & down), "medial_calcaneal"),
+                  ("sole under the 1st-2nd metatarsal heads", foot((lo["side"] < 0) & (lo["f"] > 0.7) & (lo["f"] < 1.0) & (lo["r"] > 1.2) & (lo["r"] < 2.5)), "medial_plantar"),
+                  ("sole under the 5th metatarsal head", foot((lo["side"] < 0) & (lo["f"] > 0.7) & (lo["f"] < 1.0) & (lo["r"] > 4.7) & (lo["r"] < 5.3)), "lateral_plantar"),
+                  ("plantar hallux", foot((lo["side"] < 0) & (lo["ray"] == 1) & (lo["ph"] >= 1)), "medial_plantar"),
+                  ("plantar 5th toe", foot((lo["side"] < 0) & (lo["ray"] == 5) & (lo["ph"] >= 1)), "lateral_plantar"),
+                  ("dorsum, first web", foot((lo["side"] > 0) & (lo["r"] > 1.45) & (lo["r"] < 1.75) & (lo["f"] > 0.9) & (lo["f"] < 1.05)), "deep_fibular"),
+                  ("dorsum over the 3rd metatarsal", foot((lo["side"] > 0) & (lo["r"] > 2.8) & (lo["r"] < 3.2) & (lo["f"] > 0.55) & (lo["f"] < 0.85)), "superficial_fibular"),
+                  ("dorsal 5th toe, lateral side", foot((lo["side"] > 0) & (lo["ray"] == 5) & (lo["ph"] < 3) & (lo["r"] > 5.1)), "sural"),
+                  ("lateral border, mid-foot", foot((lo["side"] == 0) & (lo["r"] > 4) & (lo["f"] > 0.4) & (lo["f"] < 0.7)), "sural"),
+                  ("medial border, mid-foot", foot((lo["side"] == 0) & (lo["r"] < 2) & (lo["f"] > 0.35) & (lo["f"] < 0.6)), "saphenous")]
+        for nm, ii, k in rules:
+            s = share(ii, k)
+            ok(len(ii) >= 3 and s >= 0.8, f"cut rule: {nm} -> {k} ({s * 100:.0f} % of {len(ii)} vertices)")
+    print("Q516_SKIN_OK" if not bad else f"Q516_SKIN_FAIL {bad}", flush=True)
+    return 0 if not bad else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

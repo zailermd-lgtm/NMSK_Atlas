@@ -110,7 +110,7 @@ body.mode-inn #pl-box,body.mode-inn #rs-box,body.mode-inn #sa-bar{display:none!i
 .inn-ax-x .inn-chip[disabled]{opacity:.45;border-style:dashed}
 /* Q475: the cutaneous-nerve layer -- a scrollable legend of nerve rows (colour, name, root origin, source), the card's tags and "Show nerve" */
 .inn-cutl{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow-y:auto;padding-right:2px}
-.inn-cutl .inn-cutc{display:grid;grid-template-columns:14px 1fr auto;grid-template-rows:auto auto auto;column-gap:6px;height:auto;min-height:34px;padding:4px 8px;border-radius:10px;white-space:normal;text-align:left;width:100%}
+.inn-cutl .inn-cutc{display:grid;grid-template-columns:14px 1fr auto;grid-template-rows:auto auto auto;column-gap:6px;height:auto;min-height:34px;padding:4px 8px;border-radius:10px;white-space:normal;text-align:left;width:100%;flex:none}
 .inn-cutl .inn-cutc i{grid-row:1 / span 3;align-self:center}
 .inn-cutl .inn-cutc b{grid-column:2;font-size:12px;white-space:normal}
 .inn-cutl .inn-cutc .inn-cut-o{grid-column:2;font-size:11px;line-height:1.25}

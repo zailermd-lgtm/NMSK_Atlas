@@ -14797,3 +14797,7 @@ the Q378 agent's `q378/v/`, the Q377 agent's `q377/v/`.
 
 [replaced 2026-12-30 from PROJECT_STATE line 149]
   - **Q404 + Q405 published earlier (M v119 / F v116):** seam weights (F axilla tear 200→0.7 mm), elbow/knee/hip correctives; Q405 imaging styles. Accepted trade: F fold guard +9/+12/+19 faces.
+
+## Moved from PROJECT_STATE 2026-12-30 (Q516/Q517 live)
+  - **LIVE 2026-12-30 04:55 UTC: Base·M v146 (1798606522-fb21), Base·F v143 (1798606525-01bc)**, build `$S/q512/q512c` (index.html only; geo chunks and JSON = r37 apart from date) = r37 phone UI + Q510 elbow axis + Q509 stiff tendons + Q512 fixes. Previous live v145/v142 (r37).
+  - **Q481 DONE 2026-12-24 (a3fd81ab, live M v136 / F v133, build `$S/regen/r20`)**: the "no mesh" gap in CT/MR/US is NOT closed, only named: filler is mostly another person's soft tissue (VH) carried by bones (Q295), 75-97 % lies between muscles and skin. Tap/read-out now says "≈ muscle (rule-based / our convention, d mm)" within 4 mm, "between muscles and skin" otherwise, else "no mesh"; tissue classes/HU unchanged. `scripts/anatomy/q481/verify_gap_q481.py`. Open: draw skin-side filler as subcutaneous fat (changes CT/MR values)? needs Base-own imaging or soft-tissue registration; Denver leg STL (403, manual download). Owner log: `docs/CHANGELOG.md` (daily; scheduled task deleted 12-25, see Q482 line).

@@ -25,6 +25,7 @@ DATA450 = REPO / "data" / "anatomy" / "innervation_q450.json"
 DATA475 = REPO / "data" / "anatomy" / "innervation_q475.json"     # Q475: the skin by peripheral cutaneous nerve (scripts/anatomy/q475/build_q475.py)
 DATA480 = REPO / "data" / "anatomy" / "innervation_q480.json"     # Q480: muscles with two nerves, the plexus levels' colours (scripts/anatomy/q480/build_q480.py)
 SPLITS480 = REPO / "data" / "derived" / "Q480_splits_{page}.json"  # Q480: where the parts and bands lie on this page's meshes
+SKIN516 = REPO / "data" / "derived" / "Q516_skin_{page}.json"     # Q516: per-vertex dermatome / cutaneous nerve labels of this page's skin (scripts/anatomy/q516/build_q516.py)
 REGISTRY_ALL = REGISTRY + [REPO / "data" / "nerves" / f for f in ("cranial_and_cervical_nerves.json", "thoracic_segmental_nerves.json",
                                                                  "dorsal_rami.json", "autonomic_nervous_system.json")]
 NAME = "innervation_q322.json"
@@ -219,6 +220,9 @@ def build(page: str) -> dict:
                                            "dermatomes", "not_muscle", "coverage")}
         if DATA475.exists():          # Q475: the third layer ("cut"), as committed; the page keeps the structure ids it has
             res["q475"] = json.loads(DATA475.read_text(encoding="utf-8"))
+        s516 = Path(str(SKIN516).format(page=page))
+        if s516.exists():             # Q516: the skin layers per vertex; the region tables become this page's area-weighted summaries of them
+            merge_q516(res, json.loads(s516.read_text(encoding="utf-8")))
         g480 = Path(str(SPLITS480).format(page=page))
         if DATA480.exists() and g480.exists():
             q8 = json.loads(DATA480.read_text(encoding="utf-8"))
@@ -243,6 +247,45 @@ def build(page: str) -> dict:
         i = hit.start()
         raise SystemExit(f"{page}: public sidecar would carry a banned term {hit.group(0)!r}: ...{txt[max(0, i - 80):i + 40]}...")
     return res
+
+
+def merge_q516(res, k):
+    """Q516: per-vertex labels (one byte per vertex, base64, the page's vertex order) + the region tables re-derived from them, so a
+    region card lists the levels / nerves actually painted on it (shares by area) instead of a recalled region-level guess."""
+    res["q516"] = {x: k[x] for x in ("derm_levels", "cut_nerves", "derm_colours", "cut_colours", "bands_mm", "borders", "sources",
+                                     "key_points", "key_points_left", "meshes", "counts")}
+    dm = res["q450"]["dermatomes"]
+    regs = {}
+    for b, sh in k["regions_derm"].items():
+        regs[b] = {"dom": sh[0][0], "spans": [lv for lv, f in sh if f >= 0.03] or [sh[0][0]], "shares": sh}
+    dm["regions"] = regs
+    dm["src"] = ["isncsci2019", "lee2008"]
+    dm["convention"] = ("Each skin VERTEX of this page carries one dermatome, from rules between landmarks located on this body: the 28 ISNCSCI key "
+                        "sensory points (each carries its own level), the band layout between them as on Lee et al. 2008 (recalled). A region card "
+                        "lists the levels painted on it with their share of its area. Rule-based / our convention.")
+    dm["error_bound"] = "; ".join(f"{b.replace('derm_', '')}: ±{v['error_mm']} mm" for b, v in k["borders"].items() if b.startswith("derm_")) + \
+        (". Dermatomes overlap by about one level and vary between people (Lee et al. 2008); a click within the border band "
+         f"({k['bands_mm']['derm']} mm) also names the neighbouring level.")
+    dm["missing_regions"] = []
+    if "q475" in res:
+        c = res["q475"]
+        for key, col in k.get("cut_colours", {}).items():
+            if key in c["nerves"]:
+                c["nerves"][key]["colour"] = col
+        cr = {}
+        for b, sh in k["regions_cut"].items():
+            also = [n for n, f in sh[1:] if f >= 0.03]
+            cr[b] = {"dom": sh[0][0], "also": also, "status": "mixed" if also else "single", "shares": sh,
+                     "note": "Painted per vertex: " + ", ".join(f"{c['nerves'][n]['label'] if n in c['nerves'] else n} {round(100 * f)} %" for n, f in sh[:4]) + "."}
+        c["regions"] = cr
+        c["missing_regions"] = []
+        c["convention"] = ("Each skin VERTEX of this page carries one named cutaneous nerve, from textbook territories drawn as rules between landmarks "
+                           "on this body (digit rays from the metacarpals / metatarsals and phalanges, limb axes from the joints). Fingers, toes and "
+                           "nail beds are resolved per vertex. Rule-based / our convention; the territories themselves are recalled unless a source says otherwise.")
+        c["error_bound"] = "; ".join(f"{b.replace('cut_', '')}: ±{v['error_mm']} mm" for b, v in k["borders"].items() if b.startswith("cut_")) + \
+            f". Territories overlap at their borders and vary; a click within {k['bands_mm']['cut']} mm of a border also names the neighbour."
+        c["coverage"] = dict(c.get("coverage", {}), regions=len(cr), single=sum(1 for v in cr.values() if v["status"] == "single"),
+                             mixed=sum(1 for v in cr.values() if v["status"] == "mixed"), not_resolved=0)
 
 
 def merge_q450(page, muscles, used_src, q322_sources):

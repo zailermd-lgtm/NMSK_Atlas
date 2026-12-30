@@ -80,6 +80,8 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 **Literature full-text pass (Q515):** owner said yes to reading full texts. Legal open-access copies only (Unpaywall, OpenAlex, Europe PMC, publisher). 4 more records verified (knot of Henry: Wan-Ae-Loh 2021, Ali 2017; min/max added from Table 2, Ali n = 6); now 96 verified / 158 abstract-only / 5 unverified. Only 3 of 88 papers downloadable; 17 free copies blocked by bot checks (list: data/literature/OA_BLOCKED_q515.md). Kamineni brachialis: text and figure legend contradict each other, stays unverified. Gluteus medius, cuff and peroneus longus conflicts still open (CONFLICTS_q515.md).
 
+**Dermatomes, plexus, cutaneous nerves (Q516/Q517):** owner: "the dermatomes, plexus and cutaneous sensory distribution are not correct". Both skin maps were region-level (one colour per mesh region, borders on mesh seams). Now per vertex, borders between landmarks of each body (ISNCSCI 2019 key points verified, PMID 34108832; band layout and textbook nerve territories recalled; rule-based, error 8-30 mm); click reports the label at the point. Plexus tree audited and fixed (lumbosacral trunk, ansa roots, scalene root twigs, plantar roots, exit order; docs/Q517_plexus_audit.md). Cutaneous legend rows no longer overlap. Live Base·M v147 / Base·F v144. 3-D plexus course errors measured, not fixed yet.
+
 **Found, not fixed:** knee PCL +6 % / FCL slack -18 % with one fixed hinge (needs femoral roll-back); excluded RF/vasti and fan-shaped muscles still stretch at the tendon; split view landscape hides the sheet; injection card last row needs a small scroll.
 
 ## 2026-12-29

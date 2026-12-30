@@ -91,7 +91,7 @@ def main():
             CS = pg.evaluate("() => NMSKInnervation.cutState()")
             cols = pg.evaluate(COLS)
             skin_ids = sorted({i for r in CS["regions"].values() if r for i in r["ids"]})
-            allskin = set(pg.evaluate("() => NMSKInnervation.data() && Object.keys(NMSKSelectCtl.colourState().ids).filter(i => /^zan_skin_/.test(i))"))
+            allskin = set(pg.evaluate("() => NMSKInnervation.data() && Object.keys(NMSKSelectCtl.colourState().ids).filter(i => /^zan_skin_/.test(i) || !!(NMSKInnervation.data().q516 && NMSKInnervation.data().q516.meshes[i]))"))   # Q516: the female perineum / vulva skin is painted too
             other = [i for i in cols if i not in set(skin_ids) or i not in allskin]
             say(not other and len(cols) == len(skin_ids), f"B every drawn colour is on a skin structure ({len(cols)} painted, {len(skin_ids)} skin structures; other layers repainted: {other[:5]})")
             want = {i: r["colour"].lower() for r in CS["regions"].values() if r for i in r["ids"]}
@@ -117,8 +117,9 @@ def main():
                  src: ((b.querySelector('[data-inn=cut-src]') || {}).textContent || '').trim()}))""")
             rows = [x for x in L if x["k"] != "nr"]
             badrows = [x["k"] for x in rows if not (x["col"] and x["name"].strip() and x["org"] and x["src"])]
-            say(len(rows) >= 40 and not badrows and any(x["k"] == "nr" for x in L),
-                f"D legend: {len(rows)} nerve rows each with colour + name + root origin + source label (incomplete: {badrows[:5]}), 'not resolved' row: {any(x['k'] == 'nr' for x in L)}")
+            nr_ok = any(x["k"] == "nr" for x in L) if D["missing_regions"] else not any(x["k"] == "nr" for x in L)   # Q516: per-vertex labels resolve every region: no such row
+            say(len(rows) >= 40 and not badrows and nr_ok,
+                f"D legend: {len(rows)} nerve rows each with colour + name + root origin + source label (incomplete: {badrows[:5]}), 'not resolved' row only if some region is: {nr_ok}")
             # E. a real click on a painted region
             pg.evaluate("() => __q334.cam({az: 0, el: 0})"); pg.wait_for_timeout(300)
             um = "zan_skin_umbilicus" if K.exists(pg, "zan_skin_umbilicus") else "zan_skin_umbilical_region_r"

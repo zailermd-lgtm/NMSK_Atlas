@@ -1,0 +1,1073 @@
+#!/usr/bin/env python3
+"""Q516: the skin of the Base pages labelled PER VERTEX by dermatome and by peripheral cutaneous nerve.
+
+Owner, 2026-12-30 (translated): "The dermatomes, plexus and cutaneous sensory distribution are not correct. Improve and make
+them precise." Q450 / Q475 gave each skin REGION mesh one colour, so every border followed a mesh seam. This builder labels
+every skin vertex from landmarks located on THIS body's bones and skin; the region meshes are used only to say which body part a
+vertex belongs to (head / neck / trunk / upper limb / lower limb), never for a border.
+
+Sources (see SOURCES; nothing here is measured on a patient):
+  isncsci2019  Rupp et al. 2021 (ISNCSCI, revised 2019; PMID 34108832, doi 10.46292/sci2702-1): the 28 key sensory points.
+               The location text of every key point was read on PMC (PMC8152171) this round; each key point is located on this
+               body (bones / skin) and must carry its own level (checked here and by the verifier).
+  lee2008      Lee, McPhee, Stringer 2008 (PMID 18470936, doi 10.1002/ca.20636): evidence-based dermatome map. Abstract read on
+               PubMed; the map figure itself is not reachable here, so the BAND LAYOUT between the key points (C5-T1 arm order,
+               the L1-S2 leg spiral, the S3-S5 saddle, the trigeminal face) is recalled from it: badged "recalled / unverified".
+  textbook     cutaneous nerve territories (Gray's Anatomy for Students / Moore, as in Q475): recalled / unverified unless a Q475
+               PubMed source covers the nerve.
+Every border is a RULE between landmarks ("rule-based / our convention"); its error bound in mm is in BORDERS below.
+
+    python3 scripts/anatomy/q516/build_q516.py [--src /abs/build/q309]   # writes data/derived/Q516_skin_<page>.json for both pages
+The regen never runs this script: scripts/anatomy/q322/build_sidecar_q322.py merges the committed files into each sidecar.
+"""
+from __future__ import annotations
+
+import base64
+import datetime
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / "scripts/anatomy/q340"))
+from conform_palm_q340 import read_page, dec, stem_of  # noqa: E402
+
+PAGES = {"base_m": "viewer_zan_atlas", "base_f": "viewer_base_female"}
+OUT = REPO / "data/derived/Q516_skin_{page}.json"
+FORCE = False   # never paint a key point by hand: the rules must give it its level
+
+DERM = [f"C{i}" for i in range(2, 9)] + [f"T{i}" for i in range(1, 13)] + [f"L{i}" for i in range(1, 6)] + ["S1", "S2", "S3", "S4-5"] + \
+       ["CN V1", "CN V2", "CN V3", "CN X"]
+DI = {k: i for i, k in enumerate(DERM)}
+TRUNK_LV = ["C4", "T1"] + [f"T{i}" for i in range(2, 13)] + ["L1", "L2", "L3"]
+
+# cutaneous nerve keys (the Q475 keys; intercostal / thoracoabdominal now split into anterior and lateral cutaneous branches)
+CUT = ["supraorbital", "supratrochlear", "lacrimal", "infratrochlear", "external_nasal", "infraorbital", "zygomatic_v2",
+       "auriculotemporal", "buccal_v3", "mental", "vagus_auricular", "great_auricular", "lesser_occipital", "transverse_cervical",
+       "supraclavicular", "greater_occipital", "third_occipital", "dorsal_rami", "intercostal_cut", "intercostal_lat_cut",
+       "thoracoabdominal_cut", "thoracoabdominal_lat_cut", "subcostal_cut", "intercostobrachial", "iliohypogastric", "ilioinguinal",
+       "genitofemoral_femoral", "sup_lat_brachial", "inf_lat_brachial", "post_brachial", "med_brachial", "lat_antebrachial",
+       "med_antebrachial", "post_antebrachial", "superficial_radial", "dorsal_ulnar", "palmar_median", "palmar_ulnar",
+       "median_digital", "ulnar_superficial", "cluneal_superior", "cluneal_middle", "perforating_cutaneous", "pudendal", "lfcn",
+       "femoral_ant_cut", "obturator_cut", "pfcn", "saphenous", "infrapatellar", "lat_sural_cut", "sural", "superficial_fibular",
+       "deep_fibular", "medial_calcaneal", "medial_plantar", "lateral_plantar"]
+CI = {k: i for i, k in enumerate(CUT)}
+# the sensory trigeminal divisions and the two new lateral-branch keys get colours of their own in the skin layers (a display convention:
+# the Q450 motor colours of V1-V3 are three near-identical golds, unreadable side by side on the face)
+DERM_COLOURS = {"CN V1": "#7b4f1d", "CN V2": "#e8b923", "CN V3": "#a7a83a", "CN X": "#2f6f73", "S4-5": "#7a1f3d"}
+CUT_COLOURS = {"intercostal_lat_cut": "#5f8fb4", "thoracoabdominal_lat_cut": "#b48a5f"}
+
+# ISNCSCI key sensory points (text verbatim from Rupp et al. 2021, read on PMC this round) -- located on this body in key_points()
+KEY_TEXT = {
+    "C2": "At least 1 cm lateral to the occipital protuberance (alternatively 3 cm behind the ear)",
+    "C3": "Supraclavicular fossa (posterior to the clavicle) and at the midclavicular line",
+    "C4": "Over the acromioclavicular joint",
+    "C5": "Lateral (radial) side of the antecubital fossa (just proximal to elbow crease)",
+    "C6": "Thumb, dorsal surface, proximal phalanx", "C7": "Middle finger, dorsal surface, proximal phalanx",
+    "C8": "Little finger, dorsal surface, proximal phalanx",
+    "T1": "Medial (ulnar) side of the antecubital fossa, just proximal to the medial epicondyle of the humerus",
+    "T2": "Apex of the axilla", "T3": "Midclavicular line and the third intercostal space",
+    "T4": "Fourth intercostal space (nipple line) at the midclavicular line",
+    "T5": "Midclavicular line and the fifth intercostal space (midway between T4 and T6)",
+    "T6": "Midclavicular line and the sixth intercostal space (level of xiphisternum)",
+    "T7": "Midclavicular line and the seventh intercostal space (midway between T6 and T8)",
+    "T8": "Midclavicular line and the eighth intercostal space (midway between T6 and T10)",
+    "T9": "Midclavicular line and the ninth intercostal space (midway between T8 and T10)",
+    "T10": "Midclavicular line and the tenth intercostal space (umbilicus)",
+    "T11": "Midclavicular line and the eleventh intercostal space (midway between T10 and T12)",
+    "T12": "Midclavicular line and the mid-point of the inguinal ligament",
+    "L1": "Midway distance between the key sensory points for T12 and L2",
+    "L2": "On the anterior-medial thigh at the midpoint of a line connecting the midpoint of the inguinal ligament (T12) and the medial femoral condyle",
+    "L3": "Medial femoral condyle above the knee", "L4": "Medial malleolus",
+    "L5": "Dorsum of the foot at the third metatarsal phalangeal joint", "S1": "Lateral heel (calcaneus)",
+    "S2": "Mid-point of the popliteal fossa", "S3": "Ischial tuberosity or infragluteal fold",
+    "S4-5": "Perianal area less than 1 cm lateral to the mucocutaneous junction (taken as one level)",
+}
+
+SOURCES = {
+    "isncsci2019": {"citation": "Rupp R, Biering-Sorensen F, Burns SP, et al. International Standards for Neurological Classification of Spinal Cord Injury: "
+                                "revised 2019. Top Spinal Cord Inj Rehabil 2021;27(2):1-22.", "label": "ISNCSCI 2019 key sensory points",
+                    "doi": "10.46292/sci2702-1", "pmid": "34108832", "pmcid": "PMC8152171",
+                    "note": "Key sensory point locations read on PMC this round (verified); each is located on this body and carries its own level."},
+    "lee2008": {"citation": "Lee MWL, McPhee RW, Stringer MD. An evidence-based approach to human dermatomes. Clin Anat 2008;21(5):363-73.",
+                "label": "Lee et al. 2008 (evidence-based dermatome map)", "doi": "10.1002/ca.20636", "pmid": "18470936",
+                "note": "Abstract read on PubMed (verified citation); the map figure was not reachable: the band layout between the key points is "
+                        "recalled from it -- recalled / unverified.", "recalled": True},
+}
+
+# every border we draw: rule-based / our convention, with the error bound we claim for it (mm on this body)
+BORDERS = {
+    "derm_trunk": {"rule": "Thoracic levels between ISNCSCI key heights at the midclavicular line (3rd-6th intercostal spaces located on this body's ribs, umbilicus, inguinal ligament) and the spinous-process heights behind, blended around the trunk so the bands slope down anteriorly as the ribs do.", "error_mm": 25},
+    "derm_neck": {"rule": "C2 occipital scalp (behind the coronal plane through the tragus) and the angle of the jaw; C3 neck down to just above the clavicle; C4 cape over the clavicle, acromioclavicular joint and down to the 2nd rib.", "error_mm": 20},
+    "derm_face": {"rule": "Trigeminal divisions: V1 above the palpebral fissure and on the nasal dorsum / tip, V2 between it and a line from the mouth corner to the tragus, V3 below; the scalp V1 / C2 border is the coronal plane through the tragus.", "error_mm": 10},
+    "derm_arm": {"rule": "Arm coordinates (shoulder-elbow-wrist axis, angle from the radial line): C5 lateral arm to the lateral antecubital fossa, C6 radial forearm, thumb and index, C7 dorsal forearm mid-line and the middle finger, C8 ulnar hand and forearm, T1 medial elbow / forearm, T2 medial arm and axilla.", "error_mm": 25},
+    "derm_hand": {"rule": "Digit rays from this body's metacarpals and phalanges: C6 rays 1-2, C7 ray 3, C8 rays 4-5 (borders at the ray mid-lines between).", "error_mm": 8},
+    "derm_leg": {"rule": "Leg coordinates (hip-knee-ankle axis, angle from anterior): oblique L1 / L2 / L3 bands down the anterior thigh to the medial knee (through the ISNCSCI L1-L3 points), L4 medial leg, L5 anterolateral leg and dorsum, S1 lateral foot, heel and lower calf, S2 posterior thigh and popliteal fossa.", "error_mm": 30},
+    "derm_saddle": {"rule": "Concentric zones around the anus: S4-5 perianal, S3 out past the ischial tuberosity and infragluteal fold, S2 over the sacrum and medial buttock.", "error_mm": 15},
+    "cut_hand": {"rule": "Palm: median radial 3 1/2 digits, ulnar 1 1/2 (border on the ring-finger axis); dorsum: superficial radial / dorsal ulnar split on the middle-finger axis; dorsal skin beyond the PIP joint (thumb: beyond the IP joint) of the median digits = median palmar digital nerves; palmar cutaneous branches over the proximal 55 % of the palm.", "error_mm": 8},
+    "cut_foot": {"rule": "Sole: medial calcaneal over the heel, medial plantar medial 3 1/2 toes, lateral plantar lateral 1 1/2 (ray 4 axis); dorsum: superficial fibular, deep fibular in the 1st web, sural on the lateral border and 5th toe, saphenous on the medial border back of the 1st metatarsal head; nail beds by the plantar digital nerves.", "error_mm": 10},
+    "cut_limb": {"rule": "Limb coordinates as for the dermatomes; textbook territories (Gray's / Moore, recalled).", "error_mm": 30},
+    "cut_trunk": {"rule": "Ventral rami by the dermatome level (T2-T6 intercostal, T7-T11 thoracoabdominal, T12 subcostal), anterior vs lateral cutaneous branch split 20 mm lateral to the midclavicular line; dorsal rami within 65 mm of the posterior mid-line above the iliac crest.", "error_mm": 25},
+    "cut_head": {"rule": "Trigeminal branches inside the divisions (supratrochlear medial forehead, lacrimal lateral upper lid, infratrochlear medial canthus, external nasal lower dorsum, zygomatic over the cheek bone and anterior temple, buccal lateral cheek); cervical plexus and dorsal rami behind and below.", "error_mm": 12},
+}
+
+HEAD = {"frontal_region", "parietal_region", "temporal_region", "occipital_region", "eyebrow", "orbital_region", "infra_orbital_region",
+        "nasal_region", "zygomatic_region", "buccal_region", "parotideomasseteric_region", "oral_region", "philtrum", "tubercle_of_upper_lip",
+        "angle_of_mouth", "labial_commissure", "nasolabial_sulcus", "mental_region", "mentolabial_sulcus", "mastoid_region"}
+EAR = {"tragus", "anterior_notch_of_auricle", "concha_of_auricle", "cavity_of_concha", "cymba_conchae", "eminentia_conchae", "helix",
+       "antihelix", "crura_of_antihelix", "scapha", "fossa_antihelica", "triangular_fossa", "eminentia_fossae_triangularis",
+       "eminentia_scaphae", "apex_of_auricle", "auricular_tubercle", "antitragus", "intertragic_incisure", "lobule_of_auricle",
+       "auricular_region", "posterior_auricular_groove"}
+CONCHA = {"concha_of_auricle", "cavity_of_concha", "cymba_conchae"}
+NECK = {"submental_triangle", "submandibular_triangle", "carotid_triangle", "muscular_triangle", "sternocleidomastoid_region",
+        "lateral_region_of_neck", "lesser_supraclavicular_fossa", "greater_supraclavicular_fossa", "posterior_region_of_neck"}
+UPPER = {"deltoid_region", "anterior_region_of_arm", "posterior_region_of_arm", "lateral_bicipital_groove", "medial_bicipital_groove",
+         "anterior_region_of_elbow", "cubital_fossa", "posterior_region_of_elbow", "anterior_region_of_forearm", "posterior_region_of_forearm",
+         "lateral_border_of_forearm", "medial_border_of_forearm", "radial_foveola", "anterior_region_of_wrist", "posterior_region_of_wrist",
+         "dorsum_of_hand", "palm", "palmar_surfaces_of_digits_of_hand", "dorsal_surfaces_of_digits_of_hand", "nail_plate", "perionyx"}
+LOWER = {"anterior_region_of_thigh", "femoral_triangle", "hip_region", "posterior_region_of_thigh", "anterior_region_of_knee",
+         "posterior_region_of_knee", "popliteal_fossa", "anterior_region_of_leg", "posterior_region_of_leg", "anterior_region_of_ankle",
+         "medial_malleolus", "lateral_malleolus", "medial_retromalleolar_region", "lateral_retromalleolar_region", "dorsum_of_foot",
+         "dorsal_surfaces_of_digits_of_foot", "medial_border_of_foot", "lateral_border_of_foot", "heel_region", "sole", "hallucial_eminence",
+         "metatarsal_region", "medial_part_of_longitudinal_arch_of_foot", "lateral_part_of_longitudinal_arch_of_foot",
+         "proximal_transverse_arch_of_foot", "distal_transverse_arch_of_foot", "plantar_surfaces_of_digits_of_foot", "nail_plate_foot", "perionyx_foot"}
+PELVIC = {"gluteal_region", "gluteal_fold", "sacral_region", "anal_region", "urogenital_region", "skin_vulva_cvh", "skin_perineum_rule_q358"}
+ORD = ["first", "second", "third", "fourth", "fifth"]
+RIBS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"]
+
+
+def unit(v):
+    v = np.asarray(v, float)
+    n = np.linalg.norm(v, axis=-1, keepdims=True)
+    return v / np.maximum(n, 1e-9)
+
+
+def lerp(a, b, t):
+    return a + (b - a) * t
+
+
+def smooth01(x):
+    x = np.clip(x, 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+# ------------------------------------------------------------------------------------------------ page I/O
+def load_page(src: Path, key: str):
+    d = src / PAGES[key]
+    man, blob, _ = read_page(d, stem_of(d))
+    out = {}
+    for m in man["meshes"]:
+        if m.get("sys") not in ("skin", "bone"):
+            continue
+        V, F = dec(m, blob)
+        out[m["id"]] = dict(sys=m["sys"], V=V, F=F.astype(np.int64), vc=int(m["vc"]))
+    return out
+
+
+def region_of(mid):
+    b = re.sub(r"_[lr]$", "", mid)
+    return b[len("zan_skin_"):] if b.startswith("zan_skin_") else b
+
+
+def vnormals(V, F):
+    N = np.zeros_like(V)
+    fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    for k in range(3):
+        np.add.at(N, F[:, k], fn)
+    return unit(N)
+
+
+# ------------------------------------------------------------------------------------------------ landmarks
+class LM:
+    """Landmarks on this body (right side; left-side bones are mirrored and averaged in, so the map is symmetric by construction)."""
+
+    def __init__(self, P):
+        self.P = P
+
+        def mir(n):
+            a = P[n + "_r"]["V"]
+            b = P[n + "_l"]["V"].copy(); b[:, 0] *= -1
+            return a, b
+        self.mir = mir
+
+        def both(fn, n):           # the landmark from each side, averaged (left mirrored)
+            a, b = mir(n)
+            return (fn(a) + fn(b)) / 2
+        self.both = both
+        S = lambda n: P[n]["V"]
+        # --- trunk
+        cl = np.vstack(mir("clavicle"))
+        self.x_mcl = (cl[:, 0].min() + cl[:, 0].max()) / 2
+        self.clav_y = lambda X: np.interp(X, *self._clav_line(cl))
+        rib = {}
+        for i, nm in enumerate(RIBS[:7]):
+            R = np.vstack(mir(f"zan_{nm}_rib")); zc = R[:, 2].mean()
+            s = R[(np.abs(R[:, 0] - self.x_mcl) < 6) & (R[:, 2] > zc)]
+            rib[i + 1] = float(s[:, 1].mean()) if len(s) > 20 else None
+        self.rib = rib
+        sp = {}
+        for v in ["c3", "c4", "c5", "c6", "c7"] + [f"t{i}" for i in range(1, 13)] + [f"l{i}" for i in range(1, 6)]:
+            B = S("zan_vertebra_" + v); m = B[np.abs(B[:, 0]) < 6]
+            sp[v.upper()] = float(m[m[:, 2].argmin()][1])
+        B = S("zan_axis_c2"); m = B[np.abs(B[:, 0]) < 6]; sp["C2"] = float(m[m[:, 2].argmin()][1])
+        self.sp = sp
+        xi = S("zan_xiphoid_process"); self.xiph = float(xi[:, 1].max())
+        hb = np.vstack(mir("hip_bone"))
+        a, b = mir("hip_bone")
+        def asis(h):
+            return h[h[:, 2].argmax()]
+        self.asis = (asis(a) + asis(b)) / 2
+        def ptub(h):
+            q = h[h[:, 0] < 35]; return q[q[:, 2].argmax()]
+        self.ptub = (ptub(a) + ptub(b)) / 2
+        def isch(h):
+            q = h[h[:, 1] < h[:, 1].min() + 15]; return q.mean(0)
+        self.isch = (isch(a) + isch(b)) / 2
+        self.crest_y = float(np.mean([a[:, 1].max(), b[:, 1].max()]))
+        # --- head
+        oc = S("occipital"); m = oc[np.abs(oc[:, 0]) < 6]; self.occ_prot = m[m[:, 2].argmin()]
+        md = S("mandible"); m = md[np.abs(md[:, 0]) < 6]; self.menton = m[m[:, 1].argmin()]
+        mr = md[md[:, 0] > 20]; ml = md[md[:, 0] < -20].copy(); ml[:, 0] *= -1
+        go = lambda q: q[(q[:, 1] + q[:, 2]).argmin()]
+        self.gonion = (go(mr) + go(ml)) / 2
+        # --- upper limb
+        def hum_head(h): return h[h[:, 1] > h[:, 1].max() - 45].mean(0)
+        def epi(h, lat):
+            q = h[h[:, 1] < h[:, 1].min() + 45]; return q[q[:, 0].argmax()] if lat else q[q[:, 0].argmin()]
+        self.sh = both(hum_head, "humerus")
+        self.lat_epi = both(lambda h: epi(h, True), "humerus")
+        self.med_epi = both(lambda h: epi(h, False), "humerus")
+        self.elb = (self.lat_epi + self.med_epi) / 2
+        lo = lambda h: h[h[:, 1].argmin()]
+        self.rad_sty = both(lo, "radius"); self.uln_sty = both(lo, "ulna")
+        self.wri = (self.rad_sty + self.uln_sty) / 2
+        self.mc = {}; self.mc_head = {}
+        for k, o in enumerate(ORD, 1):
+            self.mc[k] = both(lambda h: h.mean(0), f"zan_{o}_metacarpal_bone")
+            self.mc_head[k] = both(lambda h, w=self.wri: h[np.linalg.norm(h - w, axis=1).argmax()], f"zan_{o}_metacarpal_bone")
+        def acj(h): return h[h[:, 0].argmax()]
+        self.acj = both(acj, "clavicle")
+        # --- lower limb
+        def fhead(h):
+            q = h[h[:, 1] > h[:, 1].max() - 40]; q = q[q[:, 0] < np.median(q[:, 0])]; return q.mean(0)
+        def cond(h, med):
+            q = h[h[:, 1] < h[:, 1].min() + 35]; return q[q[:, 0].argmin()] if med else q[q[:, 0].argmax()]
+        self.hip = both(fhead, "femur")
+        self.med_cond = both(lambda h: cond(h, True), "femur"); self.lat_cond = both(lambda h: cond(h, False), "femur")
+        self.knee = (self.med_cond + self.lat_cond) / 2
+        def mmal(h):
+            q = h[h[:, 1] < h[:, 1].min() + 25]; return q[q[:, 0].argmin()]
+        self.med_mal = both(mmal, "tibia"); self.lat_mal = both(lo, "fibula")
+        self.ank = (self.med_mal + self.lat_mal) / 2
+        self.heel = both(lambda h: h[(h[:, 2] + 0.5 * h[:, 1]).argmin()], "calcaneus")
+        self.calc_lat = both(lambda h: h[h[:, 0].argmax()], "calcaneus")
+        self.mt = {}; self.mt_head = {}
+        for k, o in enumerate(ORD, 1):
+            self.mt[k] = both(lambda h: h.mean(0), f"zan_{o}_metatarsal_bone")
+            self.mt_head[k] = both(lambda h: h[h[:, 2].argmax()], f"zan_{o}_metatarsal_bone")
+
+    @staticmethod
+    def _clav_line(cl):
+        xs = np.linspace(cl[:, 0].min(), cl[:, 0].max(), 12)
+        ys = [cl[np.abs(cl[:, 0] - x) < 8][:, 1].max() if np.any(np.abs(cl[:, 0] - x) < 8) else np.nan for x in xs]
+        ys = np.array(ys); ok = ~np.isnan(ys)
+        return xs[ok], ys[ok]
+
+
+# ------------------------------------------------------------------------------------------------ the labelling
+class Body:
+    def __init__(self, key, P):
+        self.key = key
+        self.P = P
+        self.L = LM(P)
+        L = self.L
+        skin = {k: v for k, v in P.items() if v["sys"] == "skin"}
+        self.skin = skin
+        self.ids = sorted(skin)
+        self.off = {}
+        n = 0
+        for k in self.ids:
+            self.off[k] = n; n += len(skin[k]["V"])
+        self.n = n
+        self.V = np.vstack([skin[k]["V"] for k in self.ids])
+        self.N = np.vstack([vnormals(skin[k]["V"], skin[k]["F"]) for k in self.ids])
+        self.reg = np.empty(n, dtype=object)
+        for k in self.ids:
+            self.reg[self.off[k]:self.off[k] + len(skin[k]["V"])] = region_of(k)
+        self.X = np.abs(self.V[:, 0])
+        self.side = np.where(self.V[:, 0] >= 0, 1.0, -1.0)
+        self.Vm = self.V.copy(); self.Vm[:, 0] = self.X          # mirrored to the right side
+        self.Nm = self.N.copy(); self.Nm[:, 0] *= self.side
+        # skin landmarks (mirrored centroids)
+        def sc(r):
+            a = [self.Vm[self.reg == r]]
+            return np.vstack(a).mean(0)
+        self.tragus = sc("tragus"); self.orbit = sc("orbital_region"); self.mouth = sc("angle_of_mouth")
+        an = self.Vm[self.reg == "anal_region"]; self.anus = an.mean(0); self.anus[0] = 0.0
+        self.umb_y = float(self.Vm[self.reg == "umbilicus"][:, 1].mean())
+        nose = self.Vm[self.reg == "nasal_region"]; self.nose_tip = nose[nose[:, 2].argmax()]
+        self.subnasale_y = float(self.Vm[self.reg == "philtrum"][:, 1].max())
+        tr = self.Vm[np.isin(self.reg, list(set(self.reg) - HEAD - EAR - NECK - UPPER - LOWER))]
+        self.trunkV = tr
+        # apex of the axilla: the highest point of the seam where the arm's skin meets the chest wall's
+        th_i = np.where(np.isin(self.reg, ["lateral_region_of_thorax"]))[0]
+        arm_i = np.where(np.isin(self.reg, ["anterior_region_of_arm", "posterior_region_of_arm", "medial_bicipital_groove", "deltoid_region"]))[0]
+        d, _ = cKDTree(self.Vm[arm_i]).query(self.Vm[th_i], distance_upper_bound=2.5)
+        seam = th_i[np.isfinite(d) & (self.Vm[th_i, 1] < self.L.sh[1] - 25) & (self.Vm[th_i, 0] < self.L.sh[0] + 5) & (np.abs(self.Vm[th_i, 2] - self.L.sh[2]) < 35)]
+        self.axilla_i = int(seam[np.argmax(self.Vm[seam, 1])])
+        self.axilla = self.Vm[self.axilla_i].copy()
+        # bones for nearest-bone queries in the hand / foot
+        hb, hl = [], []
+        for k, o in enumerate(ORD, 1):
+            for kind in ("metacarpal_bone",):
+                for s in ("_r", "_l"):
+                    v = P[f"zan_{o}_{kind}{s}"]["V"].copy(); v[:, 0] = np.abs(v[:, 0]); hb.append(v); hl += [(k, 0)] * len(v)
+            for j, ph in enumerate(("proximal", "middle", "distal"), 1):
+                nm = f"zan_{ph}_phalanx_of_{o}_finger_of_hand"
+                if nm + "_r" not in P:
+                    continue
+                for s in ("_r", "_l"):
+                    v = P[nm + s]["V"].copy(); v[:, 0] = np.abs(v[:, 0]); hb.append(v); hl += [(k, j if not (k == 1 and j == 2) else 3)] * len(v)
+        for c in ("capitate", "hamate", "lunate", "pisiform", "scaphoid", "trapezium", "trapezoid", "triquetrum"):
+            for s in ("_r", "_l"):
+                v = P[f"zan_{c}_bone{s}"]["V"].copy(); v[:, 0] = np.abs(v[:, 0]); hb.append(v); hl += [(0, -1)] * len(v)
+        self.hand_tree = cKDTree(np.vstack(hb)); self.hand_lab = np.array(hl)
+        fb, fl = [], []
+        for k, o in enumerate(ORD, 1):
+            for s in ("_r", "_l"):
+                v = P[f"zan_{o}_metatarsal_bone{s}"]["V"].copy(); v[:, 0] = np.abs(v[:, 0]); fb.append(v); fl += [(k, 0)] * len(v)
+            for j, ph in enumerate(("proximal", "middle", "distal"), 1):
+                nm = f"zan_{ph}_phalanx_of_{o}_finger_of_foot"
+                if nm + "_r" not in P:
+                    continue
+                for s in ("_r", "_l"):
+                    v = P[nm + s]["V"].copy(); v[:, 0] = np.abs(v[:, 0]); fb.append(v); fl += [(k, j)] * len(v)
+        for c in ("calcaneus", "talus", "navicular", "cuboid", "cuneiform_medial", "cuneiform_intermediate", "cuneiform_lateral"):
+            for s in ("_r", "_l"):
+                v = P[f"{c}{s}"]["V"].copy(); v[:, 0] = np.abs(v[:, 0]); fb.append(v); fl += [(0, -1)] * len(v)
+        self.foot_tree = cKDTree(np.vstack(fb)); self.foot_lab = np.array(fl)
+        self.derm = np.full(n, -1, np.int16)
+        self.cut = np.full(n, -1, np.int16)
+
+    # ---------------------------------------------------------------- trunk frame
+    def trunk_angle(self, idx):
+        """phi: 0 = posterior mid-line, pi/2 = lateral, pi = anterior mid-line (elliptic section of the trunk at that height)."""
+        T = self.trunkV
+        y = self.Vm[idx, 1]
+        bins = np.linspace(T[:, 1].min(), T[:, 1].max(), 40)
+        zf, zb, hw = [], [], []
+        for a, b in zip(bins[:-1], bins[1:]):
+            s = T[(T[:, 1] >= a) & (T[:, 1] < b)]
+            mid = s[s[:, 0] < 30] if len(s) else s
+            zf.append(mid[:, 2].max() if len(mid) else np.nan); zb.append(mid[:, 2].min() if len(mid) else np.nan)
+            hw.append(np.percentile(s[:, 0], 95) if len(s) else np.nan)
+        c = (bins[:-1] + bins[1:]) / 2
+        def fill(a):
+            a = np.array(a, float); ok = ~np.isnan(a); return np.interp(c, c[ok], a[ok])
+        zf, zb, hw = fill(zf), fill(zb), fill(hw)
+        zc = np.interp(y, c, (zf + zb) / 2); hd = np.interp(y, c, (zf - zb) / 2); w = np.interp(y, c, hw)
+        return np.arctan2(self.X[idx] / np.maximum(w, 1), -(self.Vm[idx, 2] - zc) / np.maximum(hd, 1)), zc
+
+    def trunk_profiles(self):
+        """level borders on the trunk: (anterior height at the midclavicular line, posterior height at the spinous processes)."""
+        L = self.L
+        r = L.rib
+        ics = {k: (r[k] + r[k + 1]) / 2 for k in range(2, 6) if r.get(k) and r.get(k + 1)}
+        sp6 = r[6] - (r[5] - r[6]) / 2              # 6th intercostal space: below the 6th rib by half a rib spacing
+        T12 = (L.asis[1] + L.ptub[1]) / 2           # mid-point of the inguinal ligament (ASIS - pubic tubercle)
+        K = {"T2": ics[2], "T3": ics[3], "T4": ics[4], "T5": ics[5], "T6": sp6, "T10": self.umb_y, "T12": T12}
+        K["T8"] = (K["T6"] + K["T10"]) / 2; K["T7"] = (K["T6"] + K["T8"]) / 2; K["T9"] = (K["T8"] + K["T10"]) / 2
+        K["T11"] = (K["T10"] + K["T12"]) / 2
+        # L1-L3 lie on the thigh in front: their anterior "heights" continue the thigh bands (see leg()); on the trunk only L1 is reached
+        thigh_len = L.hip[1] - L.knee[1]
+        K["L1"] = T12 - 0.22 * thigh_len; K["L2"] = T12 - 0.5 * thigh_len; K["L3"] = T12 - 0.85 * thigh_len
+        sp = L.sp
+        Kp = {"T%d" % i: sp["T%d" % i] for i in range(1, 13)}
+        Kp.update({"L1": sp["L1"], "L2": sp["L2"], "L3": sp["L3"]})
+        bord = []           # (lower level, anterior height of its upper border, posterior height)
+        bord.append(("T1", r[2], (sp["C7"] + sp["T1"]) / 2))        # C4 | T1 (anterior: the 2nd rib, T1 has no anterior width)
+        bord.append(("T2", r[2], (sp["T1"] + sp["T2"]) / 2))
+        for i in range(3, 13):
+            a, b = "T%d" % (i - 1), "T%d" % i
+            bord.append((b, (K[a] + K[b]) / 2, (Kp[a] + Kp[b]) / 2))
+        bord.append(("L1", T12 - 18, (Kp["T12"] + Kp["L1"]) / 2))   # T12 | L1: just below the inguinal ligament line (see the slope below)
+        bord.append(("L2", (K["L1"] + K["L2"]) / 2, (Kp["L1"] + Kp["L2"]) / 2))
+        bord.append(("L3", (K["L2"] + K["L3"]) / 2, (Kp["L2"] + Kp["L3"]) / 2))
+        self.K = K; self.Kp = Kp
+        return bord
+
+    def trunk_level(self, idx):
+        L = self.L
+        phi, zc = self.trunk_angle(idx)
+        beta = smooth01((phi / np.pi - 0.12) / 0.62)                # 0 at the paravertebral line, 1 at the midclavicular line and in front
+        y = self.Vm[idx, 1].copy()
+        X = self.X[idx]
+        beta = np.where((self.Vm[idx, 2] > zc) & (X <= L.x_mcl + 15), 1.0, beta)
+        # the T11 | T12 and T12 | L1 borders follow the inguinal ligament's slope in front (ASIS -> pubic tubercle)
+        slope = (L.asis[1] - L.ptub[1]) / max(1.0, L.asis[0] - L.ptub[0])
+        ing_mid_x = (L.asis[0] + L.ptub[0]) / 2
+        out = np.full(len(idx), DI["C4"], np.int16)
+        for lv, ya, yp in self.trunk_profiles():
+            ya_v = np.full(len(idx), ya, float)
+            if lv in ("T12", "L1", "L2", "L3"):
+                w = 1.0 if lv != "T12" else 0.6
+                ya_v = ya + w * slope * (np.clip(X, L.ptub[0] - 10, L.asis[0] + 40) - ing_mid_x)
+            h = lerp(yp, ya_v, beta)
+            out[y < h] = DI[lv]
+        # the axilla: T2 (ISNCSCI T2 = apex of the axilla) -- a 50 mm zone around the apex on the chest wall, above 45 mm below it
+        ax = np.linalg.norm(self.Vm[idx] - self.axilla, axis=1)
+        out[(ax < 50) & (y > self.axilla[1] - 45) & (out != DI["C4"])] = DI["T2"]
+        return out, phi, zc, beta
+
+    # ---------------------------------------------------------------- limb frames
+    @staticmethod
+    def poly_t(p, pts):
+        """position along a polyline of landmarks: t in [0, len-1] and the closest axis point"""
+        best_d = np.full(len(p), np.inf); best_t = np.zeros(len(p)); best_c = np.zeros_like(p); best_seg = np.zeros(len(p), int)
+        for i in range(len(pts) - 1):
+            a, b = pts[i], pts[i + 1]
+            ab = b - a; L2 = float(ab @ ab)
+            u = np.clip(((p - a) @ ab) / L2, 0 if i > 0 else -0.6, 1 if i < len(pts) - 2 else 1.8)
+            c = a + u[:, None] * ab
+            d = np.linalg.norm(p - c, axis=1)
+            m = d < best_d
+            best_d[m] = d[m]; best_t[m] = i + u[m]; best_c[m] = c[m]; best_seg[m] = i
+        return best_t, best_c, best_seg
+
+    def arm_coords(self, idx):
+        L = self.L
+        p = self.Vm[idx]
+        t, c, seg = self.poly_t(p, [L.sh, L.elb, L.wri, L.mc_head[3]])
+        r = p - c
+        ax = np.where(seg[:, None] == 0, unit(L.elb - L.sh), unit(L.wri - L.elb))
+        lat = np.where(seg[:, None] == 0, L.lat_epi - L.med_epi, L.rad_sty - L.uln_sty)
+        lat = unit(lat - (lat * ax).sum(1, keepdims=True) * ax)
+        ant = unit(np.cross(ax, lat))
+        ant = ant * np.sign((ant[:, 2:3]) + 1e-9)                     # anatomical position: the palm / cubital fossa face +z
+        r = r - (r * ax).sum(1, keepdims=True) * ax
+        cl = (unit(r) * lat).sum(1); ca = (unit(r) * ant).sum(1)
+        phi = np.arccos(np.clip(cl, -1, 1)) / np.pi                   # 0 = radial (lateral) line, 1 = ulnar (medial) line
+        return t, phi, np.sign(ca + 1e-9)
+
+    def leg_coords(self, idx):
+        L = self.L
+        p = self.Vm[idx]
+        t, c, seg = self.poly_t(p, [L.hip, L.knee, L.ank])
+        ax = np.where(seg[:, None] == 0, unit(L.knee - L.hip), unit(L.ank - L.knee))
+        r = p - c; r = r - (r * ax).sum(1, keepdims=True) * ax
+        A = np.array([0, 0, 1.0]); A = unit(A - (ax @ A)[:, None] * ax)
+        M = np.array([-1.0, 0, 0]); M = unit(M - (ax @ M)[:, None] * ax)
+        th = np.degrees(np.arctan2((unit(r) * M).sum(1), (unit(r) * A).sum(1)))   # 0 anterior, +90 medial, +-180 posterior, -90 lateral
+        return t, th
+
+    def hand_coords(self, idx):
+        """ray coordinate r (1 thumb .. 5 little, fractional across a ray), phalanx j (0 = metacarpal / palm, 1 prox, 2 mid, 3 distal),
+        palmar (+1) / dorsal (-1), and the longitudinal palm fraction (0 wrist .. 1 metacarpal heads)."""
+        L = self.L
+        p = self.Vm[idx]
+        d, k = self.hand_tree.query(p)
+        ray, ph = self.hand_lab[k, 0], self.hand_lab[k, 1]
+        uln = unit(L.mc_head[5] - L.mc_head[2])                        # radial -> ulnar across the knuckles
+        fwd = unit(L.mc_head[3] - L.wri)
+        palm_n = unit(np.cross(uln, fwd)); palm_n = palm_n * np.sign(palm_n[2] + 1e-9)    # anatomical position: the palm faces +z
+        heads = np.array([L.mc_head[i] for i in range(2, 6)])
+        hproj = (heads - L.mc_head[2]) @ uln
+        pproj = (p - L.mc_head[2]) @ uln
+        r = np.interp(pproj, hproj, [2, 3, 4, 5], left=np.nan, right=np.nan)
+        r = np.where(np.isnan(r), np.where(pproj < hproj[0], 2 + (pproj - hproj[0]) / max(1, hproj[1] - hproj[0]),
+                                           5 + (pproj - hproj[3]) / max(1, hproj[3] - hproj[2])), r)
+        # on a digit (ray >= 1, phalanx), the ray of its bone, offset across the finger
+        dig = (ray >= 1) & (ph >= 1)
+        bonept = self.hand_tree.data[k]
+        across = ((p - bonept) @ uln) / 8.0 * 0.5                      # across the digit, from its own bone (half-width ~8 mm)
+        r = np.where(dig, ray + np.clip(across, -0.49, 0.49), r)
+        th = (ray == 1)
+        r = np.where(th & (ph >= 0), np.minimum(r, 1.45), r)           # thumb metacarpal / phalanges: ray 1
+        r = np.where((ray == 1), 1.0 + 0 * r, r)
+        # palmar vs dorsal: the offset from the nearest bone, against the palm normal (thumb: its pad faces the fingers)
+        bonept = self.hand_tree.data[k]
+        off = p - bonept
+        nrm = np.where(th[:, None], unit(0.5 * palm_n + 0.85 * uln), palm_n)
+        side = np.sign((off * nrm).sum(1) + 0.3 * (self.Nm[idx] * nrm).sum(1) + 1e-9)
+        lon = np.clip(((p - L.wri) @ fwd) / max(1, (L.mc_head[3] - L.wri) @ fwd), -0.3, 1.5)
+        return r, ph, side, lon, ray
+
+    def foot_coords(self, idx):
+        L = self.L
+        p = self.Vm[idx]
+        d, k = self.foot_tree.query(p)
+        ray, ph = self.foot_lab[k, 0], self.foot_lab[k, 1]
+        fwd = unit(L.mt_head[2] - L.heel); fwd = unit(fwd - np.array([0, fwd[1], 0]) * 0.0)
+        lat = unit(L.mt_head[5] - L.mt_head[1])
+        up = unit(np.cross(fwd, lat)); up = up * np.sign(up[1] + 1e-9)
+        heads = np.array([L.mt_head[i] for i in range(1, 6)])
+        hproj = (heads - L.mt_head[1]) @ lat
+        pproj = (p - L.mt_head[1]) @ lat
+        r = np.interp(pproj, hproj, [1, 2, 3, 4, 5])
+        r = np.where(pproj < hproj[0], 1 + (pproj - hproj[0]) / max(1, hproj[1] - hproj[0]), r)
+        r = np.where(pproj > hproj[4], 5 + (pproj - hproj[4]) / max(1, hproj[4] - hproj[3]), r)
+        dig = (ray >= 1) & (ph >= 1)
+        across = ((p - self.foot_tree.data[k]) @ lat) / 8.0 * 0.5
+        r = np.where(dig, ray + np.clip(across, -0.49, 0.49), r)
+        f = ((p - L.heel) @ fwd) / max(1, (L.mt_head[2] - L.heel) @ fwd)
+        n_up = (self.Nm[idx] * up).sum(1)
+        bonept = self.foot_tree.data[k]
+        o_up = ((p - bonept) * up).sum(1)
+        n_lat = np.abs((self.Nm[idx] * lat).sum(1))
+        side = np.where(dig, np.sign(o_up + 1e-9), np.where(n_lat > 0.8, 0, np.where(n_up >= 0, 1, -1)))   # +1 dorsal, -1 plantar, 0 border (skin facing medially / laterally)
+        return r, ph, side, f, ray
+
+    # ---------------------------------------------------------------- per body part
+    def axial(self):
+        L = self.L
+        idx = np.where(np.isin(self.reg, list(HEAD | EAR | NECK)) | ~np.isin(self.reg, list(UPPER | LOWER)))[0]
+        p = self.Vm[idx]; X, y, z = p[:, 0], p[:, 1], p[:, 2]
+        reg = self.reg[idx]
+        D = np.full(len(idx), -1, np.int16); C = np.full(len(idx), -1, np.int16)
+        # trunk levels first (everything not head / ear / neck is a trunk or pelvic vertex here)
+        lv, phi, zc, beta = self.trunk_level(idx)
+        D[:] = lv
+        tr, orb, mo = self.tragus, self.orbit, self.mouth
+        isH = np.isin(reg, list(HEAD | EAR | NECK))
+        # ---- jaw line in side view (menton -> gonion) and the great-auricular line (1/4 forward on the jaw -> below the tragus)
+        go, me = L.gonion, L.menton
+        y_jaw = np.interp(z, [go[2], me[2]], [go[1], me[1]])
+        A = go + 0.25 * (me - go); B = tr + np.array([0, -14.0, -4.0])
+        cross_ga = (B[2] - A[2]) * (y - A[1]) - (B[1] - A[1]) * (z - A[2])      # > 0: in front of / above the line A -> B
+        above_jaw = y > y_jaw - 4
+        behind_ear = z < tr[2] - 6
+        scalp_back = behind_ear & (y > tr[1] - 30)
+        # posterior neck border C2 | C3: the C2 spinous height, rising toward the ear
+        c23_post = L.sp["C2"] + np.clip((X - 20) * 0.4, 0, 30)
+        face = isH & above_jaw & ~behind_ear & (cross_ga < 0)
+        jaw_angle = isH & above_jaw & ~behind_ear & (cross_ga >= 0) & (y < tr[1] + 5)
+        # --- trigeminal divisions
+        v2v3 = mo[1] + (tr[1] + 6 - mo[1]) * np.clip((np.hypot(X - mo[0], z - mo[2])) / np.hypot(tr[0] - mo[0], tr[2] - mo[2]), 0, 1)
+        v2v3 = np.where(X < mo[0], mo[1], v2v3)
+        temple = z < orb[2] - 22
+        v1v2 = np.where(temple, orb[1] - 1 + 0.75 * (orb[2] - 22 - z), orb[1] - 1)
+        nose = (X < 20) & (y < orb[1] + 4) & (y > self.subnasale_y) & (z > orb[2] + 8)
+        div = np.where(y > v1v2, DI["CN V1"], np.where(y > v2v3, DI["CN V2"], DI["CN V3"]))
+        div = np.where(nose, np.where(X < 8.5, DI["CN V1"], DI["CN V2"]), div)
+        # posterior temple in front of the ear (auriculotemporal) belongs to V3 up to the V1 line
+        post_temple = temple & (z < tr[2] + 0.45 * (orb[2] - tr[2])) & (y <= v1v2) & (y > tr[1] - 8)
+        div = np.where(post_temple, DI["CN V3"], div)
+        D = np.where(face, div, D)
+        D = np.where(jaw_angle, DI["C2"], D)
+        # scalp: V1 in front of the coronal plane through the tragus, C2 behind (above the C2 | C3 border)
+        scalp = isH & (y > orb[1] + 12) & ~np.isin(reg, list(EAR))
+        D = np.where(scalp & ~behind_ear, DI["CN V1"], D)
+        D = np.where(isH & behind_ear & (y > c23_post), DI["C2"], D)
+        # ---- ear: concha = CN X (auricular branch of the vagus), tragus / anterior-superior lateral surface = V3, the rest C2
+        ear = np.isin(reg, list(EAR))
+        conch = np.isin(reg, list(CONCHA))
+        ear_v3 = ear & ~conch & ((reg == "tragus") | (reg == "anterior_notch_of_auricle") | ((z > tr[2] - 4) & (y > tr[1] + 2)))
+        D = np.where(ear, DI["C2"], D); D = np.where(ear_v3, DI["CN V3"], D); D = np.where(conch, DI["CN X"], D)
+        # ---- neck: below the jaw / behind and below C2: C3, down to the cape (C4) over the clavicle and shoulder
+        neck_z = np.mean([self.Vm[self.reg == "posterior_region_of_neck"][:, 2].mean(), self.Vm[self.reg == "muscular_triangle"][:, 2].mean()])
+        R = np.hypot(X, z - neck_z)
+        mcl_pt = np.array([L.x_mcl, L.clav_y(L.x_mcl) + 14, 0]); acj = L.acj
+        Rm = np.hypot(mcl_pt[0], 0.0 + 0 * (mcl_pt[2] - neck_z)); Ra = np.hypot(acj[0], acj[2] - neck_z)
+        R34 = 0.45 * Rm + 0.55 * Ra
+        clav = L.clav_y(np.clip(X, 0, L.acj[0]))
+        c34_h = np.where(z > neck_z, clav + 6, L.sp["C5"] + np.clip((X - 30) * 0.25, 0, 25))
+        neck_band = (~face) & (~jaw_angle) & (~ear) & (y > np.minimum(c34_h, 10000)) & ~((isH & behind_ear & (y > c23_post)))
+        neck_band &= ~(scalp & ~behind_ear) & (y < np.maximum(y_jaw, c23_post) + 2)
+        isC3 = neck_band & (R < R34)
+        D = np.where(isC3, DI["C3"], D)
+        capeC4 = (~face) & (~jaw_angle) & (~ear) & (D != DI["C2"]) & (D != DI["C3"]) & ((y >= c34_h) | (R >= R34)) & (y > L.rib[2] - 200)
+        # the C4 cape: above the trunk's C4 | T1 / T2 border (D already C4 there from trunk_level) -> keep; neck vertices outside R34 -> C4
+        D = np.where(capeC4 & np.isin(D, [DI["C4"]]) , DI["C4"], D)
+        D = np.where(neck_band & (R >= R34), DI["C4"], D)
+        # ---- pelvis: the saddle (S4-5 perianal, S3 past the ischial tuberosity / infragluteal fold, S2 over the sacrum)
+        an = self.anus
+        dyp = y - an[1]
+        it = L.isch
+        ax3 = max(it[0] + 22, 55.0); ax2 = ax3 + 45
+        top3 = 105.0; top2 = max(L.sp["L5"] - an[1], top3 + 60)
+        e = lambda ax, top: np.sqrt((X / ax) ** 2 + (np.clip(dyp, 0, None) / top) ** 2 + (np.clip(-dyp, 0, None) / (0.8 * ax)) ** 2)
+        hipc_z = float(np.vstack(L.mir("hip_bone"))[:, 2].mean())
+        post = z < np.where(y < L.crest_y, hipc_z, zc + 10)
+        e45 = np.sqrt((X / 24.0) ** 2 + (dyp / 30.0) ** 2)
+        pel = ~isH & (y < L.sp["L3"]) & (post | np.isin(reg, list(PELVIC)))
+        front_gen = np.isin(reg, ["urogenital_region", "skin_vulva_cvh"]) & (z > an[2] + 70)          # the anterior genitals (mons, penis root, anterior scrotum / labia): L1
+        S2z = pel & (e(ax2, top2) < 1) & ~front_gen
+        S3z = pel & (e(ax3, top3) < 1) & ~front_gen
+        D = np.where(S2z, DI["S2"], D); D = np.where(S3z, DI["S3"], D)
+        D = np.where(pel & (e45 < 1) & ~front_gen, DI["S4-5"], D)
+        D = np.where(front_gen, DI["L1"], D)
+        # posterior lumbar / sacral skin left between L3 and the S2 zone stays L3 (L4 / L5 have no constant trunk area on the map used)
+        # ================= cutaneous nerves (axial)
+        Cn = np.full(len(idx), CI["dorsal_rami"], np.int16)
+        lvn = np.array([DERM[i] for i in D])
+        ant_zone = (X < L.x_mcl + 20) & (z > zc)
+        dors = (z < zc) & (X < 65) & (y > L.crest_y - 10)
+        def setc(m, k):
+            Cn[m] = CI[k]
+        for lo, hi, a, b in [(2, 6, "intercostal_cut", "intercostal_lat_cut"), (7, 11, "thoracoabdominal_cut", "thoracoabdominal_lat_cut")]:
+            m = np.isin(lvn, ["T%d" % i for i in range(lo, hi + 1)])
+            setc(m & ant_zone, a); setc(m & ~ant_zone, b)
+        setc(lvn == "T1", "intercostal_lat_cut")
+        setc(np.isin(lvn, ["T12"]), "subcostal_cut")
+        # T2 lateral cutaneous branch = intercostobrachial (axilla, lateral chest wall at the axilla)
+        setc((lvn == "T2") & ~ant_zone & (phi > 0.3 * np.pi), "intercostobrachial")
+        setc(lvn == "C4", "supraclavicular")
+        # lumbar / below the crest, anterior: iliohypogastric above the ligament line, ilioinguinal below and medially
+        low = np.isin(lvn, ["L1", "L2", "L3"]) & (z > zc)
+        setc(low & (X < L.ptub[0] + 45), "ilioinguinal"); setc(low & (X >= L.ptub[0] + 45), "iliohypogastric")
+        supra = (lvn == "T12") & (z > zc) & (X < L.asis[0] - 15) & (y < self.K["T12"] + 30)
+        setc(supra, "iliohypogastric")
+        # posterior
+        setc(dors & ~np.isin(lvn, ["C2", "C3", "C4"]), "dorsal_rami")
+        but = ~isH & post & (y < L.crest_y + 5) & ~np.isin(reg, ["urogenital_region", "skin_vulva_cvh"])
+        setc(but & (X >= 0), "cluneal_superior")
+        setc(but & (X < 55) & (y > an[1] + 50), "cluneal_middle")
+        setc(but & (y < it[1] + 55), "pfcn")
+        setc(but & (e(ax3, top3) < 0.85) & (y < an[1] + 60) & (X > 20), "perforating_cutaneous")
+        latbut = ~isH & (y < L.crest_y + 25) & (y > L.crest_y - 70) & (np.abs(phi - np.pi / 2) < 0.22 * np.pi)
+        setc(latbut & (phi >= np.pi / 2), "iliohypogastric"); setc(latbut & (phi < np.pi / 2) & (y > L.crest_y - 20), "subcostal_cut")
+        setc(pel & (e45 < 1.25), "pudendal")
+        setc(np.isin(reg, ["urogenital_region", "skin_perineum_rule_q358", "skin_vulva_cvh"]) & ~front_gen, "pudendal")
+        setc(front_gen, "ilioinguinal")
+        # neck: transverse cervical in front, supraclavicular low, great auricular / lesser occipital up the side, dorsal rami behind
+        nk = isC3 | (neck_band & (R >= R34))
+        setc(nk & (z > neck_z + 10), "transverse_cervical")
+        setc(nk & (z <= neck_z + 10) & (z > neck_z - 25), "great_auricular")
+        setc(nk & (z <= neck_z + 10) & (z > neck_z - 25) & (y < (y_jaw + c34_h) / 2), "supraclavicular")
+        setc(nk & (z <= neck_z - 25), "dorsal_rami")
+        setc(nk & (z <= neck_z - 25) & (X < 30) & (y > L.sp["C3"]), "third_occipital")
+        setc(nk & (y < c34_h + 18) & (z > neck_z - 25), "supraclavicular")
+        setc(nk & (z > neck_z - 25) & (z <= neck_z + 10) & (y > L.sp["C3"] + 10) & (X > 35), "lesser_occipital")
+        setc((D == DI["C4"]) & (y > L.rib[2] - 10) & ~dors, "supraclavicular")
+        # head
+        setc(jaw_angle, "great_auricular")
+        fc = face
+        dv = np.array([DERM[i] if i >= 0 else "" for i in D])
+        setc(fc & (dv == "CN V1"), "supraorbital")
+        setc(fc & (dv == "CN V1") & (X < 24) & (y < orb[1] + 60), "supratrochlear")
+        setc(fc & (dv == "CN V1") & (X > orb[0] + 10) & (y < orb[1] + 12) & (z > orb[2] - 26), "lacrimal")
+        setc(fc & (dv == "CN V1") & (X < orb[0] - 10) & (X > 6) & (y < orb[1] + 8), "infratrochlear")
+        setc(fc & nose & (dv == "CN V1") & (y < (orb[1] + self.subnasale_y) / 2 + 4), "external_nasal")
+        setc(fc & (dv == "CN V2"), "infraorbital")
+        setc(fc & (dv == "CN V2") & ((X > orb[0] + 18) | temple), "zygomatic_v2")
+        setc(fc & (dv == "CN V3"), "buccal_v3")
+        setc(fc & (dv == "CN V3") & ((y < mo[1] + 2) & (X < mo[0] + 22)), "mental")
+        setc(fc & (dv == "CN V3") & ((z < tr[2] + 0.5 * (orb[2] - tr[2])) & (y > mo[1] + 8)), "auriculotemporal")
+        setc(fc & (dv == "CN V3") & (y < y_jaw + 14) & (X < mo[0] + 30), "mental")
+        setc(scalp & ~behind_ear, "supraorbital")
+        setc(scalp & ~behind_ear & (X < 24) & (y < orb[1] + 60), "supratrochlear")
+        setc(scalp & ~behind_ear & (z < tr[2] + 25) & (y < tr[1] + 70), "auriculotemporal")
+        occ = isH & behind_ear & (y > c23_post) & ~ear
+        setc(occ, "greater_occipital")
+        setc(occ & (X > 42) & (y < tr[1] + 65), "lesser_occipital")
+        setc(occ & (X < 26) & (y < L.occ_prot[1] - 5), "third_occipital")
+        setc(ear, "great_auricular")
+        setc(ear_v3, "auriculotemporal")
+        setc(ear & ~conch & (y > tr[1] + 14) & (z < tr[2] - 10), "lesser_occipital")
+        setc(conch, "vagus_auricular")
+        self.derm[idx] = D; self.cut[idx] = Cn
+        self.ax_idx = idx
+
+    def upper(self):
+        L = self.L
+        idx = np.where(np.isin(self.reg, list(UPPER)))[0]
+        t, phi, s = self.arm_coords(idx)
+        r, ph, side, lon, ray = self.hand_coords(idx)
+        hand = (t >= 1.92) | ((ray >= 1) & (t > 1.75))
+        D = np.full(len(idx), DI["C5"], np.int16); C = np.full(len(idx), CI["sup_lat_brachial"], np.int16)
+        arm = t < 1.0
+        # --- arm: C4 cap over the top, C5 lateral half (to the lateral antecubital fossa), medial half T2 above, T1 near the elbow
+        cap = arm & (t < 0.08) & ((phi < 0.55) | (self.Vm[idx, 1] > L.sh[1] - 15))
+        med = arm & (phi >= 0.56 + 0.06 * (s < 0))
+        D[med] = DI["T2"]
+        D[med & (t > 0.68 - 0.12 * (phi - 0.56))] = DI["T1"]
+        D[cap] = DI["C4"]
+        # --- forearm
+        fa = (t >= 1.0) & ~hand
+        u = t - 1.0
+        D[fa & (phi < 0.45)] = DI["C6"]
+        D[fa & (phi >= 0.45) & (s > 0)] = np.where(u[fa & (phi >= 0.45) & (s > 0)] < 0.45, DI["T1"], DI["C8"])
+        pm = fa & (phi >= 0.45) & (s <= 0)
+        D[pm] = np.where(phi[pm] < 0.70, np.where(u[pm] > 0.22, DI["C7"], DI["C6"]), np.where(u[pm] < 0.45, DI["T1"], DI["C8"]))
+        D[fa & (s > 0) & (phi >= 0.45) & (phi < 0.52)] = DI["C6"]
+        # --- hand: rays 1-2 C6, ray 3 C7, rays 4-5 C8
+        D[hand] = np.where(r[hand] < 2.5, DI["C6"], np.where(r[hand] < 3.5, DI["C7"], DI["C8"]))
+        # ================= cutaneous
+        C[arm & (t < 0.5) & (phi < 0.5)] = CI["sup_lat_brachial"]
+        C[arm & (t >= 0.5) & (phi < 0.42)] = CI["inf_lat_brachial"]
+        C[arm & (s < 0) & (phi >= 0.42) & (phi < 0.8) & (t >= 0.12)] = CI["post_brachial"]
+        C[arm & (s >= 0) & (phi >= 0.5)] = CI["med_brachial"]
+        C[arm & (s < 0) & (phi >= 0.8)] = CI["med_brachial"]
+        C[arm & (phi >= 0.5) & (t < 0.38) & ~((s < 0) & (phi < 0.8))] = CI["intercostobrachial"]
+        C[cap] = CI["supraclavicular"]
+        C[arm & (t > 0.88) & (s > 0) & (phi < 0.5)] = CI["lat_antebrachial"]
+        C[arm & (t > 0.88) & (s > 0) & (phi >= 0.5)] = CI["med_antebrachial"]
+        C[fa & (s > 0) & (phi < 0.5)] = CI["lat_antebrachial"]
+        C[fa & (s > 0) & (phi >= 0.5)] = CI["med_antebrachial"]
+        C[fa & (s <= 0) & (phi < 0.25)] = CI["lat_antebrachial"]
+        C[fa & (s <= 0) & (phi >= 0.25) & (phi < 0.72)] = CI["post_antebrachial"]
+        C[fa & (s <= 0) & (phi >= 0.72)] = CI["med_antebrachial"]
+        C[fa & (u > 0.8) & (s <= 0) & (phi < 0.45)] = CI["superficial_radial"]
+        C[fa & (u > 0.85) & (s <= 0) & (phi >= 0.72)] = CI["dorsal_ulnar"]
+        C[fa & (u > 0.86) & (s > 0) & (phi > 0.3) & (phi < 0.7)] = CI["palmar_median"]
+        # hand
+        h = hand
+        pal = h & (side > 0); dor = h & (side <= 0)
+        proximal_palm = (ph <= 0) & (lon < 0.55)
+        C[pal & (r < 4.0)] = CI["median_digital"]
+        C[pal & (r >= 4.0)] = CI["ulnar_superficial"]
+        C[pal & proximal_palm & (r < 4.0)] = CI["palmar_median"]
+        C[pal & proximal_palm & (r >= 4.0)] = CI["palmar_ulnar"]
+        C[pal & (ray == 1) & (ph <= 0)] = CI["palmar_median"]         # thenar
+        C[dor & (r < 3.0)] = CI["superficial_radial"]
+        C[dor & (r >= 3.0)] = CI["dorsal_ulnar"]
+        tip_med = dor & (((ray >= 2) & (ray <= 4) & (ph >= 2) & (r < 4.0)) | ((ray == 1) & (ph >= 3)))
+        C[tip_med] = CI["median_digital"]
+        C[dor & (ray >= 4) & (ph >= 3) & (r >= 4.0)] = CI["ulnar_superficial"]       # dorsal tips of the ulnar 1 1/2 digits: ulnar palmar digital nerves
+        self.derm[idx] = D; self.cut[idx] = C
+        self.up_idx = idx
+        self.up = dict(t=t, phi=phi, s=s, r=r, ph=ph, side=side, lon=lon, ray=ray, hand=hand)
+
+    def lower(self):
+        L = self.L
+        idx = np.where(np.isin(self.reg, list(LOWER)))[0]
+        t, th = self.leg_coords(idx)
+        r, ph, side, f, ray = self.foot_coords(idx)
+        foot = (t >= 1.97) & (self.Vm[idx, 1] < L.ank[1] + 8) | (ray >= 1)
+        foot |= np.isin(self.reg[idx], ["dorsum_of_foot", "sole", "dorsal_surfaces_of_digits_of_foot", "plantar_surfaces_of_digits_of_foot",
+                                        "nail_plate_foot", "perionyx_foot", "metatarsal_region", "hallucial_eminence", "heel_region",
+                                        "medial_border_of_foot", "lateral_border_of_foot", "medial_part_of_longitudinal_arch_of_foot",
+                                        "lateral_part_of_longitudinal_arch_of_foot", "proximal_transverse_arch_of_foot", "distal_transverse_arch_of_foot"])
+        D = np.full(len(idx), DI["L3"], np.int16); C = np.full(len(idx), CI["femoral_ant_cut"], np.int16)
+        thigh = (t < 1.0) & ~foot
+        med = np.sin(np.radians(th))
+        b = t - 0.14 * med                                     # oblique bands: higher laterally, lower medially
+        b12, b23 = self.thigh_borders(idx, t, th)
+        D[thigh] = np.where(b[thigh] < b12, DI["L1"], np.where(b[thigh] < b23, DI["L2"], DI["L3"]))
+        D[thigh & (t < 0.0)] = DI["L1"]
+        post_s = thigh & ((th > 118) | (th < -142))
+        D[post_s] = DI["S2"]
+        D[post_s & (th > 100) & (t < 0.28)] = DI["S3"]
+        D[thigh & (th > 100) & (th <= 118) & (t < 0.25)] = DI["S3"]
+        D[thigh & (th < -142) & (th > -158) & (t > 0.4)] = DI["S1"]
+        # knee / leg
+        leg = (t >= 1.0) & ~foot
+        u = t - 1.0
+        D[leg] = DI["L5"]
+        D[leg & (th >= 12) & (th <= 150)] = DI["L4"]
+        D[leg & (u < 0.07) & (th > -40) & (th < 150)] = DI["L3"]
+        pst = leg & ((th > 150) | (th < -150))
+        D[pst] = np.where(u[pst] < 0.55, DI["S2"], DI["S1"])
+        D[leg & (th <= -118) & (th >= -150)] = np.where(u[leg & (th <= -118) & (th >= -150)] < 0.3, DI["S2"], DI["S1"])
+        D[leg & (u > 0.8) & ((th > 140) | (th < -125))] = DI["S1"]
+        # foot
+        fo = foot
+        dor = fo & (side > 0); pla = fo & (side < 0); bor = fo & (side == 0)
+        latside = bor & (r > 3.0); medside = bor & (r <= 3.0)
+        D[fo] = DI["L5"]
+        D[dor & (r < 1.15) & (ray <= 1) & (f < 0.95)] = DI["L4"]
+        D[medside & (f < 0.95)] = DI["L4"]
+        D[dor & (r >= 4.5)] = DI["S1"]
+        D[latside] = DI["S1"]
+        D[fo & (f < 0.30) & (self.Vm[idx, 0] > L.ank[0] - 2)] = DI["S1"]
+        D[pla] = np.where(r[pla] > 3.6, DI["S1"], np.where((r[pla] < 1.6) & (f[pla] < 0.85), DI["L4"], DI["L5"]))
+        D[pla & (f < 0.30)] = DI["S1"]
+        D[fo & (f < 0.32) & (self.Vm[idx, 0] <= L.ank[0] - 2) & (self.Vm[idx, 1] > L.heel[1] + 18) & ~pla] = DI["L4"]
+        # ================= cutaneous
+        C[thigh & (th < -40) & (th > -150)] = CI["lfcn"]
+        C[thigh & (th >= -40) & (th <= 50)] = CI["femoral_ant_cut"]
+        C[thigh & (th > 50) & (th <= 125) & (t >= 0.3) & (t < 0.85)] = CI["obturator_cut"]
+        C[thigh & (th > 50) & (th <= 125) & (t >= 0.85)] = CI["femoral_ant_cut"]
+        C[thigh & (t < 0.16) & (th >= -30) & (th <= 45)] = CI["genitofemoral_femoral"]
+        C[thigh & (t < 0.3) & (th > 45) & (th <= 125)] = CI["ilioinguinal"]
+        C[thigh & ((th > 125) | (th <= -150))] = CI["pfcn"]
+        C[thigh & (t > 0.9) & (th > -45) & (th < 125)] = CI["infrapatellar"]
+        C[thigh & (t > 0.9) & (th <= -45) & (th > -150)] = CI["lfcn"]
+        C[leg & (th >= 40) & (th <= 155)] = CI["saphenous"]
+        C[leg & (th < 40) & (th >= -110) & (u >= 0.38)] = CI["superficial_fibular"]
+        C[leg & (th < 40) & (th >= 0) & (u < 0.38)] = CI["saphenous"]
+        C[leg & (th < 0) & (th >= -110) & (u < 0.38)] = CI["lat_sural_cut"]
+        C[leg & (u < 0.12) & (th > -45) & (th < 60)] = CI["infrapatellar"]
+        C[leg & (th < -110) & (th >= -158) & (u < 0.5)] = CI["lat_sural_cut"]
+        pl = leg & ((th > 155) | (th < -158) | ((th < -110) & (u >= 0.5)))
+        C[pl] = CI["sural"]
+        C[leg & ((th > 155) | (th < -158)) & (u < 0.22)] = CI["pfcn"]
+        # foot
+        C[fo] = CI["superficial_fibular"]
+        C[dor & (r >= 1.3) & (r <= 1.85) & (f > 0.84)] = CI["deep_fibular"]
+        C[dor & (r >= 4.75)] = CI["sural"]
+        C[latside] = CI["sural"]
+        C[(medside | (dor & (r < 0.95))) & (f < 0.92)] = CI["saphenous"]
+        behind = fo & (self.Vm[idx, 1] > L.ank[1] - 10) & (self.Vm[idx, 2] < L.ank[2] + 12)      # around and behind the malleoli
+        C[behind & (self.Vm[idx, 0] <= L.ank[0])] = CI["saphenous"]
+        C[behind & (self.Vm[idx, 0] > L.ank[0])] = CI["sural"]
+        C[pla] = np.where(r[pla] < 3.5, CI["medial_plantar"], CI["lateral_plantar"])
+        C[(pla | (fo & (f < 0.0))) & (f < 0.28)] = CI["medial_calcaneal"]
+        C[fo & (f < 0.22) & (self.Vm[idx, 0] > L.ank[0] + 4) & ~pla & ~dor] = CI["sural"]
+        nail = fo & (ray >= 1) & (ph == 3) & (side > 0)
+        C[nail & (r < 3.5)] = CI["medial_plantar"]; C[nail & (r >= 3.5)] = CI["lateral_plantar"]
+        self.derm[idx] = D; self.cut[idx] = C
+        self.lo_idx = idx
+        self.lo = dict(t=t, th=th, r=r, ph=ph, side=side, f=f, ray=ray, foot=foot)
+
+    def thigh_borders(self, idx, t, th):
+        """L1 | L2 and L2 | L3 in band coordinate b = t - 0.14 sin(theta): midway between the ISNCSCI L1, L2, L3 points located here"""
+        kp = self.thigh_kp()
+        pos = {v: i for i, v in enumerate(idx)}
+        b = {lv: t[pos[i]] - 0.14 * np.sin(np.radians(th[pos[i]])) for lv, i in kp.items() if lv != "T12"}
+        self.thigh_b = b
+        return (b["L1"] + b["L2"]) / 2, (b["L2"] + b["L3"]) / 2
+
+    def thigh_kp(self):
+        L = self.L; V = self.Vm
+        def near(p, regs):
+            m = np.where(np.isin(self.reg, regs))[0]
+            return int(m[cKDTree(V[m]).query(p)[1]])
+        ing = (L.asis + L.ptub) / 2
+        m = np.where((np.abs(V[:, 0] - ing[0]) < 6) & (V[:, 2] > ing[2]) & ~np.isin(self.reg, list(UPPER | NECK | HEAD | EAR | LOWER)))[0]
+        t12 = int(m[np.argmin(np.abs(V[m, 1] - (ing[1] + 8)))])
+        l3 = near(L.med_cond + np.array([-8, 20.0, 0]), list(LOWER))
+        l2 = near((V[t12] + V[l3]) / 2 + np.array([-10, 0, 25.0]), list(LOWER))
+        l1 = near((V[t12] + V[l2]) / 2 + np.array([-5, 0, 25.0]), list(LOWER))
+        return {"T12": t12, "L1": l1, "L2": l2, "L3": l3}
+
+    # ---------------------------------------------------------------- key points on this body
+    def key_points(self):
+        L = self.L
+        V = self.Vm
+        tree = cKDTree(V)
+        def near(p, regs=None, prefer=None):
+            if regs is not None:
+                m = np.where(np.isin(self.reg, regs))[0]
+                k = m[cKDTree(V[m]).query(p)[1]]
+            else:
+                k = tree.query(p)[1]
+            return int(k)
+        kp = {}
+        op = L.occ_prot.copy(); kp["C2"] = near(op + np.array([18, 0, -10.0]))
+        mcl = np.array([L.x_mcl, L.clav_y(L.x_mcl) + 16, 0.0])
+        m = np.where((np.abs(V[:, 0] - mcl[0]) < 6) & (V[:, 1] > mcl[1] - 6) & (V[:, 1] < mcl[1] + 14) & (V[:, 2] > 0) & ~np.isin(self.reg, list(UPPER)))[0]
+        kp["C3"] = int(m[np.argmin(np.abs(V[m, 1] - mcl[1]))]) if len(m) else near(mcl)
+        kp["C4"] = near(L.acj + np.array([0, 30.0, 0]))
+        lat_af = L.elb + 0.35 * (L.lat_epi - L.elb) + np.array([0, 15.0, 0]) + np.array([0, 0, 25.0])
+        kp["C5"] = near(lat_af, list(UPPER))
+        kp["T1"] = near(L.med_epi + np.array([10, 18.0, 15]), list(UPPER))
+        up = self.up; ui = self.up_idx
+        def digit(ray, phal, dorsal=True):
+            m = (up["ray"] == ray) & (up["ph"] == phal) & ((up["side"] <= 0) if dorsal else (up["side"] > 0)) & up["hand"]
+            c = ui[m]
+            # the vertex nearest the middle of the phalanx, on the dorsal mid-line of the digit
+            if not len(c):
+                return None
+            rc = np.abs(up["r"][m] - ray)
+            cc = c[rc < np.percentile(rc, 30) + 1e-6]
+            ctr = V[cc].mean(0)
+            return int(cc[np.argmin(np.linalg.norm(V[cc] - ctr, axis=1))])
+        kp["C6"] = digit(1, 1); kp["C7"] = digit(3, 1); kp["C8"] = digit(5, 1)
+        kp["T2"] = self.axilla_i                                      # T2: apex of the axilla (seam of arm and chest wall, highest point)
+        def mclpt(yv):
+            m = np.where((np.abs(V[:, 0] - L.x_mcl) < 5) & (V[:, 2] > 20) & ~np.isin(self.reg, list(UPPER | NECK | HEAD | EAR)))[0]
+            return int(m[np.argmin(np.abs(V[m, 1] - yv))])
+        for lv in ["T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11"]:
+            kp[lv] = mclpt(self.K[lv])
+        kp.update(self.thigh_kp())
+        kp["L4"] = near(L.med_mal + np.array([-10, 0, 0.0]), list(LOWER))
+        kp["L5"] = near(L.mt_head[3] + np.array([0, 15.0, 0]), list(LOWER))
+        kp["S1"] = near(L.calc_lat + np.array([12, 0, 0.0]), list(LOWER))
+        pf = L.knee + np.array([0, 5.0, -80.0])
+        kp["S2"] = near(pf, list(LOWER))
+        it = L.isch
+        m = np.where((np.abs(V[:, 0] - it[0]) < 8) & (V[:, 2] < it[2] + 10) & (V[:, 1] > it[1] - 45) & (V[:, 1] < it[1] + 15)
+                     & np.isin(self.reg, ["gluteal_fold", "gluteal_region", "posterior_region_of_thigh"]))[0]
+        kp["S3"] = int(m[np.argmin(np.linalg.norm(V[m] - it, axis=1))]) if len(m) else near(it)
+        kp["S4-5"] = near(self.anus + np.array([10.0, 0, 0]), ["anal_region"])
+        return {k: v for k, v in kp.items() if v is not None}
+
+
+# ------------------------------------------------------------------------------------------------ graph, smoothing, islands, overlap
+def graph(B: Body):
+    rows, cols = [], []
+    areas = np.zeros(B.n)
+    for k in B.ids:
+        F = B.skin[k]["F"] + B.off[k]
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            rows.append(F[:, a]); cols.append(F[:, b])
+        ar = 0.5 * np.linalg.norm(np.cross(B.V[F[:, 1]] - B.V[F[:, 0]], B.V[F[:, 2]] - B.V[F[:, 0]]), axis=1)
+        for j in range(3):
+            np.add.at(areas, F[:, j], ar / 3)
+    tree = cKDTree(B.V)
+    pr = tree.query_pairs(1.5, output_type="ndarray")
+    rows.append(pr[:, 0]); cols.append(pr[:, 1])
+    r = np.concatenate(rows); c = np.concatenate(cols)
+    import scipy.sparse as sp
+    A = sp.coo_matrix((np.ones(len(r)), (r, c)), shape=(B.n, B.n)).tocsr()
+    A = ((A + A.T) > 0).astype(np.int8).tocsr()
+    return A, areas, tree
+
+
+def smooth(lab, tree, V, radius, keep=None, iters=1):
+    lab = lab.copy()
+    for _ in range(iters):
+        nb = tree.query_ball_point(V, radius)
+        new = lab.copy()
+        for i, L in enumerate(nb):
+            if len(L) < 3:
+                continue
+            c = Counter(lab[L].tolist()).most_common(1)[0]
+            if c[0] != lab[i] and c[1] > 0.5 * len(L):
+                new[i] = c[0]
+        if keep is not None:
+            new[keep] = lab[keep]
+        lab = new
+    return lab
+
+
+def islands(lab, A, areas, min_area, keep, protect_labels=()):
+    import scipy.sparse.csgraph as cg
+    lab = lab.copy()
+    changed = 0
+    for _ in range(4):
+        r, c = A.nonzero()
+        same = lab[r] == lab[c]
+        import scipy.sparse as sp
+        S = sp.coo_matrix((np.ones(same.sum()), (r[same], c[same])), shape=A.shape).tocsr()
+        n, comp = cg.connected_components(S, directed=False)
+        ca = np.bincount(comp, weights=areas, minlength=n)
+        kept = set(comp[keep].tolist())
+        small = [k for k in range(n) if ca[k] < min_area and k not in kept]
+        if not small:
+            break
+        sm = np.isin(comp, small)
+        # neighbour majority for each small component
+        diff = (comp[r] != comp[c]) & sm[r]
+        votes = {}
+        for a, b in zip(comp[r[diff]], lab[c[diff]]):
+            votes.setdefault(a, Counter())[b] += 1
+        for k in small:
+            if k in votes:
+                lab[comp == k] = votes[k].most_common(1)[0][0]; changed += 1
+    return lab, changed
+
+
+def second(lab, V, band):
+    """for each vertex: the nearest OTHER label within `band` mm (overlap neighbour), else -1; and the distance to it"""
+    out = np.full(len(lab), -1, np.int16); dist = np.full(len(lab), np.inf)
+    for L in np.unique(lab):
+        m = lab == L
+        t = cKDTree(V[m])
+        d, _ = t.query(V, distance_upper_bound=band)
+        d[m] = np.inf
+        better = d < dist
+        out[better] = L; dist[better] = d[better]
+    return out, dist
+
+
+def mirror_v(B, i):
+    """the left-side twin of a right-side key point: the nearest vertex to the mirrored point in the twin region mesh"""
+    q = B.V[i] * np.array([-1, 1, 1.0])
+    m = np.where((B.reg == B.reg[i]) & (B.side != B.side[i]))[0]
+    if not len(m):
+        m = np.arange(B.n)
+    return int(m[cKDTree(B.V[m]).query(q)[1]])
+
+
+def enc(a):
+    a = np.asarray(a)
+    a = np.where(a < 0, 255, a).astype(np.uint8)
+    return base64.b64encode(a.tobytes()).decode("ascii")
+
+
+# ------------------------------------------------------------------------------------------------ main
+def build(key, src):
+    P = load_page(src, key)
+    B = Body(key, P)
+    B.axial(); B.upper(); B.lower()
+    assert (B.derm >= 0).all() and (B.cut >= 0).all(), "unlabelled vertices"
+    kp = B.key_points()
+    A, areas, tree = graph(B)
+    raw = {lv: DERM[B.derm[i]] for lv, i in kp.items()}
+    rawl = {lv: DERM[B.derm[mirror_v(B, i)]] for lv, i in kp.items()}
+    print(key, "RAW wrong R", {k: v for k, v in raw.items() if v != k}, "L", {k: v for k, v in rawl.items() if v != k}, "missing", sorted(set(KEY_TEXT) - set(kp)))
+    keep = np.array(sorted(kp.values()))
+    for name in ("derm", "cut"):
+        lab = getattr(B, name).astype(np.int16)
+        # key point neighbourhoods keep their own level (a 6 mm disc), the rest is smoothed and cleaned of islands
+        if name == "derm" and FORCE:
+            for lv, i in kp.items():
+                near = tree.query_ball_point(B.V[i], 6.0)
+                lab[near] = DI[lv] if lv in DI else lab[i]
+        lab = smooth(lab, tree, B.V, 5.0, keep=keep)
+        lab, ch = islands(lab, A, areas, 150.0, keep)
+        setattr(B, name, lab)
+    d2, dd = second(B.derm, B.V, 20.0)
+    c2, cd = second(B.cut, B.V, 12.0)
+    meshes = {}
+    for k in B.ids:
+        o = B.off[k]; n = len(B.skin[k]["V"]); s = slice(o, o + n)
+        meshes[k] = {"vc": n, "d": enc(B.derm[s]), "d2": enc(d2[s]), "c": enc(B.cut[s]), "c2": enc(c2[s])}
+    # region summaries (area-weighted shares) -> the cards' region tables
+    regs = {}
+    for k in B.ids:
+        b = region_of(k); o = B.off[k]; n = len(B.skin[k]["V"])
+        regs.setdefault(b, []).append(np.arange(o, o + n))
+    summ_d, summ_c = {}, {}
+    for b, L in regs.items():
+        ii = np.concatenate(L); w = areas[ii]
+        for lab, names, out in ((B.derm, DERM, summ_d), (B.cut, CUT, summ_c)):
+            cnt = np.bincount(lab[ii], weights=w, minlength=len(names)); tot = cnt.sum()
+            order = np.argsort(-cnt)
+            sh = [(names[j], round(float(cnt[j] / tot), 3)) for j in order if cnt[j] / tot >= 0.01]
+            out[b] = sh
+    kpo = {lv: {"mesh": B.ids[np.searchsorted([B.off[k] for k in B.ids], i, side="right") - 1],
+                "v": int(i - B.off[B.ids[np.searchsorted([B.off[k] for k in B.ids], i, side="right") - 1]]),
+                "p": [round(float(x), 1) for x in B.V[i]], "label": DERM[B.derm[i]], "text": KEY_TEXT[lv]} for lv, i in kp.items()}
+    # left side key points: the mirror vertex of each (nearest skin vertex to the mirrored point)
+    kpl = {}
+    for lv, i in kp.items():
+        q = B.V[i] * np.array([-1, 1, 1.0]); j = mirror_v(B, i)
+        kpl[lv] = {"p": [round(float(x), 1) for x in B.V[j]], "label": DERM[B.derm[j]], "dist_mm": round(float(np.linalg.norm(B.V[j] - q)), 1)}
+    L = B.L
+    lms = {"x_midclavicular": L.x_mcl, "rib_heights_at_mcl": L.rib, "spinous_tip_heights": L.sp, "xiphisternum_y": L.xiph,
+           "umbilicus_y": B.umb_y, "asis": L.asis.tolist(), "pubic_tubercle": L.ptub.tolist(), "ischial_tuberosity": L.isch.tolist(),
+           "acromioclavicular_joint": L.acj.tolist(), "lateral_epicondyle": L.lat_epi.tolist(), "medial_epicondyle": L.med_epi.tolist(),
+           "medial_femoral_condyle": L.med_cond.tolist(), "medial_malleolus": L.med_mal.tolist(), "lateral_malleolus": L.lat_mal.tolist(),
+           "mtp3": L.mt_head[3].tolist(), "calcaneus_lateral": L.calc_lat.tolist(), "anus_skin": B.anus.tolist(), "tragus_skin": B.tragus.tolist(),
+           "anterior_key_heights": B.K, "posterior_key_heights": B.Kp}
+    def rnd(o):
+        if isinstance(o, dict):
+            return {k: rnd(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple)):
+            return [rnd(v) for v in o]
+        if isinstance(o, (float, np.floating)):
+            return round(float(o), 1)
+        return o
+    out = {"schema": "nmsk.skin_labels.q516.v1", "round": "Q516", "page": key, "generated": datetime.date.today().isoformat(),
+           "doc": "Per-vertex skin labels of this page: d = dermatome index into derm_levels, c = cutaneous nerve index into cut_nerves, "
+                  "d2 / c2 = the nearest other label within the border band (derm 20 mm, cut 12 mm), 255 = none; one byte per vertex, base64, "
+                  "in the page's own vertex order (vc checked by the viewer). Built by scripts/anatomy/q516/build_q516.py.",
+           "derm_levels": DERM, "cut_nerves": CUT, "derm_colours": DERM_COLOURS, "cut_colours": CUT_COLOURS, "bands_mm": {"derm": 20, "cut": 12}, "borders": BORDERS, "sources": SOURCES,
+           "key_points": kpo, "key_points_left": kpl, "landmarks": rnd(lms), "regions_derm": summ_d, "regions_cut": summ_c,
+           "meshes": meshes, "counts": {"vertices": int(B.n), "meshes": len(B.ids)}}
+    return out, B
+
+
+def main():
+    a = sys.argv[1:]
+    src = Path(a[a.index("--src") + 1]) if "--src" in a else REPO / "build/q309"
+    for key in PAGES:
+        out, B = build(key, src)
+        p = Path(str(OUT).format(page=key))
+        p.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        bad = {k: v["label"] for k, v in out["key_points"].items() if v["label"] != k}
+        badl = {k: v["label"] for k, v in out["key_points_left"].items() if v["label"] != k}
+        print(f"{key}: {p.name} {p.stat().st_size // 1024} KB, {B.n} vertices, key points {len(out['key_points'])}, wrong R {bad} L {badl}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

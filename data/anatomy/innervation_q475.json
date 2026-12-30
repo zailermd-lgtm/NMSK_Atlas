@@ -1,7 +1,7 @@
 {
  "schema": "nmsk.innervation.q475.v1",
  "round": "Q475",
- "generated": "2026-12-21",
+ "generated": "2026-12-30",
  "doc": "The skin of the Base pages by peripheral (named) cutaneous nerve; the third layer ('cut') of the Muscle innervation mode. Built by scripts/anatomy/q475/build_q475.py; merged into each Base sidecar (innervation_q322.json, key q475) by build_sidecar_q322.py.",
  "sources": {
   "repo_textbook": {
@@ -384,8 +384,8 @@
    "recalled": false
   },
   "intercostal_cut": {
-   "label": "Intercostal nerves T2-T6: anterior and lateral cutaneous branches",
-   "he": "עצבים בין-צלעיים T2-T6 (ענפים עוריים)",
+   "label": "Intercostal nerves T2-T6: anterior cutaneous branches",
+   "he": "עצבים בין-צלעיים T2-T6 (ענפים עוריים קדמיים)",
    "abbr": [
     "ICN"
    ],
@@ -403,8 +403,8 @@
    "recalled": false
   },
   "thoracoabdominal_cut": {
-   "label": "Thoracoabdominal nerves T7-T11: anterior and lateral cutaneous branches",
-   "he": "עצבים חזה-בטניים T7-T11 (ענפים עוריים)",
+   "label": "Thoracoabdominal nerves T7-T11: anterior cutaneous branches",
+   "he": "עצבים חזה-בטניים T7-T11 (ענפים עוריים קדמיים)",
    "abbr": [],
    "colour": "#86d345",
    "roots": "T7-T11",
@@ -1099,6 +1099,40 @@
     "repo_textbook"
    ],
    "recalled": false
+  },
+  "intercostal_lat_cut": {
+   "label": "Intercostal nerves T2-T6: lateral cutaneous branches",
+   "he": "עצבים בין-צלעיים T2-T6 (ענפים עוריים צדדיים)",
+   "abbr": [],
+   "colour": "#d34c45",
+   "roots": "T2-T6",
+   "origin": "Ventral rami T2-T6 (intercostal nerves), lateral cutaneous branches at the mid-axillary line",
+   "registry_id": "intercostal_n_t4_lateral_cutaneous",
+   "territory": null,
+   "structures": [
+    "zan_intercostal_nerves"
+   ],
+   "src": [
+    "repo_textbook"
+   ],
+   "recalled": false
+  },
+  "thoracoabdominal_lat_cut": {
+   "label": "Thoracoabdominal nerves T7-T11: lateral cutaneous branches",
+   "he": "עצבים חזה-בטניים T7-T11 (ענפים עוריים צדדיים)",
+   "abbr": [],
+   "colour": "#2ec260",
+   "roots": "T7-T11",
+   "origin": "Ventral rami T7-T11, lateral cutaneous branches at the mid-axillary line",
+   "registry_id": null,
+   "territory": null,
+   "structures": [
+    "zan_intercostal_nerves"
+   ],
+   "src": [
+    "textbook_recalled"
+   ],
+   "recalled": true
   }
  },
  "regions": {
@@ -1540,9 +1574,9 @@
    "status": "mixed"
   },
   "lateral_region_of_thorax": {
-   "dom": "intercostal_cut",
+   "dom": "intercostal_lat_cut",
    "also": [
-    "thoracoabdominal_cut",
+    "thoracoabdominal_lat_cut",
     "intercostobrachial"
    ],
    "status": "mixed",
@@ -2099,7 +2133,7 @@
   "single": 30,
   "mixed": 87,
   "not_resolved": 8,
-  "nerves": 55,
+  "nerves": 57,
   "recalled_nerves": [
    "inf_lat_brachial",
    "intercostobrachial",
@@ -2109,6 +2143,7 @@
    "post_antebrachial",
    "post_brachial",
    "sup_lat_brachial",
+   "thoracoabdominal_lat_cut",
    "vagus_auricular"
   ]
  }

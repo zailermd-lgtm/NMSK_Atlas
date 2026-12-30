@@ -102,9 +102,9 @@ N = [
      "Dorsal rami of the spinal nerves (medial branches above about T6, lateral branches below)", ["thoracic_medial_branch_t4", "thoracic_medial_branch_t2",
      "lumbar_medial_branch_l1", "zan_posterior_root_of_spinal_nerve"], ["repo_textbook"]),
     # --- trunk: intercostal / thoracoabdominal / subcostal / lumbar plexus ---
-    ("intercostal_cut", "Intercostal nerves T2-T6: anterior and lateral cutaneous branches", "עצבים בין-צלעיים T2-T6 (ענפים עוריים)", ["ICN"], "intercostal_n_t4_lateral_cutaneous", "T2-T6",
+    ("intercostal_cut", "Intercostal nerves T2-T6: anterior cutaneous branches", "עצבים בין-צלעיים T2-T6 (ענפים עוריים קדמיים)", ["ICN"], "intercostal_n_t4_lateral_cutaneous", "T2-T6",
      "Ventral rami T2-T6 (intercostal nerves)", ["zan_intercostal_nerves"], ["repo_textbook"]),
-    ("thoracoabdominal_cut", "Thoracoabdominal nerves T7-T11: anterior and lateral cutaneous branches", "עצבים חזה-בטניים T7-T11 (ענפים עוריים)", [], "thoracoabdominal_n_t10_anterior_cutaneous", "T7-T11",
+    ("thoracoabdominal_cut", "Thoracoabdominal nerves T7-T11: anterior cutaneous branches", "עצבים חזה-בטניים T7-T11 (ענפים עוריים קדמיים)", [], "thoracoabdominal_n_t10_anterior_cutaneous", "T7-T11",
      "Ventral rami T7-T11 (the lower intercostal nerves continued into the abdominal wall)", ["zan_intercostal_nerves"], ["repo_textbook"]),
     ("subcostal_cut", "Subcostal nerve T12: anterior and lateral cutaneous branches", "עצב תת-צלעי T12 (ענפים עוריים)", [], "subcostal_n_lateral_cutaneous", "T12",
      "Ventral ramus T12", ["subcostal_n_lateral_cutaneous", "subcostal_n_anterior_cutaneous", "subcostal_n"], ["repo_textbook"]),
@@ -182,6 +182,11 @@ N = [
      "Tibial nerve", ["medial_plantar_n", "zan_proper_plantar_digital_branches_of_medial_plantar_nerve"], ["repo_textbook"]),
     ("lateral_plantar", "Lateral plantar nerve (superficial branch)", "העצב הכפי-רגלי הצידי", ["LPN"], "lateral_plantar_n_superficial_branch", None,
      "Tibial nerve", ["lateral_plantar_n", "zan_proper_plantar_digital_branches_of_lateral_plantar_nerve"], ["repo_textbook"]),
+    # Q516: the lateral cutaneous branches drawn apart from the anterior ones (per-vertex map; appended so no earlier colour moves)
+    ("intercostal_lat_cut", "Intercostal nerves T2-T6: lateral cutaneous branches", "עצבים בין-צלעיים T2-T6 (ענפים עוריים צדדיים)", [], "intercostal_n_t4_lateral_cutaneous", "T2-T6",
+     "Ventral rami T2-T6 (intercostal nerves), lateral cutaneous branches at the mid-axillary line", ["zan_intercostal_nerves"], ["repo_textbook"]),
+    ("thoracoabdominal_lat_cut", "Thoracoabdominal nerves T7-T11: lateral cutaneous branches", "עצבים חזה-בטניים T7-T11 (ענפים עוריים צדדיים)", [], None, "T7-T11",
+     "Ventral rami T7-T11, lateral cutaneous branches at the mid-axillary line", ["zan_intercostal_nerves"], ["textbook_recalled"]),
 ]
 
 # region -> (dominant nerve or None, other nerves sharing it, note). Dominant = the nerve judged to cover most of the region (our convention).
@@ -253,7 +258,7 @@ R = {
     "lateral_region_of_abdomen": ("thoracoabdominal_cut", ["subcostal_cut"], "Lateral cutaneous branches T10-T12."),
     "hypogastric_region": ("iliohypogastric", ["subcostal_cut"], "Suprapubic skin: iliohypogastric (anterior cutaneous branch), subcostal above."),
     "inguinal_region": ("ilioinguinal", ["iliohypogastric", "genitofemoral_femoral"], ""),
-    "lateral_region_of_thorax": ("intercostal_cut", ["thoracoabdominal_cut", "intercostobrachial"], "Lateral cutaneous branches of the intercostal nerves."),
+    "lateral_region_of_thorax": ("intercostal_lat_cut", ["thoracoabdominal_lat_cut", "intercostobrachial"], "Lateral cutaneous branches of the intercostal nerves."),
     # back
     "scapular_region": ("dorsal_rami", ["intercostal_cut", "supraclavicular"], "Medial part dorsal rami; lateral part lateral cutaneous branches of the intercostal nerves; supraclavicular over the acromion."),
     "interscapular_region": ("dorsal_rami", [], ""),
