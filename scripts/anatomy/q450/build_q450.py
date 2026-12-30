@@ -30,8 +30,9 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-PAGES = {"base_m": REPO / "build/q309/viewer_zan_atlas/atlas_viewer_zan_atlas.html",
-         "base_f": REPO / "build/q309/viewer_base_female/atlas_viewer_base_female.html"}
+BUILD = Path(__import__('os').environ.get('NMSK_BUILD') or (REPO / 'build' if (REPO / 'build').is_dir() else '/home/user/NMSK_Atlas/build'))   # Q521: read-only; a worktree has no build/
+PAGES = {"base_m": BUILD / "q309/viewer_zan_atlas/atlas_viewer_zan_atlas.html",
+         "base_f": BUILD / "q309/viewer_base_female/atlas_viewer_base_female.html"}
 OUT = REPO / "data/anatomy/innervation_q450.json"
 REC = re.compile(r'\{"name":"([^"]*)","id":"([^"]+)","side":"(\w*)","sys":"([a-z_]+)"')
 
@@ -108,6 +109,17 @@ Q322_REGION = {"subscapularis": "shoulder", "teres_major": "shoulder", "pectoral
 
 R = "repo_textbook"
 X = "textbook_recalled"
+# Q521: the root a source names as the MAIN (dominant / key-muscle) root of a muscle; shown next to the adopted range, never merged into it
+LEV = "Levin et al. 1996 (surgically proven single-root cervical lesions, EMG): "
+MAIN = {
+    "deltoid": [{"src": "levin1996", "levels": ["C5"], "note": LEV + "deltoid in the C5 pattern", "main": True}],
+    "supraspinatus": [{"src": "levin1996", "levels": ["C5"], "note": LEV + "spinati in the C5 pattern", "main": True}],
+    "infraspinatus": [{"src": "levin1996", "levels": ["C5"], "note": LEV + "spinati in the C5 pattern", "main": True}],
+    "anconeus": [{"src": "levin1996", "levels": ["C7"], "note": LEV + "anconeus in the C7 pattern", "main": True}],
+    "abductor_digiti_minimi_hand": [{"src": "isncsci2019m", "levels": ["T1"], "note": "ISNCSCI key muscle group for T1: finger abductors (little finger)", "main": True},
+                                    {"src": "levin1996", "levels": ["C8"], "note": LEV + "abductor digiti minimi in the C8 pattern", "main": True}],
+    "gluteus_maximus": [{"src": "phillips1991", "levels": ["S1"], "note": "Phillips & Park 1991 (ventral-root stimulation L2-S2): major root S1; each muscle had 3 or more roots", "main": True}],
+}
 # key, display name, Hebrew (or ""), region, page structure bases (side suffix added), repo record id (or None), override
 ROWS = [
     # ---- face (facial nerve branches, trigeminal motor, eye and tongue muscles)
@@ -175,21 +187,27 @@ ROWS = [
     ("splenius_capitis", "Splenius capitis", "", "neck", ["splenius_capitis"], "splenius_capitis", {}),
     ("splenius_cervicis", "Splenius cervicis (colli)", "", "neck", ["zan_splenius_colli_muscle"], "splenius_cervicis", {}),
     ("semispinalis_cervicis", "Semispinalis cervicis (colli)", "", "neck", ["zan_semispinalis_colli_muscle"], "semispinalis_cervicis", {}),
-    ("longissimus_capitis_cervicis", "Longissimus capitis / cervicis", "", "neck", ["zan_longissimus_capitis_muscle", "zan_longissimus_colli_muscle"], "longissimus", dict(note="The repo record is the whole longissimus (C1-L5); these cervical / cranial parts take the upper levels of that range.")),
-    ("iliocostalis_cervicis", "Iliocostalis cervicis (colli)", "", "neck", ["zan_iliocostalis_colli_muscle"], "iliocostalis", dict(note="The repo record is the whole iliocostalis (C4-L1); this cervical part takes the upper (cervical) levels of that range.")),
-    ("spinalis_cervicis", "Spinalis cervicis (colli)", "", "neck", ["zan_spinalis_colli_muscle"], "spinalis", dict(note="The repo record is the whole spinalis and names no level range (thoracic and cervical dorsal rami).")),
+    ("longissimus_capitis_cervicis", "Longissimus capitis / cervicis", "", "neck", ["zan_longissimus_capitis_muscle", "zan_longissimus_colli_muscle"], "longissimus",
+     dict(roots="C2-T5, segmental (dorsal rami, lateral branches)", src=X, rule=True,   # Q521: the note promised the upper levels, the data took all of C1-L5
+          note="Q521, rule-based: the segments its attachments span (longissimus capitis / cervicis: transverse processes T1-T5 and articular processes C4-C7 to the mastoid and C2-C6), dorsal rami of those levels (textbook, recalled). The repo record is the whole longissimus (C1-L5).")),
+    ("iliocostalis_cervicis", "Iliocostalis cervicis (colli)", "", "neck", ["zan_iliocostalis_colli_muscle"], "iliocostalis",
+     dict(roots="C4-T6, segmental (dorsal rami, lateral branches)", src=X, rule=True,   # Q521: as longissimus capitis / cervicis
+          note="Q521, rule-based: the segments its attachments span (ribs 3-6 to the transverse processes of C4-C6), dorsal rami of those levels (textbook, recalled). The repo record is the whole iliocostalis (C4-L1).")),
+    ("spinalis_cervicis", "Spinalis cervicis (colli)", "", "neck", ["zan_spinalis_colli_muscle"], "spinalis",
+     dict(roots="C2-T2, segmental (dorsal rami)", src=X, rule=True,   # Q521: was grey ("no level in source")
+          note="Q521, rule-based: the segments its attachments span (spinous processes C7-T2 and the nuchal ligament to C2-C4), dorsal rami of those levels (textbook, recalled). The repo record names no level range.")),
     ("superior_pharyngeal_constrictor", "Superior pharyngeal constrictor", "", "neck", ["superior_pharyngeal_constrictor"], "superior_pharyngeal_constrictor", {}),
     ("middle_pharyngeal_constrictor", "Middle pharyngeal constrictor", "", "neck", ["middle_pharyngeal_constrictor"], "middle_pharyngeal_constrictor", {}),
     ("inferior_pharyngeal_constrictor", "Inferior pharyngeal constrictor", "", "neck", ["inferior_pharyngeal_constrictor"], "inferior_pharyngeal_constrictor", {}),
     ("stylopharyngeus", "Stylopharyngeus", "", "neck", ["stylopharyngeus"], "stylopharyngeus", {}),
     ("palatopharyngeus", "Palatopharyngeus", "", "neck", ["palatopharyngeus"], "palatopharyngeus", {}),
     ("cricothyroid", "Cricothyroid", "", "neck", ["cricothyroid"], "cricothyroid", {}),
-    ("transverse_arytenoid", "Transverse arytenoid", "", "neck", ["transverse_arytenoid"], "transverse_arytenoid", {}),
-    ("oblique_arytenoid", "Oblique arytenoid (ary-epiglottic part)", "", "neck", ["zan_ary_epiglottic_part_of_oblique_arytenoid_muscle"], "oblique_arytenoid", {}),
+    ("transverse_arytenoid", "Transverse arytenoid", "", "neck", ["transverse_arytenoid"], "transverse_arytenoid", dict(nerve=["vagus_n_recurrent_laryngeal_branch_l", "vagus_n_recurrent_laryngeal_branch_r"], note="Q521: unpaired muscle: both recurrent laryngeal nn. (the repo record names the right only).")),
+    ("oblique_arytenoid", "Oblique arytenoid (ary-epiglottic part)", "", "neck", ["zan_ary_epiglottic_part_of_oblique_arytenoid_muscle"], "oblique_arytenoid", dict(nerve=["vagus_n_recurrent_laryngeal_branch_l", "vagus_n_recurrent_laryngeal_branch_r"], note="Q521: recurrent laryngeal n. of its own side (the repo record names one side only); the page card shows the side clicked.")),
     ("thyroarytenoid", "Thyro-arytenoid (external and thyro-epiglottic parts)", "", "neck",
-     ["zan_external_part_of_thyro_arytenoid_muscle", "zan_thyro_epiglottic_part_of_thyro_arytenoid_muscle"], "thyroarytenoid", {}),
-    ("lateral_cricoarytenoid", "Lateral crico-arytenoid", "", "neck", ["zan_lateral_crico_arytenoid_muscle"], "lateral_cricoarytenoid", {}),
-    ("posterior_cricoarytenoid", "Posterior crico-arytenoid", "", "neck", ["zan_posterior_crico_arytenoid_muscle"], "posterior_cricoarytenoid", {}),
+     ["zan_external_part_of_thyro_arytenoid_muscle", "zan_thyro_epiglottic_part_of_thyro_arytenoid_muscle"], "thyroarytenoid", dict(nerve=["vagus_n_recurrent_laryngeal_branch_l", "vagus_n_recurrent_laryngeal_branch_r"], note="Q521: recurrent laryngeal n. of its own side (the repo record names one side only); the page card shows the side clicked.")),
+    ("lateral_cricoarytenoid", "Lateral crico-arytenoid", "", "neck", ["zan_lateral_crico_arytenoid_muscle"], "lateral_cricoarytenoid", dict(nerve=["vagus_n_recurrent_laryngeal_branch_l", "vagus_n_recurrent_laryngeal_branch_r"], note="Q521: recurrent laryngeal n. of its own side (the repo record names one side only); the page card shows the side clicked.")),
+    ("posterior_cricoarytenoid", "Posterior crico-arytenoid", "", "neck", ["zan_posterior_crico_arytenoid_muscle"], "posterior_cricoarytenoid", dict(nerve=["vagus_n_recurrent_laryngeal_branch_l", "vagus_n_recurrent_laryngeal_branch_r"], note="Q521: recurrent laryngeal n. of its own side (the repo record names one side only); the page card shows the side clicked.")),
     # ---- shoulder girdle
     ("deltoid", "Deltoid", "שריר הדלתא", "shoulder", ["zan_clavicular_part_of_deltoid_muscle", "zan_acromial_part_of_deltoid_muscle", "zan_scapular_spinal_part_of_deltoid_muscle"], "deltoid", {}),
     ("supraspinatus", "Supraspinatus", "שריר על-הקוץ", "shoulder", ["supraspinatus"], "supraspinatus", {}),
@@ -205,28 +223,42 @@ ROWS = [
     ("levator_scapulae", "Levator scapulae", "מרים השכמה", "upper_back", ["levator_scapulae"], "levator_scapulae", {}),
     ("serratus_posterior_superior", "Serratus posterior superior", "", "upper_back", ["serratus_posterior_superior"], "serratus_posterior_superior", {}),
     ("serratus_posterior_inferior", "Serratus posterior inferior", "", "upper_back", ["serratus_posterior_inferior"], "serratus_posterior_inferior", {}),
-    ("iliocostalis", "Iliocostalis (erector spinae)", "זוקף הגו – איליוקוסטליס", "upper_back", ["iliocostalis"], "iliocostalis", {}),
-    ("longissimus", "Longissimus (erector spinae)", "זוקף הגו – לונגיסימוס", "upper_back", ["longissimus"], "longissimus", {}),
-    ("spinalis", "Spinalis (erector spinae)", "זוקף הגו – ספינליס", "upper_back", ["spinalis"], "spinalis", {}),
+    ("iliocostalis", "Iliocostalis (erector spinae)", "זוקף הגו – איליוקוסטליס", "upper_back", ["iliocostalis"], "iliocostalis",
+     dict(roots="T1-L4, segmental (dorsal rami, lateral branches)", src=["bogduk1982", X],   # Q521: C4-L1 put cervical bands on the thoracolumbar mesh and left out L2-L4
+          note="Q521: this mesh is iliocostalis thoracis + lumborum (the cervical part is a mesh of its own). Lumbar part: lateral branches of the L1-L4 dorsal rami (Bogduk et al. 1982); thoracic part: thoracic dorsal rami (textbook, recalled). The repo record is C4-L1.")),
+    ("longissimus", "Longissimus (erector spinae)", "זוקף הגו – לונגיסימוס", "upper_back", ["longissimus"], "longissimus",
+     dict(roots="T1-L5, segmental (dorsal rami, intermediate branches)", src=["bogduk1982", X],   # Q521: the capitis / cervicis parts are a mesh of their own
+          note="Q521: this mesh is longissimus thoracis (the capitis / cervicis parts are a mesh of their own). Lumbar fascicles: intermediate branches of the L1-L5 dorsal rami (Bogduk et al. 1982); thoracic: thoracic dorsal rami (textbook, recalled). The repo record is the whole longissimus, C1-L5.")),
+    ("spinalis", "Spinalis (erector spinae)", "זוקף הגו – ספינליס", "upper_back", ["spinalis"], "spinalis",
+     dict(roots="T1-T12, segmental (thoracic dorsal rami)", src=X, rule=True,   # Q521: was grey ("no level in source")
+          note="Q521, rule-based: spinalis thoracis, thoracic dorsal rami (textbook, recalled); the repo record names no level range.")),
     ("semispinalis_thoracis", "Semispinalis thoracis", "", "upper_back", ["semispinalis_thoracis"], "semispinalis_thoracis", {}),
     ("multifidus", "Multifidus", "מולטיפידוס", "upper_back", ["multifidus"], "multifidus", {}),
     ("rotatores", "Rotatores", "", "upper_back", ["rotatores"], "rotatores", {}),
-    ("interspinales", "Interspinales", "", "upper_back", ["interspinales"], "interspinales", {}),
+    ("interspinales", "Interspinales", "", "upper_back", ["interspinales"], "interspinales",
+     dict(roots="C2-T1, T11-L5 (medial branches of the posterior rami; segmental)", src=X, fill=False,   # Q521: was grey; cervical and lumbar pairs only
+          note="Q521: interspinales are paired in the cervical (C2-T1) and lumbar (T11-L5) regions and mostly absent in the mid-thoracic spine; each pair takes its own segment's dorsal ramus (textbook, recalled).")),
     ("levatores_costarum", "Levatores costarum", "", "upper_back", ["levatores_costarum"], "levatores_costarum", {}),
     ("intertransversarii_lumborum", "Lateral intertransversarii lumborum (dorsal and ventral parts)", "", "upper_back",
-     ["zan_dorsal_parts_of_lateral_intertransversarii_lumborum_muscles", "zan_ventral_parts_of_lateral_intertransversarii_lumborum_muscles"], "intertransversarii", {}),
+     ["zan_dorsal_parts_of_lateral_intertransversarii_lumborum_muscles", "zan_ventral_parts_of_lateral_intertransversarii_lumborum_muscles"], "intertransversarii",
+     dict(nerve=["lumbar_root_L1", "lumbar_root_L2", "lumbar_root_L3", "lumbar_root_L4"], roots="L1-L4, segmental (lumbar ventral rami)", src=X,
+          note="Q521: the LATERAL lumbar intertransversarii (both parts) take the lumbar ventral rami; only the medial ones take dorsal rami. The repo record is all intertransversarii, and its words gave C1-C8 (textbook, recalled).")),
     # ---- intercostal
     ("external_intercostals", "External intercostal muscles", "שרירי בין הצלעות החיצוניים", "intercostal", ["zan_external_intercostal_muscles"], "external_intercostals", {}),
     ("internal_intercostals", "Internal intercostal muscles", "שרירי בין הצלעות הפנימיים", "intercostal", ["zan_internal_intercostal_muscles"], "internal_intercostals", {}),
     ("innermost_intercostals", "Innermost intercostal muscles", "שרירי בין הצלעות הפנימיים ביותר", "intercostal", ["zan_innermost_intercostal_muscles"], "innermost_intercostals", {}),
-    ("transversus_thoracis", "Transversus thoracis", "", "intercostal", ["transversus_thoracis"], "transversus_thoracis", {}),
+    ("transversus_thoracis", "Transversus thoracis", "", "intercostal", ["transversus_thoracis"], "transversus_thoracis",
+     dict(nerve=["intercostal_n_t%d_muscular" % i for i in range(2, 7)], roots="T2-T6, segmental (intercostal nn.)", src=X,   # Q521: was grey ("adjacent intercostal nerves")
+          note="Q521: intercostal nn. T2-T6, the spaces its slips lie in (Moore, recalled). The repo record says only 'adjacent intercostal nerves'.")),
     # ---- diaphragm
     ("diaphragm", "Diaphragm", "סרעפת", "diaphragm", ["diaphragm"], "diaphragm", {}),
     # ---- abdominal wall
     ("rectus_abdominis", "Rectus abdominis", "שריר הבטן הישר", "abdomen", ["rectus_abdominis"], "rectus_abdominis", {}),
     ("external_oblique", "External oblique", "האלכסוני החיצוני של הבטן", "abdomen", ["external_oblique"], "external_oblique", {}),
     ("internal_oblique", "Internal oblique", "האלכסוני הפנימי של הבטן", "abdomen", ["internal_oblique"], "internal_oblique", {}),
-    ("transversus_abdominis", "Transversus abdominis", "שריר הבטן הרוחבי", "abdomen", ["transversus_abdominis"], "transversus_abdominis", {}),
+    ("transversus_abdominis", "Transversus abdominis", "שריר הבטן הרוחבי", "abdomen", ["transversus_abdominis"], "transversus_abdominis",
+     dict(nerve=["subcostal_n_abdominal_wall_muscular"] + ["thoracoabdominal_n_t%d_abdominal_wall_muscular" % i for i in (10, 11, 7, 8, 9)] + ["iliohypogastric_n", "ilioinguinal_n"],
+          note="Q521: the L1 fibres (iliohypogastric + ilioinguinal nn.) were in the roots but not in the nerve list; added as for internal oblique (textbook).")),
     ("pyramidalis", "Pyramidalis", "", "abdomen", ["pyramidalis"], "pyramidalis", {}),
     ("quadratus_lumborum", "Quadratus lumborum", "השריר המרובע של המותן", "abdomen", ["quadratus_lumborum"], "quadratus_lumborum", {}),
     ("psoas_minor", "Psoas minor", "", "abdomen", ["psoas_minor"], None, dict(nerve=["lumbar_root_L1"], roots="L1", src=X, note="Ventral ramus of L1 (lumbar plexus, direct).")),
@@ -271,8 +303,10 @@ ROWS = [
      dict(nerve=["lateral_plantar_n"], roots="S1-S3", src=X, note="Inconstant slip of flexor digiti minimi brevis; lateral plantar nerve as that muscle (registry roots S1-S3).")),
     ("plantar_interossei", "Plantar interossei", "שרירי בין העצמות הכפיים", "sole", ["plantar_interossei"], "plantar_interossei", {}),
     ("dorsal_interossei_foot", "Dorsal interossei (foot)", "שרירי בין העצמות הגביים (כף רגל)", "sole", ["dorsal_interossei_foot"], "dorsal_interossei_foot", {}),
-    ("extensor_digitorum_brevis", "Extensor digitorum brevis", "", "lower_limb", ["extensor_digitorum_brevis"], "extensor_digitorum_brevis", {}),
-    ("extensor_hallucis_brevis", "Extensor hallucis brevis", "", "lower_limb", ["extensor_hallucis_brevis"], "extensor_hallucis_brevis", {}),
+    ("extensor_digitorum_brevis", "Extensor digitorum brevis", "", "lower_limb", ["extensor_digitorum_brevis"], "extensor_digitorum_brevis",
+     dict(roots="L5-S1", src=X, note="Q521: deep fibular n. (L5, S1) as Moore (recalled). The repo record's S1-S2 lies outside the roots of its own nerve (deep fibular n., L4-S1 in the registry); Gray's for Students gives S1-S2.")),
+    ("extensor_hallucis_brevis", "Extensor hallucis brevis", "", "lower_limb", ["extensor_hallucis_brevis"], "extensor_hallucis_brevis",
+     dict(roots="L5-S1", src=X, note="Q521: deep fibular n. (L5, S1) as Moore (recalled). The repo record's S1-S2 lies outside the roots of its own nerve (deep fibular n., L4-S1 in the registry); Gray's for Students gives S1-S2.")),
     # ---- the remaining limb muscles
     ("anconeus", "Anconeus", "", "upper_limb", ["anconeus"], "anconeus", {}),
     ("supinator", "Supinator", "", "upper_limb", ["supinator"], "supinator", {}),
@@ -282,7 +316,8 @@ ROWS = [
     ("pectineus", "Pectineus", "", "lower_limb", ["pectineus"], "pectineus", {}),
     ("adductor_minimus", "Adductor minimus (upper part of adductor magnus)", "", "lower_limb", ["zan_adductor_minimus"], None,
      dict(nerve=["obturator_n_posterior_division"], roots="L2-L4", src=X, note="As the adductor part of adductor magnus (obturator nerve, posterior division; registry L2-L4).")),
-    ("plantaris", "Plantaris", "", "lower_limb", ["plantaris"], "plantaris", {}),
+    ("plantaris", "Plantaris", "", "lower_limb", ["plantaris"], "plantaris",
+     dict(roots="S1-S2", src=X, note="Q521: tibial n. (S1, S2) as Moore / Gray's for Students and the registry's branch to plantaris (recalled). The repo muscle record has L4-S1; clinical tables that include L4-L5 are the minority.")),
     ("popliteus", "Popliteus", "", "lower_limb", ["popliteus"], "popliteus", {}),
     ("fibularis_tertius", "Fibularis tertius", "", "lower_limb", ["fibularis_tertius"], "fibularis_tertius", {}),
 ]
@@ -513,6 +548,15 @@ SOURCES = {
                    "label": "Keegan & Garrett 1948 (not used for values; the older map Lee et al. reviewed)", "doi": None, "pmid": "18102849"},
     "isncsci2019": {"citation": "Rupp R, Biering-Sorensen F, Burns SP, et al. International Standards for Neurological Classification of Spinal Cord Injury: revised 2019. Top Spinal Cord Inj Rehabil 2021;27(2):1-22.",
                     "label": "ISNCSCI 2019 key sensory points", "doi": "10.46292/sci2702-1", "pmid": "34108832"},
+    # Q521: myotome sources (PMIDs / DOIs from PubMed)
+    "isncsci2019m": {"citation": "Rupp R, Biering-Sorensen F, Burns SP, et al. International Standards for Neurological Classification of Spinal Cord Injury: revised 2019. Top Spinal Cord Inj Rehabil 2021;27(2):1-22.",
+                     "label": "ISNCSCI 2019 key muscles", "doi": "10.46292/sci2702-1", "pmid": "34108832"},
+    "levin1996": {"citation": "Levin KH, Maggiano HJ, Wilbourn AJ. Cervical radiculopathies: comparison of surgical and EMG localization of single-root lesions. Neurology 1996;46(4):1022-5.",
+                  "label": "Levin et al. 1996", "doi": "10.1212/wnl.46.4.1022", "pmid": "8780083"},
+    "phillips1991": {"citation": "Phillips LH, Park TS. Electrophysiologic mapping of the segmental anatomy of the muscles of the lower extremity. Muscle Nerve 1991;14(12):1213-8.",
+                     "label": "Phillips & Park 1991", "doi": "10.1002/mus.880141213", "pmid": "1766452"},
+    "bogduk1982": {"citation": "Bogduk N, Wilson AS, Tynan W. The human lumbar dorsal rami. J Anat 1982;134(Pt 2):383-97.",
+                   "label": "Bogduk et al. 1982", "doi": None, "pmid": "7076562"},
 }
 
 
@@ -554,9 +598,11 @@ def main() -> int:
         motor, prop, cn = levels_of(text)
         kind = ov.get("kind") or ("cranial" if cn else "spinal" if motor else "none")
         segmental = bool(re.search(r"segmental|each fascicle|one nerve per space|one segment|dorsal rami", text))
-        if segmental and len(motor) >= 2:          # "L5-S1 up to C2": a segmental record spans every level between its ends
+        if segmental and len(motor) >= 2 and ov.get("fill", True):          # "L5-S1 up to C2": a segmental record spans every level between its ends
             motor = ORDER[ORDER.index(motor[0]):ORDER.index(motor[-1]) + 1]
         src = ov.get("src", R)
+        srcs = src if isinstance(src, list) else [src]          # Q521: a record may cite a paper and a recalled textbook
+        src = srcs[0]
         st = struct(bases)
         if not any(st.values()):
             problems.append(f"{key}: no page structure for {bases}")
@@ -569,10 +615,12 @@ def main() -> int:
             "name": name, "he": he or None, "region": region, "repo_record": rid if r else None, "structures": st, "nerve": nerves_out,
             "kind": kind, "cranial": cn, "segmental": segmental,
             "roots": {"adopted": motor, "adopted_text": text or None, "proprioceptive": prop,
-                      "per_source": [{"src": src, "levels": motor + [c for c in cn], "note": (f'repo record data/muscles ({rid}): "{inn.get("root_levels", "")}"' if r and "roots" not in ov else "entered for this page structure")}],
+                      "per_source": [{"src": s_, "levels": motor + [c for c in cn], "note": (f'repo record data/muscles ({rid}): "{inn.get("root_levels", "")}"' if r and "roots" not in ov else "entered for this page structure")} for s_ in srcs] +
+                                    ([{"src": R, "levels": levels_of(inn["root_levels"])[0], "note": f'repo record data/muscles ({rid}): "{inn["root_levels"]}" -- not adopted (Q521, see the note)'}]
+                                     if r and "roots" in ov and inn.get("root_levels") else []) + MAIN.get(key, []),
                       "rule": ("No segmental level: " + ("autonomic smooth muscle" if kind == "autonomic" else "cranial nerve" if kind == "cranial" else "the source gives none") + ".") if not motor else
                               ("Segmental: each part takes its own level; the colour shows the middle of the range." if segmental else "Adopted = textbook range.")},
-            "src": [src], "recalled": src == X,
+            "src": srcs, "recalled": X in srcs, **({"rule_based": True} if ov.get("rule") else {}),
             "nerve_structures_on_page": {pg: sorted(i for n in nerve for i in (n, n + "_l", n + "_r") if i in ids) for pg, ids in page.items()},
         }
         if ov.get("autonomic"):

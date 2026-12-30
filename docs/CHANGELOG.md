@@ -86,6 +86,8 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 **Border lines and breast (Q520):** owner asked for border lines between dermatomes and a breast on the female innervation model. Thin dark lines at every dermatome and cutaneous-nerve border; female nipples and areolae now show in both skin layers (they were in the hidden viscera layer), coloured by the skin in front (T4, 4th intercostal lateral branch), badge "illustrative shape" kept. Live Base·M v148 / Base·F v145. Still wavy: some trunk bands.
 
+**Muscle screen (Q521):** owner: the marking on the muscle screen (myotomes etc.) is wrong. Audit of 205 muscles (docs/Q521_muscle_innervation_audit.md). Plexus chips now mark exactly what the colouring shows (trunk/division/cord chips marked muscles through other routes; hamstrings and adductor magnus missing from tibial/fibular chips); geniohyoid/thyrohyoid under C1; dual nerve supply drawn as stripes (ilioinguinal for internal oblique/transversus, levator ani, scalenes); erector spinae, intertransversarii lumborum (cervical by a parse error), plantaris, EDB/EHB, pectoralis major part roots corrected; grey back muscles coloured; laryngeal card by side; main root ★ only where a source names one. q453 pectoralis->deltoid failure was the verifier (aim before the second click). Live Base·M v149 / Base·F v146.
+
 **Found, not fixed:** knee PCL +6 % / FCL slack -18 % with one fixed hinge (needs femoral roll-back); excluded RF/vasti and fan-shaped muscles still stretch at the tendon; split view landscape hides the sheet; injection card last row needs a small scroll.
 
 ## 2026-12-29

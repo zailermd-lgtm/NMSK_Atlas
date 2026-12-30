@@ -539,7 +539,21 @@ var NMSKInnervation = (function(){
     return t;
   }
   function bandOf(key, i, s){ return (IX.bm[key + "|" + s] || []).filter(function(b){ return b.iz === i; })[0] || null; }
-  function rootTags(lv){ return lv.map(function(r){ return '<span class="inn-tag lv" style="background:' + esc(IX.rc[r] || "#888") + '">' + esc(r) + "</span>"; }).join(""); }
+  function rootTags(lv, main){ var M = {}; (main || []).forEach(function(x){ M[x.lv] = 1; });
+    return lv.map(function(r){ return '<span class="inn-tag lv' + (M[r] ? " main" : "") + '" style="background:' + esc(IX.rc[r] || "#888") + (M[r] ? ";box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1f2937" : "") + '"' + (M[r] ? ' title="Main root in a source (see below)"' : "") + ">" + esc(r) + (M[r] ? " ★" : "") + "</span>"; }).join(""); }
+  /* Q521: the main root(s) the sources name (ISNCSCI key muscle, EMG / root-stimulation studies), each with its source; sources may disagree */
+  function mainHtml(R){
+    var L = R.main || []; if (!L.length) return '<div class="inn-sub" data-inn="main">Main root: not marked by the sources used.</div>';
+    var by = {}; L.forEach(function(x){ (by[x.lv] = by[x.lv] || []).push(x.src); });
+    return '<div class="inn-sub" data-inn="main"><b>Main root</b> (by source): ' + Object.keys(by).map(function(l){ return esc(l) + " ★ — " + by[l].map(srcLink).join(", "); }).join(" · ") +
+           (Object.keys(by).length > 1 ? " <i>(the sources differ)</i>" : "") + "</div>";
+  }
+  /* Q521: a nerve named per side (the recurrent laryngeal nn.) -- the card of one side shows that side's nerve only */
+  function sideNerves(m, s){
+    if (!s) return m.nerve;
+    var L = m.nerve.filter(function(n){ var q = /_([lr])$/.exec(n.id); return !q || q[1] === s || !m.nerve.some(function(o){ return o.id === n.id.slice(0, -1) + s; }); });
+    return L.length ? L : m.nerve;
+  }
   function muscleHtml(v){
     var k = v.key, m = D.muscles[k], s = v.side, R = m.roots, h = [];
     var tcol = m.trunks.map(function(t){ var T = IX.tk[t]; return T ? '<span class="inn-tag"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:' + esc(T.colour) + '"></i>' + esc(T.label) + "</span>" : ""; }).join("");
@@ -548,7 +562,7 @@ var NMSKInnervation = (function(){
     if (Q()) h.push('<div class="inn-sub" data-inn="group">' + esc(groupLabel(groupOf(k))) + (m.he ? ' · <span dir="rtl">' + esc(m.he) + "</span>" : "") +
            (m.kind === "cranial" ? ' <span class="inn-badge q">cranial nerve</span>' : m.kind === "autonomic" ? ' <span class="inn-badge aut">autonomic · smooth muscle</span>' :
             !levelsOf(k).length ? ' <span class="inn-badge q">no level in source</span>' : m.segmental ? ' <span class="inn-badge q">segmental</span>' : "") + "</div>");
-    h.push('<dl class="inn-kv"><dt>Nerve</dt><dd data-inn="nerve">' + esc(m.nerve.map(function(n){ return n.label; }).join(" + ")) + "</dd>");
+    h.push('<dl class="inn-kv"><dt>Nerve</dt><dd data-inn="nerve">' + esc(sideNerves(m, s).map(function(n){ return n.label; }).join(" + ")) + "</dd>");
     if (m.branch) h.push("<dt>Branch</dt><dd>" + esc(m.branch) + "</dd>");
     var pn = m.parts.filter(function(p){ return p.nerve; });
     if (pn.length) h.push('<dt>Part nerves</dt><dd data-inn="parts">' + pn.map(function(p){ return esc(pretty(p.id)) + ": " + esc(IX.lab[p.nerve] || pretty(p.nerve)); }).join("<br>") + "</dd>");
@@ -563,14 +577,16 @@ var NMSKInnervation = (function(){
              (A.parasympathetic ? "<div><b>Parasympathetic:</b> " + esc(A.parasympathetic) + "</div>" : "") + (A.somatic ? '<div class="inn-sub">' + esc(A.somatic) + "</div>" : "") + "</dd>"); }
       h.push("</dl>");
     } else
-    h.push('<dt>Roots</dt><dd><span class="inn-tags" data-inn="roots">' + rootTags(R.adopted) + '</span><div class="inn-sub" data-inn="range">adopted ' + esc(R.text || R.adopted.join("-")) +
-           " · range across sources " + esc(R.range || "") + (m.segmental ? " · segmental: each part by its own level" : "") + "</div>" +
+    h.push('<dt>Roots</dt><dd><span class="inn-tags" data-inn="roots">' + rootTags(R.adopted, R.main) + '</span><div class="inn-sub" data-inn="range">adopted ' + esc(R.text || R.adopted.join("-")) +
+           " · range across sources " + esc(R.range || "") + (m.segmental ? " · segmental: each part by its own level" : "") + "</div>" + mainHtml(R) +
+           (m.c1_via_xii ? '<div class="inn-sub" data-inn="c1xii">C1 fibres carried by the hypoglossal n. (CN XII): coloured by CN XII as a nerve, by the C1 root in the plexus view.</div>' : "") +
            ((m.cranial || []).length ? '<div class="inn-sub">With ' + esc(m.cranial.join(", ")) + ".</div>" : "") + "</dd></dl>");
     if (E()) h.push(drawnHtml(k));
     var path = pathHtml(m);
     if (path) h.push('<div class="inn-path" data-inn="path"><b>Plexus path</b> ' + path + "</div>");
     if (m.q450) h.push('<div class="inn-cite" data-inn="src">Nerve and roots: ' + (m.src || []).map(srcLink).join(", ") +
-           (m.recalled ? ' <span class="inn-badge q" title="Entered from a textbook for a page structure with no repository record; the page was not re-checked this round">recalled / unverified</span>' : "") + "</div>" +
+           (m.recalled ? ' <span class="inn-badge q" title="Entered from a textbook for a page structure with no repository record; the page was not re-checked this round">recalled / unverified</span>' : "") +
+           (m.rule_based ? ' <span class="inn-badge" title="The level range is our rule (the segments its attachments span), not a sourced range">rule-based / our convention</span>' : "") + "</div>" +
            (m.note ? '<p class="inn-hint" style="font-size:12px">' + esc(m.note) + "</p>" : ""));
     if (R.per_source && R.per_source.length) h.push("<details><summary>Roots by source (" + R.per_source.length + ")</summary><ul class=\"inn-list\">" + R.per_source.map(function(p){
       return '<li title="' + esc(p.note) + '">' + srcLink(p.src) + ": " + esc(p.levels.join(", ")) + (p.note ? ' <span class="inn-sub">— ' + esc(p.note) + "</span>" : "") + "</li>"; }).join("") + "</ul>" +

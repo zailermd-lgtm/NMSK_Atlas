@@ -102,6 +102,11 @@ def plain(o):
     return o
 
 
+def main_of(per):
+    """Q521: the root(s) a source names as the main (key-muscle / dominant) root -- [{lv, src}], shown beside the adopted range, never merged."""
+    return [{"lv": l, "src": p["src"]} for p in per if p.get("main") for l in p["levels"]]
+
+
 def registry():
     R = {}
     for f in REGISTRY:
@@ -155,7 +160,7 @@ def build(page: str) -> dict:
             if t and t not in trunks:
                 trunks.append(t)
         roots = m["roots"]
-        per = [{"src": p["src"], "levels": p["levels"], "note": p.get("note", "")} for p in roots.get("per_source", [])]
+        per = [{"src": p["src"], "levels": p["levels"], "note": p.get("note", ""), **({"main": True} if p.get("main") else {})} for p in roots.get("per_source", [])]
         used_src.update(p["src"] for p in per)
         iz = []
         for b in m.get("iz", []):
@@ -172,7 +177,7 @@ def build(page: str) -> dict:
             "nerve": nerves, "branch": m.get("branch"), "chain": ch, "trunks": trunks,
             "nerve_structures": m.get("nerve_structures_on_page", {}).get(page, []),
             "roots": {"adopted": roots.get("adopted", []), "text": roots.get("adopted_text"), "range": roots.get("range_across_sources"),
-                      "per_source": per, "conflict": roots.get("conflict", []), "rule": roots.get("rule")},
+                      "per_source": per, "main": main_of(per), "conflict": roots.get("conflict", []), "rule": roots.get("rule")},
             "iz": iz, "iz_other": other, "iz_decision": m.get("iz_decision"), "conflicts": m.get("conflicts", []), "guide_cite": m.get("guide_cite"),
         }
     srcs = {k: {"label": short_label(k, s), "doi": s.get("doi"), "pmid": s.get("pmid")} for k, s in d["sources"].items() if k in used_src}
@@ -288,6 +293,29 @@ def merge_q516(res, k):
                              mixed=sum(1 for v in cr.values() if v["status"] == "mixed"), not_resolved=0)
 
 
+def above(byid, nid, tier, R):
+    """innervation.js above(): the ancestors of a node at one tier, only through parents whose roots meet R; all ancestors when none does"""
+    def walk(strict):
+        out, front, seen = [], [nid], set()
+        while front:
+            nxt = []
+            for x in front:
+                n = byid.get(x)
+                if not n or x in seen:
+                    continue
+                seen.add(x)
+                if n["tier"] == tier:
+                    out.append(x); continue
+                nxt += [q for q in n["parents"] if q in byid and (not strict or not R or not byid[q]["roots"] or set(byid[q]["roots"]) & R)]
+            front = nxt
+        return out
+    return set(walk(True) or walk(False))
+
+
+def P_roots(nodes, nid):
+    return set(next(n for n in nodes if n["id"] == nid)["roots"])
+
+
 def merge_q450(page, muscles, used_src, q322_sources):
     """Q450: add the extension records to `muscles` (same shape as a Q322 record; no IZ data), place every record in an owner
     region (`group`), and work out the plexus bar: each node's downstream records and each record's exit nerve and colour."""
@@ -297,6 +325,7 @@ def merge_q450(page, muscles, used_src, q322_sources):
         for e in json.loads(f.read_text(encoding="utf-8")):
             RA[e["id"]] = e.get("parent_id")
     allt = TRUNKS + TRUNKS_Q450
+    q8 = json.loads(DATA480.read_text(encoding="utf-8")) if DATA480.exists() else {"muscles": {}}
     for k, m in muscles.items():
         m["group"] = q["q322_region"].get(k, m["region"])
         m["kind"] = "spinal"
@@ -314,16 +343,28 @@ def merge_q450(page, muscles, used_src, q322_sources):
             "nerve": [{"id": n["id"], "label": n["label"], "parent": n.get("parent")} for n in m["nerve"]], "branch": None, "chain": ch, "trunks": trunks,
             "nerve_structures": m.get("nerve_structures_on_page", {}).get(page, []),
             "roots": {"adopted": ad, "text": m["roots"].get("adopted_text"), "range": (ad[0] + "-" + ad[-1]) if len(ad) > 1 else (ad[0] if ad else None),
-                      "per_source": [{"src": p["src"], "levels": p["levels"], "note": p.get("note", "")} for p in m["roots"]["per_source"]],
+                      "per_source": [{"src": p["src"], "levels": p["levels"], "note": p.get("note", ""), **({"main": True} if p.get("main") else {})} for p in m["roots"]["per_source"]],
+                      "main": main_of(m["roots"]["per_source"]),
                       "conflict": [], "rule": m["roots"].get("rule"), "proprioceptive": m["roots"].get("proprioceptive", [])},
             "iz": [], "iz_other": [], "iz_decision": "No innervation-zone data for this muscle (Q450 adds its nerve and roots only).", "conflicts": [], "guide_cite": None,
             "kind": m["kind"], "cranial": m["cranial"], "segmental": m["segmental"], "src": m["src"], "recalled": m["recalled"], "q450": True,
         }
-        for f in ("autonomic", "note"):
+        for f in ("autonomic", "note", "rule_based"):
             if m.get(f):
                 rec[f] = m[f]
         used_src.update(m["src"])
         muscles[k] = rec
+    # Q521: what a plexus node marks must be what the colouring shows. The muscle's own chain stops at the sciatic n. for the hamstrings
+    # (the registry hangs their branches on the sciatic trunk), but the Q480 parts colour them by DIVISION (tibial / common fibular):
+    # the part nerves join the membership chain. Geniohyoid / thyrohyoid are C1 fibres carried by CN XII: they belong to the C1 root.
+    memb = {}
+    for k, m in muscles.items():
+        extra = [n["node"] for p in q8["muscles"].get(k, {}).get("parts", []) for n in p.get("nerves", []) if n.get("node") and n["node"][0] != "@" and not n["node"].startswith("outside:")]
+        if "hypoglossal_n" in m["chain"] and m["roots"]["adopted"] == ["C1"]:
+            extra.append("cervical_plexus_root_C1"); m["c1_via_xii"] = True
+        memb[k] = set(m["chain"]) | set(extra)
+    # a Q480 part drawn in an outside-plexus colour (internal oblique / transversus main part: thoracic ventral rami) is marked by that chip too
+    memb_out = {k: {n["node"] for p in q8["muscles"].get(k, {}).get("parts", []) for n in p.get("nerves", []) if (n.get("node") or "").startswith("outside:")} for k in muscles}
     # the plexus bar: nodes with colours in exit order and their downstream records
     import colorsys
     PH = {"cervical": (230, 285), "brachial": (175, 330), "lumbar": (20, 60), "sacral": (330, 400)}
@@ -344,14 +385,33 @@ def merge_q450(page, muscles, used_src, q322_sources):
             return seen
         exits = [n for n in nodes if n["tier"] in ("branch", "distal")]
         h0, h1 = PH[pk]
+        # Q521: a brachial trunk / division / cord (and the lumbosacral trunk) marks a muscle only along the muscle's own roots (its parts' roots included) -- the rule the colouring uses
+        # (innervation.js above(): ancestors whose roots meet the muscle's; all ancestors when none does). Before, the Upper trunk
+        # chip marked every radial-nerve muscle (C7-C8 ones too), since the posterior cord takes all three trunks.
+        strict = {}
+        byid = {n["id"]: n for n in nodes}
+        if pk in ("brachial", "sacral"):              # (sacral: the lumbosacral trunk, L4-L5)
+            for t in (("trunk", "division", "cord") if pk == "brachial" else ("trunk",)):
+                for k, m in muscles.items():
+                    R = set(m["roots"]["adopted"]) | {r for p in q8["muscles"].get(k, {}).get("parts", []) for r in p.get("roots", [])}
+                    if pk == "brachial":        # the very walk of the colouring, per part nerve with the part's roots
+                        ends = [(n["node"], set(p.get("roots") or m["roots"]["adopted"])) for p in q8["muscles"].get(k, {}).get("parts", []) for n in p.get("nerves", [])
+                                if n.get("node") in byid] or [(c, R) for c in m["chain"] if c in byid and byid[c]["tier"] not in ("root", "trunk", "division", "cord")]
+                        strict[(t, k)] = set().union(*[above(byid, e, t, RR) for e, RR in ends]) if ends else set()
+                        continue
+                    on = [n["id"] for n in nodes if n["tier"] == t and memb[k] & down(n["id"])]
+                    ok = [i for i in on if not R or not P_roots(nodes, i) or R & P_roots(nodes, i)]
+                    strict[(t, k)] = set(ok or on)
         out = []
         for n in nodes:
             ds = down(n["id"])
             if n["tier"] == "root":
                 lv = n["roots"][0]
-                ms = [k for k, m in muscles.items() if lv in m["roots"]["adopted"] and (n["id"] in m["chain"] or (set(m["chain"]) & (ds - {n["id"]})))]
+                ms = [k for k, m in muscles.items() if lv in m["roots"]["adopted"] and (n["id"] in memb[k] or (memb[k] & (ds - {n["id"]})))]
+            elif (n["tier"], next(iter(muscles))) in strict:
+                ms = [k for k in muscles if n["id"] in strict[(n["tier"], k)]]
             else:
-                ms = [k for k, m in muscles.items() if set(m["chain"]) & ds]
+                ms = [k for k, m in muscles.items() if memb[k] & ds]
             if n in exits:
                 i = exits.index(n)
                 h = (h0 + (h1 - h0) * i / max(1, len(exits) - 1)) % 360
@@ -376,6 +436,8 @@ def merge_q450(page, muscles, used_src, q322_sources):
                 best = x
         if best is None and m.get("kind") != "cranial":      # a cranial-nerve muscle's spinal roots are proprioceptive only (trapezius, SCM)
             best = next((x for x in m["chain"] if x in root_ids), None)
+        if best is None and m.get("c1_via_xii"):               # Q521: C1 fibres in CN XII leave the plexus at the C1 root
+            best = "cervical_plexus_root_C1"
         if best:
             m["exit"] = best
         else:
@@ -384,7 +446,7 @@ def merge_q450(page, muscles, used_src, q322_sources):
                    "dorsal" if any(x.startswith("dorsal_ram") or x == "suboccipital_n" for x in m["chain"]) else None)
             m["exit"] = ("outside:" + grp) if grp else None
     outside = [{"key": o["key"], "label": o["label"], "he": o["he"], "colour": OUTC[o["key"]],
-                "muscles": sorted(k for k, m in muscles.items() if m.get("exit") == "outside:" + o["key"])} for o in q["outside_plexus"]]
+                "muscles": sorted(k for k, m in muscles.items() if m.get("exit") == "outside:" + o["key"] or "outside:" + o["key"] in memb_out.get(k, ()))} for o in q["outside_plexus"]]
     return {"regions": q["regions"], "root_order": q["root_order"], "root_colours": q["root_colours"], "cn_order": q["cn_order"], "cn_colours": q["cn_colours"],
             "autonomic_colour": q["autonomic_colour"], "plexus": plex, "plexus_sources": q.get("plexus_sources", {}), "outside": outside, "dermatomes": q["dermatomes"], "not_muscle": q["not_muscle"],
             "coverage": {"records": len(muscles), "q450_records": len(q["muscles"]),

@@ -284,6 +284,12 @@ def run_size(pl, d: Path, D: dict, w: int, h: int, tag: str, as_built: bool):
         if check(f"{T} a deltoid part and a second muscle in view to click ({sorted(aims)})", "deltoid" in aims and len(aims) >= 2):
             for key in ["deltoid"] + [k for k in aims if k != "deltoid"][:1]:
                 sid, x, y = aims[key]
+                if key != "deltoid":
+                    # Q521: aim again after the first click -- on a phone the card opens and the canvas box (and so the picture) moves; a point
+                    # aimed before it lands on another muscle (the base_f 390 'pectoralis_major click opens Deltoid' failure was this stale aim)
+                    x2, y2, _u = aim(pg, sid, True)
+                    if x2 is not None:
+                        x, y = x2, y2
                 click(pg, x, y); s = st(pg); hd = head(pg); mk = set(marks(pg))
                 check(f"{T} muscle click ({'through the fade' if key != 'deltoid' else 'first'}): {key} card + marks, header '{hd and hd['kind']}: {hd and hd['t'][:30]}'",
                       s["view"] and s["view"]["kind"] == "muscle" and s["view"]["key"] == key and set(D["muscles"][key]["structures"]) <= mk and hd and hd["kind"] == "שריר" and hd["clear"])

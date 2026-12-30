@@ -5,9 +5,10 @@ sources reviewed in docs/Q322_innervation_sources.md; repo values read from data
 import json, re, glob, datetime
 from pathlib import Path
 
-REPO = Path('/home/user/NMSK_Atlas')
-PAGES = {'base_m': REPO/'build/q309/viewer_zan_atlas/atlas_viewer_zan_atlas.html',
-         'base_f': REPO/'build/q309/viewer_base_female/atlas_viewer_base_female.html'}
+REPO = Path(__file__).resolve().parents[3]          # Q521: was the main checkout's absolute path (a worktree run wrote there)
+BUILD = Path(__import__('os').environ.get('NMSK_BUILD') or (REPO / 'build' if (REPO / 'build').is_dir() else '/home/user/NMSK_Atlas/build'))   # Q521: read-only; a worktree has no build/
+PAGES = {'base_m': BUILD/'q309/viewer_zan_atlas/atlas_viewer_zan_atlas.html',
+         'base_f': BUILD/'q309/viewer_base_female/atlas_viewer_base_female.html'}
 REC = re.compile(r'\{"name":"([^"]*)","id":"([^"]+)","side":"(\w*)","sys":"([a-z_]+)"')
 page_ids = {}
 for k, p in PAGES.items():
@@ -167,6 +168,7 @@ src('christensen1959', citation='Christensen E. Topography of terminal motor inn
 src('diaconu', citation='Diaconu S et al. Visual-guide review series on image-guided botulinum toxin injection in spasticity, parts II-IV (Elias University Hospital approach); title withheld here because it contains a term the public pages must not carry. PMIDs 40423325, 41150208 (as recorded in the repo).', doi=None, pmid='40423325', method='secondary synthesis (review series)', n=None, population='n/a', landmark_match='mixed; already in data/muscles', verdict='partly', reason='Secondary source; at least two of its records in data/muscles carry a reversed counting direction (gastrocnemius) or swapped heads (triceps) relative to the primary papers - see conflicts.', accessed='repo record')
 src('levin1996', citation='Levin KH, Maggiano HJ, Wilbourn AJ. Cervical radiculopathies: comparison of surgical and EMG localization of single-root lesions. Neurology 1996;46(4):1022-5.', doi='10.1212/wnl.46.4.1022', pmid='8780083', method='needle EMG vs surgically proven single-root lesions', n='50 patients', population='cervical radiculopathy', landmark_match='n/a (root levels)', verdict='relevant', accessed='abstract (PubMed)')
 src('tsao2003', citation='Tsao BE, Levin KH, Bodner RA. Comparison of surgical and electrodiagnostic findings in single root lumbosacral radiculopathies. Muscle Nerve 2003;27(1):60-4.', doi='10.1002/mus.10291', pmid='12508296', method='needle EMG vs surgically confirmed single-level lesions', n='45 patients', population='lumbosacral radiculopathy', landmark_match='n/a (root levels)', verdict='relevant', accessed='abstract (PubMed)')
+src('phillips1991', citation='Phillips LH, Park TS. Electrophysiologic mapping of the segmental anatomy of the muscles of the lower extremity. Muscle Nerve 1991;14(12):1213-8.', doi='10.1002/mus.880141213', pmid='1766452', method='direct ventral-root stimulation during selective posterior rhizotomy, CMAP size', n=None, population='children with cerebral palsy', landmark_match='n/a', verdict='relevant (major root only)', accessed='abstract (PubMed)', role='roots')
 src('schirmer2011', citation='Schirmer CM, Shils JL, Arle JE, et al. Heuristic map of myotomal innervation in humans using direct intraoperative nerve root stimulation. J Neurosurg Spine 2011;15(1):64-70.', doi='10.3171/2011.2.SPINE1068', pmid='21476796', method='intraoperative root stimulation + EMG', n='129 patients / 1589 stimulations', population='spinal surgery', landmark_match='n/a', verdict='partly', reason='Shows roots supply a broader set of muscles than textbooks; per-muscle map not in the abstract.', accessed='abstract (PubMed)')
 src('isncsci2019', citation='Rupp R, Biering-Sørensen F, Burns SP, et al. International Standards for Neurological Classification of Spinal Cord Injury: revised 2019. Top Spinal Cord Inj Rehabil 2021;27(2):1-22.', doi='10.46292/sci2702-1', pmid='34108832', method='consensus standard (key muscles per myotome)', n=None, population='n/a', landmark_match='n/a', verdict='relevant', reason='One representative key muscle group per root (C5-T1, L2-S1); not a full root range. Full text not returned by the tool; the key-muscle list is the standard\'s published worksheet.', accessed='citation (PubMed); content = the standard key-muscle list')
 src('repo_textbook', citation='Repository registry (data/muscles/*, data/nerves/*): Gray\'s Anatomy for Students 4th ed. (Drake, Vogl, Mitchell); Moore KL, Dalley AF, Agur AMR, Clinically Oriented Anatomy 8th ed.; Terminologia Anatomica (FICAT 1998).', doi=None, pmid=None, method='textbook', n=None, population='n/a', landmark_match='n/a', verdict='relevant', reason='Nerve, branch and textbook root levels; not re-opened this round, reconciled as-is.', accessed='repo record')
@@ -187,6 +189,10 @@ LEVIN = {'biceps_brachii': (['C5'], 'C5 pattern; half of C6 lesions looked like 
          'flexor_pollicis_longus': (['C8'], 'C8 pattern'), 'dorsal_interossei_hand': (['C8'], 'C8 pattern (first dorsal interosseous)')}
 TSAO = {'tibialis_anterior': (['L5'], 'predominantly L5 in this series'), 'gastrocnemius': (['S1'], 'predominantly S1 (both heads)'),
         'biceps_femoris': (['S1'], 'exclusively S1 in this series (both heads); none affected in L5 lesions')}
+# Q521: the major root by direct ventral-root stimulation (rhizotomy, L2-S2); each muscle took 3 or more roots
+PHILLIPS = {'adductor_longus': (['L3'], 'major root L3 (ventral-root stimulation)'), 'vastus_medialis': (['L3'], 'major root L3 (ventral-root stimulation)'),
+            'vastus_lateralis': (['L3'], 'major root L3 (ventral-root stimulation)'), 'tibialis_anterior': (['L4'], 'major root L4 (ventral-root stimulation)'),
+            'fibularis_longus': (['L5'], 'major root L5 (ventral-root stimulation)'), 'gastrocnemius': (['S1'], 'major root S1, both heads (ventral-root stimulation)')}
 ORDER = ['C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'T1', 'T12', 'L1', 'L2', 'L3', 'L4', 'L5', 'S1', 'S2', 'S3', 'S4']
 def levels(s):
     s = s.split('(')[0]
@@ -489,9 +495,10 @@ for key, m in MUS.items():
     else: repo_roots = inn.get('root_levels', '')
     rlev = levels(repo_roots)
     per = [{'src': 'repo_textbook', 'levels': rlev, 'note': f'repo record data/muscles ({m["repo_id"]}): "{inn.get("root_levels", "")}"' + (' -- psoas = lumbar plexus direct branches L1-L3, iliacus = femoral n. L2-L4 (registry)' if key in ('psoas_major', 'iliacus') else '')}]
-    if key in ISN: per.append({'src': 'isncsci2019', 'levels': [ISN[key]], 'note': f'key muscle group for {ISN[key]}: {ISN_GROUP[ISN[key]]} (representative root, not a range)'})
-    if key in LEVIN: per.append({'src': 'levin1996', 'levels': LEVIN[key][0], 'note': LEVIN[key][1]})
-    if key in TSAO: per.append({'src': 'tsao2003', 'levels': TSAO[key][0], 'note': TSAO[key][1]})
+    if key in ISN: per.append({'src': 'isncsci2019', 'levels': [ISN[key]], 'note': f'key muscle group for {ISN[key]}: {ISN_GROUP[ISN[key]]} (representative root, not a range)', 'main': True})
+    if key in LEVIN: per.append({'src': 'levin1996', 'levels': LEVIN[key][0], 'note': LEVIN[key][1], 'main': True})
+    if key in TSAO: per.append({'src': 'tsao2003', 'levels': TSAO[key][0], 'note': TSAO[key][1], 'main': True})
+    if key in PHILLIPS: per.append({'src': 'phillips1991', 'levels': PHILLIPS[key][0], 'note': PHILLIPS[key][1], 'main': True})   # Q521
     allv = sorted({l for p in per for l in p['levels']}, key=ORDER.index)
     rng = (allv[0] + '-' + allv[-1]) if len(allv) > 1 else (allv[0] if allv else None)
     rconf = [p for p in per[1:] if not set(p['levels']) <= set(rlev)]

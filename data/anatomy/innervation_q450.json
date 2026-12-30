@@ -47,6 +47,30 @@
    "label": "ISNCSCI 2019 key sensory points",
    "doi": "10.46292/sci2702-1",
    "pmid": "34108832"
+  },
+  "isncsci2019m": {
+   "citation": "Rupp R, Biering-Sorensen F, Burns SP, et al. International Standards for Neurological Classification of Spinal Cord Injury: revised 2019. Top Spinal Cord Inj Rehabil 2021;27(2):1-22.",
+   "label": "ISNCSCI 2019 key muscles",
+   "doi": "10.46292/sci2702-1",
+   "pmid": "34108832"
+  },
+  "levin1996": {
+   "citation": "Levin KH, Maggiano HJ, Wilbourn AJ. Cervical radiculopathies: comparison of surgical and EMG localization of single-root lesions. Neurology 1996;46(4):1022-5.",
+   "label": "Levin et al. 1996",
+   "doi": "10.1212/wnl.46.4.1022",
+   "pmid": "8780083"
+  },
+  "phillips1991": {
+   "citation": "Phillips LH, Park TS. Electrophysiologic mapping of the segmental anatomy of the muscles of the lower extremity. Muscle Nerve 1991;14(12):1213-8.",
+   "label": "Phillips & Park 1991",
+   "doi": "10.1002/mus.880141213",
+   "pmid": "1766452"
+  },
+  "bogduk1982": {
+   "citation": "Bogduk N, Wilson AS, Tynan W. The human lumbar dorsal rami. J Anat 1982;134(Pt 2):383-97.",
+   "label": "Bogduk et al. 1982",
+   "doi": null,
+   "pmid": "7076562"
   }
  },
  "regions": [
@@ -3642,7 +3666,6 @@
    "segmental": true,
    "roots": {
     "adopted": [
-     "C1",
      "C2",
      "C3",
      "C4",
@@ -3654,23 +3677,29 @@
      "T2",
      "T3",
      "T4",
-     "T5",
-     "T6",
-     "T7",
-     "T8",
-     "T9",
-     "T10",
-     "T11",
-     "T12",
-     "L1",
-     "L2",
-     "L3",
-     "L4",
-     "L5"
+     "T5"
     ],
-    "adopted_text": "segmental (C1-L5, matching level of each fascicle)",
+    "adopted_text": "C2-T5, segmental (dorsal rami, lateral branches)",
     "proprioceptive": [],
     "per_source": [
+     {
+      "src": "textbook_recalled",
+      "levels": [
+       "C2",
+       "C3",
+       "C4",
+       "C5",
+       "C6",
+       "C7",
+       "C8",
+       "T1",
+       "T2",
+       "T3",
+       "T4",
+       "T5"
+      ],
+      "note": "entered for this page structure"
+     },
      {
       "src": "repo_textbook",
       "levels": [
@@ -3700,20 +3729,21 @@
        "L4",
        "L5"
       ],
-      "note": "repo record data/muscles (longissimus): \"segmental (C1-L5, matching level of each fascicle)\""
+      "note": "repo record data/muscles (longissimus): \"segmental (C1-L5, matching level of each fascicle)\" -- not adopted (Q521, see the note)"
      }
     ],
     "rule": "Segmental: each part takes its own level; the colour shows the middle of the range."
    },
    "src": [
-    "repo_textbook"
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
+   "rule_based": true,
    "nerve_structures_on_page": {
     "base_m": [],
     "base_f": []
    },
-   "note": "The repo record is the whole longissimus (C1-L5); these cervical / cranial parts take the upper levels of that range."
+   "note": "Q521, rule-based: the segments its attachments span (longissimus capitis / cervicis: transverse processes T1-T5 and articular processes C4-C7 to the mastoid and C2-C6), dorsal rami of those levels (textbook, recalled). The repo record is the whole longissimus (C1-L5)."
   },
   "iliocostalis_cervicis": {
    "name": "Iliocostalis cervicis (colli)",
@@ -3754,18 +3784,28 @@
      "T3",
      "T4",
      "T5",
-     "T6",
-     "T7",
-     "T8",
-     "T9",
-     "T10",
-     "T11",
-     "T12",
-     "L1"
+     "T6"
     ],
-    "adopted_text": "segmental (C4-L1, matching level of each fascicle)",
+    "adopted_text": "C4-T6, segmental (dorsal rami, lateral branches)",
     "proprioceptive": [],
     "per_source": [
+     {
+      "src": "textbook_recalled",
+      "levels": [
+       "C4",
+       "C5",
+       "C6",
+       "C7",
+       "C8",
+       "T1",
+       "T2",
+       "T3",
+       "T4",
+       "T5",
+       "T6"
+      ],
+      "note": "entered for this page structure"
+     },
      {
       "src": "repo_textbook",
       "levels": [
@@ -3788,20 +3828,21 @@
        "T12",
        "L1"
       ],
-      "note": "repo record data/muscles (iliocostalis): \"segmental (C4-L1, matching level of each fascicle)\""
+      "note": "repo record data/muscles (iliocostalis): \"segmental (C4-L1, matching level of each fascicle)\" -- not adopted (Q521, see the note)"
      }
     ],
     "rule": "Segmental: each part takes its own level; the colour shows the middle of the range."
    },
    "src": [
-    "repo_textbook"
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
+   "rule_based": true,
    "nerve_structures_on_page": {
     "base_m": [],
     "base_f": []
    },
-   "note": "The repo record is the whole iliocostalis (C4-L1); this cervical part takes the upper (cervical) levels of that range."
+   "note": "Q521, rule-based: the segments its attachments span (ribs 3-6 to the transverse processes of C4-C6), dorsal rami of those levels (textbook, recalled). The repo record is the whole iliocostalis (C4-L1)."
   },
   "spinalis_cervicis": {
    "name": "Spinalis cervicis (colli)",
@@ -3827,31 +3868,57 @@
      "in_registry": true
     }
    ],
-   "kind": "none",
+   "kind": "spinal",
    "cranial": [],
    "segmental": true,
    "roots": {
-    "adopted": [],
-    "adopted_text": "segmental (thoracic and cervical levels)",
+    "adopted": [
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "C6",
+     "C7",
+     "C8",
+     "T1",
+     "T2"
+    ],
+    "adopted_text": "C2-T2, segmental (dorsal rami)",
     "proprioceptive": [],
     "per_source": [
      {
+      "src": "textbook_recalled",
+      "levels": [
+       "C2",
+       "C3",
+       "C4",
+       "C5",
+       "C6",
+       "C7",
+       "C8",
+       "T1",
+       "T2"
+      ],
+      "note": "entered for this page structure"
+     },
+     {
       "src": "repo_textbook",
       "levels": [],
-      "note": "repo record data/muscles (spinalis): \"segmental (thoracic and cervical levels)\""
+      "note": "repo record data/muscles (spinalis): \"segmental (thoracic and cervical levels)\" -- not adopted (Q521, see the note)"
      }
     ],
-    "rule": "No segmental level: the source gives none."
+    "rule": "Segmental: each part takes its own level; the colour shows the middle of the range."
    },
    "src": [
-    "repo_textbook"
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
+   "rule_based": true,
    "nerve_structures_on_page": {
     "base_m": [],
     "base_f": []
    },
-   "note": "The repo record is the whole spinalis and names no level range (thoracic and cervical dorsal rami)."
+   "note": "Q521, rule-based: the segments its attachments span (spinous processes C7-T2 and the nuchal ligament to C2-C4), dorsal rami of those levels (textbook, recalled). The repo record names no level range."
   },
   "superior_pharyngeal_constrictor": {
    "name": "Superior pharyngeal constrictor",
@@ -4222,6 +4289,13 @@
    },
    "nerve": [
     {
+     "id": "vagus_n_recurrent_laryngeal_branch_l",
+     "label": "Recurrent laryngeal nerve, left",
+     "parent": "vagus_n_trunk",
+     "registry_roots": "",
+     "in_registry": true
+    },
+    {
      "id": "vagus_n_recurrent_laryngeal_branch_r",
      "label": "Recurrent laryngeal nerve, right",
      "parent": "vagus_n_trunk",
@@ -4255,12 +4329,15 @@
    "recalled": false,
    "nerve_structures_on_page": {
     "base_m": [
+     "vagus_n_recurrent_laryngeal_branch_l",
      "vagus_n_recurrent_laryngeal_branch_r"
     ],
     "base_f": [
+     "vagus_n_recurrent_laryngeal_branch_l",
      "vagus_n_recurrent_laryngeal_branch_r"
     ]
-   }
+   },
+   "note": "Q521: unpaired muscle: both recurrent laryngeal nn. (the repo record names the right only)."
   },
   "oblique_arytenoid": {
    "name": "Oblique arytenoid (ary-epiglottic part)",
@@ -4281,6 +4358,13 @@
     {
      "id": "vagus_n_recurrent_laryngeal_branch_l",
      "label": "Recurrent laryngeal nerve, left",
+     "parent": "vagus_n_trunk",
+     "registry_roots": "",
+     "in_registry": true
+    },
+    {
+     "id": "vagus_n_recurrent_laryngeal_branch_r",
+     "label": "Recurrent laryngeal nerve, right",
      "parent": "vagus_n_trunk",
      "registry_roots": "",
      "in_registry": true
@@ -4312,13 +4396,15 @@
    "recalled": false,
    "nerve_structures_on_page": {
     "base_m": [
-     "vagus_n_recurrent_laryngeal_branch_l"
+     "vagus_n_recurrent_laryngeal_branch_l",
+     "vagus_n_recurrent_laryngeal_branch_r"
     ],
     "base_f": [
-     "vagus_n_recurrent_laryngeal_branch_l"
+     "vagus_n_recurrent_laryngeal_branch_l",
+     "vagus_n_recurrent_laryngeal_branch_r"
     ]
    },
-   "note": "Corrected: this LEFT muscle had cited the RIGHT recurrent laryngeal nerve, the mirror of the error found earlier in the nerve tree, where the left branch had listed the right muscles."
+   "note": "Q521: recurrent laryngeal n. of its own side (the repo record names one side only); the page card shows the side clicked."
   },
   "thyroarytenoid": {
    "name": "Thyro-arytenoid (external and thyro-epiglottic parts)",
@@ -4343,6 +4429,13 @@
     {
      "id": "vagus_n_recurrent_laryngeal_branch_l",
      "label": "Recurrent laryngeal nerve, left",
+     "parent": "vagus_n_trunk",
+     "registry_roots": "",
+     "in_registry": true
+    },
+    {
+     "id": "vagus_n_recurrent_laryngeal_branch_r",
+     "label": "Recurrent laryngeal nerve, right",
      "parent": "vagus_n_trunk",
      "registry_roots": "",
      "in_registry": true
@@ -4374,13 +4467,15 @@
    "recalled": false,
    "nerve_structures_on_page": {
     "base_m": [
-     "vagus_n_recurrent_laryngeal_branch_l"
+     "vagus_n_recurrent_laryngeal_branch_l",
+     "vagus_n_recurrent_laryngeal_branch_r"
     ],
     "base_f": [
-     "vagus_n_recurrent_laryngeal_branch_l"
+     "vagus_n_recurrent_laryngeal_branch_l",
+     "vagus_n_recurrent_laryngeal_branch_r"
     ]
    },
-   "note": "Corrected: this LEFT muscle had cited the RIGHT recurrent laryngeal nerve, the mirror of the error found earlier in the nerve tree, where the left branch had listed the right muscles."
+   "note": "Q521: recurrent laryngeal n. of its own side (the repo record names one side only); the page card shows the side clicked."
   },
   "lateral_cricoarytenoid": {
    "name": "Lateral crico-arytenoid",
@@ -4401,6 +4496,13 @@
     {
      "id": "vagus_n_recurrent_laryngeal_branch_l",
      "label": "Recurrent laryngeal nerve, left",
+     "parent": "vagus_n_trunk",
+     "registry_roots": "",
+     "in_registry": true
+    },
+    {
+     "id": "vagus_n_recurrent_laryngeal_branch_r",
+     "label": "Recurrent laryngeal nerve, right",
      "parent": "vagus_n_trunk",
      "registry_roots": "",
      "in_registry": true
@@ -4432,13 +4534,15 @@
    "recalled": false,
    "nerve_structures_on_page": {
     "base_m": [
-     "vagus_n_recurrent_laryngeal_branch_l"
+     "vagus_n_recurrent_laryngeal_branch_l",
+     "vagus_n_recurrent_laryngeal_branch_r"
     ],
     "base_f": [
-     "vagus_n_recurrent_laryngeal_branch_l"
+     "vagus_n_recurrent_laryngeal_branch_l",
+     "vagus_n_recurrent_laryngeal_branch_r"
     ]
    },
-   "note": "Corrected: this LEFT muscle had cited the RIGHT recurrent laryngeal nerve, the mirror of the error found earlier in the nerve tree, where the left branch had listed the right muscles."
+   "note": "Q521: recurrent laryngeal n. of its own side (the repo record names one side only); the page card shows the side clicked."
   },
   "posterior_cricoarytenoid": {
    "name": "Posterior crico-arytenoid",
@@ -4459,6 +4563,13 @@
     {
      "id": "vagus_n_recurrent_laryngeal_branch_l",
      "label": "Recurrent laryngeal nerve, left",
+     "parent": "vagus_n_trunk",
+     "registry_roots": "",
+     "in_registry": true
+    },
+    {
+     "id": "vagus_n_recurrent_laryngeal_branch_r",
+     "label": "Recurrent laryngeal nerve, right",
      "parent": "vagus_n_trunk",
      "registry_roots": "",
      "in_registry": true
@@ -4490,13 +4601,15 @@
    "recalled": false,
    "nerve_structures_on_page": {
     "base_m": [
-     "vagus_n_recurrent_laryngeal_branch_l"
+     "vagus_n_recurrent_laryngeal_branch_l",
+     "vagus_n_recurrent_laryngeal_branch_r"
     ],
     "base_f": [
-     "vagus_n_recurrent_laryngeal_branch_l"
+     "vagus_n_recurrent_laryngeal_branch_l",
+     "vagus_n_recurrent_laryngeal_branch_r"
     ]
    },
-   "note": "Corrected: this LEFT muscle had cited the RIGHT recurrent laryngeal nerve, the mirror of the error found earlier in the nerve tree, where the left branch had listed the right muscles."
+   "note": "Q521: recurrent laryngeal n. of its own side (the repo record names one side only); the page card shows the side clicked."
   },
   "deltoid": {
    "name": "Deltoid",
@@ -4548,6 +4661,14 @@
        "C6"
       ],
       "note": "repo record data/muscles (deltoid): \"C5-C6\""
+     },
+     {
+      "src": "levin1996",
+      "levels": [
+       "C5"
+      ],
+      "note": "Levin et al. 1996 (surgically proven single-root cervical lesions, EMG): deltoid in the C5 pattern",
+      "main": true
      }
     ],
     "rule": "Adopted = textbook range."
@@ -4609,6 +4730,14 @@
        "C6"
       ],
       "note": "repo record data/muscles (supraspinatus): \"C5-C6\""
+     },
+     {
+      "src": "levin1996",
+      "levels": [
+       "C5"
+      ],
+      "note": "Levin et al. 1996 (surgically proven single-root cervical lesions, EMG): spinati in the C5 pattern",
+      "main": true
      }
     ],
     "rule": "Adopted = textbook range."
@@ -4670,6 +4799,14 @@
        "C6"
       ],
       "note": "repo record data/muscles (infraspinatus): \"C5-C6\""
+     },
+     {
+      "src": "levin1996",
+      "levels": [
+       "C5"
+      ],
+      "note": "Levin et al. 1996 (surgically proven single-root cervical lesions, EMG): spinati in the C5 pattern",
+      "main": true
      }
     ],
     "rule": "Adopted = textbook range."
@@ -5403,11 +5540,6 @@
    "segmental": true,
    "roots": {
     "adopted": [
-     "C4",
-     "C5",
-     "C6",
-     "C7",
-     "C8",
      "T1",
      "T2",
      "T3",
@@ -5420,11 +5552,58 @@
      "T10",
      "T11",
      "T12",
-     "L1"
+     "L1",
+     "L2",
+     "L3",
+     "L4"
     ],
-    "adopted_text": "segmental (C4-L1, matching level of each fascicle)",
+    "adopted_text": "T1-L4, segmental (dorsal rami, lateral branches)",
     "proprioceptive": [],
     "per_source": [
+     {
+      "src": "bogduk1982",
+      "levels": [
+       "T1",
+       "T2",
+       "T3",
+       "T4",
+       "T5",
+       "T6",
+       "T7",
+       "T8",
+       "T9",
+       "T10",
+       "T11",
+       "T12",
+       "L1",
+       "L2",
+       "L3",
+       "L4"
+      ],
+      "note": "entered for this page structure"
+     },
+     {
+      "src": "textbook_recalled",
+      "levels": [
+       "T1",
+       "T2",
+       "T3",
+       "T4",
+       "T5",
+       "T6",
+       "T7",
+       "T8",
+       "T9",
+       "T10",
+       "T11",
+       "T12",
+       "L1",
+       "L2",
+       "L3",
+       "L4"
+      ],
+      "note": "entered for this page structure"
+     },
      {
       "src": "repo_textbook",
       "levels": [
@@ -5447,19 +5626,21 @@
        "T12",
        "L1"
       ],
-      "note": "repo record data/muscles (iliocostalis): \"segmental (C4-L1, matching level of each fascicle)\""
+      "note": "repo record data/muscles (iliocostalis): \"segmental (C4-L1, matching level of each fascicle)\" -- not adopted (Q521, see the note)"
      }
     ],
     "rule": "Segmental: each part takes its own level; the colour shows the middle of the range."
    },
    "src": [
-    "repo_textbook"
+    "bogduk1982",
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
    "nerve_structures_on_page": {
     "base_m": [],
     "base_f": []
-   }
+   },
+   "note": "Q521: this mesh is iliocostalis thoracis + lumborum (the cervical part is a mesh of its own). Lumbar part: lateral branches of the L1-L4 dorsal rami (Bogduk et al. 1982); thoracic part: thoracic dorsal rami (textbook, recalled). The repo record is C4-L1."
   },
   "longissimus": {
    "name": "Longissimus (erector spinae)",
@@ -5490,14 +5671,6 @@
    "segmental": true,
    "roots": {
     "adopted": [
-     "C1",
-     "C2",
-     "C3",
-     "C4",
-     "C5",
-     "C6",
-     "C7",
-     "C8",
      "T1",
      "T2",
      "T3",
@@ -5516,9 +5689,55 @@
      "L4",
      "L5"
     ],
-    "adopted_text": "segmental (C1-L5, matching level of each fascicle)",
+    "adopted_text": "T1-L5, segmental (dorsal rami, intermediate branches)",
     "proprioceptive": [],
     "per_source": [
+     {
+      "src": "bogduk1982",
+      "levels": [
+       "T1",
+       "T2",
+       "T3",
+       "T4",
+       "T5",
+       "T6",
+       "T7",
+       "T8",
+       "T9",
+       "T10",
+       "T11",
+       "T12",
+       "L1",
+       "L2",
+       "L3",
+       "L4",
+       "L5"
+      ],
+      "note": "entered for this page structure"
+     },
+     {
+      "src": "textbook_recalled",
+      "levels": [
+       "T1",
+       "T2",
+       "T3",
+       "T4",
+       "T5",
+       "T6",
+       "T7",
+       "T8",
+       "T9",
+       "T10",
+       "T11",
+       "T12",
+       "L1",
+       "L2",
+       "L3",
+       "L4",
+       "L5"
+      ],
+      "note": "entered for this page structure"
+     },
      {
       "src": "repo_textbook",
       "levels": [
@@ -5548,19 +5767,21 @@
        "L4",
        "L5"
       ],
-      "note": "repo record data/muscles (longissimus): \"segmental (C1-L5, matching level of each fascicle)\""
+      "note": "repo record data/muscles (longissimus): \"segmental (C1-L5, matching level of each fascicle)\" -- not adopted (Q521, see the note)"
      }
     ],
     "rule": "Segmental: each part takes its own level; the colour shows the middle of the range."
    },
    "src": [
-    "repo_textbook"
+    "bogduk1982",
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
    "nerve_structures_on_page": {
     "base_m": [],
     "base_f": []
-   }
+   },
+   "note": "Q521: this mesh is longissimus thoracis (the capitis / cervicis parts are a mesh of their own). Lumbar fascicles: intermediate branches of the L1-L5 dorsal rami (Bogduk et al. 1982); thoracic: thoracic dorsal rami (textbook, recalled). The repo record is the whole longissimus, C1-L5."
   },
   "spinalis": {
    "name": "Spinalis (erector spinae)",
@@ -5586,30 +5807,63 @@
      "in_registry": true
     }
    ],
-   "kind": "none",
+   "kind": "spinal",
    "cranial": [],
    "segmental": true,
    "roots": {
-    "adopted": [],
-    "adopted_text": "segmental (thoracic and cervical levels)",
+    "adopted": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10",
+     "T11",
+     "T12"
+    ],
+    "adopted_text": "T1-T12, segmental (thoracic dorsal rami)",
     "proprioceptive": [],
     "per_source": [
      {
+      "src": "textbook_recalled",
+      "levels": [
+       "T1",
+       "T2",
+       "T3",
+       "T4",
+       "T5",
+       "T6",
+       "T7",
+       "T8",
+       "T9",
+       "T10",
+       "T11",
+       "T12"
+      ],
+      "note": "entered for this page structure"
+     },
+     {
       "src": "repo_textbook",
       "levels": [],
-      "note": "repo record data/muscles (spinalis): \"segmental (thoracic and cervical levels)\""
+      "note": "repo record data/muscles (spinalis): \"segmental (thoracic and cervical levels)\" -- not adopted (Q521, see the note)"
      }
     ],
-    "rule": "No segmental level: the source gives none."
+    "rule": "Segmental: each part takes its own level; the colour shows the middle of the range."
    },
    "src": [
-    "repo_textbook"
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
+   "rule_based": true,
    "nerve_structures_on_page": {
     "base_m": [],
     "base_f": []
-   }
+   },
+   "note": "Q521, rule-based: spinalis thoracis, thoracic dorsal rami (textbook, recalled); the repo record names no level range."
   },
   "semispinalis_thoracis": {
    "name": "Semispinalis thoracis",
@@ -5886,30 +6140,68 @@
      "in_registry": true
     }
    ],
-   "kind": "none",
+   "kind": "spinal",
    "cranial": [],
    "segmental": true,
    "roots": {
-    "adopted": [],
-    "adopted_text": "segmental dorsal rami",
+    "adopted": [
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "C6",
+     "C7",
+     "C8",
+     "T1",
+     "T11",
+     "T12",
+     "L1",
+     "L2",
+     "L3",
+     "L4",
+     "L5"
+    ],
+    "adopted_text": "C2-T1, T11-L5 (medial branches of the posterior rami; segmental)",
     "proprioceptive": [],
     "per_source": [
      {
+      "src": "textbook_recalled",
+      "levels": [
+       "C2",
+       "C3",
+       "C4",
+       "C5",
+       "C6",
+       "C7",
+       "C8",
+       "T1",
+       "T11",
+       "T12",
+       "L1",
+       "L2",
+       "L3",
+       "L4",
+       "L5"
+      ],
+      "note": "entered for this page structure"
+     },
+     {
       "src": "repo_textbook",
       "levels": [],
-      "note": "repo record data/muscles (interspinales): \"segmental dorsal rami\""
+      "note": "repo record data/muscles (interspinales): \"segmental dorsal rami\" -- not adopted (Q521, see the note)"
      }
     ],
-    "rule": "No segmental level: the source gives none."
+    "rule": "Segmental: each part takes its own level; the colour shows the middle of the range."
    },
    "src": [
-    "repo_textbook"
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
    "nerve_structures_on_page": {
     "base_m": [],
     "base_f": []
-   }
+   },
+   "note": "Q521: interspinales are paired in the cervical (C2-T1) and lumbar (T11-L5) regions and mostly absent in the mid-thoracic spine; each pair takes its own segment's dorsal ramus (textbook, recalled)."
   },
   "levatores_costarum": {
    "name": "Levatores costarum",
@@ -6007,10 +6299,31 @@
    },
    "nerve": [
     {
-     "id": "dorsal_ramus_medial_branches",
-     "label": "Medial branches of the dorsal rami",
-     "parent": "dorsal_rami_of_spinal_nerves",
-     "registry_roots": "C2-L5",
+     "id": "lumbar_root_L1",
+     "label": "Ventral ramus L1",
+     "parent": null,
+     "registry_roots": "L1",
+     "in_registry": true
+    },
+    {
+     "id": "lumbar_root_L2",
+     "label": "Ventral ramus L2",
+     "parent": null,
+     "registry_roots": "L2",
+     "in_registry": true
+    },
+    {
+     "id": "lumbar_root_L3",
+     "label": "Ventral ramus L3",
+     "parent": null,
+     "registry_roots": "L3",
+     "in_registry": true
+    },
+    {
+     "id": "lumbar_root_L4",
+     "label": "Ventral ramus L4",
+     "parent": null,
+     "registry_roots": "L4",
      "in_registry": true
     }
    ],
@@ -6019,18 +6332,24 @@
    "segmental": true,
    "roots": {
     "adopted": [
-     "C1",
-     "C2",
-     "C3",
-     "C4",
-     "C5",
-     "C6",
-     "C7",
-     "C8"
+     "L1",
+     "L2",
+     "L3",
+     "L4"
     ],
-    "adopted_text": "segmental dorsal rami (the anterior cervical set takes ventral rami)",
+    "adopted_text": "L1-L4, segmental (lumbar ventral rami)",
     "proprioceptive": [],
     "per_source": [
+     {
+      "src": "textbook_recalled",
+      "levels": [
+       "L1",
+       "L2",
+       "L3",
+       "L4"
+      ],
+      "note": "entered for this page structure"
+     },
      {
       "src": "repo_textbook",
       "levels": [
@@ -6043,19 +6362,22 @@
        "C7",
        "C8"
       ],
-      "note": "repo record data/muscles (intertransversarii): \"segmental dorsal rami (the anterior cervical set takes ventral rami)\""
+      "note": "repo record data/muscles (intertransversarii): \"segmental dorsal rami (the anterior cervical set takes ventral rami)\" -- not adopted (Q521, see the note)"
      }
     ],
     "rule": "Segmental: each part takes its own level; the colour shows the middle of the range."
    },
    "src": [
-    "repo_textbook"
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
    "nerve_structures_on_page": {
-    "base_m": [],
+    "base_m": [
+     "lumbar_root_L3_r"
+    ],
     "base_f": []
-   }
+   },
+   "note": "Q521: the LATERAL lumbar intertransversarii (both parts) take the lumbar ventral rami; only the medial ones take dorsal rami. The repo record is all intertransversarii, and its words gave C1-C8 (textbook, recalled)."
   },
   "external_intercostals": {
    "name": "External intercostal muscles",
@@ -6503,13 +6825,6 @@
    },
    "nerve": [
     {
-     "id": "intercostal_n_t1_muscular",
-     "label": "T1 intercostal muscular branch",
-     "parent": "intercostal_n_t1",
-     "registry_roots": null,
-     "in_registry": true
-    },
-    {
      "id": "intercostal_n_t2_muscular",
      "label": "T2 intercostal muscular branch",
      "parent": "intercostal_n_t2",
@@ -6543,67 +6858,50 @@
      "parent": "intercostal_n_t6",
      "registry_roots": null,
      "in_registry": true
-    },
-    {
-     "id": "thoracoabdominal_n_t7_intercostal_muscular",
-     "label": "T7 intercostal muscular branch",
-     "parent": "thoracoabdominal_n_t7",
-     "registry_roots": null,
-     "in_registry": true
-    },
-    {
-     "id": "thoracoabdominal_n_t8_intercostal_muscular",
-     "label": "T8 intercostal muscular branch",
-     "parent": "thoracoabdominal_n_t8",
-     "registry_roots": null,
-     "in_registry": true
-    },
-    {
-     "id": "thoracoabdominal_n_t9_intercostal_muscular",
-     "label": "T9 intercostal muscular branch",
-     "parent": "thoracoabdominal_n_t9",
-     "registry_roots": null,
-     "in_registry": true
-    },
-    {
-     "id": "thoracoabdominal_n_t10_intercostal_muscular",
-     "label": "T10 intercostal muscular branch",
-     "parent": "thoracoabdominal_n_t10",
-     "registry_roots": null,
-     "in_registry": true
-    },
-    {
-     "id": "thoracoabdominal_n_t11_intercostal_muscular",
-     "label": "T11 intercostal muscular branch",
-     "parent": "thoracoabdominal_n_t11",
-     "registry_roots": null,
-     "in_registry": true
     }
    ],
-   "kind": "none",
+   "kind": "spinal",
    "cranial": [],
-   "segmental": false,
+   "segmental": true,
    "roots": {
-    "adopted": [],
-    "adopted_text": "adjacent intercostal nerves",
+    "adopted": [
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6"
+    ],
+    "adopted_text": "T2-T6, segmental (intercostal nn.)",
     "proprioceptive": [],
     "per_source": [
      {
+      "src": "textbook_recalled",
+      "levels": [
+       "T2",
+       "T3",
+       "T4",
+       "T5",
+       "T6"
+      ],
+      "note": "entered for this page structure"
+     },
+     {
       "src": "repo_textbook",
       "levels": [],
-      "note": "repo record data/muscles (transversus_thoracis): \"adjacent intercostal nerves\""
+      "note": "repo record data/muscles (transversus_thoracis): \"adjacent intercostal nerves\" -- not adopted (Q521, see the note)"
      }
     ],
-    "rule": "No segmental level: the source gives none."
+    "rule": "Segmental: each part takes its own level; the colour shows the middle of the range."
    },
    "src": [
-    "repo_textbook"
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
    "nerve_structures_on_page": {
     "base_m": [],
     "base_f": []
-   }
+   },
+   "note": "Q521: intercostal nn. T2-T6, the spaces its slips lie in (Moore, recalled). The repo record says only 'adjacent intercostal nerves'."
   },
   "diaphragm": {
    "name": "Diaphragm",
@@ -7059,6 +7357,20 @@
      "parent": "thoracoabdominal_n_t9",
      "registry_roots": null,
      "in_registry": true
+    },
+    {
+     "id": "iliohypogastric_n",
+     "label": "Iliohypogastric nerve",
+     "parent": "lumbar_root_L1",
+     "registry_roots": "T12-L1",
+     "in_registry": true
+    },
+    {
+     "id": "ilioinguinal_n",
+     "label": "Ilioinguinal nerve",
+     "parent": "lumbar_root_L1",
+     "registry_roots": "L1",
+     "in_registry": true
     }
    ],
    "kind": "spinal",
@@ -7099,14 +7411,23 @@
    "recalled": false,
    "nerve_structures_on_page": {
     "base_m": [
+     "iliohypogastric_n_l",
+     "iliohypogastric_n_r",
+     "ilioinguinal_n_l",
+     "ilioinguinal_n_r",
      "subcostal_n_abdominal_wall_muscular_l",
      "subcostal_n_abdominal_wall_muscular_r"
     ],
     "base_f": [
+     "iliohypogastric_n_l",
+     "iliohypogastric_n_r",
+     "ilioinguinal_n_l",
+     "ilioinguinal_n_r",
      "subcostal_n_abdominal_wall_muscular_l",
      "subcostal_n_abdominal_wall_muscular_r"
     ]
-   }
+   },
+   "note": "Q521: the L1 fibres (iliohypogastric + ilioinguinal nn.) were in the roots but not in the nerve list; added as for internal oblique (textbook)."
   },
   "pyramidalis": {
    "name": "Pyramidalis",
@@ -7363,6 +7684,14 @@
        "S2"
       ],
       "note": "repo record data/muscles (gluteus_maximus): \"L5-S2\""
+     },
+     {
+      "src": "phillips1991",
+      "levels": [
+       "S1"
+      ],
+      "note": "Phillips & Park 1991 (ventral-root stimulation L2-S2): major root S1; each muscle had 3 or more roots",
+      "main": true
      }
     ],
     "rule": "Adopted = textbook range."
@@ -9089,27 +9418,35 @@
    "segmental": false,
    "roots": {
     "adopted": [
-     "S1",
-     "S2"
+     "L5",
+     "S1"
     ],
-    "adopted_text": "S1-S2",
+    "adopted_text": "L5-S1",
     "proprioceptive": [],
     "per_source": [
+     {
+      "src": "textbook_recalled",
+      "levels": [
+       "L5",
+       "S1"
+      ],
+      "note": "entered for this page structure"
+     },
      {
       "src": "repo_textbook",
       "levels": [
        "S1",
        "S2"
       ],
-      "note": "repo record data/muscles (extensor_digitorum_brevis): \"S1-S2\""
+      "note": "repo record data/muscles (extensor_digitorum_brevis): \"S1-S2\" -- not adopted (Q521, see the note)"
      }
     ],
     "rule": "Adopted = textbook range."
    },
    "src": [
-    "repo_textbook"
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
    "nerve_structures_on_page": {
     "base_m": [
      "deep_fibular_n_l",
@@ -9119,7 +9456,8 @@
      "deep_fibular_n_l",
      "deep_fibular_n_r"
     ]
-   }
+   },
+   "note": "Q521: deep fibular n. (L5, S1) as Moore (recalled). The repo record's S1-S2 lies outside the roots of its own nerve (deep fibular n., L4-S1 in the registry); Gray's for Students gives S1-S2."
   },
   "extensor_hallucis_brevis": {
    "name": "Extensor hallucis brevis",
@@ -9150,27 +9488,35 @@
    "segmental": false,
    "roots": {
     "adopted": [
-     "S1",
-     "S2"
+     "L5",
+     "S1"
     ],
-    "adopted_text": "S1-S2",
+    "adopted_text": "L5-S1",
     "proprioceptive": [],
     "per_source": [
+     {
+      "src": "textbook_recalled",
+      "levels": [
+       "L5",
+       "S1"
+      ],
+      "note": "entered for this page structure"
+     },
      {
       "src": "repo_textbook",
       "levels": [
        "S1",
        "S2"
       ],
-      "note": "repo record data/muscles (extensor_hallucis_brevis): \"S1-S2\""
+      "note": "repo record data/muscles (extensor_hallucis_brevis): \"S1-S2\" -- not adopted (Q521, see the note)"
      }
     ],
     "rule": "Adopted = textbook range."
    },
    "src": [
-    "repo_textbook"
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
    "nerve_structures_on_page": {
     "base_m": [
      "deep_fibular_n_l",
@@ -9180,7 +9526,8 @@
      "deep_fibular_n_l",
      "deep_fibular_n_r"
     ]
-   }
+   },
+   "note": "Q521: deep fibular n. (L5, S1) as Moore (recalled). The repo record's S1-S2 lies outside the roots of its own nerve (deep fibular n., L4-S1 in the registry); Gray's for Students gives S1-S2."
   },
   "anconeus": {
    "name": "Anconeus",
@@ -9224,6 +9571,14 @@
        "C8"
       ],
       "note": "repo record data/muscles (anconeus): \"C7-C8\""
+     },
+     {
+      "src": "levin1996",
+      "levels": [
+       "C7"
+      ],
+      "note": "Levin et al. 1996 (surgically proven single-root cervical lesions, EMG): anconeus in the C7 pattern",
+      "main": true
      }
     ],
     "rule": "Adopted = textbook range."
@@ -9346,6 +9701,22 @@
        "T1"
       ],
       "note": "repo record data/muscles (abductor_digiti_minimi_hand): \"C8-T1\""
+     },
+     {
+      "src": "isncsci2019m",
+      "levels": [
+       "T1"
+      ],
+      "note": "ISNCSCI key muscle group for T1: finger abductors (little finger)",
+      "main": true
+     },
+     {
+      "src": "levin1996",
+      "levels": [
+       "C8"
+      ],
+      "note": "Levin et al. 1996 (surgically proven single-root cervical lesions, EMG): abductor digiti minimi in the C8 pattern",
+      "main": true
      }
     ],
     "rule": "Adopted = textbook range."
@@ -9629,13 +10000,20 @@
    "segmental": false,
    "roots": {
     "adopted": [
-     "L4",
-     "L5",
-     "S1"
+     "S1",
+     "S2"
     ],
-    "adopted_text": "L4-S1",
+    "adopted_text": "S1-S2",
     "proprioceptive": [],
     "per_source": [
+     {
+      "src": "textbook_recalled",
+      "levels": [
+       "S1",
+       "S2"
+      ],
+      "note": "entered for this page structure"
+     },
      {
       "src": "repo_textbook",
       "levels": [
@@ -9643,15 +10021,15 @@
        "L5",
        "S1"
       ],
-      "note": "repo record data/muscles (plantaris): \"L4-S1\""
+      "note": "repo record data/muscles (plantaris): \"L4-S1\" -- not adopted (Q521, see the note)"
      }
     ],
     "rule": "Adopted = textbook range."
    },
    "src": [
-    "repo_textbook"
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
    "nerve_structures_on_page": {
     "base_m": [
      "tibial_n_l",
@@ -9661,7 +10039,8 @@
      "tibial_n_l",
      "tibial_n_r"
     ]
-   }
+   },
+   "note": "Q521: tibial n. (S1, S2) as Moore / Gray's for Students and the registry's branch to plantaris (recalled). The repo muscle record has L4-S1; clinical tables that include L4-L5 are the minority."
   },
   "popliteus": {
    "name": "Popliteus",

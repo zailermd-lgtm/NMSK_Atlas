@@ -102,22 +102,32 @@ MUSCLES = {
         "rule": "the mesh has two separate bellies, front and back.", "err": "none expected (separate pieces).", "src": ["repo"]},
     "pectoralis_major": {"split": "mesh", "parts": [
         {"id": "clavicular", "label": "Clavicular head", "structures": [CLAV], "nerves": [LPN], "roots": ["C5", "C6"]},
-        {"id": "sternocostal", "label": "Sternocostal head", "structures": [STERN], "nerves": [LPN, MPN], "roots": ["C7", "C8"]},
-        {"id": "abdominal", "label": "Abdominal part", "structures": [ABD], "nerves": [MPN], "roots": ["T1"]}],
-        "rule": "the three parts are separate meshes; the sternocostal head has both nerves, so it is striped.", "err": "the stripes show only that both nerves supply it, not where.", "src": ["repo"]},
+        {"id": "sternocostal", "label": "Sternocostal head", "structures": [STERN], "nerves": [LPN, MPN], "roots": ["C7", "C8", "T1"]},
+        {"id": "abdominal", "label": "Abdominal part", "structures": [ABD], "nerves": [MPN], "roots": ["C8", "T1"]}],
+        "rule": "the three parts are separate meshes; the sternocostal head has both nerves, so it is striped. Roots per part: clavicular C5-C6, sternocostal C7-T1 (Moore, recalled / unverified); the abdominal part takes its nerve's roots (medial pectoral n., C8-T1). Q521: the abdominal part was T1 only.", "err": "the stripes show only that both nerves supply it, not where.", "src": ["repo"]},
     "subscapularis": {"split": "sup", "parts": [
         {"id": "superior", "label": "Superior part", "nerves": [nv("upper_subscapular_n", "upper_subscapular_n", "Upper subscapular n.")]},
         {"id": "inferior", "label": "Inferior part", "nerves": [nv("lower_subscapular_n", "lower_subscapular_n", "Lower subscapular n.")]}],
         "rule": "equal halves of the surface area, upper / lower.", "err": "the share of each nerve is not in the source; the border may lie anywhere in the middle third.", "src": ["repo"]},
     "internal_oblique": {"split": "low", "frac": 1 / 7, "parts": [
         {"id": "main", "label": "Main part", "nerves": [nv("intercostal", "outside:thoracic", "Thoracoabdominal + subcostal nn. (T7-T12)")], "roots": ["T7", "T8", "T9", "T10", "T11", "T12"]},
-        {"id": "inferior", "label": "Lowest fibres", "nerves": [nv("ilio", "iliohypogastric_n", "Iliohypogastric + ilioinguinal nn. (L1)")], "roots": ["L1"]}],
+        {"id": "inferior", "label": "Lowest fibres", "nerves": [nv("ilio", "iliohypogastric_n", "Iliohypogastric n. (L1)"), nv("ilio", "ilioinguinal_n", "Ilioinguinal n. (L1)")], "roots": ["L1"]}],   # Q521: both drawn (the Ilioinguinal chip marked it, the colour did not show it)
+        "rule": "the lowest seventh of the height (one of its seven segments, T7-L1).", "err": "about one segment.", "src": ["repo"]},
+    "transversus_abdominis": {"split": "low", "frac": 1 / 7, "parts": [          # Q521: as internal oblique (its L1 fibres had no nerve before)
+        {"id": "main", "label": "Main part", "nerves": [nv("intercostal", "outside:thoracic", "Thoracoabdominal + subcostal nn. (T7-T12)")], "roots": ["T7", "T8", "T9", "T10", "T11", "T12"]},
+        {"id": "inferior", "label": "Lowest fibres", "nerves": [nv("ilio", "iliohypogastric_n", "Iliohypogastric n. (L1)"), nv("ilio", "ilioinguinal_n", "Ilioinguinal n. (L1)")], "roots": ["L1"]}],   # Q521: both drawn (the Ilioinguinal chip marked it, the colour did not show it)
         "rule": "the lowest seventh of the height (one of its seven segments, T7-L1).", "err": "about one segment.", "src": ["repo"]},
     "pectoralis_minor": {"parts": [{"id": "all", "label": "Whole muscle", "nerves": [MPN, LPN]}],
         "rule": "two nerves, no fixed part in the source: equal stripes.", "err": "the stripes show only that both nerves supply it, not where.", "src": ["repo"]},
     "levator_scapulae": {"parts": [{"id": "all", "label": "Whole muscle", "nerves": [nv("dorsal_scapular", "dorsal_scapular_n", "Dorsal scapular n. (C5)"), nv("cervical", "@cervical", "Cervical plexus, direct branches (C3-C4)")]}],
         "rule": "two nerves, no fixed part in the source: equal stripes.", "err": "the stripes show only that both nerves supply it, not where.", "src": ["repo"]},
-    "levator_ani": {"parts": [{"id": "all", "label": "Whole muscle", "nerves": [nv("sacral_direct", "@sacral", "Direct sacral branches (S3-S4)"), nv("pudendal", "pudendal_n", "Pudendal n.")]}],
+    # Q521: the scalenes / longus colli take the upper levels from the cervical plexus and the lower ones from the brachial-plexus roots; the
+    # colour showed only the second (the 'to scalenes and prevertebrals' chip marked them, the colour did not show it)
+    **{k: {"parts": [{"id": "all", "label": "Whole muscle", "nerves": [nv("cervical", "cervical_plexus_to_scalenes_and_prevertebrals", "Cervical plexus, direct branches (C3-C4)"),
+                                                                     nv("cervical", "brachial_roots_to_scalenes_and_longus_colli", "Brachial-plexus roots, direct branches (C5-C8)")]}],
+           "rule": "two nerves, no fixed part in the source: equal stripes.", "err": "the stripes show only that both nerves supply it, not where.", "src": ["repo"]}
+       for k in ("scalenus_anterior", "scalenus_medius", "longus_colli")},
+    "levator_ani": {"parts": [{"id": "all", "label": "Whole muscle", "nerves": [nv("sacral_direct", "nerve_to_levator_ani", "Nerve to levator ani (S3-S4)"), nv("pudendal", "pudendal_n", "Pudendal n.")]}],
         "rule": "two nerves, no part of this page's meshes that the source ties to one of them: equal stripes.", "err": "the stripes show only that both nerves supply it, not where.", "src": ["repo"]},
     "quadratus_lumborum": {"parts": [{"id": "all", "label": "Whole muscle", "nerves": [nv("intercostal", "outside:thoracic", "Subcostal n. (T12)"), nv("lumbar", "@lumbar", "Lumbar plexus, direct branches (L1-L3)")]}],
         "rule": "two nerves, no fixed part in the source: equal stripes.", "err": "the stripes show only that both nerves supply it, not where.", "src": ["repo"]},

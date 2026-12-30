@@ -394,7 +394,8 @@
      ],
      "roots": [
       "C7",
-      "C8"
+      "C8",
+      "T1"
      ]
     },
     {
@@ -411,11 +412,12 @@
       }
      ],
      "roots": [
+      "C8",
       "T1"
      ]
     }
    ],
-   "rule": "the three parts are separate meshes; the sternocostal head has both nerves, so it is striped.",
+   "rule": "the three parts are separate meshes; the sternocostal head has both nerves, so it is striped. Roots per part: clavicular C5-C6, sternocostal C7-T1 (Moore, recalled / unverified); the abdominal part takes its nerve's roots (medial pectoral n., C8-T1). Q521: the abdominal part was T1 only.",
    "err": "the stripes show only that both nerves supply it, not where.",
    "src": [
     "repo"
@@ -483,7 +485,61 @@
       {
        "key": "ilio",
        "node": "iliohypogastric_n",
-       "label": "Iliohypogastric + ilioinguinal nn. (L1)"
+       "label": "Iliohypogastric n. (L1)"
+      },
+      {
+       "key": "ilio",
+       "node": "ilioinguinal_n",
+       "label": "Ilioinguinal n. (L1)"
+      }
+     ],
+     "roots": [
+      "L1"
+     ]
+    }
+   ],
+   "rule": "the lowest seventh of the height (one of its seven segments, T7-L1).",
+   "err": "about one segment.",
+   "src": [
+    "repo"
+   ]
+  },
+  "transversus_abdominis": {
+   "split": "low",
+   "frac": 0.14285714285714285,
+   "parts": [
+    {
+     "id": "main",
+     "label": "Main part",
+     "nerves": [
+      {
+       "key": "intercostal",
+       "node": "outside:thoracic",
+       "label": "Thoracoabdominal + subcostal nn. (T7-T12)"
+      }
+     ],
+     "roots": [
+      "T7",
+      "T8",
+      "T9",
+      "T10",
+      "T11",
+      "T12"
+     ]
+    },
+    {
+     "id": "inferior",
+     "label": "Lowest fibres",
+     "nerves": [
+      {
+       "key": "ilio",
+       "node": "iliohypogastric_n",
+       "label": "Iliohypogastric n. (L1)"
+      },
+      {
+       "key": "ilio",
+       "node": "ilioinguinal_n",
+       "label": "Ilioinguinal n. (L1)"
       }
      ],
      "roots": [
@@ -547,6 +603,81 @@
     "repo"
    ]
   },
+  "scalenus_anterior": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "cervical",
+       "node": "cervical_plexus_to_scalenes_and_prevertebrals",
+       "label": "Cervical plexus, direct branches (C3-C4)"
+      },
+      {
+       "key": "cervical",
+       "node": "brachial_roots_to_scalenes_and_longus_colli",
+       "label": "Brachial-plexus roots, direct branches (C5-C8)"
+      }
+     ]
+    }
+   ],
+   "rule": "two nerves, no fixed part in the source: equal stripes.",
+   "err": "the stripes show only that both nerves supply it, not where.",
+   "src": [
+    "repo"
+   ]
+  },
+  "scalenus_medius": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "cervical",
+       "node": "cervical_plexus_to_scalenes_and_prevertebrals",
+       "label": "Cervical plexus, direct branches (C3-C4)"
+      },
+      {
+       "key": "cervical",
+       "node": "brachial_roots_to_scalenes_and_longus_colli",
+       "label": "Brachial-plexus roots, direct branches (C5-C8)"
+      }
+     ]
+    }
+   ],
+   "rule": "two nerves, no fixed part in the source: equal stripes.",
+   "err": "the stripes show only that both nerves supply it, not where.",
+   "src": [
+    "repo"
+   ]
+  },
+  "longus_colli": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "cervical",
+       "node": "cervical_plexus_to_scalenes_and_prevertebrals",
+       "label": "Cervical plexus, direct branches (C3-C4)"
+      },
+      {
+       "key": "cervical",
+       "node": "brachial_roots_to_scalenes_and_longus_colli",
+       "label": "Brachial-plexus roots, direct branches (C5-C8)"
+      }
+     ]
+    }
+   ],
+   "rule": "two nerves, no fixed part in the source: equal stripes.",
+   "err": "the stripes show only that both nerves supply it, not where.",
+   "src": [
+    "repo"
+   ]
+  },
   "levator_ani": {
    "parts": [
     {
@@ -555,8 +686,8 @@
      "nerves": [
       {
        "key": "sacral_direct",
-       "node": "@sacral",
-       "label": "Direct sacral branches (S3-S4)"
+       "node": "nerve_to_levator_ani",
+       "label": "Nerve to levator ani (S3-S4)"
       },
       {
        "key": "pudendal",
