@@ -34,7 +34,8 @@ def num_in(x, text):
     alts = {s, s.replace(".", ","), s.replace("-", "\u2212")}
     if isinstance(x, float) and x == int(x):
         alts |= {str(int(x)), "%.1f" % x}
-    return any(re.search(r"(?<![\d.])" + re.escape(a) + r"(?![\d])", text) for a in alts)
+    # a JSON float drops trailing zeros ("2.70" -> 2.7): allow them after a decimal value
+    return any(re.search(r"(?<![\d.])" + re.escape(a) + (r"0*" if "." in a or "," in a else "") + r"(?![\d])", text) for a in alts)
 
 
 def main(argv):

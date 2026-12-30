@@ -35,7 +35,7 @@ keep a tracking list of every paper scanned and what was taken from it; verify b
 | `quantity` | what was measured, e.g. `distance of crossing from radial styloid` |
 | `value`, `sd`, `min`, `max`, `unit` | numbers exactly as in the source (null when not given); `unit` always set when any number is set |
 | `n` | specimens / limbs / subjects; `population` = e.g. `embalmed cadavers, 12 M 8 F, mean age 78` |
-| `method` | `dissection` / `MRI` / `US` / `CT` / `histology` / `review` |
+| `method` | `dissection` / `MRI` / `US` / `CT` / `X-ray` / `histology` / `review` |
 | `landmark` | reference point of the measure, if any |
 | `description` | one or two sentences, our words, no number that is not in the fields above |
 | `source` | `{paper_id, locator, quote}`; `locator` = table / figure / section / page; `quote` = verbatim, ≤ 50 words, that contains the number or the fact |
