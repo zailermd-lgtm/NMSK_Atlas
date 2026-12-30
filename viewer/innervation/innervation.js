@@ -747,6 +747,12 @@ var NMSKInnervation = (function(){
     if (st.view && st.view.kind === "skin") dermOf(st.view.base).spans.forEach(function(l){ lv[l] = 1; });
     Array.prototype.forEach.call(ui.legend.querySelectorAll(".inn-axc, .inn-ax-x .inn-chip"), function(b){ b.classList.toggle("of-sel", !!lv[b.getAttribute("data-lv")]); });
   }
+  /* Q517: a plexus node's variation note (prefixed / postfixed plexus, origin percentages) with its sources */
+  function nodeNoteHtml(id){
+    var n = IX.node[id], S = (Q() || {}).plexus_sources || {}; if (!n || !n.note) return "";
+    var src = (n.src || []).map(function(k){ var x = S[k]; if (!x) return esc(k); return x.pmid ? "PMID " + esc(x.pmid) + (x.doi ? " · doi:" + esc(x.doi) : "") : k === "textbook_recalled" ? "textbook, recalled / unverified" : esc(k); }).join("; ");
+    return '<p class="inn-rule" data-inn="nodenote">' + esc(n.note) + (src ? ' <span class="inn-sub">(' + src + ")</span>" : "") + "</p>";
+  }
   /* ---------- Q450: the plexus bar -- roots -> trunks -> divisions -> cords -> nerves in exit order, each node clickable ---------- */
   var TIERS = [["root", "Roots"], ["trunk", "Trunks"], ["division", "Divisions"], ["cord", "Cords"], ["branch", "Nerves (exit order)"], ["distal", "Further on"]];
   function plexusHtml(){
@@ -754,7 +760,7 @@ var NMSKInnervation = (function(){
     function chip(n){
       var c = n.muscles.length;
       return '<button type="button" class="inn-chip" data-kind="node" data-key="' + esc(n.id) + '" title="' + esc(n.label) + (n.roots && n.roots.length ? " (" + n.roots.join(", ") + ")" : "") + ": " +
-             (c ? "select the " + c + " muscles downstream" : "no muscle downstream on this page (sensory)") + '"' + (c ? "" : ' data-empty="1"') + '><i style="background:' + esc(n.colour) + '"></i><b>' + esc(n.label) + "</b><small>" + c + "</small></button>";
+             (c ? "select the " + c + " muscles downstream" : /variant/.test(n.label) ? "a variant: no page muscle is assigned to it" : "no muscle downstream on this page (sensory)") + (n.note ? " -- " + esc(n.note) : "") + '"' + (c ? "" : ' data-empty="1"') + '><i style="background:' + esc(n.colour) + '"></i><b>' + esc(n.label) + "</b><small>" + c + "</small></button>";
     }
     (q.plexus || []).forEach(function(p){
       var ex = p.nodes.filter(function(n){ return n.tier === "branch" || n.tier === "distal"; });
@@ -875,8 +881,8 @@ var NMSKInnervation = (function(){
     if (p && p.kind === "lvl") return headHtml("מקלעת", p.label, "נבחרו " + p.muscles.length + " השרירים שמקבלים את הצבע הזה ברמה שנבחרה (שני הצדדים).");
     if (p && p.kind === "node"){
       var nd = IX.node[p.key] || {};
-      return headHtml(nd.tier === "outside" ? "מחוץ למקלעות" : "מקלעת · " + (nd.tier || ""), nd.label || p.key, p.empty ?
-        "עצב עורי (תחושתי): אין שריר במורדו בדף זה, ותחומו בעור אינו בנתוני המצב. מגבלת מקור מכוונת, לא תקלה." :
+      return headHtml(nd.tier === "outside" ? "מחוץ למקלעות" : "מקלעת · " + (nd.tier || ""), nd.label || p.key, p.empty ? (/variant/.test(nd.label || "") ? "וריאנט (לא בכל אדם): אין שריר בדף זה שמשויך אליו." :
+        "עצב עורי (תחושתי): אין שריר במורדו בדף זה, ותחומו בעור אינו בנתוני המצב. מגבלת מקור מכוונת, לא תקלה.") :
         "נבחרו " + p.muscles.length + " השרירים במורד צומת זה (שני הצדדים).");
     }
     if (v && v.kind === "other") return headHtml("מבנה", (IX.byId[v.id] || {}).name || v.id, "אינו אחד מ-" + Object.keys(D.muscles).length + " השרירים עם רשומת עצבוב" +
@@ -902,7 +908,7 @@ var NMSKInnervation = (function(){
     else if (p && p.kind === "root" && p.skin) h = skinListHtml((/^CN/.test(p.key) ? "" : "Dermatome ") + esc(p.key), p.skin);
     else if (p && p.kind === "root") h = listHtml(p.key === "none" ? "No level in the source" : p.key === "autonomic" ? "Autonomic (smooth muscle)" : (/^CN/.test(p.key) ? "" : "Root ") + esc(p.key), p.muscles);
     else if (p && p.kind === "lvl") h = listHtml(esc(p.label), p.muscles);
-    else if (p && p.kind === "node") h = listHtml(esc((IX.node[p.key] || {}).label || p.key) + ' <span class="inn-sub">(downstream)</span>', p.muscles);
+    else if (p && p.kind === "node") h = listHtml(esc((IX.node[p.key] || {}).label || p.key) + ' <span class="inn-sub">(downstream)</span>', p.muscles) + nodeNoteHtml(p.key);
     else h = (v && v.kind === "other" ? "<h3>" + esc((IX.byId[v.id] || {}).name || v.id) + '</h3><p class="inn-hint">Not one of the ' + Object.keys(D.muscles).length + " muscles with an innervation record" +
              (D.q450 && D.q450.not_muscle[base(v.id)] ? " (" + esc(D.q450.not_muscle[base(v.id)]) + ")" : "") + ".</p>" : "") +
              (st.layer === "derm" ? '<p class="inn-hint">Click a skin region for its dermatome, or a level on the axis above to select the skin it supplies. Search finds a region by name.</p>' :
@@ -1108,7 +1114,7 @@ var NMSKInnervation = (function(){
       (E() ? "<li><b>Root (myotome)</b> = every spinal root of the muscle as equal bands, the more cranial root at the upper (proximal) end. The bands say WHICH roots, not where in the muscle (our convention).</li>" +
         "<li><b>Two nerves</b> = both colours: fixed parts as areas, no fixed part as equal stripes, a common variant as thin stripes with its percentage only where a source states it. Where the border runs on the mesh is our rule, given on each card with its error.</li>" :
       "<li><b>Colour by root</b> = the middle level of the muscle's range (our convention); the axis bars show every level. A segmental muscle (erector spinae, intercostals, abdominal wall) spans many levels: one mesh, one record.</li>") +
-      "<li><b>Plexus</b> = the textbook hierarchy (roots, trunks, divisions, cords, nerves in exit order, proximal to distal). Lumbar and sacral plexuses have no trunks or cords; their anterior / posterior divisions are named on the nerves.</li>" +
+      "<li><b>Plexus</b> = the textbook hierarchy (roots, trunks, divisions, cords, nerves in exit order, proximal to distal). Lumbar and sacral plexuses have no cords; the sacral plexus' one trunk is the lumbosacral trunk (L4-L5), and the anterior / posterior divisions are named on the nerves. Variation (prefixed / postfixed plexus, origin percentages) is in each node's note, not in the tree (Q517).</li>" +
       "<li><b>Dermatomes</b> = one dominant level per skin region of this page (our reading of Lee et al. 2008, with the ISNCSCI key points); error bound: a whole region, plus about one level of overlap and individual variation. The map figure was not opened this round.</li>" +
       (C() ? "<li><b>Cutaneous nerves</b> (Q475) = one dominant peripheral nerve per skin region of this page: our region-level reading of the textbook territories (the repository's nerve records; " +
         C().coverage.recalled_nerves.length + " nerves recalled / unverified, badged), 'mixed' where nerves share a region, and " + C().coverage.not_resolved + " regions (fingers, toes, nail beds) not resolved because one mesh joins several territories. Error bound: a whole region.</li>" : "") +

@@ -59,7 +59,9 @@ TRUNKS_Q450 = [
     ("vagus", "Vagus n. (CN X: pharyngeal, laryngeal)", ["vagus_n_trunk", "vagus_n_pharyngeal_contribution"], "#2f6f73"),
     ("accessory", "Accessory n. (CN XI)", ["accessory_n"], "#7a5c3a"),
     ("phrenic", "Phrenic n.", ["phrenic_n"], "#c2185b"),
-    ("cervical", "Cervical plexus (ansa, muscular branches)", ["cervical_plexus_root_C1", "cervical_plexus_root_C2", "cervical_plexus_root_C3", "cervical_plexus_root_C4"], "#5c6bc0"),
+    # Q517: + the C5-C8 root twigs to the scalenes / longus colli (brachial roots), so a scalene keeps one colour key
+    ("cervical", "Cervical plexus + C5-C8 root twigs (ansa, scalenes, prevertebrals)", ["cervical_plexus_root_C1", "cervical_plexus_root_C2", "cervical_plexus_root_C3", "cervical_plexus_root_C4",
+                                                                             "brachial_roots_to_scalenes_and_longus_colli"], "#5c6bc0"),
     ("dorsal_scapular", "Dorsal scapular n.", ["dorsal_scapular_n"], "#26a69a"),
     ("long_thoracic", "Long thoracic n.", ["long_thoracic_n"], "#9ccc65"),
     ("suprascapular", "Suprascapular n.", ["suprascapular_n"], "#00897b"),
@@ -213,7 +215,7 @@ def build(page: str) -> dict:
         res["colour_rules"]["plexus"] = ("One colour per nerve where it leaves its plexus (cervical, brachial, lumbar, sacral), the colours running in exit order,"
                                          " proximal to distal; a muscle takes the colour of the most distal named nerve of its path. Nerves outside the four plexuses"
                                          " (cranial, thoracic ventral rami, dorsal rami, autonomic) have one colour per group.")
-        res["q450"] = {k: q450[k] for k in ("regions", "root_order", "root_colours", "cn_order", "cn_colours", "autonomic_colour", "plexus", "outside",
+        res["q450"] = {k: q450[k] for k in ("regions", "root_order", "root_colours", "cn_order", "cn_colours", "autonomic_colour", "plexus", "plexus_sources", "outside",
                                            "dermatomes", "not_muscle", "coverage")}
         if DATA475.exists():          # Q475: the third layer ("cut"), as committed; the page keeps the structure ids it has
             res["q475"] = json.loads(DATA475.read_text(encoding="utf-8"))
@@ -231,7 +233,8 @@ def build(page: str) -> dict:
                 "root": "Myotome: spinal roots only. A muscle with several roots is drawn in equal bands, the more cranial root at the upper (proximal) end; the band positions are our"
                         " convention, not measured territories. A cranial-nerve muscle takes its cranial nerve, a smooth muscle the autonomic colour, a record without a level is grey.",
                 "plexus": "Each muscle in the colour of the root, trunk, division, cord or nerve its supply runs through (the level chosen above); several = stripes or bands. The lumbar,"
-                          " sacral and cervical plexuses have no trunks or cords: there a muscle takes its plexus' colour (at the division level: anterior / posterior).",
+                          " sacral and cervical plexuses have no cords (the sacral plexus' one trunk is the lumbosacral trunk, L4-L5): at the trunk and cord levels a muscle"
+                          " there takes its plexus' colour (at the division level: anterior / posterior).",
             }
     res = plain(res)
     txt = json.dumps(res, ensure_ascii=False)
@@ -315,7 +318,10 @@ def merge_q450(page, muscles, used_src, q322_sources):
                 col = q["root_colours"].get(n["roots"][0], "#888888")
             else:
                 col = "#6b7280"
-            out.append({"id": n["id"], "label": n["label"], "tier": n["tier"], "parents": n["parents"], "roots": n["roots"], "colour": col, "muscles": sorted(ms)})
+            nd = {"id": n["id"], "label": n["label"], "tier": n["tier"], "parents": n["parents"], "roots": n["roots"], "colour": col, "muscles": sorted(ms)}
+            if n.get("note"):                                   # Q517: the node's variation note and its sources
+                nd["note"] = n["note"]; nd["src"] = n.get("src", [])
+            out.append(nd)
         plex.append({"key": pk, "label": P["label"], "he": P["he"], "nodes": out})
     exit_ids = {n["id"]: (p["key"], i, n) for p in plex for i, n in enumerate(p["nodes"]) if n["tier"] in ("branch", "distal")}
     root_ids = {n["id"]: (p["key"], i, n) for p in plex for i, n in enumerate(p["nodes"]) if n["tier"] == "root"}
@@ -337,7 +343,7 @@ def merge_q450(page, muscles, used_src, q322_sources):
     outside = [{"key": o["key"], "label": o["label"], "he": o["he"], "colour": OUTC[o["key"]],
                 "muscles": sorted(k for k, m in muscles.items() if m.get("exit") == "outside:" + o["key"])} for o in q["outside_plexus"]]
     return {"regions": q["regions"], "root_order": q["root_order"], "root_colours": q["root_colours"], "cn_order": q["cn_order"], "cn_colours": q["cn_colours"],
-            "autonomic_colour": q["autonomic_colour"], "plexus": plex, "outside": outside, "dermatomes": q["dermatomes"], "not_muscle": q["not_muscle"],
+            "autonomic_colour": q["autonomic_colour"], "plexus": plex, "plexus_sources": q.get("plexus_sources", {}), "outside": outside, "dermatomes": q["dermatomes"], "not_muscle": q["not_muscle"],
             "coverage": {"records": len(muscles), "q450_records": len(q["muscles"]),
                                                                     "page_muscles_without_record": q["coverage"]["page_muscles_without_record"].get(page, [])}}
 

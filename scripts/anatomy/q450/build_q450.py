@@ -161,10 +161,10 @@ ROWS = [
     ("sternohyoid", "Sternohyoid", "", "neck", ["sternohyoid"], "sternohyoid", {}),
     ("sternothyroid", "Sternothyroid", "", "neck", ["sternothyroid"], "sternothyroid", {}),
     ("thyrohyoid", "Thyrohyoid", "", "neck", ["thyrohyoid"], "thyrohyoid", {}),
-    ("scalenus_anterior", "Anterior scalene", "הסקלנוס הקדמי", "neck", ["scalenus_anterior"], "scalenus_anterior", {}),
-    ("scalenus_medius", "Middle scalene", "הסקלנוס האמצעי", "neck", ["scalenus_medius"], "scalenus_medius", {}),
-    ("scalenus_posterior", "Posterior scalene", "הסקלנוס האחורי", "neck", ["scalenus_posterior"], "scalenus_posterior", {}),
-    ("longus_colli", "Longus colli", "", "neck", ["longus_colli"], "longus_colli", {}),
+    ("scalenus_anterior", "Anterior scalene", "הסקלנוס הקדמי", "neck", ["scalenus_anterior"], "scalenus_anterior", dict(nerve=["cervical_plexus_to_scalenes_and_prevertebrals", "brachial_roots_to_scalenes_and_longus_colli"])),   # Q517: C4 cervical + C5-C6 brachial roots
+    ("scalenus_medius", "Middle scalene", "הסקלנוס האמצעי", "neck", ["scalenus_medius"], "scalenus_medius", dict(nerve=["cervical_plexus_to_scalenes_and_prevertebrals", "brachial_roots_to_scalenes_and_longus_colli"])),
+    ("scalenus_posterior", "Posterior scalene", "הסקלנוס האחורי", "neck", ["scalenus_posterior"], "scalenus_posterior", dict(nerve=["brachial_roots_to_scalenes_and_longus_colli"])),   # Q517: C6-C8 = brachial roots only
+    ("longus_colli", "Longus colli", "", "neck", ["longus_colli"], "longus_colli", dict(nerve=["cervical_plexus_to_scalenes_and_prevertebrals", "brachial_roots_to_scalenes_and_longus_colli"])),
     ("longus_capitis", "Longus capitis", "", "neck", ["longus_capitis"], "longus_capitis", {}),
     ("rectus_capitis_anterior", "Rectus capitis anterior", "", "neck", ["rectus_capitis_anterior"], "rectus_capitis_anterior", {}),
     ("rectus_capitis_lateralis", "Rectus capitis lateralis", "", "neck", ["rectus_capitis_lateralis"], "rectus_capitis_lateralis", {}),
@@ -242,8 +242,8 @@ ROWS = [
     ("quadratus_femoris", "Quadratus femoris", "השריר המרובע של הירך", "posterior_pelvis", ["quadratus_femoris"], "quadratus_femoris", {}),
     # ---- internal pelvis / pelvic floor / perineum
     ("levator_ani", "Levator ani (iliococcygeus, pubococcygeus, puboanalis)", "מרים פי הטבעת", "internal_pelvis",
-     ["levator_ani", "zan_iliococcygeus_muscle", "zan_pubococcygeus_muscle", "zan_pubo_analis_muscle"], "levator_ani", {}),
-    ("coccygeus", "Coccygeus (ischiococcygeus)", "שריר העוקץ", "internal_pelvis", ["coccygeus"], "coccygeus", {}),
+     ["levator_ani", "zan_iliococcygeus_muscle", "zan_pubococcygeus_muscle", "zan_pubo_analis_muscle"], "levator_ani", dict(nerve=["sacral_root_S3", "sacral_root_S4", "pudendal_n", "nerve_to_levator_ani"])),   # Q517: + the plexus node
+    ("coccygeus", "Coccygeus (ischiococcygeus)", "שריר העוקץ", "internal_pelvis", ["coccygeus"], "coccygeus", dict(nerve=["sacral_root_S3", "sacral_root_S4", "nerve_to_levator_ani"])),
     ("external_anal_sphincter", "External anal sphincter", "הסוגר החיצוני של פי הטבעת", "internal_pelvis", ["external_anal_sphincter", "external_anal_sphincter_ct_vhf"], "external_anal_sphincter", {}),
     ("bulbospongiosus", "Bulbospongiosus", "", "internal_pelvis", ["bulbospongiosus_cvh"], "bulbospongiosus", {}),
     ("ischiocavernosus", "Ischiocavernosus", "", "internal_pelvis", ["ischiocavernosus_cvh"], "ischiocavernosus", {}),
@@ -293,16 +293,25 @@ NOT_MUSCLE = {"zan_common_tendinous_ring": "tendinous ring of the extraocular mu
 # ------------------------------------------------------------------------------------------------ plexus hierarchy (textbook)
 # tier: root | trunk | division | cord | branch (leaves the plexus) | distal (a named continuation of a branch). Order = the
 # standard exit sequence, proximal to distal (Gray's for Students / Moore). Parents may be several (a cord from divisions).
+# Q517 (owner 2026-12-30: "the plexus is not correct; improve and make it precise"): audited node by node against the Benes et al.
+# brachial-plexus meta-analyses (I-III), Katritsis 1980, Loukas 2016, Mahan 2017 (PLEX_SRC; PMIDs from PubMed). Changes: ansa
+# cervicalis split into its superior (C1) and inferior (C2-C3) roots; the C5-C8 muscular branches to the scalenes / longus colli
+# (brachial roots, not the cervical plexus); lumbar exit order (femoral before obturator) and the accessory obturator variant;
+# the lumbosacral trunk (L4-L5) as the sacral plexus' trunk; S5 / Co1 roots, nerve to levator ani, perforating cutaneous n.,
+# coccygeal plexus; plantar roots aligned with the registry; superficial / deep fibular as distal nodes. Notes per node: PLEX_NOTE.
+_LST = "lumbosacral_trunk"
 PLEX = {
     "cervical": {"label": "Cervical plexus", "he": "מקלעת צווארית", "nodes": [
         *[(f"cervical_plexus_root_C{i}", f"C{i}", "root", [], [f"C{i}"]) for i in range(1, 5)],
-        ("ansa_cervicalis_loop", "Ansa cervicalis", "branch", ["cervical_plexus_root_C1", "cervical_plexus_root_C2", "cervical_plexus_root_C3"], ["C1", "C2", "C3"]),
-        ("cervical_plexus_to_scalenes_and_prevertebrals", "Muscular branches (prevertebral, scalenes)", "branch", ["cervical_plexus_root_C1", "cervical_plexus_root_C2", "cervical_plexus_root_C3", "cervical_plexus_root_C4"], ["C1", "C2", "C3", "C4"]),
+        ("cervical_plexus_to_scalenes_and_prevertebrals", "Muscular branches (prevertebral, scalenes; C1-C4)", "branch", ["cervical_plexus_root_C1", "cervical_plexus_root_C2", "cervical_plexus_root_C3", "cervical_plexus_root_C4"], ["C1", "C2", "C3", "C4"]),
+        ("ansa_cervicalis_superior_root", "Ansa cervicalis, superior root (C1, with CN XII)", "branch", ["cervical_plexus_root_C1"], ["C1"]),
+        ("ansa_cervicalis_inferior_root", "Ansa cervicalis, inferior root (C2-C3)", "branch", ["cervical_plexus_root_C2", "cervical_plexus_root_C3"], ["C2", "C3"]),
+        ("ansa_cervicalis_loop", "Ansa cervicalis (loop)", "distal", ["ansa_cervicalis_superior_root", "ansa_cervicalis_inferior_root"], ["C1", "C2", "C3"]),
         ("lesser_occipital_n", "Lesser occipital n.", "branch", ["cervical_plexus_root_C2"], ["C2"]),
         ("great_auricular_n", "Great auricular n.", "branch", ["cervical_plexus_root_C2", "cervical_plexus_root_C3"], ["C2", "C3"]),
         ("transverse_cervical_n", "Transverse cervical n.", "branch", ["cervical_plexus_root_C2", "cervical_plexus_root_C3"], ["C2", "C3"]),
         ("supraclavicular_n", "Supraclavicular nn.", "branch", ["cervical_plexus_root_C3", "cervical_plexus_root_C4"], ["C3", "C4"]),
-        ("phrenic_n", "Phrenic n.", "branch", ["cervical_plexus_root_C3", "cervical_plexus_root_C4"], ["C3", "C4", "C5"]),
+        ("phrenic_n", "Phrenic n. (C3-C5; C5 from the brachial root)", "branch", ["cervical_plexus_root_C3", "cervical_plexus_root_C4"], ["C3", "C4", "C5"]),
     ]},
     "brachial": {"label": "Brachial plexus", "he": "מקלעת הזרוע", "nodes": [
         *[(f"brachial_root_{r}", r, "root", [], [r]) for r in ("C5", "C6", "C7", "C8", "T1")],
@@ -318,6 +327,7 @@ PLEX = {
         ("brachial_cord_lateral", "Lateral cord", "cord", ["brachial_div_superior_ant", "brachial_div_middle_ant"], ["C5", "C6", "C7"]),
         ("brachial_cord_posterior", "Posterior cord", "cord", ["brachial_div_superior_post", "brachial_div_middle_post", "brachial_div_inferior_post"], ["C5", "C6", "C7", "C8", "T1"]),
         ("brachial_cord_medial", "Medial cord", "cord", ["brachial_div_inferior_ant"], ["C8", "T1"]),
+        ("brachial_roots_to_scalenes_and_longus_colli", "Muscular branches from the roots (scalenes, longus colli; C5-C8)", "branch", ["brachial_root_C5", "brachial_root_C6", "brachial_root_C7", "brachial_root_C8"], ["C5", "C6", "C7", "C8"]),
         ("dorsal_scapular_n", "Dorsal scapular n.", "branch", ["brachial_root_C5"], ["C5"]),
         ("long_thoracic_n", "Long thoracic n.", "branch", ["brachial_root_C5", "brachial_root_C6", "brachial_root_C7"], ["C5", "C6", "C7"]),
         ("suprascapular_n", "Suprascapular n.", "branch", ["brachial_trunk_superior"], ["C5", "C6"]),
@@ -332,8 +342,8 @@ PLEX = {
         ("medial_pectoral_n", "Medial pectoral n.", "branch", ["brachial_cord_medial"], ["C8", "T1"]),
         ("medial_cutaneous_n_arm", "Medial cutaneous n. of arm", "branch", ["brachial_cord_medial"], ["C8", "T1"]),
         ("medial_cutaneous_n_forearm", "Medial cutaneous n. of forearm", "branch", ["brachial_cord_medial"], ["C8", "T1"]),
-        ("median_n", "Median n. (lateral + medial roots)", "branch", ["brachial_cord_lateral", "brachial_cord_medial"], ["C5", "C6", "C7", "C8", "T1"]),
         ("ulnar_n", "Ulnar n.", "branch", ["brachial_cord_medial"], ["C8", "T1"]),
+        ("median_n", "Median n. (lateral + medial roots)", "branch", ["brachial_cord_lateral", "brachial_cord_medial"], ["C5", "C6", "C7", "C8", "T1"]),
         ("posterior_interosseous_n", "Posterior interosseous n.", "distal", ["radial_n"], ["C7", "C8"]),
         ("anterior_interosseous_n", "Anterior interosseous n.", "distal", ["median_n"], ["C8", "T1"]),
     ]},
@@ -343,24 +353,85 @@ PLEX = {
         ("ilioinguinal_n", "Ilioinguinal n.", "branch", ["lumbar_root_L1"], ["L1"]),
         ("genitofemoral_n", "Genitofemoral n.", "branch", ["lumbar_root_L1", "lumbar_root_L2"], ["L1", "L2"]),
         ("lateral_femoral_cutaneous_n", "Lateral femoral cutaneous n. (posterior divisions)", "branch", ["lumbar_root_L2", "lumbar_root_L3"], ["L2", "L3"]),
-        ("obturator_n", "Obturator n. (anterior divisions)", "branch", ["lumbar_root_L2", "lumbar_root_L3", "lumbar_root_L4"], ["L2", "L3", "L4"]),
         ("femoral_n", "Femoral n. (posterior divisions)", "branch", ["lumbar_root_L2", "lumbar_root_L3", "lumbar_root_L4"], ["L2", "L3", "L4"]),
+        ("obturator_n", "Obturator n. (anterior divisions)", "branch", ["lumbar_root_L2", "lumbar_root_L3", "lumbar_root_L4"], ["L2", "L3", "L4"]),
+        ("accessory_obturator_n", "Accessory obturator n. (anterior divisions) - variant, ~13 %", "branch", ["lumbar_root_L3", "lumbar_root_L4"], ["L3", "L4"]),
     ]},
     "sacral": {"label": "Sacral plexus", "he": "מקלעת עצה", "nodes": [
-        *[(f"sacral_root_{r}", r, "root", [], [r]) for r in ("L4", "L5", "S1", "S2", "S3", "S4")],
-        ("superior_gluteal_n", "Superior gluteal n. (posterior divisions)", "branch", ["sacral_root_L4", "sacral_root_L5", "sacral_root_S1"], ["L4", "L5", "S1"]),
-        ("inferior_gluteal_n", "Inferior gluteal n. (posterior divisions)", "branch", ["sacral_root_L5", "sacral_root_S1", "sacral_root_S2"], ["L5", "S1", "S2"]),
+        *[(f"sacral_root_{r}", r, "root", [], [r]) for r in ("L4", "L5", "S1", "S2", "S3", "S4", "S5")],
+        ("coccygeal_root_Co1", "Co1", "root", [], ["Co1"]),
+        (_LST, "Lumbosacral trunk (L4-L5)", "trunk", ["sacral_root_L4", "sacral_root_L5"], ["L4", "L5"]),
+        ("superior_gluteal_n", "Superior gluteal n. (posterior divisions)", "branch", [_LST, "sacral_root_S1"], ["L4", "L5", "S1"]),
+        ("inferior_gluteal_n", "Inferior gluteal n. (posterior divisions)", "branch", [_LST, "sacral_root_S1", "sacral_root_S2"], ["L5", "S1", "S2"]),
         ("nerve_to_piriformis", "Nerve to piriformis", "branch", ["sacral_root_S1", "sacral_root_S2"], ["S1", "S2"]),
-        ("nerve_to_quadratus_femoris", "Nerve to quadratus femoris (anterior divisions)", "branch", ["sacral_root_L4", "sacral_root_L5", "sacral_root_S1"], ["L4", "L5", "S1"]),
-        ("nerve_to_obturator_internus", "Nerve to obturator internus (anterior divisions)", "branch", ["sacral_root_L5", "sacral_root_S1", "sacral_root_S2"], ["L5", "S1", "S2"]),
+        ("nerve_to_quadratus_femoris", "Nerve to quadratus femoris (anterior divisions)", "branch", [_LST, "sacral_root_S1"], ["L4", "L5", "S1"]),
+        ("nerve_to_obturator_internus", "Nerve to obturator internus (anterior divisions)", "branch", [_LST, "sacral_root_S1", "sacral_root_S2"], ["L5", "S1", "S2"]),
         ("posterior_femoral_cutaneous_n", "Posterior femoral cutaneous n.", "branch", ["sacral_root_S1", "sacral_root_S2", "sacral_root_S3"], ["S1", "S2", "S3"]),
+        ("perforating_cutaneous_n", "Perforating cutaneous n.", "branch", ["sacral_root_S2", "sacral_root_S3"], ["S2", "S3"]),
         ("pudendal_n", "Pudendal n. (anterior divisions)", "branch", ["sacral_root_S2", "sacral_root_S3", "sacral_root_S4"], ["S2", "S3", "S4"]),
-        ("sciatic_n", "Sciatic n.", "branch", ["sacral_root_L4", "sacral_root_L5", "sacral_root_S1", "sacral_root_S2", "sacral_root_S3"], ["L4", "L5", "S1", "S2", "S3"]),
+        ("nerve_to_levator_ani", "Nerve to levator ani and coccygeus (S3-S5)", "branch", ["sacral_root_S3", "sacral_root_S4", "sacral_root_S5"], ["S3", "S4", "S5"]),
+        ("coccygeal_plexus", "Coccygeal plexus (S4-Co1; anococcygeal nn.)", "branch", ["sacral_root_S4", "sacral_root_S5", "coccygeal_root_Co1"], ["S4", "S5", "Co1"]),
+        ("sciatic_n", "Sciatic n.", "branch", [_LST, "sacral_root_S1", "sacral_root_S2", "sacral_root_S3"], ["L4", "L5", "S1", "S2", "S3"]),
         ("tibial_n", "Tibial n. (anterior divisions)", "distal", ["sciatic_n"], ["L4", "L5", "S1", "S2", "S3"]),
         ("common_fibular_n", "Common fibular n. (posterior divisions)", "distal", ["sciatic_n"], ["L4", "L5", "S1", "S2"]),
-        ("medial_plantar_n", "Medial plantar n.", "distal", ["tibial_n"], ["L4", "L5"]),
-        ("lateral_plantar_n", "Lateral plantar n.", "distal", ["tibial_n"], ["S1", "S2"]),
+        ("deep_fibular_n", "Deep fibular n.", "distal", ["common_fibular_n"], ["L4", "L5", "S1"]),
+        ("superficial_fibular_n", "Superficial fibular n.", "distal", ["common_fibular_n"], ["L4", "L5", "S1"]),
+        ("medial_plantar_n", "Medial plantar n.", "distal", ["tibial_n"], ["L4", "L5", "S1", "S2", "S3"]),
+        ("lateral_plantar_n", "Lateral plantar n.", "distal", ["tibial_n"], ["S1", "S2", "S3"]),
     ]},
+}
+# Q517: sources for the plexus audit (PMIDs / DOIs as PubMed returned them) and a note per node (variation goes here, not into the tree)
+PLEX_SRC = {
+    "benes2021a": {"citation": "Benes M, Kachlik D, Belbl M, et al. A meta-analysis on the anatomical variability of the brachial plexus: Part I - Roots, trunks, divisions and cords. Ann Anat 2021;238:151751.",
+                   "doi": "10.1016/j.aanat.2021.151751", "pmid": "33940116"},
+    "benes2021b": {"citation": "Benes M, Kachlik D, Belbl M, et al. ... Part II - Branching of the supraclavicular part. Ann Anat 2021;238:151788.",
+                   "doi": "10.1016/j.aanat.2021.151788", "pmid": "34186202"},
+    "benes2022": {"citation": "Benes M, Kachlik D, Belbl M, et al. ... Part III - Branching of the infraclavicular part. Ann Anat 2022;244:151976.",
+                  "doi": "10.1016/j.aanat.2022.151976", "pmid": "35787441"},
+    "yazar2009": {"citation": "Yazar F, Kilic C, Acar HI, et al. The long thoracic nerve: its origin, branches, and relationship to the middle scalene muscle. Clin Anat 2009;22:476-80.",
+                  "doi": "10.1002/ca.20794", "pmid": "19306316"},
+    "katritsis1980": {"citation": "Katritsis E, Anagnostopoulou S, Papadopoulos N. Anatomical observations on the accessory obturator nerve (based on 1000 specimens). Anat Anz 1980;148:440-5.",
+                      "doi": None, "pmid": "7235265"},
+    "loukas2016": {"citation": "Loukas M, Joseph S, Etienne D, et al. Topography and landmarks for the nerve supply to the levator ani. Clin Anat 2016;29:516-23.",
+                   "doi": "10.1002/ca.22668", "pmid": "26579995"},
+    "mahan2017": {"citation": "Mahan MA, Sanders LE, Guan J, et al. Anatomy of psoas muscle innervation: cadaveric study. Clin Anat 2017;30:479-86.",
+                  "doi": "10.1002/ca.22879", "pmid": "28321940"},
+    "textbook_recalled": {"citation": "Gray's Anatomy for Students 4th ed. / Moore, Clinically Oriented Anatomy 8th ed. -- recalled, page not re-checked (recalled / unverified)."},
+}
+PLEX_NOTE = {
+    "brachial_root_C5": ("Prefixed plexus (C4 contributes) in 11 % and postfixed (T2) in 1 % (pooled, 3055 limbs); regular root -> trunk pattern 84 %.", ["benes2021a"]),
+    "brachial_root_T1": ("Postfixed plexus (T2 contributes) in about 1 % (pooled).", ["benes2021a"]),
+    "brachial_cord_lateral": ("Divisions -> cords as drawn in 96 % (pooled); lateral cord = anterior divisions of the upper and middle trunks.", ["benes2021a"]),
+    "brachial_cord_medial": ("Medial cord = anterior division of the lower trunk (96 % regular, pooled).", ["benes2021a"]),
+    "brachial_cord_posterior": ("Posterior cord = the three posterior divisions (96 % regular, pooled).", ["benes2021a"]),
+    "brachial_roots_to_scalenes_and_longus_colli": ("Direct muscular twigs of the C5-C8 ventral rami (textbook). They are not part of the cervical plexus: before Q517 the scalenes and longus colli were drawn as cervical-plexus muscles only.", ["textbook_recalled"]),
+    "dorsal_scapular_n": ("From the C5 root in 85 % (pooled); C4 contribution is the commonest variant.", ["benes2021b"]),
+    "long_thoracic_n": ("C5-C7 roots in 78 % (pooled); C5-C6 run through / behind scalenus medius, C7 in front of it; C4 or C8 twigs occur.", ["benes2021b", "yazar2009"]),
+    "suprascapular_n": ("From the upper trunk in 90 % (pooled); C4 contribution common.", ["benes2021b"]),
+    "nerve_to_subclavius": ("From the upper trunk in 98 % (pooled); from C5 in 2 %. Often gives an accessory phrenic n. (textbook).", ["benes2021b"]),
+    "lateral_pectoral_n": ("Usual lateral-cord origin in 77 % (pooled); otherwise from the anterior divisions.", ["benes2022"]),
+    "musculocutaneous_n": ("Lateral-cord origin in 99 % (pooled).", ["benes2022"]),
+    "medial_pectoral_n": ("Medial-cord origin in 91 % (pooled).", ["benes2022"]),
+    "medial_cutaneous_n_arm": ("Medial-cord origin in 91 % (pooled); communicates with the intercostobrachial n. (T2).", ["benes2022"]),
+    "medial_cutaneous_n_forearm": ("Medial-cord origin in 88 % (pooled).", ["benes2022"]),
+    "ulnar_n": ("Medial-cord origin in 98 % (pooled). A lateral root carrying C7 to the ulnar n. is a common textbook variant.", ["benes2022", "textbook_recalled"]),
+    "median_n": ("Lateral + medial roots in 90 % (pooled).", ["benes2022"]),
+    "upper_subscapular_n": ("Posterior-cord origin in 91 % (pooled).", ["benes2022"]),
+    "lower_subscapular_n": ("Posterior-cord origin in 76 % (pooled); otherwise from the axillary n. or thoracodorsal n.", ["benes2022"]),
+    "thoracodorsal_n": ("Posterior-cord origin in 90 % (pooled).", ["benes2022"]),
+    "axillary_n": ("Posterior-cord origin in 80 % (pooled).", ["benes2022"]),
+    "radial_n": ("Posterior-cord origin in 99 % (pooled).", ["benes2022"]),
+    "phrenic_n": ("C3-C5. The C5 fibres come from the brachial plexus root C5 (or as an accessory phrenic n. with the nerve to subclavius); the tree draws the cervical part.", ["textbook_recalled"]),
+    "ansa_cervicalis_superior_root": ("C1 fibres that run with the hypoglossal n. (CN XII) before leaving it as the superior root.", ["textbook_recalled"]),
+    "lumbar_root_L4": ("L4 splits: one part joins L2-L3 (femoral, obturator), the rest joins L5 as the lumbosacral trunk (sacral plexus).", ["textbook_recalled"]),
+    "accessory_obturator_n": ("Present in 13.2 % of 1000 sides (L3-L4 anterior primary divisions in 63.6 % of those). Supplies pectineus / the hip joint when present; no page muscle is assigned to it.", ["katritsis1980"]),
+    "femoral_n": ("Leaves the lateral border of psoas, in the groove between psoas and iliacus.", ["textbook_recalled"]),
+    "obturator_n": ("Leaves the medial border of psoas at the pelvic brim; through the obturator canal.", ["textbook_recalled"]),
+    "lumbar_root_L1": ("Psoas major: twigs from L1-L4, L2-L3 the most robust and always present, L1 the least constant (24 specimens).", ["mahan2017"]),
+    "lumbosacral_trunk": ("Part of the L4 ventral ramus with all of L5; crosses the ala of the sacrum to join S1.", ["textbook_recalled"]),
+    "nerve_to_levator_ani": ("Origin S4-S5 in 50 %, S5 19 %, S4 16 %, S3-S4 11 %, S3-S5 4 % (200 female hemipelves). The pudendal n. also supplies part of levator ani.", ["loukas2016"]),
+    "coccygeal_plexus": ("S4, S5 and Co1; anococcygeal nn. to the skin over the coccyx (textbook).", ["textbook_recalled"]),
+    "medial_plantar_n": ("Roots as the repository registry (L4-S3); textbooks differ (L4-L5 for the nerve, S2-S3 for its muscles).", ["textbook_recalled"]),
 }
 # the groups outside the four plexuses (for the plexus colour key)
 OUTSIDE = [("cranial", "Cranial nerves", "עצבים גולגולתיים"), ("thoracic", "Thoracic ventral rami (intercostal, subcostal)", "ענפים קדמיים חזיים"),
@@ -470,6 +541,7 @@ def main() -> int:
             out[pg] = sorted(i for b in bases for i in (b + "_l", b + "_r", b) if i in ids)
         return out
 
+    PLEX_LABEL = {nid: lab for P in PLEX.values() for nid, lab, *_ in P["nodes"]}     # Q517: label of a plexus node outside the registry
     muscles, problems = {}, []
     for key, name, he, region, bases, rid, ov in ROWS:
         r = repo.get(rid + "_l") or repo.get(rid) if rid else None
@@ -491,7 +563,7 @@ def main() -> int:
         nerves_out = []
         for n in nerve:
             g = nreg.get(n)
-            nerves_out.append({"id": n, "label": g["name"] if g else n.replace("_", " "), "parent": g.get("parent_id") if g else None,
+            nerves_out.append({"id": n, "label": g["name"] if g else PLEX_LABEL.get(n, n.replace("_", " ")), "parent": g.get("parent_id") if g else None,
                                "registry_roots": g.get("root_contributions") if g else None, "in_registry": bool(g)})
         rec = {
             "name": name, "he": he or None, "region": region, "repo_record": rid if r else None, "structures": st, "nerve": nerves_out,
@@ -530,7 +602,10 @@ def main() -> int:
     for pk, P in PLEX.items():
         nodes = []
         for i, (nid, lab, tier, par, roots) in enumerate(P["nodes"]):
-            nodes.append({"id": nid, "label": lab, "tier": tier, "parents": par, "roots": roots, "order": i, "in_registry": nid in nreg})
+            nd = {"id": nid, "label": lab, "tier": tier, "parents": par, "roots": roots, "order": i, "in_registry": nid in nreg}
+            if nid in PLEX_NOTE:
+                nd["note"], nd["src"] = PLEX_NOTE[nid]
+            nodes.append(nd)
         plex[pk] = {"label": P["label"], "he": P["he"], "nodes": nodes}
     out = {
         "schema": "nmsk.innervation.q450.v1", "round": "Q450", "generated": datetime.date(2026, 12, 11).isoformat(), "scope": ["base_m", "base_f"],
@@ -543,7 +618,7 @@ def main() -> int:
         },
         "sources": SOURCES, "regions": [{"key": k, "label": l, "he": h, "owner": o} for k, l, h, o in REGIONS], "q322_region": Q322_REGION,
         "muscles": muscles, "not_muscle": NOT_MUSCLE, "root_order": ORDER, "root_colours": root_colours(), "cn_order": CN_ORDER, "cn_colours": CN_COL,
-        "autonomic_colour": AUTONOMIC_COL, "plexus": plex, "outside_plexus": [{"key": k, "label": l, "he": h} for k, l, h in OUTSIDE],
+        "autonomic_colour": AUTONOMIC_COL, "plexus": plex, "plexus_sources": PLEX_SRC, "outside_plexus": [{"key": k, "label": l, "he": h} for k, l, h in OUTSIDE],
         "dermatomes": {"src": ["lee2008", "isncsci2019"], "regions": {k: {"dom": v[0], "spans": v[1]} for k, v in DERM.items() if k in skin},
                        "key_points": {lv: {"region": r, "where": w} for lv, (r, w) in KEY_POINTS.items()},
                        "convention": "Each skin region of this page is coloured by ONE dermatome: the level that covers most of it on the Lee et al. 2008 evidence-based map (face: the trigeminal divisions V1-V3; the concha: vagus). The card lists every level the region touches. This is our region-level reading of a published map, not a measurement on this body.",

@@ -2754,6 +2754,13 @@
      "parent": "cervical_plexus_root_C3",
      "registry_roots": null,
      "in_registry": true
+    },
+    {
+     "id": "brachial_roots_to_scalenes_and_longus_colli",
+     "label": "Muscular branches from the roots (scalenes, longus colli; C5-C8)",
+     "parent": null,
+     "registry_roots": null,
+     "in_registry": false
     }
    ],
    "kind": "spinal",
@@ -2817,6 +2824,13 @@
      "parent": "cervical_plexus_root_C3",
      "registry_roots": null,
      "in_registry": true
+    },
+    {
+     "id": "brachial_roots_to_scalenes_and_longus_colli",
+     "label": "Muscular branches from the roots (scalenes, longus colli; C5-C8)",
+     "parent": null,
+     "registry_roots": null,
+     "in_registry": false
     }
    ],
    "kind": "spinal",
@@ -2881,11 +2895,11 @@
    },
    "nerve": [
     {
-     "id": "cervical_plexus_to_scalenes_and_prevertebrals",
-     "label": "Cervical plexus muscular branches (scalenes, longus colli)",
-     "parent": "cervical_plexus_root_C3",
+     "id": "brachial_roots_to_scalenes_and_longus_colli",
+     "label": "Muscular branches from the roots (scalenes, longus colli; C5-C8)",
+     "parent": null,
      "registry_roots": null,
-     "in_registry": true
+     "in_registry": false
     }
    ],
    "kind": "spinal",
@@ -2917,14 +2931,8 @@
    ],
    "recalled": false,
    "nerve_structures_on_page": {
-    "base_m": [
-     "cervical_plexus_to_scalenes_and_prevertebrals_l",
-     "cervical_plexus_to_scalenes_and_prevertebrals_r"
-    ],
-    "base_f": [
-     "cervical_plexus_to_scalenes_and_prevertebrals_l",
-     "cervical_plexus_to_scalenes_and_prevertebrals_r"
-    ]
+    "base_m": [],
+    "base_f": []
    }
   },
   "longus_colli": {
@@ -2949,6 +2957,13 @@
      "parent": "cervical_plexus_root_C3",
      "registry_roots": null,
      "in_registry": true
+    },
+    {
+     "id": "brachial_roots_to_scalenes_and_longus_colli",
+     "label": "Muscular branches from the roots (scalenes, longus colli; C5-C8)",
+     "parent": null,
+     "registry_roots": null,
+     "in_registry": false
     }
    ],
    "kind": "spinal",
@@ -7911,6 +7926,13 @@
      "parent": "sacral_root_S2",
      "registry_roots": "S2-S4",
      "in_registry": true
+    },
+    {
+     "id": "nerve_to_levator_ani",
+     "label": "Nerve to levator ani and coccygeus (S3-S5)",
+     "parent": null,
+     "registry_roots": null,
+     "in_registry": false
     }
    ],
    "kind": "spinal",
@@ -7943,10 +7965,14 @@
    "recalled": false,
    "nerve_structures_on_page": {
     "base_m": [
+     "nerve_to_levator_ani_l",
+     "nerve_to_levator_ani_r",
      "pudendal_n_l",
      "pudendal_n_r"
     ],
     "base_f": [
+     "nerve_to_levator_ani_l",
+     "nerve_to_levator_ani_r",
      "pudendal_n_l",
      "pudendal_n_r"
     ]
@@ -7981,6 +8007,13 @@
      "parent": null,
      "registry_roots": "S4",
      "in_registry": true
+    },
+    {
+     "id": "nerve_to_levator_ani",
+     "label": "Nerve to levator ani and coccygeus (S3-S5)",
+     "parent": null,
+     "registry_roots": null,
+     "in_registry": false
     }
    ],
    "kind": "spinal",
@@ -8010,8 +8043,14 @@
    ],
    "recalled": false,
    "nerve_structures_on_page": {
-    "base_m": [],
-    "base_f": []
+    "base_m": [
+     "nerve_to_levator_ani_l",
+     "nerve_to_levator_ani_r"
+    ],
+    "base_f": [
+     "nerve_to_levator_ani_l",
+     "nerve_to_levator_ani_r"
+    ]
    }
   },
   "external_anal_sphincter": {
@@ -9897,25 +9936,8 @@
      "in_registry": true
     },
     {
-     "id": "ansa_cervicalis_loop",
-     "label": "Ansa cervicalis",
-     "tier": "branch",
-     "parents": [
-      "cervical_plexus_root_C1",
-      "cervical_plexus_root_C2",
-      "cervical_plexus_root_C3"
-     ],
-     "roots": [
-      "C1",
-      "C2",
-      "C3"
-     ],
-     "order": 4,
-     "in_registry": true
-    },
-    {
      "id": "cervical_plexus_to_scalenes_and_prevertebrals",
-     "label": "Muscular branches (prevertebral, scalenes)",
+     "label": "Muscular branches (prevertebral, scalenes; C1-C4)",
      "tier": "branch",
      "parents": [
       "cervical_plexus_root_C1",
@@ -9929,7 +9951,55 @@
       "C3",
       "C4"
      ],
+     "order": 4,
+     "in_registry": true
+    },
+    {
+     "id": "ansa_cervicalis_superior_root",
+     "label": "Ansa cervicalis, superior root (C1, with CN XII)",
+     "tier": "branch",
+     "parents": [
+      "cervical_plexus_root_C1"
+     ],
+     "roots": [
+      "C1"
+     ],
      "order": 5,
+     "in_registry": true,
+     "note": "C1 fibres that run with the hypoglossal n. (CN XII) before leaving it as the superior root.",
+     "src": [
+      "textbook_recalled"
+     ]
+    },
+    {
+     "id": "ansa_cervicalis_inferior_root",
+     "label": "Ansa cervicalis, inferior root (C2-C3)",
+     "tier": "branch",
+     "parents": [
+      "cervical_plexus_root_C2",
+      "cervical_plexus_root_C3"
+     ],
+     "roots": [
+      "C2",
+      "C3"
+     ],
+     "order": 6,
+     "in_registry": true
+    },
+    {
+     "id": "ansa_cervicalis_loop",
+     "label": "Ansa cervicalis (loop)",
+     "tier": "distal",
+     "parents": [
+      "ansa_cervicalis_superior_root",
+      "ansa_cervicalis_inferior_root"
+     ],
+     "roots": [
+      "C1",
+      "C2",
+      "C3"
+     ],
+     "order": 7,
      "in_registry": true
     },
     {
@@ -9942,7 +10012,7 @@
      "roots": [
       "C2"
      ],
-     "order": 6,
+     "order": 8,
      "in_registry": true
     },
     {
@@ -9957,7 +10027,7 @@
       "C2",
       "C3"
      ],
-     "order": 7,
+     "order": 9,
      "in_registry": true
     },
     {
@@ -9972,7 +10042,7 @@
       "C2",
       "C3"
      ],
-     "order": 8,
+     "order": 10,
      "in_registry": true
     },
     {
@@ -9987,12 +10057,12 @@
       "C3",
       "C4"
      ],
-     "order": 9,
+     "order": 11,
      "in_registry": true
     },
     {
      "id": "phrenic_n",
-     "label": "Phrenic n.",
+     "label": "Phrenic n. (C3-C5; C5 from the brachial root)",
      "tier": "branch",
      "parents": [
       "cervical_plexus_root_C3",
@@ -10003,8 +10073,12 @@
       "C4",
       "C5"
      ],
-     "order": 10,
-     "in_registry": true
+     "order": 12,
+     "in_registry": true,
+     "note": "C3-C5. The C5 fibres come from the brachial plexus root C5 (or as an accessory phrenic n. with the nerve to subclavius); the tree draws the cervical part.",
+     "src": [
+      "textbook_recalled"
+     ]
     }
    ]
   },
@@ -10021,7 +10095,11 @@
       "C5"
      ],
      "order": 0,
-     "in_registry": true
+     "in_registry": true,
+     "note": "Prefixed plexus (C4 contributes) in 11 % and postfixed (T2) in 1 % (pooled, 3055 limbs); regular root -> trunk pattern 84 %.",
+     "src": [
+      "benes2021a"
+     ]
     },
     {
      "id": "brachial_root_C6",
@@ -10065,7 +10143,11 @@
       "T1"
      ],
      "order": 4,
-     "in_registry": true
+     "in_registry": true,
+     "note": "Postfixed plexus (T2 contributes) in about 1 % (pooled).",
+     "src": [
+      "benes2021a"
+     ]
     },
     {
      "id": "brachial_trunk_superior",
@@ -10206,7 +10288,11 @@
       "C7"
      ],
      "order": 14,
-     "in_registry": true
+     "in_registry": true,
+     "note": "Divisions -> cords as drawn in 96 % (pooled); lateral cord = anterior divisions of the upper and middle trunks.",
+     "src": [
+      "benes2021a"
+     ]
     },
     {
      "id": "brachial_cord_posterior",
@@ -10225,7 +10311,11 @@
       "T1"
      ],
      "order": 15,
-     "in_registry": true
+     "in_registry": true,
+     "note": "Posterior cord = the three posterior divisions (96 % regular, pooled).",
+     "src": [
+      "benes2021a"
+     ]
     },
     {
      "id": "brachial_cord_medial",
@@ -10239,7 +10329,34 @@
       "T1"
      ],
      "order": 16,
-     "in_registry": true
+     "in_registry": true,
+     "note": "Medial cord = anterior division of the lower trunk (96 % regular, pooled).",
+     "src": [
+      "benes2021a"
+     ]
+    },
+    {
+     "id": "brachial_roots_to_scalenes_and_longus_colli",
+     "label": "Muscular branches from the roots (scalenes, longus colli; C5-C8)",
+     "tier": "branch",
+     "parents": [
+      "brachial_root_C5",
+      "brachial_root_C6",
+      "brachial_root_C7",
+      "brachial_root_C8"
+     ],
+     "roots": [
+      "C5",
+      "C6",
+      "C7",
+      "C8"
+     ],
+     "order": 17,
+     "in_registry": false,
+     "note": "Direct muscular twigs of the C5-C8 ventral rami (textbook). They are not part of the cervical plexus: before Q517 the scalenes and longus colli were drawn as cervical-plexus muscles only.",
+     "src": [
+      "textbook_recalled"
+     ]
     },
     {
      "id": "dorsal_scapular_n",
@@ -10251,8 +10368,12 @@
      "roots": [
       "C5"
      ],
-     "order": 17,
-     "in_registry": true
+     "order": 18,
+     "in_registry": true,
+     "note": "From the C5 root in 85 % (pooled); C4 contribution is the commonest variant.",
+     "src": [
+      "benes2021b"
+     ]
     },
     {
      "id": "long_thoracic_n",
@@ -10268,8 +10389,13 @@
       "C6",
       "C7"
      ],
-     "order": 18,
-     "in_registry": true
+     "order": 19,
+     "in_registry": true,
+     "note": "C5-C7 roots in 78 % (pooled); C5-C6 run through / behind scalenus medius, C7 in front of it; C4 or C8 twigs occur.",
+     "src": [
+      "benes2021b",
+      "yazar2009"
+     ]
     },
     {
      "id": "suprascapular_n",
@@ -10282,8 +10408,12 @@
       "C5",
       "C6"
      ],
-     "order": 19,
-     "in_registry": true
+     "order": 20,
+     "in_registry": true,
+     "note": "From the upper trunk in 90 % (pooled); C4 contribution common.",
+     "src": [
+      "benes2021b"
+     ]
     },
     {
      "id": "nerve_to_subclavius",
@@ -10296,8 +10426,12 @@
       "C5",
       "C6"
      ],
-     "order": 20,
-     "in_registry": true
+     "order": 21,
+     "in_registry": true,
+     "note": "From the upper trunk in 98 % (pooled); from C5 in 2 %. Often gives an accessory phrenic n. (textbook).",
+     "src": [
+      "benes2021b"
+     ]
     },
     {
      "id": "lateral_pectoral_n",
@@ -10311,8 +10445,12 @@
       "C6",
       "C7"
      ],
-     "order": 21,
-     "in_registry": true
+     "order": 22,
+     "in_registry": true,
+     "note": "Usual lateral-cord origin in 77 % (pooled); otherwise from the anterior divisions.",
+     "src": [
+      "benes2022"
+     ]
     },
     {
      "id": "musculocutaneous_n",
@@ -10326,8 +10464,12 @@
       "C6",
       "C7"
      ],
-     "order": 22,
-     "in_registry": true
+     "order": 23,
+     "in_registry": true,
+     "note": "Lateral-cord origin in 99 % (pooled).",
+     "src": [
+      "benes2022"
+     ]
     },
     {
      "id": "upper_subscapular_n",
@@ -10340,8 +10482,12 @@
       "C5",
       "C6"
      ],
-     "order": 23,
-     "in_registry": true
+     "order": 24,
+     "in_registry": true,
+     "note": "Posterior-cord origin in 91 % (pooled).",
+     "src": [
+      "benes2022"
+     ]
     },
     {
      "id": "thoracodorsal_n",
@@ -10355,8 +10501,12 @@
       "C7",
       "C8"
      ],
-     "order": 24,
-     "in_registry": true
+     "order": 25,
+     "in_registry": true,
+     "note": "Posterior-cord origin in 90 % (pooled).",
+     "src": [
+      "benes2022"
+     ]
     },
     {
      "id": "lower_subscapular_n",
@@ -10369,8 +10519,12 @@
       "C5",
       "C6"
      ],
-     "order": 25,
-     "in_registry": true
+     "order": 26,
+     "in_registry": true,
+     "note": "Posterior-cord origin in 76 % (pooled); otherwise from the axillary n. or thoracodorsal n.",
+     "src": [
+      "benes2022"
+     ]
     },
     {
      "id": "axillary_n",
@@ -10383,8 +10537,12 @@
       "C5",
       "C6"
      ],
-     "order": 26,
-     "in_registry": true
+     "order": 27,
+     "in_registry": true,
+     "note": "Posterior-cord origin in 80 % (pooled).",
+     "src": [
+      "benes2022"
+     ]
     },
     {
      "id": "radial_n",
@@ -10400,8 +10558,12 @@
       "C8",
       "T1"
      ],
-     "order": 27,
-     "in_registry": true
+     "order": 28,
+     "in_registry": true,
+     "note": "Posterior-cord origin in 99 % (pooled).",
+     "src": [
+      "benes2022"
+     ]
     },
     {
      "id": "medial_pectoral_n",
@@ -10414,8 +10576,12 @@
       "C8",
       "T1"
      ],
-     "order": 28,
-     "in_registry": true
+     "order": 29,
+     "in_registry": true,
+     "note": "Medial-cord origin in 91 % (pooled).",
+     "src": [
+      "benes2022"
+     ]
     },
     {
      "id": "medial_cutaneous_n_arm",
@@ -10428,8 +10594,12 @@
       "C8",
       "T1"
      ],
-     "order": 29,
-     "in_registry": true
+     "order": 30,
+     "in_registry": true,
+     "note": "Medial-cord origin in 91 % (pooled); communicates with the intercostobrachial n. (T2).",
+     "src": [
+      "benes2022"
+     ]
     },
     {
      "id": "medial_cutaneous_n_forearm",
@@ -10442,8 +10612,31 @@
       "C8",
       "T1"
      ],
-     "order": 30,
-     "in_registry": true
+     "order": 31,
+     "in_registry": true,
+     "note": "Medial-cord origin in 88 % (pooled).",
+     "src": [
+      "benes2022"
+     ]
+    },
+    {
+     "id": "ulnar_n",
+     "label": "Ulnar n.",
+     "tier": "branch",
+     "parents": [
+      "brachial_cord_medial"
+     ],
+     "roots": [
+      "C8",
+      "T1"
+     ],
+     "order": 32,
+     "in_registry": true,
+     "note": "Medial-cord origin in 98 % (pooled). A lateral root carrying C7 to the ulnar n. is a common textbook variant.",
+     "src": [
+      "benes2022",
+      "textbook_recalled"
+     ]
     },
     {
      "id": "median_n",
@@ -10460,22 +10653,12 @@
       "C8",
       "T1"
      ],
-     "order": 31,
-     "in_registry": true
-    },
-    {
-     "id": "ulnar_n",
-     "label": "Ulnar n.",
-     "tier": "branch",
-     "parents": [
-      "brachial_cord_medial"
-     ],
-     "roots": [
-      "C8",
-      "T1"
-     ],
-     "order": 32,
-     "in_registry": true
+     "order": 33,
+     "in_registry": true,
+     "note": "Lateral + medial roots in 90 % (pooled).",
+     "src": [
+      "benes2022"
+     ]
     },
     {
      "id": "posterior_interosseous_n",
@@ -10488,7 +10671,7 @@
       "C7",
       "C8"
      ],
-     "order": 33,
+     "order": 34,
      "in_registry": true
     },
     {
@@ -10502,7 +10685,7 @@
       "C8",
       "T1"
      ],
-     "order": 34,
+     "order": 35,
      "in_registry": true
     }
    ]
@@ -10531,7 +10714,11 @@
       "L1"
      ],
      "order": 1,
-     "in_registry": true
+     "in_registry": true,
+     "note": "Psoas major: twigs from L1-L4, L2-L3 the most robust and always present, L1 the least constant (24 specimens).",
+     "src": [
+      "mahan2017"
+     ]
     },
     {
      "id": "lumbar_root_L2",
@@ -10564,7 +10751,11 @@
       "L4"
      ],
      "order": 4,
-     "in_registry": true
+     "in_registry": true,
+     "note": "L4 splits: one part joins L2-L3 (femoral, obturator), the rest joins L5 as the lumbosacral trunk (sacral plexus).",
+     "src": [
+      "textbook_recalled"
+     ]
     },
     {
      "id": "iliohypogastric_n",
@@ -10625,23 +10816,6 @@
      "in_registry": true
     },
     {
-     "id": "obturator_n",
-     "label": "Obturator n. (anterior divisions)",
-     "tier": "branch",
-     "parents": [
-      "lumbar_root_L2",
-      "lumbar_root_L3",
-      "lumbar_root_L4"
-     ],
-     "roots": [
-      "L2",
-      "L3",
-      "L4"
-     ],
-     "order": 9,
-     "in_registry": true
-    },
-    {
      "id": "femoral_n",
      "label": "Femoral n. (posterior divisions)",
      "tier": "branch",
@@ -10655,8 +10829,52 @@
       "L3",
       "L4"
      ],
+     "order": 9,
+     "in_registry": true,
+     "note": "Leaves the lateral border of psoas, in the groove between psoas and iliacus.",
+     "src": [
+      "textbook_recalled"
+     ]
+    },
+    {
+     "id": "obturator_n",
+     "label": "Obturator n. (anterior divisions)",
+     "tier": "branch",
+     "parents": [
+      "lumbar_root_L2",
+      "lumbar_root_L3",
+      "lumbar_root_L4"
+     ],
+     "roots": [
+      "L2",
+      "L3",
+      "L4"
+     ],
      "order": 10,
-     "in_registry": true
+     "in_registry": true,
+     "note": "Leaves the medial border of psoas at the pelvic brim; through the obturator canal.",
+     "src": [
+      "textbook_recalled"
+     ]
+    },
+    {
+     "id": "accessory_obturator_n",
+     "label": "Accessory obturator n. (anterior divisions) - variant, ~13 %",
+     "tier": "branch",
+     "parents": [
+      "lumbar_root_L3",
+      "lumbar_root_L4"
+     ],
+     "roots": [
+      "L3",
+      "L4"
+     ],
+     "order": 11,
+     "in_registry": false,
+     "note": "Present in 13.2 % of 1000 sides (L3-L4 anterior primary divisions in 63.6 % of those). Supplies pectineus / the hip joint when present; no page muscle is assigned to it.",
+     "src": [
+      "katritsis1980"
+     ]
     }
    ]
   },
@@ -10731,12 +10949,52 @@
      "in_registry": true
     },
     {
+     "id": "sacral_root_S5",
+     "label": "S5",
+     "tier": "root",
+     "parents": [],
+     "roots": [
+      "S5"
+     ],
+     "order": 6,
+     "in_registry": false
+    },
+    {
+     "id": "coccygeal_root_Co1",
+     "label": "Co1",
+     "tier": "root",
+     "parents": [],
+     "roots": [
+      "Co1"
+     ],
+     "order": 7,
+     "in_registry": false
+    },
+    {
+     "id": "lumbosacral_trunk",
+     "label": "Lumbosacral trunk (L4-L5)",
+     "tier": "trunk",
+     "parents": [
+      "sacral_root_L4",
+      "sacral_root_L5"
+     ],
+     "roots": [
+      "L4",
+      "L5"
+     ],
+     "order": 8,
+     "in_registry": false,
+     "note": "Part of the L4 ventral ramus with all of L5; crosses the ala of the sacrum to join S1.",
+     "src": [
+      "textbook_recalled"
+     ]
+    },
+    {
      "id": "superior_gluteal_n",
      "label": "Superior gluteal n. (posterior divisions)",
      "tier": "branch",
      "parents": [
-      "sacral_root_L4",
-      "sacral_root_L5",
+      "lumbosacral_trunk",
       "sacral_root_S1"
      ],
      "roots": [
@@ -10744,7 +11002,7 @@
       "L5",
       "S1"
      ],
-     "order": 6,
+     "order": 9,
      "in_registry": true
     },
     {
@@ -10752,7 +11010,7 @@
      "label": "Inferior gluteal n. (posterior divisions)",
      "tier": "branch",
      "parents": [
-      "sacral_root_L5",
+      "lumbosacral_trunk",
       "sacral_root_S1",
       "sacral_root_S2"
      ],
@@ -10761,7 +11019,7 @@
       "S1",
       "S2"
      ],
-     "order": 7,
+     "order": 10,
      "in_registry": true
     },
     {
@@ -10776,7 +11034,7 @@
       "S1",
       "S2"
      ],
-     "order": 8,
+     "order": 11,
      "in_registry": true
     },
     {
@@ -10784,8 +11042,7 @@
      "label": "Nerve to quadratus femoris (anterior divisions)",
      "tier": "branch",
      "parents": [
-      "sacral_root_L4",
-      "sacral_root_L5",
+      "lumbosacral_trunk",
       "sacral_root_S1"
      ],
      "roots": [
@@ -10793,7 +11050,7 @@
       "L5",
       "S1"
      ],
-     "order": 9,
+     "order": 12,
      "in_registry": true
     },
     {
@@ -10801,7 +11058,7 @@
      "label": "Nerve to obturator internus (anterior divisions)",
      "tier": "branch",
      "parents": [
-      "sacral_root_L5",
+      "lumbosacral_trunk",
       "sacral_root_S1",
       "sacral_root_S2"
      ],
@@ -10810,7 +11067,7 @@
       "S1",
       "S2"
      ],
-     "order": 10,
+     "order": 13,
      "in_registry": true
     },
     {
@@ -10827,7 +11084,22 @@
       "S2",
       "S3"
      ],
-     "order": 11,
+     "order": 14,
+     "in_registry": true
+    },
+    {
+     "id": "perforating_cutaneous_n",
+     "label": "Perforating cutaneous n.",
+     "tier": "branch",
+     "parents": [
+      "sacral_root_S2",
+      "sacral_root_S3"
+     ],
+     "roots": [
+      "S2",
+      "S3"
+     ],
+     "order": 15,
      "in_registry": true
     },
     {
@@ -10844,16 +11116,57 @@
       "S3",
       "S4"
      ],
-     "order": 12,
+     "order": 16,
      "in_registry": true
+    },
+    {
+     "id": "nerve_to_levator_ani",
+     "label": "Nerve to levator ani and coccygeus (S3-S5)",
+     "tier": "branch",
+     "parents": [
+      "sacral_root_S3",
+      "sacral_root_S4",
+      "sacral_root_S5"
+     ],
+     "roots": [
+      "S3",
+      "S4",
+      "S5"
+     ],
+     "order": 17,
+     "in_registry": false,
+     "note": "Origin S4-S5 in 50 %, S5 19 %, S4 16 %, S3-S4 11 %, S3-S5 4 % (200 female hemipelves). The pudendal n. also supplies part of levator ani.",
+     "src": [
+      "loukas2016"
+     ]
+    },
+    {
+     "id": "coccygeal_plexus",
+     "label": "Coccygeal plexus (S4-Co1; anococcygeal nn.)",
+     "tier": "branch",
+     "parents": [
+      "sacral_root_S4",
+      "sacral_root_S5",
+      "coccygeal_root_Co1"
+     ],
+     "roots": [
+      "S4",
+      "S5",
+      "Co1"
+     ],
+     "order": 18,
+     "in_registry": false,
+     "note": "S4, S5 and Co1; anococcygeal nn. to the skin over the coccyx (textbook).",
+     "src": [
+      "textbook_recalled"
+     ]
     },
     {
      "id": "sciatic_n",
      "label": "Sciatic n.",
      "tier": "branch",
      "parents": [
-      "sacral_root_L4",
-      "sacral_root_L5",
+      "lumbosacral_trunk",
       "sacral_root_S1",
       "sacral_root_S2",
       "sacral_root_S3"
@@ -10865,7 +11178,7 @@
       "S2",
       "S3"
      ],
-     "order": 13,
+     "order": 19,
      "in_registry": true
     },
     {
@@ -10882,7 +11195,7 @@
       "S2",
       "S3"
      ],
-     "order": 14,
+     "order": 20,
      "in_registry": true
     },
     {
@@ -10898,7 +11211,37 @@
       "S1",
       "S2"
      ],
-     "order": 15,
+     "order": 21,
+     "in_registry": true
+    },
+    {
+     "id": "deep_fibular_n",
+     "label": "Deep fibular n.",
+     "tier": "distal",
+     "parents": [
+      "common_fibular_n"
+     ],
+     "roots": [
+      "L4",
+      "L5",
+      "S1"
+     ],
+     "order": 22,
+     "in_registry": true
+    },
+    {
+     "id": "superficial_fibular_n",
+     "label": "Superficial fibular n.",
+     "tier": "distal",
+     "parents": [
+      "common_fibular_n"
+     ],
+     "roots": [
+      "L4",
+      "L5",
+      "S1"
+     ],
+     "order": 23,
      "in_registry": true
     },
     {
@@ -10910,10 +11253,17 @@
      ],
      "roots": [
       "L4",
-      "L5"
+      "L5",
+      "S1",
+      "S2",
+      "S3"
      ],
-     "order": 16,
-     "in_registry": true
+     "order": 24,
+     "in_registry": true,
+     "note": "Roots as the repository registry (L4-S3); textbooks differ (L4-L5 for the nerve, S2-S3 for its muscles).",
+     "src": [
+      "textbook_recalled"
+     ]
     },
     {
      "id": "lateral_plantar_n",
@@ -10924,12 +11274,53 @@
      ],
      "roots": [
       "S1",
-      "S2"
+      "S2",
+      "S3"
      ],
-     "order": 17,
+     "order": 25,
      "in_registry": true
     }
    ]
+  }
+ },
+ "plexus_sources": {
+  "benes2021a": {
+   "citation": "Benes M, Kachlik D, Belbl M, et al. A meta-analysis on the anatomical variability of the brachial plexus: Part I - Roots, trunks, divisions and cords. Ann Anat 2021;238:151751.",
+   "doi": "10.1016/j.aanat.2021.151751",
+   "pmid": "33940116"
+  },
+  "benes2021b": {
+   "citation": "Benes M, Kachlik D, Belbl M, et al. ... Part II - Branching of the supraclavicular part. Ann Anat 2021;238:151788.",
+   "doi": "10.1016/j.aanat.2021.151788",
+   "pmid": "34186202"
+  },
+  "benes2022": {
+   "citation": "Benes M, Kachlik D, Belbl M, et al. ... Part III - Branching of the infraclavicular part. Ann Anat 2022;244:151976.",
+   "doi": "10.1016/j.aanat.2022.151976",
+   "pmid": "35787441"
+  },
+  "yazar2009": {
+   "citation": "Yazar F, Kilic C, Acar HI, et al. The long thoracic nerve: its origin, branches, and relationship to the middle scalene muscle. Clin Anat 2009;22:476-80.",
+   "doi": "10.1002/ca.20794",
+   "pmid": "19306316"
+  },
+  "katritsis1980": {
+   "citation": "Katritsis E, Anagnostopoulou S, Papadopoulos N. Anatomical observations on the accessory obturator nerve (based on 1000 specimens). Anat Anz 1980;148:440-5.",
+   "doi": null,
+   "pmid": "7235265"
+  },
+  "loukas2016": {
+   "citation": "Loukas M, Joseph S, Etienne D, et al. Topography and landmarks for the nerve supply to the levator ani. Clin Anat 2016;29:516-23.",
+   "doi": "10.1002/ca.22668",
+   "pmid": "26579995"
+  },
+  "mahan2017": {
+   "citation": "Mahan MA, Sanders LE, Guan J, et al. Anatomy of psoas muscle innervation: cadaveric study. Clin Anat 2017;30:479-86.",
+   "doi": "10.1002/ca.22879",
+   "pmid": "28321940"
+  },
+  "textbook_recalled": {
+   "citation": "Gray's Anatomy for Students 4th ed. / Moore, Clinically Oriented Anatomy 8th ed. -- recalled, page not re-checked (recalled / unverified)."
   }
  },
  "outside_plexus": [

@@ -49,11 +49,12 @@ NODE = {      # the brachial nodes above the nerves were all one grey
     "brachial_div_superior_ant": "#ef6f4a", "brachial_div_middle_ant": "#f2c14e", "brachial_div_inferior_ant": "#b23a6e",
     "brachial_div_superior_post": "#1d7874", "brachial_div_middle_post": "#4aa3df", "brachial_div_inferior_post": "#3d4f9f",
     "brachial_cord_lateral": "#e07a1f", "brachial_cord_posterior": "#2e8b57", "brachial_cord_medial": "#6a4fc4",
+    "lumbosacral_trunk": "#9c6644",     # Q517: the sacral plexus' trunk (L4-L5)
 }
 GROUPS = {    # what a muscle takes at a level its plexus does not have
     "cervical": {"label": "Cervical plexus (no trunks / cords)", "he": "מקלעת הצוואר (ללא גזעים / מיתרים)", "colour": "#8a7fc7"},
     "lumbar": {"label": "Lumbar plexus (no trunks / cords)", "he": "המקלעת המותנית (ללא גזעים / מיתרים)", "colour": "#b08968"},
-    "sacral": {"label": "Sacral plexus (no trunks / cords)", "he": "המקלעת העצית (ללא גזעים / מיתרים)", "colour": "#7f5539"},
+    "sacral": {"label": "Sacral plexus (no cords; its one trunk is the lumbosacral trunk)", "he": "המקלעת העצית (ללא מיתרים; הגזע היחיד: הגזע המותני-עצי)", "colour": "#7f5539"},
     "brachial": {"label": "Brachial plexus: leaves before this level", "he": "מקלעת הזרוע: יוצא לפני רמה זו", "colour": "#64748b"},
     "ls_ant": {"label": "Lumbosacral, anterior divisions", "he": "מותני-עצי, חלוקות קדמיות", "colour": "#d1495b"},
     "ls_post": {"label": "Lumbosacral, posterior divisions", "he": "מותני-עצי, חלוקות אחוריות", "colour": "#00798c"},

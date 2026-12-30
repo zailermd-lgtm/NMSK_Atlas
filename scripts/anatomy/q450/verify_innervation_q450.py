@@ -16,7 +16,7 @@ Checks:
   axis       Colour by Root level shows the C1..S5 axis with one bar per region; a click on a level marks its muscles; hovering a level
              lights its column; the selected muscle's levels are flagged on the axis
   plexus     Colour by Plexus shows the four plexus bars + the outside groups; the exit bar runs in the sidecar's exit order (brachial
-             starts dorsal scapular, long thoracic, suprascapular); a click on the posterior cord marks the deltoid and the triceps
+             starts with the root twigs to the scalenes (Q517), dorsal scapular, long thoracic, suprascapular); a click on the posterior cord marks the deltoid and the triceps
   derm       Skin (dermatomes): skin shown, muscles hidden, every skin region coloured, the colours differ by level (T10 umbilicus vs L2
              thigh vs C6 forearm); a level marks its regions; a region's card states the convention and the error bound; Undo / Redo
              of the page-wide history switch the view back and forth; leaving the mode puts the layers back
@@ -205,7 +205,7 @@ def run_size(pl, d: Path, D: dict, w: int, h: int, tag: str):
             check(f"{T} {p['key']}: exit bar in exit order ({len(want)} nerves)", got and got["exits"] == want)
         br = next((x for x in px if x["k"] == "brachial"), {"exits": [], "tiers": []})
         check(f"{T} brachial: roots -> trunks -> divisions -> cords -> nerves, exits start {br['exits'][:3]}",
-              br["tiers"][:5] == ["Roots", "Trunks", "Divisions", "Cords", "Nerves (exit order)"] and br["exits"][:3] == ["dorsal_scapular_n", "long_thoracic_n", "suprascapular_n"])
+              br["tiers"][:5] == ["Roots", "Trunks", "Divisions", "Cords", "Nerves (exit order)"] and br["exits"][:4] == ["brachial_roots_to_scalenes_and_longus_colli", "dorsal_scapular_n", "long_thoracic_n", "suprascapular_n"])   # Q517: root twigs first
         col = pg.evaluate("() => NMSKSelectCtl.colourState().ids")
         dl = D["muscles"]["deltoid"]["structures"][0]; ax_c = next(n["colour"] for p in D["q450"]["plexus"] for n in p["nodes"] if n["id"] == "axillary_n")
         check(f"{T} by plexus: the deltoid in the axillary nerve's colour ({col.get(dl)} == {ax_c})", col.get(dl) == ax_c.lower())
