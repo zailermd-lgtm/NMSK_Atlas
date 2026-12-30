@@ -25,6 +25,8 @@ knee_*_q497 / hip_*_q478 / elbow_*_q478), rest-space, exact at the nodes, linear
 Error: two joints at once (hip + knee for the two-joint muscles) add the two joints' offsets (exact for one joint at a time only).
 Only the muscles written to rig["q509"]["structures"] change; every other byte is kept. Idempotent: a rig carrying q509 is copied
 unchanged. Chain position: LAST (after Q507 ligament_anchor_q507.py).
+Q512 (same script, same correctives): the cross-section is carried relative to the smoothed centre line (the unit's length change is
+the rig's, adductor magnus included), and every muscle crossing the elbow gets the elbow clearance rule (see CLEAR_JT below).
 """
 from __future__ import annotations
 
@@ -41,7 +43,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
-for _p in (HERE, HERE.parent / "q507", HERE.parent / "q503", HERE.parent / "q403", HERE.parent / "q497"):
+for _p in (HERE, HERE.parent / "q507", HERE.parent / "q503", HERE.parent / "q403", HERE.parent / "q497", HERE.parent / "q399"):
     sys.path.insert(0, str(_p))
 
 CAP = 0.03            # tendon strain cap (rule-based / our convention; see the summary for the literature context)
@@ -179,7 +181,11 @@ def offsets(rg, G, sid, M, part, foot_s, cap, bone=None, bone_rest=0):
         tt = at(tan1, s1, snew); tt /= np.maximum(np.linalg.norm(tt, axis=1, keepdims=True), 1e-9)
         rv = np.array([rotvec(a, b) for a, b in zip(tan1, tt)])
         pu = np.stack([np.interp(u, ks, tgt[:, k]) for k in range(3)], -1)
-        cu = np.stack([np.interp(u, ks, craw[:, k]) for k in range(3)], -1)
+        # Q512: the cross-section is carried relative to the SMOOTHED line (c1), not the raw slab centres: with craw every vertex was
+        # also pulled by (c1 - craw), which flattened the raw centre line's zigzag and shortened the unit (adductor magnus hip 90:
+        # q504 centre line +33.5 -> +23.1 mm with an almost unchanged tendon target). Now an unchanged target moves nothing, and the
+        # unit's length change is the rig's (rule: Q509 only re-distributes strain between tendon and belly).
+        cu = np.stack([np.interp(u, ks, c1[:, k]) for k in range(3)], -1)
         ru = np.stack([np.interp(u, ks, rv[:, k]) for k in range(3)], -1)
         return (pu + rodrigues(ru, P - cu) - P) * (1.0 - foot_s)[:, None]
     for _ in range(ITER):           # the line through the moved slabs cuts corners: correct the junction positions on the measured result
@@ -216,7 +222,67 @@ def offsets(rg, G, sid, M, part, foot_s, cap, bone=None, bone_rest=0):
     return np.linalg.solve(Tm, d[:, :, None])[:, :, 0], (L0, L1, T, lam)
 
 
-def run(key, page_dir, rig_in, out, rep=None, cap=CAP, cache=None):
+# Q512 elbow clearance (display rule, rule-based / our convention). Measured on the Q510 elbow axis (r38): the skinning alone sinks the
+# brachialis into the humerus (M e140: 182 vertices > 1 mm inside, r36 107) and lifts the female biceps out of the posed skin (e140:
+# 147 / 254 vertices, r36 47 / 46). Per elbow node, after the tendon re-distribution above, every muscle crossing the elbow gets a
+# rest-space offset (same elbow_<s>_q509 corrective) that
+#   * pushes a vertex that is > 1 mm inside a bone of the elbow, and deeper than it is at rest, out along the bone's distance gradient
+#     to CLEAR_OUT mm outside (or its rest depth + CLEAR_OUT if it lies inside at rest), at most CLEAR_MAX mm;
+#   * from SKIN_FROM degrees on, pulls a vertex that is outside the posed skin (q394 test, eval_q399) and was not at rest towards the
+#     nearest vertex of the elbow's posed bones in SKIN_STEP-mm steps (at most SKIN_IT steps; the bone push is repeated after each so
+#     it does not go into bone);
+#   * spreads each move over the NB_K nearest rest neighbours (NB_PASS passes, a neighbour keeps its own move where that is larger),
+#     so the surface is dented smoothly rather than vertex by vertex; footprint vertices (FADE) do not move.
+CLEAR_JT = ("elbow",)
+JUMP_MAX = 0.5        # Q512 (rule-based / our convention): a muscle whose tendon-rule share jumps by more than this between neighbouring
+#                       nodes is left as it is at that joint (the length dips between the nodes - M vasti k120 moment arm flipped,
+#                       Q497 extensor cells; the same cause as EXCLUDE_JT above, now found by the rule itself)
+JUMP_JT = ("knee",)   # only at the knee (where the Q497 cells read the moment arm between nodes); at the hip the one case (semimembranosus_r,
+#                       share 1 -> 0.25 at the last node, 132 deg) keeps the rule - excluding it would bring back the +345 % tendon
+ONLY = [x for x in os.environ.get("Q509_ONLY", "").split(",") if x]
+CLEAR_OUT, CLEAR_MAX = 0.5, 12.0     # mm
+SKIN_FROM, SKIN_STEP, SKIN_IT = 90.0, 1.0, 12
+NB_K, NB_PASS = 8, 2
+
+
+def clearance(P, M, mob, bone, drest, nbr, outside=None, orest=None, inward=None):
+    """posed-space extra displacement (nv, 3) for the Q512 elbow clearance; -> (e, (inside before, after, outside before, after))"""
+    e = np.zeros_like(P)
+    tgt = np.minimum(drest, 0.0) + CLEAR_OUT
+
+    def spread(x):
+        for _ in range(NB_PASS):
+            m = x[nbr].mean(1)
+            x = np.where((np.linalg.norm(m, axis=1) > np.linalg.norm(x, axis=1))[:, None], m, x)
+        return x * mob[:, None]
+
+    def push(x, smooth=True):
+        for _ in range(3):
+            dd, nn = bone(P + x, M, field=True)
+            m = (dd < -1.0) & (dd < np.minimum(drest, 0.0) - 0.25) & (mob > 0.0)
+            if not m.any():
+                break
+            x = x.copy(); x[m] += (tgt[m] - dd[m])[:, None] * nn[m]
+            if smooth:
+                x = spread(x)
+        n = np.linalg.norm(x, axis=1, keepdims=True)
+        return x * np.minimum(1.0, CLEAR_MAX / np.maximum(n, 1e-9))
+    b0 = bone(P, M); e = push(e)
+    o0 = o1 = 0
+    if outside is not None:
+        o = outside(P) & ~orest; o0 = int(o.sum())
+        for _ in range(SKIN_IT):
+            o = outside(P + e) & ~orest & (mob > 0.5)
+            if not o.any():
+                break
+            e = e.copy(); e[o] += SKIN_STEP * inward(P[o] + e[o], M)      # towards the nearest point of the elbow's posed bones
+            e = push(spread(e))
+        o1 = int((outside(P + e) & ~orest).sum())
+    e = push(e, smooth=False)
+    return e, (b0, bone(P + e, M), o0, o1)
+
+
+def run(key, page_dir, rig_in, out, rep=None, cap=CAP, cache=None, skin=True):
     src = json.loads(Path(rig_in).read_text(encoding="utf-8"))
     if src["rig"].get("q509"):
         if Path(out).resolve() != Path(rig_in).resolve():
@@ -235,6 +301,20 @@ def run(key, page_dir, rig_in, out, rep=None, cap=CAP, cache=None):
         foot.setdefault(s["sid"], []).append(s["verts"])
     clist = {c["id"]: c for c in FK.cor_list(rg.rig)}
     cors, report, names = [], {}, set()
+    skin_test = None
+    seg_of = {i: g_[0] for g_ in rg.rig["rigid"] for i in g_[1]}; bpts = {}
+    for x in rg.S:                      # Q512: rest vertices of the bones of each segment (posed per node in inward())
+        if x["sys"] == "bone" and x["idx"] in seg_of:
+            bpts.setdefault(rg.names[seg_of[x["idx"]]], []).append(rg.V[x["id"]])
+    bpts = {k: np.vstack(v) for k, v in bpts.items()}
+    if skin:                            # Q512: the posed skin at the elbow nodes >= SKIN_FROM (both elbows alike), as Q394 / Q399 test it
+        import eval_q399 as EV
+        en = clist[ENTRY["elbow"] % "l"]
+        ang = sorted(set(float(x) for x in en["gx"][1:]) | set(EXTRA_NODES["elbow"]))
+        stn = {"q512e%g" % a: {"j": {"elbow_l": {"flex": a}, "elbow_r": {"flex": a}}} for a in ang if a >= SKIN_FROM}
+        EV.U.STATES.update(stn)
+        E = EV.Eval(Path(page_dir).resolve(), str(rig_in), states=["rest"] + list(stn), cache=str(Path(cache) / ("skin_" + key)) if cache else None)
+        skin_test = lambda s_, X: E.test(s_, X)[0]  # noqa: E731
     parts = {}
     for jt in ("knee", "hip", "elbow"):
         for sd in "lr":
@@ -244,6 +324,8 @@ def run(key, page_dir, rig_in, out, rep=None, cap=CAP, cache=None):
             for sid in sorted(cr):
                 if jt not in cr[sid] or sid[-1] != sd or base(sid) in EXCLUDE or (key, base(sid), jt) in EXCLUDE_JT:
                     continue
+                if ONLY and sid not in ONLY:   # debugging: env Q509_ONLY=sid,sid (the rig written is then partial)
+                    continue
                 v = rg.V[sid]
                 if sid not in parts:
                     try:
@@ -251,11 +333,14 @@ def run(key, page_dir, rig_in, out, rep=None, cap=CAP, cache=None):
                     except Exception as e:  # noqa: BLE001
                         print("%s %s: no slabs (%s) - left as it is" % (key, sid, e)); parts[sid] = None
                 part = parts[sid]
-                if part is None:
-                    continue
-                sl, b0, b1, u, c0 = part; s0 = arc(smooth(c0))
-                if s0[b0] < MIN_TENDON and s0[-1] - s0[b1] < MIN_TENDON:
-                    report.setdefault(sid, {})[jt] = "no tendon part >= %g mm - left as it is" % MIN_TENDON
+                clear = jt in CLEAR_JT          # Q512 elbow clearance: every muscle crossing the elbow, tendon or not
+                tendon = part is not None
+                if tendon:
+                    sl, b0, b1, u, c0 = part; s0 = arc(smooth(c0))
+                    if s0[b0] < MIN_TENDON and s0[-1] - s0[b1] < MIN_TENDON:
+                        report.setdefault(sid, {})[jt] = "no tendon part >= %g mm - left as it is" % MIN_TENDON
+                        tendon = False
+                if not tendon and not clear:
                     continue
                 fv = np.concatenate(foot.get(sid, [np.zeros(0, int)]))
                 fs = 1.0 - sstep(cKDTree(v[fv]).query(v)[0] / FADE) if len(fv) else np.zeros(len(v))
@@ -273,15 +358,41 @@ def run(key, page_dir, rig_in, out, rep=None, cap=CAP, cache=None):
                     if field:
                         return best, grad / np.maximum(np.linalg.norm(grad, axis=1, keepdims=True), 1e-9)
                     return int((best < -1.0).sum())
-                M0 = rg.M({}); brest = bone(rg.posed(sid, M0), M0)
+                M0 = rg.M({}); P0 = rg.posed(sid, M0); brest = bone(P0, M0)
+
+                def inward(X, M, segn=segn):
+                    """unit vectors from X to the nearest vertex of the joint's posed bones (Q512 skin pull)"""
+                    Q = np.vstack([bpts[s_] @ M[rg.names.index(s_)][:3, :3].T + M[rg.names.index(s_)][:3, 3] for s_ in segn if s_ in bpts])
+                    w = Q[cKDTree(Q).query(X)[1]] - X
+                    return w / np.maximum(np.linalg.norm(w, axis=1, keepdims=True), 1e-9)
+                if clear:
+                    drest = bone(P0, M0, field=True)[0]; nbr = cKDTree(v).query(v, k=min(NB_K, len(v)))[1]
+                    orest = skin_test("rest", P0) if skin_test else None
                 nodes, rows = {}, {}
+                tof = {}
+                if tendon:
+                    for i, a in enumerate(gx[1:], 1):
+                        off, (L0, L1, T, lam) = offsets(rg, G, sid, rg.M({jid: {"flex": a}}), part, fs, cap, bone, brest)
+                        tof[i] = off
+                        rows["%g" % a] = dict(tendon_before=[None if L0[k] < MIN_TENDON else round(100 * (L1[k] / L0[k] - 1), 1) for k in (0, 2)],
+                                              tendon_after=[None if L0[k] < MIN_TENDON else round(100 * (T[k] / L0[k] - 1), 1) for k in (0, 2)],
+                                              belly_before=round(100 * (L1[1] / L0[1] - 1), 1), belly_after=round(100 * (T[1] / L0[1] - 1), 1), share=lam)
+                    sh = [rows["%g" % a]["share"] for a in gx[1:]]
+                    if jt in JUMP_JT and len(sh) > 1 and np.abs(np.diff(sh)).max() > JUMP_MAX:     # Q512: see JUMP_MAX
+                        tof = {}
+                        rows = {"%g" % a: dict(left_as_is="share jumps between nodes (%s) - tendon rule not applied at this joint" % sh) for a in gx[1:]}
                 for i, a in enumerate(gx[1:], 1):
-                    off, (L0, L1, T, lam) = offsets(rg, G, sid, rg.M({jid: {"flex": a}}), part, fs, cap, bone, brest)
+                    Ma = rg.M({jid: {"flex": a}}); row = rows.setdefault("%g" % a, {})
+                    off = tof.get(i, np.zeros_like(v))
+                    if clear:
+                        Tm = rg.turn(sid, Ma); Pa = rg.posed(sid, Ma) + np.einsum("nij,nj->ni", Tm, off)
+                        st_ = "q512e%g" % a
+                        oc = (lambda X, st_=st_: skin_test(st_, X)) if skin_test and a >= SKIN_FROM else None
+                        e, (n0, n1, o0, o1) = clearance(Pa, Ma, 1.0 - fs, bone, drest, nbr, oc, orest, inward)
+                        off = off + np.linalg.solve(Tm, e[:, :, None])[:, :, 0]
+                        row.update(q512_bone=[n0, n1], q512_skin=[o0, o1], q512_max_mm=round(float(np.linalg.norm(e, axis=1).max()), 1))
                     nodes[i] = off
-                    rows["%g" % a] = dict(tendon_before=[None if L0[k] < MIN_TENDON else round(100 * (L1[k] / L0[k] - 1), 1) for k in (0, 2)],
-                                          tendon_after=[None if L0[k] < MIN_TENDON else round(100 * (T[k] / L0[k] - 1), 1) for k in (0, 2)],
-                                          belly_before=round(100 * (L1[1] / L0[1] - 1), 1), belly_after=round(100 * (T[1] / L0[1] - 1), 1),
-                                          max_mm=round(float(np.abs(off).max()), 1), share=lam)
+                    row["max_mm"] = round(float(np.abs(off).max()), 1)
                 m = np.max([np.abs(o).max(1) for o in nodes.values()], 0) > G.UNIT / 2
                 if m.any():
                     ent[rg.by[sid]["idx"]] = (np.where(m)[0], {n: o[m] for n, o in nodes.items()})
@@ -299,7 +410,10 @@ def run(key, page_dir, rig_in, out, rep=None, cap=CAP, cache=None):
     src["corrective_zlib_b64"] = base64.b64encode(zlib.compress(bytes(old) + blob, 9)).decode("ascii")
     src["rig"]["q509"] = dict(rule="tendons of the muscles crossing knee / hip / elbow keep their rest length; the belly takes the unit's length change (scripts/anatomy/q509/tendon_stiff_q509.py)",
                               note="display rule, rule-based / our convention: junction = first / last 8-mm slab of radius >= 50 %% of the largest; tendon cap %g %%" % (100 * cap),
-                              cap=cap, structures=sorted(names))
+                              cap=cap, structures=sorted(names),
+                              q512=dict(rule="elbow clearance: vertices newly > 1 mm inside the elbow's bones pushed %g mm outside (max %g mm); from elbow %g deg vertices newly outside the posed skin pulled towards the bones (%g mm steps, max %d); moves spread over %d neighbours"
+                                        % (CLEAR_OUT, CLEAR_MAX, SKIN_FROM, SKIN_STEP, SKIN_IT, NB_K), badge="rule-based / our convention",
+                                        cu="cross-section carried relative to the smoothed centre line (unit length change kept)"))
     Path(out).write_text(json.dumps(src, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     if rep:
         Path(rep).write_text(json.dumps(report, indent=1))
