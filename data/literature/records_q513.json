@@ -1343,16 +1343,16 @@
    "description": "Mean CT length of the capsular tunnel through which the LHB passes under the pulley; tiny sample.",
    "source": {
     "paper_id": "pmid:41306614",
-    "locator": "Abstract, Results",
-    "quote": "Three-dimensional and multiplanar reconstruction computed tomography (CT) scans demonstrated a mean value of 32.5 mm for the length of the capsular tunnel (CaT) of the LHBT."
+    "locator": "Results",
+    "quote": "The mean length of the CaT of the LHBT was 32.5 mm. Right shoulder cadaver number 1: 29 mm, left shoulder cadaver number 1: 28 mm, right shoulder cadaver number 2: 34 mm, left shoulder cadaver number 2: 39 mm."
    },
    "extracted_by": "q513-crossing-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "abstract checked (PubMed abstract, quote verbatim). PMC12643902 exists but PMC returned no full text (publisher restricts XML)."
+    "note": "Full text: value, n=4 shoulders (2 Thiel-embalmed cadavers) and CT method confirmed; CaT = curved CT path from supraglenoid tubercle to bicipital-groove inlet; BRP = CHL + SGHL."
    },
    "atlas_use": null,
    "topic_file": "crossing"
@@ -2041,16 +2041,16 @@
    "description": "Atypical distal APL fibres arise over the ECRL/ECRB tendons and the lateral distal radius and insert on the APL tendon, wrapping the radial wrist extensors at the intersection.",
    "source": {
     "paper_id": "doi:10.1016/j.tria.2023.100279",
-    "locator": "Abstract, Results",
-    "quote": "APL udf were present in 65 (59.1%) of upper limbs. The APL udf originated from a free origin over the ECRL and ECRB tendons and a fixed origin from the lateral margin of the distal radius"
+    "locator": "Results 3.1",
+    "quote": "APLudf were present in 65 (59.1%) of the 110 upper limbs included in the study."
    },
    "extracted_by": "q513-crossing-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "abstract checked against OpenAlex abstract (text identical to quote) and Crossref metadata (title, authors White/Byrd/Snow, Translational Research in Anatomy, issue 2024-03; online 2023). Gold OA full text exists but ScienceDirect returned 403; not read. 'body donors' not stated in abstract."
+    "note": "Full text: 118 APL from 59 embalmed donor cadavers, 8 excluded -> 110 limbs; bilateral pairs concordant."
    },
    "atlas_use": "rig check: APL muscle fibres may wrap over ECRL/ECRB at the proximal intersection (majority of limbs)",
    "topic_file": "crossing"
@@ -2089,16 +2089,16 @@
    "description": "Tunnel length measured along the underlying ECRL; fibre pennation 12.99 +/- 1.44 deg.",
    "source": {
     "paper_id": "doi:10.1016/j.tria.2023.100279",
-    "locator": "Abstract, Results",
-    "quote": "creating a distinct reticular tunnel around the ECRL and ECRL with a mean length of 20.25 ± 5.55 mm (range = 11.09 mm–36.09 mm) and 12.99° ± 1.44° pennation."
+    "locator": "Results",
+    "quote": "The mean length of the APLudf reticular tunnel was 20.25 ± 5.55 mm with a range of 11.09 mm–36.09 mm."
    },
    "extracted_by": "q513-crossing-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "abstract checked against OpenAlex abstract (text identical to quote) and Crossref metadata (title, authors White/Byrd/Snow, Translational Research in Anatomy, issue 2024-03; online 2023). Gold OA full text exists but ScienceDirect returned 403; not read. 'body donors' not stated in abstract. Typo 'ECRL and ECRL' is in the source."
+    "note": "Full text: value, SD and range confirmed; measured in the 65 limbs with APLudf."
    },
    "atlas_use": "mesh check: APL/ECR contact zone at the intersection about 2 cm long",
    "topic_file": "crossing"
@@ -3153,15 +3153,15 @@
    "source": {
     "paper_id": "pmid:34973425",
     "locator": "Abstract, Results",
-    "quote": "the mean footprint width was 10.3 mm (95% CI, 9.9-10.7 mm; range, 5.9-16.3 mm), the mean footprint length was 16.2 mm (95% CI, 15.6-16.9; range, 7.3-25.4 mm), and the mean footprint angle was 32.1° (95% CI, 29.5°-34.6°; range, 8.5°-84.3°)."
+    "quote": "the mean footprint length was 16.2 mm (95% CI, 15.6-16.9; range, 7.3-25.4 mm)"
    },
    "extracted_by": "q513-footprint-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "abstract checked (PubMed abstract): quote verbatim, fields match; no free full text."
+    "note": "Full text: length = proximal-to-distal on sagittal MRI; 106 elbows of 103 patients (3-T MRI)."
    },
    "atlas_use": "rig: distal biceps insertion patch (living adults)",
    "topic_file": "footprint"
@@ -3190,16 +3190,16 @@
    "description": "In vivo MRI footprint width of the distal biceps.",
    "source": {
     "paper_id": "pmid:34973425",
-    "locator": "Abstract, Results",
-    "quote": "the mean footprint width was 10.3 mm (95% CI, 9.9-10.7 mm; range, 5.9-16.3 mm), the mean footprint length was 16.2 mm (95% CI, 15.6-16.9; range, 7.3-25.4 mm), and the mean footprint angle was 32.1° (95% CI, 29.5°-34.6°; range, 8.5°-84.3°)."
+    "locator": "Results",
+    "quote": "The mean footprint width was 10.3 mm (95% CI, 9.9-10.7 mm; range, 5.9-16.3 mm)"
    },
    "extracted_by": "q513-footprint-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "abstract checked (PubMed abstract): quote verbatim, fields match; no free full text."
+    "note": "Full text: width = anterior-to-posterior on the axial slice with the largest tendon-bone contact."
    },
    "atlas_use": "rig: distal biceps insertion patch width",
    "topic_file": "footprint"
@@ -3228,16 +3228,16 @@
    "description": "Most distal biceps tendons leave the belly as two separate tendons that coalesce before insertion.",
    "source": {
     "paper_id": "pmid:34973425",
-    "locator": "Abstract, Results",
-    "quote": "Most distal biceps tendons exited the biceps muscle belly as separate entities (91%, 96 of 106 elbows) and then coalesced prior to insertion on the radial tuberosity (91%, 87 of 96 elbows)."
+    "locator": "Results",
+    "quote": "Of the 106 elbows reviewed, 10 (9%) had single tendons and 96 (91%) had double tendons on exit at the musculotendinous junction."
    },
    "extracted_by": "q513-footprint-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "abstract checked (PubMed abstract): quote verbatim, fields match; no free full text."
+    "note": "Full text confirms 96/106."
    },
    "atlas_use": "rig: two-part distal biceps tendon",
    "topic_file": "footprint"
@@ -5165,8 +5165,8 @@
    "quantity": "meniscotibial ligament tibial attachment inferior to articular cartilage margin",
    "value": 5.9,
    "sd": 1.3,
-   "min": null,
-   "max": null,
+   "min": 3.7,
+   "max": 8.0,
    "unit": "mm",
    "n": 14,
    "population": "14 male nonpaired fresh-frozen cadavers",
@@ -5175,16 +5175,16 @@
    "description": "Meniscotibial ligament attaches just below the posterior medial plateau cartilage edge.",
    "source": {
     "paper_id": "pmid:30525875",
-    "locator": "Abstract, Results",
-    "quote": "The meniscotibial ligament tibial attachment was 5.9 ± 1.3 mm inferior to the articular cartilage margin of the posterior medial tibial plateau."
+    "locator": "Results",
+    "quote": "The meniscotibial tibial ligament attachment was located 5.9 ± 1.3 mm (range, 3.7 to 8.0 mm) inferior to the articular cartilage margin of the posterior medial tibial plateau."
    },
    "extracted_by": "q513-footprint-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "abstract checked (PubMed abstract): quote verbatim, fields match; no free full text."
+    "note": "Full text (author accepted manuscript, NIH/Brage copy; doi 10.1177/0363546518814258): 14 non-paired fresh-frozen male knees; range added."
    },
    "atlas_use": null,
    "topic_file": "footprint"
@@ -7513,23 +7513,23 @@
    "min": null,
    "max": null,
    "unit": "mm",
-   "n": 13,
+   "n": 10,
    "population": "13 cadaveric shoulders",
    "method": "dissection",
    "landmark": "lesser tuberosity",
    "description": "At the level of maximum subscapularis width the capsular attachment medial to it is 5.2 (SD 1.8) mm.",
    "source": {
     "paper_id": "pmid:28951280",
-    "locator": "Abstract, Results",
-    "quote": "The maximum subscapularis footprint width was 15.8mm (SD, 2.9mm); the corresponding articular capsule attachment measured 5.2mm (SD, 1.8mm)."
+    "locator": "Abstract; Methods 2.1",
+    "quote": "The maximum subscapularis footprint width was 15.8 mm (SD, 2.9 mm); the corresponding articular capsule attachment measured 5.2 mm (SD, 1.8 mm)."
    },
    "extracted_by": "q513-footprint-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF) + orchestrator correction",
     "on": "2026-12-30",
-    "note": "abstract checked (PubMed abstract): quote verbatim, fields match; no free full text."
+    "note": "CORRECTED n to the full text. Value and SD correct, n wrong: Methods: 'Ten specimens underwent macroscopic assessments, the other three underwent histological analysis.' The abstract's 'thirteen' is the whole cohort (13 fresh-frozen shoulders); measurements come from 10."
    },
    "atlas_use": null,
    "topic_file": "footprint"
@@ -7848,10 +7848,10 @@
    "extracted_by": "q513-twist-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "unverified",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "Full text not reachable: PMC/Europe PMC withhold the XML for PMC5055086 (publisher restriction), PMC HTML behind captcha, Wiley HTML/PDF 403. Abstract (PMID 27330029) confirms 31 legs (24%) / 87 (67%) / 12 (9%) but words it 'Twist structure was Type I (least) in 31 legs...' and gives the cohort as 132 legs from 74 cadavers (87 male sides, 45 female); type counts sum to 130 (85 male + 45 female per the sex breakdown), so the record's '130 legs from 73 cadavers' cannot be confirmed without the full text."
+    "note": "Cohort settled: 132 legs/74 cadavers examined, 2 legs excluded -> 'The final analysis was thus undertaken using 130 legs from 73 cadavers (85 male legs, 45 female legs).'"
    },
    "atlas_use": "rig: default Achilles subtendon arrangement; Type II is modal",
    "rec_id": "q513_twist_edama2016_1",
@@ -7896,10 +7896,10 @@
    "extracted_by": "q513-twist-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "unverified",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "Full text not reachable: PMC/Europe PMC withhold the XML for PMC5055086 (publisher restriction), PMC HTML behind captcha, Wiley HTML/PDF 403. Abstract (PMID 27330029) confirms 31 legs (24%) / 87 (67%) / 12 (9%) but words it 'Twist structure was Type I (least) in 31 legs...' and gives the cohort as 132 legs from 74 cadavers (87 male sides, 45 female); type counts sum to 130 (85 male + 45 female per the sex breakdown), so the record's '130 legs from 73 cadavers' cannot be confirmed without the full text."
+    "note": "n=130 analysed legs confirmed (see edama2016_1)."
    },
    "atlas_use": "rig: modal Achilles arrangement (LG + Sol on the deep calcaneal side)",
    "rec_id": "q513_twist_edama2016_2",
@@ -7939,10 +7939,10 @@
    "extracted_by": "q513-twist-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "unverified",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "Full text not reachable: PMC/Europe PMC withhold the XML for PMC5055086 (publisher restriction), PMC HTML behind captcha, Wiley HTML/PDF 403. Abstract (PMID 27330029) confirms 31 legs (24%) / 87 (67%) / 12 (9%) but words it 'Twist structure was Type I (least) in 31 legs...' and gives the cohort as 132 legs from 74 cadavers (87 male sides, 45 female); type counts sum to 130 (85 male + 45 female per the sex breakdown), so the record's '130 legs from 73 cadavers' cannot be confirmed without the full text."
+    "note": "n=130 analysed legs confirmed (see edama2016_1)."
    },
    "atlas_use": null,
    "rec_id": "q513_twist_edama2016_3",
@@ -8020,10 +8020,10 @@
    "extracted_by": "q513-twist-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "unverified",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "Full text not reachable: PMC/Europe PMC withhold the XML for PMC5055086 (publisher restriction), PMC HTML behind captcha, Wiley HTML/PDF 403. The 34 cadavers (57%) bilateral-concordance sentence is not in the abstract; cannot be checked."
+    "note": "Sentence confirmed verbatim. Caveat: the paper's right (57) + left (57) leg counts sum to 114, not 130, so the bilateral denominator is unclear; n left null."
    },
    "atlas_use": null,
    "rec_id": "q513_twist_edama2016_5",
@@ -8860,10 +8860,10 @@
    "extracted_by": "q513-twist-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "abstract checked: quote verbatim in the PubMed abstract and fields match. PMC11684380 exists but PMC/Europe PMC withhold the full-text XML; not read."
+    "note": "Full text: 30 analysed (19 women, 11 men, 25.6 ± 2.9 y) after 3 exclusions; low = Type I and/or II in both classifications, high = Type II and/or III."
    },
    "atlas_use": null,
    "rec_id": "q513_twist_lecompte2025_1",
@@ -8883,8 +8883,8 @@
    "description": "19 low-twist and 11 high-twist subjects; deep layer moves most regardless of the muscle stimulated.",
    "source": {
     "paper_id": "pmid:39344756",
-    "locator": "Abstract",
-    "quote": "our classification identified 19 subjects with a 'low' twist and 11 subjects with a 'high' twist."
+    "locator": "Results 3.3",
+    "quote": "in a “low twist” group of 19 subjects and a” high twist” group of 11."
    },
    "topic_file": "twist"
   },
@@ -9194,10 +9194,10 @@
    "extracted_by": "q513-twist-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF) + orchestrator correction",
     "on": "2026-12-30",
-    "note": "abstract checked: quote verbatim in the PubMed abstract and fields match. Range 8.9-64.8 mm (abstract also gives 95% CI 35.8-40.9). The interdigitation distance applies to elbows with two tendons (96 of 106 exit separately); the abstract does not give n for this measure, so n=106 may overstate it. No OA full text."
+    "note": "CORRECTED n to the full text. Value and range correct; n is the 87 double tendons that coalesced, not all 106 elbows. Discussion gives 38.2 mm (typo)."
    },
    "atlas_use": null,
    "rec_id": "q513_twist_boyle2022_1",
@@ -9216,14 +9216,14 @@
     }
    ],
    "quantity": "distance from musculotendinous junction to interdigitation point of the two head tendons",
-   "n": 106,
+   "n": 87,
    "population": "106 elbows of 103 patients, 71 M 32 F, mean age 44.7 y, 3 T MRI",
    "method": "MRI",
    "description": "Tendons leave the belly separately in 91 % (96/106) and coalesce before insertion in 91 % of those. Footprint angle 32.1 deg (range 8.5-84.3).",
    "source": {
     "paper_id": "pmid:34973425",
-    "locator": "Abstract, Results",
-    "quote": "the mean distance from the musculotendinous junction to the interdigitation point was 38.3 mm (95% CI, 35.8-40.9 mm; range, 8.9-64.8 mm)"
+    "locator": "Results",
+    "quote": "Among the double tendons that interdigitated prior to their insertion, the mean distance from the musculotendinous junction to the interdigitation point was 38.3 mm (95% CI, 35.8-40.9 mm; range, 8.9-64.8 mm)."
    },
    "topic_file": "twist"
   },
@@ -9233,14 +9233,14 @@
    "min": 8.5,
    "max": 84.3,
    "unit": "deg",
-   "landmark": "radial tuberosity (reference plane as defined in the paper; full text not read)",
+   "landmark": "angle between the anatomic axis of the radial shaft (sagittal MRI) and a line parallel to the inserting distal biceps fibres",
    "extracted_by": "q513-twist-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "abstract checked: quote verbatim in the PubMed abstract and fields match. No OA full text."
+    "note": "Full text confirms value/range; landmark made explicit. Degree signs are dropped by text extraction."
    },
    "atlas_use": null,
    "rec_id": "q513_footprint_boyle2022_2",
@@ -9260,7 +9260,7 @@
    "description": "Footprint width 10.3 mm and length 16.2 mm in the same abstract.",
    "source": {
     "paper_id": "pmid:34973425",
-    "locator": "Abstract, Results",
+    "locator": "Results",
     "quote": "the mean footprint angle was 32.1° (95% CI, 29.5°-34.6°; range, 8.5°-84.3°)"
    },
    "topic_file": "twist"
@@ -9897,10 +9897,10 @@
    "extracted_by": "q513-twist-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "abstract checked: quote verbatim in the PubMed abstract and fields match. No OA full text (SSRN preprint only, not read)."
+    "note": "Checked against the SSRN preprint 4172665 (not peer-reviewed; not the version of record): 'In all dissected specimens, the quadriceps femoris was composed of 4 layers'. 60 limbs from 30 formalin-fixed cadavers plus 20 MRI."
    },
    "atlas_use": null,
    "rec_id": "q513_overlap_olewnik2023_1",
@@ -9935,8 +9935,8 @@
    "description": "Four layers in all dissected specimens, with vastus lateralis split between layers 2 and 3. Fourth (deepest) layer = vastus intermedius tendon.",
    "source": {
     "paper_id": "pmid:36549105",
-    "locator": "Abstract, Results",
-    "quote": "The first layer (superficial) was formed by the rectus femoris tendon and fascia. The second layer was composed of tendons of the vastus medialis and superficial part of the vastus lateralis. The third layer was formed by the intermediate part of the vastus lateralis. The fourth layer"
+    "locator": "Results",
+    "quote": "In all dissected specimens, the quadriceps femoris was composed of 4 layers"
    },
    "topic_file": "twist"
   },
@@ -10031,10 +10031,10 @@
    "extracted_by": "q513-twist-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "abstract checked: quote verbatim in the PubMed abstract and fields match. PMC12496393 exists but full-text XML withheld; not read."
+    "note": "Full text: 46 subjects (40 M, 6 F, 36 ± 9 y), DPT and ADT visualised in all; DPT never fuses with the PMT and joins the ADT at the deltoid insertion."
    },
    "atlas_use": null,
    "rec_id": "q513_overlap_guiu2025_1",
@@ -10380,10 +10380,10 @@
    "extracted_by": "q513-twist-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF) + orchestrator correction",
     "on": "2026-12-30",
-    "note": "abstract checked: quote verbatim in the PubMed abstract and fields match. No PMC; Elsevier OA PDF returned 403 (not read). 7 studies, 690 limbs; CI used as min/max."
+    "note": "CORRECTED n to the full text. Value correct; pooled n is 600 limbs from 4 studies (Table 2 'Overall 4 (600)'), not 690."
    },
    "atlas_use": "rig: default Achilles type = I/II boundary; III rare",
    "rec_id": "q513_twist_lazarz2024_1",
@@ -10397,14 +10397,14 @@
     }
    ],
    "quantity": "pooled prevalence of Achilles torsion Type II (moderate)",
-   "n": 690,
+   "n": 600,
    "population": "meta-analysis of 7 studies, 690 limbs",
    "method": "review",
    "description": "Pooled: Type II 46.7 %, Type I 44.7 % (29.8-59.0), Type III 8.6 % (1.8-18.8). min/max = 95 % CI.",
    "source": {
     "paper_id": "pmid:38677622",
-    "locator": "Abstract, Results",
-    "quote": "type II was the most common (46.7%, 95% CI: 31.6-60.9%), followed by type I (44.7%, 95% CI: 29.8-59.0%), and least commonly, type III (8.6%, 95% CI: 1.8-18.8%)."
+    "locator": "Results 3.4; Table 2",
+    "quote": "the most common type of torsion was type II, with a prevalence of 46.7% (95% CI: 31.6–60.9%)"
    },
    "topic_file": "twist"
   },
@@ -10418,10 +10418,10 @@
    "extracted_by": "q513-twist-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
     "on": "2026-12-30",
-    "note": "abstract checked: quote verbatim in the PubMed abstract and fields match. No PMC; Elsevier OA PDF returned 403 (not read). 7 studies, 690 limbs; CI used as min/max."
+    "note": "Value confirmed; n=90 limbs from 3 studies added (Table 3 'Overall 3 (90)')."
    },
    "atlas_use": "rig: overall Achilles twist ~45 deg",
    "rec_id": "q513_twist_lazarz2024_2",
@@ -10435,14 +10435,14 @@
     }
    ],
    "quantity": "pooled mean Achilles tendon torsion (van Gils method)",
-   "n": null,
+   "n": 90,
    "population": "meta-analysis (subset of 7 studies using the van Gils method)",
    "method": "review",
    "description": "min/max = 95 % CI; number of limbs in this pooled estimate not given in the abstract.",
    "source": {
     "paper_id": "pmid:38677622",
-    "locator": "Abstract, Results",
-    "quote": "morphometric analysis, utilizing the method described by van Gils et al., revealed a mean Achilles tendon torsion of 46.5° (95% CI: 25.1-67.9°)."
+    "locator": "Results 3.5; Table 3",
+    "quote": "The mean degree of AT torsion measured according to the method described by van Gils et al. was 46.5° (95% CI: 25.1–67.9°) (Table 3)."
    },
    "topic_file": "twist"
   },
@@ -10456,10 +10456,10 @@
    "extracted_by": "q513-twist-agent",
    "extracted_on": "2026-12-30",
    "verification": {
-    "status": "abstract_only",
-    "by": "q513-verifier",
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF) + orchestrator correction",
     "on": "2026-12-30",
-    "note": "abstract checked: quote verbatim in the PubMed abstract and fields match. OA at Wiley (CC licence) but PDF/HTML returned 403; not read. Abstract also gives the trans-sectional median 15.73 deg."
+    "note": "CORRECTED n to the full text. Value/SD correct, n wrong: Results: 'Thus, data from 34 sides (17 right legs, 17 left legs) were analyzed.' Łazarz 2024 Table 1 also lists Prosenz with 34 limbs."
    },
    "atlas_use": null,
    "rec_id": "q513_twist_prosenz2018_1",
@@ -10473,14 +10473,14 @@
     }
    ],
    "quantity": "Achilles torsion from lateral deviation of the fibres",
-   "n": 40,
+   "n": 34,
    "population": "40 embalmed lower extremities",
    "method": "dissection",
    "description": "Trans-sectional method gave a median torsion of 15.73 deg; AT torsion correlated with femoral torsion (r = 0.44).",
    "source": {
     "paper_id": "pmid:30098267",
-    "locator": "Abstract",
-    "quote": "Measuring the lateral deviation of the fibers resulted in an average torsion of the AT of 34.59° (SD 16.8°). The angles of the different parts of the AT in trans-section resulted in a median AT torsion of 15.73°"
+    "locator": "Abstract; Results",
+    "quote": "Measuring the lateral deviation of the fibers resulted in an average torsion of the AT of 34.59° (SD 16.8°)."
    },
    "topic_file": "twist"
   },
@@ -10687,6 +10687,1609 @@
     "locator": "Abstract, Results",
     "quote": "The insertion, the tendinous slip, and the lateral portion of the cranial part of intramuscular tendons were in direct contact with the inferior side of the biceps tendon at its corner portion."
    },
+   "topic_file": "twist"
+  },
+  {
+   "rec_id": "q513_footprint_edama2016_6",
+   "kind": "footprint",
+   "region": "calcaneal tuberosity",
+   "structures": [
+    {
+     "name": "Achilles tendon",
+     "atlas_id": null,
+     "role": "inserting"
+    },
+    {
+     "name": "soleus",
+     "atlas_id": "soleus",
+     "role": "subtendon"
+    },
+    {
+     "name": "gastrocnemius",
+     "atlas_id": "gastrocnemius",
+     "role": "subtendon"
+    }
+   ],
+   "quantity": "facet of the calcaneal tuberosity receiving the Achilles fascicles",
+   "value": null,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": null,
+   "n": 130,
+   "population": "130 legs from 73 Japanese cadavers (formalin then alcohol)",
+   "method": "dissection",
+   "landmark": "superior / middle / inferior facets of the calcaneal tuberosity",
+   "description": "Achilles fascicles insert mainly on the middle facet; the retrocalcaneal bursa occupies the superior facet; some fibres reach the middle-inferior transition, none continue into the plantar fascia.",
+   "source": {
+    "paper_id": "pmid:27330029",
+    "locator": "Results, Classification of insertional location",
+    "quote": "The retrocalcaneal bursa exists on the superior facet of the calcaneal tuberosity, and the fascicles of the AT attach mainly in the middle facet (Fig. 2)."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Also: 'none was connected with the plantar fascia'."
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_attachment_point_edama2016_7",
+   "kind": "attachment_point",
+   "region": "calcaneal tuberosity",
+   "structures": [
+    {
+     "name": "soleus",
+     "atlas_id": "soleus",
+     "role": "attaching"
+    }
+   ],
+   "quantity": "soleus subtendon fibres attaching to the retrocalcaneal bursa in Type II twist",
+   "value": null,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": null,
+   "n": null,
+   "population": "130 legs from 73 Japanese cadavers (formalin then alcohol)",
+   "method": "dissection",
+   "landmark": "retrocalcaneal bursa",
+   "description": "In Type II twist some soleus subtendon fibres attach to the retrocalcaneal bursa rather than bone.",
+   "source": {
+    "paper_id": "pmid:27330029",
+    "locator": "Results, Classification of insertional location",
+    "quote": "In Type II, some Sol tendon fibers were seen to attach to the retrocalcaneal bursa (Fig. 3)."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Qualitative; frequency not given."
+   },
+   "atlas_use": null,
+   "topic_file": "attachment_point"
+  },
+  {
+   "rec_id": "q513_footprint_prosenz2018_2",
+   "kind": "footprint",
+   "region": "calcaneal tuberosity",
+   "structures": [
+    {
+     "name": "Achilles tendon",
+     "atlas_id": null,
+     "role": "inserting"
+    }
+   ],
+   "quantity": "combined insertion area of the Achilles subtendons",
+   "value": 0.89,
+   "sd": 0.33,
+   "min": null,
+   "max": null,
+   "unit": "cm2",
+   "n": 34,
+   "population": "34 sides (17 right, 17 left) of phenol-formaldehyde embalmed donors, 15 male / 19 female, mean age 75.5 y",
+   "method": "dissection",
+   "landmark": "cross-section of the resected tendon 0.5 cm proximal to the insertion",
+   "description": "Total insertion area of the three subtendons, measured on the tendon cut just proximal to the calcaneus.",
+   "source": {
+    "paper_id": "pmid:30098267",
+    "locator": "Table 1",
+    "quote": "The combined areas of insertion of the different muscles of the AT was 0.89 cm2, whereas the Sol muscle accounted for the largest part (46%), followed by the MG muscle (33%), and the LG muscle (21%)"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; SD from Table 1 (0.89 ± 0.33)."
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_footprint_prosenz2018_3",
+   "kind": "footprint",
+   "region": "calcaneal tuberosity",
+   "structures": [
+    {
+     "name": "soleus",
+     "atlas_id": "soleus",
+     "role": "inserting"
+    }
+   ],
+   "quantity": "soleus share of the Achilles insertion area",
+   "value": 46,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "% of insertion area",
+   "n": 34,
+   "population": "34 sides (17 right, 17 left) of phenol-formaldehyde embalmed donors, 15 male / 19 female, mean age 75.5 y",
+   "method": "dissection",
+   "landmark": null,
+   "description": "Soleus subtendon takes the largest share of the Achilles insertion.",
+   "source": {
+    "paper_id": "pmid:30098267",
+    "locator": "Results",
+    "quote": "The combined areas of insertion of the different muscles of the AT was 0.89 cm2, whereas the Sol muscle accounted for the largest part (46%), followed by the MG muscle (33%), and the LG muscle (21%)"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_footprint_prosenz2018_4",
+   "kind": "footprint",
+   "region": "calcaneal tuberosity",
+   "structures": [
+    {
+     "name": "medial gastrocnemius",
+     "atlas_id": "gastrocnemius",
+     "role": "inserting"
+    }
+   ],
+   "quantity": "medial gastrocnemius share of the Achilles insertion area",
+   "value": 33,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "% of insertion area",
+   "n": 34,
+   "population": "34 sides (17 right, 17 left) of phenol-formaldehyde embalmed donors, 15 male / 19 female, mean age 75.5 y",
+   "method": "dissection",
+   "landmark": null,
+   "description": "Medial gastrocnemius subtendon share of the Achilles insertion.",
+   "source": {
+    "paper_id": "pmid:30098267",
+    "locator": "Results",
+    "quote": "The combined areas of insertion of the different muscles of the AT was 0.89 cm2, whereas the Sol muscle accounted for the largest part (46%), followed by the MG muscle (33%), and the LG muscle (21%)"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_footprint_prosenz2018_5",
+   "kind": "footprint",
+   "region": "calcaneal tuberosity",
+   "structures": [
+    {
+     "name": "lateral gastrocnemius",
+     "atlas_id": "gastrocnemius",
+     "role": "inserting"
+    }
+   ],
+   "quantity": "lateral gastrocnemius share of the Achilles insertion area",
+   "value": 21,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "% of insertion area",
+   "n": 34,
+   "population": "34 sides (17 right, 17 left) of phenol-formaldehyde embalmed donors, 15 male / 19 female, mean age 75.5 y",
+   "method": "dissection",
+   "landmark": null,
+   "description": "Lateral gastrocnemius subtendon has the smallest share of the Achilles insertion.",
+   "source": {
+    "paper_id": "pmid:30098267",
+    "locator": "Results",
+    "quote": "The combined areas of insertion of the different muscles of the AT was 0.89 cm2, whereas the Sol muscle accounted for the largest part (46%), followed by the MG muscle (33%), and the LG muscle (21%)"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_twist_prosenz2018_6",
+   "kind": "twist",
+   "region": "Achilles tendon",
+   "structures": [
+    {
+     "name": "Achilles tendon",
+     "atlas_id": null,
+     "role": "inserting"
+    }
+   ],
+   "quantity": "median Achilles torsion measured by image analysis (ImageJ)",
+   "value": 15.73,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "deg",
+   "n": 34,
+   "population": "34 sides (17 right, 17 left) of phenol-formaldehyde embalmed donors, 15 male / 19 female, mean age 75.5 y",
+   "method": "dissection + photo analysis",
+   "landmark": "rotation of marked subtendons between musculotendinous junction and insertion",
+   "description": "Image-analysis torsion is far lower and much more dispersed than the fibre-deviation method of the same paper.",
+   "source": {
+    "paper_id": "pmid:30098267",
+    "locator": "Results",
+    "quote": "the median torsion of the AT was 15.73° (IQR −14.07°; 170.8°, range − 193.8° to 227.3°)"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Range in text −193.8 to 227.3 (Table 1 gives −193.7); range left out of the fields because the extracted minus is detached from the digits."
+   },
+   "atlas_use": null,
+   "topic_file": "twist"
+  },
+  {
+   "rec_id": "q513_twist_prosenz2018_7",
+   "kind": "twist",
+   "region": "Achilles tendon",
+   "structures": [
+    {
+     "name": "Achilles tendon",
+     "atlas_id": null,
+     "role": "inserting"
+    }
+   ],
+   "quantity": "median Achilles torsion in males (van Gils lateral-deviation method)",
+   "value": 40.5,
+   "sd": null,
+   "min": 20.5,
+   "max": 65,
+   "unit": "deg",
+   "n": 15,
+   "population": "15 male donors of the Prosenz cohort",
+   "method": "dissection",
+   "landmark": "lateral deviation of the fibres",
+   "description": "Males show more Achilles torsion than females by the fibre-deviation method.",
+   "source": {
+    "paper_id": "pmid:30098267",
+    "locator": "Results",
+    "quote": "median angle in males was 40.5° (20.5–65°), and in females 25° (11–65°) (P = 0.0292)"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; n = male donors (sides per sex not stated in this sentence)."
+   },
+   "atlas_use": null,
+   "topic_file": "twist"
+  },
+  {
+   "rec_id": "q513_twist_prosenz2018_8",
+   "kind": "twist",
+   "region": "Achilles tendon",
+   "structures": [
+    {
+     "name": "Achilles tendon",
+     "atlas_id": null,
+     "role": "inserting"
+    }
+   ],
+   "quantity": "median Achilles torsion in females (van Gils lateral-deviation method)",
+   "value": 25,
+   "sd": null,
+   "min": 11,
+   "max": 65,
+   "unit": "deg",
+   "n": 19,
+   "population": "19 female donors of the Prosenz cohort",
+   "method": "dissection",
+   "landmark": "lateral deviation of the fibres",
+   "description": "Females show less Achilles torsion than males by the fibre-deviation method.",
+   "source": {
+    "paper_id": "pmid:30098267",
+    "locator": "Results",
+    "quote": "median angle in males was 40.5° (20.5–65°), and in females 25° (11–65°) (P = 0.0292)"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; n = female donors (sides per sex not stated in this sentence)."
+   },
+   "atlas_use": null,
+   "topic_file": "twist"
+  },
+  {
+   "rec_id": "q513_twist_lazarz2024_3",
+   "kind": "twist",
+   "region": "Achilles tendon",
+   "structures": [
+    {
+     "name": "Achilles tendon subtendons",
+     "atlas_id": null,
+     "role": "twisting"
+    }
+   ],
+   "quantity": "pooled prevalence of Achilles torsion Type I (least)",
+   "value": 44.7,
+   "sd": null,
+   "min": 29.8,
+   "max": 59.0,
+   "unit": "%",
+   "n": 600,
+   "population": "meta-analysis of cadaveric studies (type prevalence: 4 studies)",
+   "method": "meta-analysis",
+   "landmark": "95% CI",
+   "description": "Type I is nearly as common as Type II in the pooled data.",
+   "source": {
+    "paper_id": "pmid:38677622",
+    "locator": "Results 3.4",
+    "quote": "followed by type I (44.7% [95% CI: 29.8–59.0%]), and least commonly type III (8.6% [95% CI: 1.8–18.8%])"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; min/max are the 95% CI; n from Table 2."
+   },
+   "atlas_use": null,
+   "topic_file": "twist"
+  },
+  {
+   "rec_id": "q513_twist_lazarz2024_4",
+   "kind": "twist",
+   "region": "Achilles tendon",
+   "structures": [
+    {
+     "name": "Achilles tendon subtendons",
+     "atlas_id": null,
+     "role": "twisting"
+    }
+   ],
+   "quantity": "pooled prevalence of Achilles torsion Type III (extreme)",
+   "value": 8.6,
+   "sd": null,
+   "min": 1.8,
+   "max": 18.8,
+   "unit": "%",
+   "n": 600,
+   "population": "meta-analysis of cadaveric studies (type prevalence: 4 studies)",
+   "method": "meta-analysis",
+   "landmark": "95% CI",
+   "description": "Type III is the rare extreme twist.",
+   "source": {
+    "paper_id": "pmid:38677622",
+    "locator": "Results 3.4",
+    "quote": "followed by type I (44.7% [95% CI: 29.8–59.0%]), and least commonly type III (8.6% [95% CI: 1.8–18.8%])"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; min/max are the 95% CI; n from Table 2."
+   },
+   "atlas_use": null,
+   "topic_file": "twist"
+  },
+  {
+   "rec_id": "q513_attachment_point_subscap_lee_2",
+   "kind": "attachment_point",
+   "region": "proximal humerus / lesser tubercle",
+   "structures": [
+    {
+     "name": "anterior glenohumeral capsule",
+     "atlas_id": "glenohumeral_ligament_complex",
+     "role": "attaching"
+    },
+    {
+     "name": "subscapularis",
+     "atlas_id": "subscapularis",
+     "role": "reference"
+    }
+   ],
+   "quantity": "start of the capsular humeral attachment below the superior margin of the subscapularis",
+   "value": 4.9,
+   "sd": 2.1,
+   "min": null,
+   "max": null,
+   "unit": "mm",
+   "n": 10,
+   "population": "10 fresh-frozen cadaveric shoulders measured macroscopically (13 in cohort, 3 for histology)",
+   "method": "dissection",
+   "landmark": "superior margin of the subscapularis footprint",
+   "description": "The anterior capsule begins its humeral attachment a little distal to the top of the subscapularis footprint, deep to the tendon.",
+   "source": {
+    "paper_id": "pmid:28951280",
+    "locator": "Results 3.3",
+    "quote": "The articular capsule initiated from an average distance of 4.9 mm (standard deviation [SD], 2.1 mm) distal to the superior margin of the subscapularis."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "attachment_point"
+  },
+  {
+   "rec_id": "q513_overlap_subscap_lee_3",
+   "kind": "overlap",
+   "region": "proximal humerus / lesser tubercle",
+   "structures": [
+    {
+     "name": "anterior glenohumeral capsule",
+     "atlas_id": "glenohumeral_ligament_complex",
+     "role": "deep"
+    },
+    {
+     "name": "subscapularis",
+     "atlas_id": "subscapularis",
+     "role": "superficial"
+    }
+   ],
+   "quantity": "maximum width of the capsular humeral attachment deep to the subscapularis",
+   "value": 11.1,
+   "sd": 3.7,
+   "min": null,
+   "max": null,
+   "unit": "mm",
+   "n": 10,
+   "population": "10 fresh-frozen cadaveric shoulders measured macroscopically (13 in cohort, 3 for histology)",
+   "method": "dissection",
+   "landmark": "level distal to the inferior margin of the tendinous footprint",
+   "description": "The capsular attachment is widest just below the tendinous subscapularis footprint, where the capsule lies deep to the muscular insertion.",
+   "source": {
+    "paper_id": "pmid:28951280",
+    "locator": "Table 1 (A4B4); Abstract",
+    "quote": "The maximum articular capsule width was11.1 mm (SD, 3.7 mm) and was located 5 mm distal to the inferior margin of the tendinous footprint."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Table 1 A4B4 11.1 ± 3.7; the abstract prints 'was11.1' without a space."
+   },
+   "atlas_use": null,
+   "topic_file": "overlap"
+  },
+  {
+   "rec_id": "q513_footprint_subscap_lee_4",
+   "kind": "footprint",
+   "region": "proximal humerus / lesser tubercle",
+   "structures": [
+    {
+     "name": "subscapularis (tendinous part)",
+     "atlas_id": "subscapularis",
+     "role": "inserting"
+    }
+   ],
+   "quantity": "height of the tendinous subscapularis footprint (SSCtf)",
+   "value": 25.5,
+   "sd": 4.0,
+   "min": null,
+   "max": null,
+   "unit": "mm",
+   "n": 10,
+   "population": "10 fresh-frozen cadaveric shoulders measured macroscopically (13 in cohort, 3 for histology)",
+   "method": "dissection",
+   "landmark": "lesser tubercle, superior-inferior",
+   "description": "Craniocaudal extent of the tendinous subscapularis footprint on the lesser tubercle.",
+   "source": {
+    "paper_id": "pmid:28951280",
+    "locator": "Results",
+    "quote": "The average height of the SSCtf and the SSCmf was 25.5 mm (SD, 4.0 mm) and 16.9 mm (SD, 2.9 mm), respectively."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_footprint_subscap_lee_5",
+   "kind": "footprint",
+   "region": "proximal humerus / lesser tubercle",
+   "structures": [
+    {
+     "name": "subscapularis (muscular part)",
+     "atlas_id": "subscapularis",
+     "role": "inserting"
+    }
+   ],
+   "quantity": "height of the muscular subscapularis footprint (SSCmf)",
+   "value": 16.9,
+   "sd": 2.9,
+   "min": null,
+   "max": null,
+   "unit": "mm",
+   "n": 10,
+   "population": "10 fresh-frozen cadaveric shoulders measured macroscopically (13 in cohort, 3 for histology)",
+   "method": "dissection",
+   "landmark": "inferior lesser tubercle and anterior metaphysis, superior-inferior",
+   "description": "Craniocaudal extent of the muscular subscapularis footprint below the tendinous one.",
+   "source": {
+    "paper_id": "pmid:28951280",
+    "locator": "Results",
+    "quote": "The average height of the SSCtf and the SSCmf was 25.5 mm (SD, 4.0 mm) and 16.9 mm (SD, 2.9 mm), respectively."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_footprint_mtl_dephillipo_2",
+   "kind": "footprint",
+   "region": "posteromedial knee",
+   "structures": [
+    {
+     "name": "posterior medial capsule",
+     "atlas_id": "medial_meniscus",
+     "role": "attaching"
+    }
+   ],
+   "quantity": "length of the posterior meniscocapsular attachment of the medial meniscus",
+   "value": 20.2,
+   "sd": 6.0,
+   "min": 11.3,
+   "max": 33.2,
+   "unit": "mm",
+   "n": 14,
+   "population": "14 non-paired fresh-frozen male cadaveric knees, mean age 61.0 y",
+   "method": "dissection",
+   "landmark": null,
+   "description": "The posteromedial capsule attaches along the posterior horn below its superior margin.",
+   "source": {
+    "paper_id": "pmid:30525875",
+    "locator": "Results",
+    "quote": "The posterior meniscocapsular attachment had an average length of 20.2 ± 6.0 mm (range, 11.3 to 33.2 mm)"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Attaches at an average depth of 36.4% of posterior meniscus height."
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_footprint_mtl_dephillipo_3",
+   "kind": "footprint",
+   "region": "posteromedial knee",
+   "structures": [
+    {
+     "name": "posterior meniscotibial ligament",
+     "atlas_id": "medial_meniscus",
+     "role": "attaching"
+    }
+   ],
+   "quantity": "length of the posterior meniscotibial ligament attachment on the posterior horn of the medial meniscus",
+   "value": 14.0,
+   "sd": 5.4,
+   "min": 6.4,
+   "max": 27.4,
+   "unit": "mm",
+   "n": 14,
+   "population": "14 non-paired fresh-frozen male cadaveric knees, mean age 61.0 y",
+   "method": "dissection",
+   "landmark": null,
+   "description": "Meniscal footprint of the posterior meniscotibial ligament; it merges with the meniscocapsular attachment.",
+   "source": {
+    "paper_id": "pmid:30525875",
+    "locator": "Results",
+    "quote": "The posterior meniscotibial ligament attachment to the PHMM had an average length of 14.0 ± 5.4 mm (range, 6.4 to 27.4 mm)"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_attachment_point_mtl_dephillipo_4",
+   "kind": "attachment_point",
+   "region": "posteromedial knee",
+   "structures": [
+    {
+     "name": "posterior meniscotibial ligament",
+     "atlas_id": "medial_meniscus",
+     "role": "attaching"
+    }
+   ],
+   "quantity": "lateral point of the meniscotibial ligament meniscal attachment, posterior to the medial meniscus root centre",
+   "value": 16.5,
+   "sd": null,
+   "min": 12.9,
+   "max": 25.6,
+   "unit": "mm",
+   "n": 14,
+   "population": "14 non-paired fresh-frozen male cadaveric knees, mean age 61.0 y",
+   "method": "dissection",
+   "landmark": "centre of the posterior medial meniscus root attachment",
+   "description": "Posterior offset of the meniscotibial ligament attachment from the posterior root centre.",
+   "source": {
+    "paper_id": "pmid:30525875",
+    "locator": "Results",
+    "quote": "16.5 mm (range, 12.9 to 25.6 mm) posterior and 7.7 mm (range, 1.7 to 19.8 mm) medial to the center of the posterior medial meniscus root attachment"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "attachment_point"
+  },
+  {
+   "rec_id": "q513_attachment_point_mtl_dephillipo_5",
+   "kind": "attachment_point",
+   "region": "posteromedial knee",
+   "structures": [
+    {
+     "name": "posterior meniscotibial ligament",
+     "atlas_id": "medial_meniscus",
+     "role": "attaching"
+    }
+   ],
+   "quantity": "lateral point of the meniscotibial ligament meniscal attachment, medial to the medial meniscus root centre",
+   "value": 7.7,
+   "sd": null,
+   "min": 1.7,
+   "max": 19.8,
+   "unit": "mm",
+   "n": 14,
+   "population": "14 non-paired fresh-frozen male cadaveric knees, mean age 61.0 y",
+   "method": "dissection",
+   "landmark": "centre of the posterior medial meniscus root attachment",
+   "description": "Medial offset of the meniscotibial ligament attachment from the posterior root centre.",
+   "source": {
+    "paper_id": "pmid:30525875",
+    "locator": "Results",
+    "quote": "16.5 mm (range, 12.9 to 25.6 mm) posterior and 7.7 mm (range, 1.7 to 19.8 mm) medial to the center of the posterior medial meniscus root attachment"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "attachment_point"
+  },
+  {
+   "rec_id": "q513_attachment_point_mtl_dephillipo_6",
+   "kind": "attachment_point",
+   "region": "posteromedial knee",
+   "structures": [
+    {
+     "name": "posterior oblique ligament, meniscotibial part",
+     "atlas_id": null,
+     "role": "attaching"
+    }
+   ],
+   "quantity": "tibial insertion of the meniscotibial part of the POL below the articular cartilage margin",
+   "value": 6.7,
+   "sd": 1.7,
+   "min": 3.4,
+   "max": 10.1,
+   "unit": "mm",
+   "n": 14,
+   "population": "14 non-paired fresh-frozen male cadaveric knees, mean age 61.0 y",
+   "method": "dissection",
+   "landmark": "articular cartilage margin of the posterior medial tibial plateau",
+   "description": "Tibial insertion depth of the POL meniscotibial attachment.",
+   "source": {
+    "paper_id": "pmid:30525875",
+    "locator": "Results",
+    "quote": "inserted 6.7 ± 1.7 mm (range, 3.4 to 10.1 mm) inferior to the articular cartilage margin"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "attachment_point"
+  },
+  {
+   "rec_id": "q513_attachment_point_mtl_dephillipo_7",
+   "kind": "attachment_point",
+   "region": "posteromedial knee",
+   "structures": [
+    {
+     "name": "deep MCL, meniscotibial part",
+     "atlas_id": null,
+     "role": "attaching"
+    }
+   ],
+   "quantity": "tibial insertion of the meniscotibial part of the deep MCL below the articular cartilage margin",
+   "value": 6.4,
+   "sd": 1.9,
+   "min": 3.6,
+   "max": 11.1,
+   "unit": "mm",
+   "n": 14,
+   "population": "14 non-paired fresh-frozen male cadaveric knees, mean age 61.0 y",
+   "method": "dissection",
+   "landmark": "articular cartilage margin of the medial tibial plateau",
+   "description": "Tibial insertion depth of the deep MCL meniscotibial attachment.",
+   "source": {
+    "paper_id": "pmid:30525875",
+    "locator": "Results",
+    "quote": "inserted 6.4 ± 1.9 mm (range, 3.6 to 11.1 mm) inferior"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; No atlas part for the deep MCL."
+   },
+   "atlas_use": null,
+   "topic_file": "attachment_point"
+  },
+  {
+   "rec_id": "q513_attachment_point_mtl_dephillipo_8",
+   "kind": "attachment_point",
+   "region": "posteromedial knee",
+   "structures": [
+    {
+     "name": "semimembranosus (anterior arm)",
+     "atlas_id": "semimembranosus",
+     "role": "attaching"
+    },
+    {
+     "name": "medial meniscus",
+     "atlas_id": "medial_meniscus",
+     "role": "receiving"
+    }
+   ],
+   "quantity": "prevalence of a semimembranosus fascial attachment to the posterior inferior medial meniscus",
+   "value": 86,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "% of specimens",
+   "n": 14,
+   "population": "14 non-paired fresh-frozen male cadaveric knees, mean age 61.0 y",
+   "method": "dissection",
+   "landmark": null,
+   "description": "A fascial slip from the semimembranosus anterior arm reaches the posteroinferior medial meniscus in most knees.",
+   "source": {
+    "paper_id": "pmid:30525875",
+    "locator": "Results",
+    "quote": "The semimembranosus tendon had a fascial attachment to the posterior inferior margin of the medial meniscus in 12 of 14 (86%) specimens"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "attachment_point"
+  },
+  {
+   "rec_id": "q513_footprint_mtl_dephillipo_9",
+   "kind": "footprint",
+   "region": "posteromedial knee",
+   "structures": [
+    {
+     "name": "semimembranosus-meniscal attachment",
+     "atlas_id": "semimembranosus",
+     "role": "attaching"
+    }
+   ],
+   "quantity": "length of the semimembranosus-meniscal attachment",
+   "value": 9.2,
+   "sd": 2.1,
+   "min": 5.1,
+   "max": 12.5,
+   "unit": "mm",
+   "n": 12,
+   "population": "12 of 14 knees with the attachment",
+   "method": "dissection",
+   "landmark": null,
+   "description": "Meniscal footprint length of the semimembranosus fascial slip.",
+   "source": {
+    "paper_id": "pmid:30525875",
+    "locator": "Results",
+    "quote": "9.2 ± 2.1 mm (range, 5.1 to 12.5 mm)"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_twist_boyle2022_3",
+   "kind": "twist",
+   "region": "distal biceps / radial tuberosity",
+   "structures": [
+    {
+     "name": "distal biceps tendon",
+     "atlas_id": "biceps_brachii",
+     "role": "twisting"
+    }
+   ],
+   "quantity": "double distal biceps tendons that coalesce before inserting",
+   "value": 91,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "% of double tendons",
+   "n": 96,
+   "population": "3-T MRI, 106 elbows of 103 patients (71 M, 32 F), mean age 44.7 y",
+   "method": "MRI",
+   "landmark": null,
+   "description": "Most double distal biceps tendons coalesce before the radial tuberosity; the rest insert as two discrete tendons.",
+   "source": {
+    "paper_id": "pmid:34973425",
+    "locator": "Results",
+    "quote": "Of the 96 double tendons, 87 (91%) coalesced prior to insertion on the radial tuberosity whereas 9 (9%) remained as 2 discrete tendons at the insertion point."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF"
+   },
+   "atlas_use": null,
+   "topic_file": "twist"
+  },
+  {
+   "rec_id": "q513_attachment_point_intersection_prox_5",
+   "kind": "attachment_point",
+   "region": "distal forearm, first extensor compartment",
+   "structures": [
+    {
+     "name": "abductor pollicis longus ulnar distal fibres",
+     "atlas_id": "abductor_pollicis_longus",
+     "role": "origin of accessory tendon"
+    }
+   ],
+   "quantity": "limbs with an accessory APL tendon arising solely from the ulnar distal fibres",
+   "value": 39.1,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "% of limbs",
+   "n": 110,
+   "population": "110 upper limbs of embalmed body donors",
+   "method": "dissection",
+   "landmark": null,
+   "description": "An accessory APL tendon fed only by the distal fibres is common; the percentage is of all limbs, not of limbs with the fibres.",
+   "source": {
+    "paper_id": "doi:10.1016/j.tria.2023.100279",
+    "locator": "Results",
+    "quote": "Of the 65 limbs which contained APLudf, 43 (39.1%) displayed an accessory APL tendon that came solely from the APLudf."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; 39.1% = 43/110."
+   },
+   "atlas_use": null,
+   "topic_file": "attachment_point"
+  },
+  {
+   "rec_id": "q513_footprint_olewnik2023_2",
+   "kind": "footprint",
+   "region": "patella / quadriceps tendon",
+   "structures": [
+    {
+     "name": "rectus femoris",
+     "atlas_id": "rectus_femoris",
+     "role": "inserting"
+    }
+   ],
+   "quantity": "width of the rectus femoris tendon at its patellar insertion",
+   "value": 29.53,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "mm",
+   "n": 60,
+   "population": "60 lower limbs of 30 formalin-fixed cadavers (15 F, 15 M); SSRN preprint",
+   "method": "dissection",
+   "landmark": "superior pole / superior border of the patella",
+   "description": "Insertion width of one quadriceps layer at the patella.",
+   "source": {
+    "paper_id": "pmid:36549105",
+    "locator": "Results, first layer",
+    "quote": "The average width of the tendon at the distal attachment site was 29.53 mm"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; SSRN preprint 4172665, not peer-reviewed; SD only in the table."
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_footprint_olewnik2023_3",
+   "kind": "footprint",
+   "region": "patella / quadriceps tendon",
+   "structures": [
+    {
+     "name": "vastus lateralis, superficial part",
+     "atlas_id": "vastus_lateralis",
+     "role": "inserting"
+    }
+   ],
+   "quantity": "width of the vastus lateralis, superficial part tendon at its patellar insertion",
+   "value": 35.07,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "mm",
+   "n": 60,
+   "population": "60 lower limbs of 30 formalin-fixed cadavers (15 F, 15 M); SSRN preprint",
+   "method": "dissection",
+   "landmark": "superior pole / superior border of the patella",
+   "description": "Insertion width of one quadriceps layer at the patella.",
+   "source": {
+    "paper_id": "pmid:36549105",
+    "locator": "Results, second layer",
+    "quote": "The average width of the tendon of SVL at the insertion was 35.07 mm"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; SSRN preprint 4172665, not peer-reviewed; SD only in the table."
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_footprint_olewnik2023_4",
+   "kind": "footprint",
+   "region": "patella / quadriceps tendon",
+   "structures": [
+    {
+     "name": "vastus medialis",
+     "atlas_id": "vastus_medialis",
+     "role": "inserting"
+    }
+   ],
+   "quantity": "width of the vastus medialis tendon at its patellar insertion",
+   "value": 41.86,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "mm",
+   "n": 60,
+   "population": "60 lower limbs of 30 formalin-fixed cadavers (15 F, 15 M); SSRN preprint",
+   "method": "dissection",
+   "landmark": "superior pole / superior border of the patella",
+   "description": "Insertion width of one quadriceps layer at the patella.",
+   "source": {
+    "paper_id": "pmid:36549105",
+    "locator": "Results, second layer",
+    "quote": "The average width of the tendon of the VM at the insertion was 41.86 mm"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; SSRN preprint 4172665, not peer-reviewed; SD only in the table."
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_footprint_olewnik2023_5",
+   "kind": "footprint",
+   "region": "patella / quadriceps tendon",
+   "structures": [
+    {
+     "name": "vastus lateralis, intermediate part",
+     "atlas_id": "vastus_lateralis",
+     "role": "inserting"
+    }
+   ],
+   "quantity": "width of the vastus lateralis, intermediate part tendon at its patellar insertion",
+   "value": 10.8,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "mm",
+   "n": 60,
+   "population": "60 lower limbs of 30 formalin-fixed cadavers (15 F, 15 M); SSRN preprint",
+   "method": "dissection",
+   "landmark": "superior pole / superior border of the patella",
+   "description": "Insertion width of one quadriceps layer at the patella.",
+   "source": {
+    "paper_id": "pmid:36549105",
+    "locator": "Results, third layer",
+    "quote": "The average width of the tendon at the distal attachment site was 10.80 mm"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Table labels this row 'deep part'; text calls it the intermediate part (third layer). SSRN preprint 4172665, not peer-reviewed; SD only in the table."
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_footprint_olewnik2023_6",
+   "kind": "footprint",
+   "region": "patella / quadriceps tendon",
+   "structures": [
+    {
+     "name": "vastus intermedius",
+     "atlas_id": "vastus_intermedius",
+     "role": "inserting"
+    }
+   ],
+   "quantity": "width of the vastus intermedius tendon at its patellar insertion",
+   "value": 32.85,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "mm",
+   "n": 60,
+   "population": "60 lower limbs of 30 formalin-fixed cadavers (15 F, 15 M); SSRN preprint",
+   "method": "dissection",
+   "landmark": "superior pole / superior border of the patella",
+   "description": "Insertion width of one quadriceps layer at the patella.",
+   "source": {
+    "paper_id": "pmid:36549105",
+    "locator": "Results, fourth layer",
+    "quote": "The average width of the tendon at the distal attachment site was 32.85 mm"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; SSRN preprint 4172665, not peer-reviewed; SD only in the table."
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_footprint_guiu2025_2",
+   "kind": "footprint",
+   "region": "distal pectoralis major / proximal humerus",
+   "structures": [
+    {
+     "name": "pectoralis major tendon (sternal and abdominal parts)",
+     "atlas_id": "pectoralis_major",
+     "role": "inserting"
+    }
+   ],
+   "quantity": "width of the pectoralis major tendon",
+   "value": 42.0,
+   "sd": 3.3,
+   "min": 34,
+   "max": 48,
+   "unit": "mm",
+   "n": 46,
+   "population": "46 volunteers (40 M, 6 F), mean age 36 y, one shoulder each, prospective ultrasound",
+   "method": "US",
+   "landmark": "superior-inferior, sagittal scan at the fusion of the laminae",
+   "description": "Superior-inferior width of the extra-muscular PM tendon (clavicular DPT excluded).",
+   "source": {
+    "paper_id": "pmid:40402442",
+    "locator": "Table 3",
+    "quote": "The PMT is a fibrillar hyperechoic linear structure, slightly convex anteriorly, measuring 32 mm in length, 42 mm in width, and 2.1 mm in thickness."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Mean ± SD (min-max) read from Table 3 (image table); the quoted text gives the rounded value."
+   },
+   "atlas_use": null,
+   "topic_file": "footprint"
+  },
+  {
+   "rec_id": "q513_attachment_point_guiu2025_3",
+   "kind": "attachment_point",
+   "region": "distal pectoralis major / proximal humerus",
+   "structures": [
+    {
+     "name": "anterior deltoid tendon",
+     "atlas_id": "deltoid",
+     "role": "joining"
+    },
+    {
+     "name": "pectoralis major tendon",
+     "atlas_id": "pectoralis_major",
+     "role": "receiving"
+    }
+   ],
+   "quantity": "distance from the humeral insertion of the PM tendon at which the anterior deltoid tendon joins it (L1)",
+   "value": 4.2,
+   "sd": 1.7,
+   "min": 2,
+   "max": 8,
+   "unit": "mm",
+   "n": 46,
+   "population": "46 volunteers (40 M, 6 F), mean age 36 y, one shoulder each, prospective ultrasound",
+   "method": "US",
+   "landmark": "humeral insertion of the PM tendon",
+   "description": "The anterior deltoid intramuscular tendon meets the surface of the PM tendon close to the humerus.",
+   "source": {
+    "paper_id": "pmid:40402442",
+    "locator": "Table 3",
+    "quote": "The ADT, a hyperechoic intramuscular structure almost perpendicular to the PMT, joining it 4 mm from its humeral insertion (L1)."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Mean ± SD (min-max) read from Table 3 (image table); the quoted text gives the rounded value."
+   },
+   "atlas_use": null,
+   "topic_file": "attachment_point"
+  },
+  {
+   "rec_id": "q513_attachment_point_guiu2025_4",
+   "kind": "attachment_point",
+   "region": "distal pectoralis major / proximal humerus",
+   "structures": [
+    {
+     "name": "deltopectoral tendon (clavicular head)",
+     "atlas_id": "pectoralis_major",
+     "role": "joining"
+    },
+    {
+     "name": "pectoralis major tendon",
+     "atlas_id": "pectoralis_major",
+     "role": "receiving"
+    }
+   ],
+   "quantity": "distance from the humeral insertion of the PM tendon at which the deltopectoral tendon meets it (L2)",
+   "value": 12.7,
+   "sd": 2.1,
+   "min": 8,
+   "max": 18,
+   "unit": "mm",
+   "n": 46,
+   "population": "46 volunteers (40 M, 6 F), mean age 36 y, one shoulder each, prospective ultrasound",
+   "method": "US",
+   "landmark": "humeral insertion of the PM tendon",
+   "description": "The clavicular-head tendon reaches the PM tendon surface without fusing, then joins the anterior deltoid tendon.",
+   "source": {
+    "paper_id": "pmid:40402442",
+    "locator": "Table 3",
+    "quote": "The DPT, a hyperechoic connective structure situated between the deltoid muscle and the PM clavicular bundle, joining the PMT 13 mm from its humeral insertion (L2)."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Mean ± SD (min-max) read from Table 3 (image table); the quoted text gives the rounded value."
+   },
+   "atlas_use": null,
+   "topic_file": "attachment_point"
+  },
+  {
+   "rec_id": "q513_overlap_guiu2025_5",
+   "kind": "overlap",
+   "region": "distal pectoralis major / proximal humerus",
+   "structures": [
+    {
+     "name": "anterior lamina of pectoralis major",
+     "atlas_id": "pectoralis_major",
+     "role": "superficial"
+    },
+    {
+     "name": "posterior lamina of pectoralis major",
+     "atlas_id": "pectoralis_major",
+     "role": "deep"
+    }
+   ],
+   "quantity": "distance from the humeral insertion at which the anterior and posterior PM laminae merge (L4)",
+   "value": 36.5,
+   "sd": 3.4,
+   "min": 26,
+   "max": 45,
+   "unit": "mm",
+   "n": 46,
+   "population": "46 volunteers (40 M, 6 F), mean age 36 y, one shoulder each, prospective ultrasound",
+   "method": "US",
+   "landmark": "humeral insertion of the PM tendon",
+   "description": "Medial limit of the two-lamina PM tendon, where the laminae fuse.",
+   "source": {
+    "paper_id": "pmid:40402442",
+    "locator": "Table 3",
+    "quote": "ALPM and PLPM merge at 36 mm"
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Mean ± SD (min-max) read from Table 3 (image table); the quoted text gives the rounded value."
+   },
+   "atlas_use": null,
+   "topic_file": "overlap"
+  },
+  {
+   "rec_id": "q513_overlap_guiu2025_6",
+   "kind": "overlap",
+   "region": "distal pectoralis major / proximal humerus",
+   "structures": [
+    {
+     "name": "deep fascia of pectoralis major",
+     "atlas_id": "pectoralis_major",
+     "role": "deep"
+    },
+    {
+     "name": "pectoralis major tendon",
+     "atlas_id": "pectoralis_major",
+     "role": "superficial"
+    }
+   ],
+   "quantity": "distance from the humeral insertion at which the deep PM fascia joins the tendon (L5)",
+   "value": 32.2,
+   "sd": 3.8,
+   "min": 26,
+   "max": 42,
+   "unit": "mm",
+   "n": 46,
+   "population": "46 volunteers (40 M, 6 F), mean age 36 y, one shoulder each, prospective ultrasound",
+   "method": "US",
+   "landmark": "humeral insertion of the PM tendon",
+   "description": "Posterior length of the PM tendon, taken by the authors as its reference length.",
+   "source": {
+    "paper_id": "pmid:40402442",
+    "locator": "Table 3",
+    "quote": "are joined by the DFPM at 32 mm (L5)."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Mean ± SD (min-max) read from Table 3 (image table); the quoted text gives the rounded value."
+   },
+   "atlas_use": null,
+   "topic_file": "overlap"
+  },
+  {
+   "rec_id": "q513_twist_lecompte2025_2",
+   "kind": "twist",
+   "region": "Achilles tendon",
+   "structures": [
+    {
+     "name": "Achilles tendon subtendons",
+     "atlas_id": null,
+     "role": "twisting"
+    }
+   ],
+   "quantity": "in vivo subjects classified as Type I under the Edama twist definition",
+   "value": 4,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "subjects",
+   "n": 30,
+   "population": "30 healthy young adults (19 F, 11 M), in vivo ultrasound with selective electrical stimulation",
+   "method": "US",
+   "landmark": "Edama et al. twist types",
+   "description": "In vivo twist type from selective-stimulation displacement patterns, Edama classification.",
+   "source": {
+    "paper_id": "pmid:39344756",
+    "locator": "Fig. 7",
+    "quote": "(a) Achilles tendon twist distribution based on the twist definitions of Edama et al. (2015). (b) Achilles tendon twist distribution following the twist definitions of Pekala et al. (2017)."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Counted from the subject lists in Fig. 7 (all 30 subjects placed). Text says only 22 (Edama) / 21 (Pekala) of 30 met both deep and superficial criteria."
+   },
+   "atlas_use": null,
+   "topic_file": "twist"
+  },
+  {
+   "rec_id": "q513_twist_lecompte2025_3",
+   "kind": "twist",
+   "region": "Achilles tendon",
+   "structures": [
+    {
+     "name": "Achilles tendon subtendons",
+     "atlas_id": null,
+     "role": "twisting"
+    }
+   ],
+   "quantity": "in vivo subjects classified as Type II under the Edama twist definition",
+   "value": 19,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "subjects",
+   "n": 30,
+   "population": "30 healthy young adults (19 F, 11 M), in vivo ultrasound with selective electrical stimulation",
+   "method": "US",
+   "landmark": "Edama et al. twist types",
+   "description": "In vivo twist type from selective-stimulation displacement patterns, Edama classification.",
+   "source": {
+    "paper_id": "pmid:39344756",
+    "locator": "Fig. 7",
+    "quote": "(a) Achilles tendon twist distribution based on the twist definitions of Edama et al. (2015). (b) Achilles tendon twist distribution following the twist definitions of Pekala et al. (2017)."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Counted from the subject lists in Fig. 7 (all 30 subjects placed). Text says only 22 (Edama) / 21 (Pekala) of 30 met both deep and superficial criteria."
+   },
+   "atlas_use": null,
+   "topic_file": "twist"
+  },
+  {
+   "rec_id": "q513_twist_lecompte2025_4",
+   "kind": "twist",
+   "region": "Achilles tendon",
+   "structures": [
+    {
+     "name": "Achilles tendon subtendons",
+     "atlas_id": null,
+     "role": "twisting"
+    }
+   ],
+   "quantity": "in vivo subjects classified as Type III under the Edama twist definition",
+   "value": 7,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "subjects",
+   "n": 30,
+   "population": "30 healthy young adults (19 F, 11 M), in vivo ultrasound with selective electrical stimulation",
+   "method": "US",
+   "landmark": "Edama et al. twist types",
+   "description": "In vivo twist type from selective-stimulation displacement patterns, Edama classification.",
+   "source": {
+    "paper_id": "pmid:39344756",
+    "locator": "Fig. 7",
+    "quote": "(a) Achilles tendon twist distribution based on the twist definitions of Edama et al. (2015). (b) Achilles tendon twist distribution following the twist definitions of Pekala et al. (2017)."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Counted from the subject lists in Fig. 7 (all 30 subjects placed). Text says only 22 (Edama) / 21 (Pekala) of 30 met both deep and superficial criteria."
+   },
+   "atlas_use": null,
+   "topic_file": "twist"
+  },
+  {
+   "rec_id": "q513_twist_lecompte2025_5",
+   "kind": "twist",
+   "region": "Achilles tendon",
+   "structures": [
+    {
+     "name": "Achilles tendon subtendons",
+     "atlas_id": null,
+     "role": "twisting"
+    }
+   ],
+   "quantity": "in vivo subjects classified as Type I under the Pekala twist definition",
+   "value": 19,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "subjects",
+   "n": 30,
+   "population": "30 healthy young adults (19 F, 11 M), in vivo ultrasound with selective electrical stimulation",
+   "method": "US",
+   "landmark": "Pekala et al. twist types",
+   "description": "In vivo twist type from selective-stimulation displacement patterns, Pekala classification.",
+   "source": {
+    "paper_id": "pmid:39344756",
+    "locator": "Fig. 7",
+    "quote": "(a) Achilles tendon twist distribution based on the twist definitions of Edama et al. (2015). (b) Achilles tendon twist distribution following the twist definitions of Pekala et al. (2017)."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Counted from the subject lists in Fig. 7 (all 30 subjects placed). Text says only 22 (Edama) / 21 (Pekala) of 30 met both deep and superficial criteria."
+   },
+   "atlas_use": null,
+   "topic_file": "twist"
+  },
+  {
+   "rec_id": "q513_twist_lecompte2025_6",
+   "kind": "twist",
+   "region": "Achilles tendon",
+   "structures": [
+    {
+     "name": "Achilles tendon subtendons",
+     "atlas_id": null,
+     "role": "twisting"
+    }
+   ],
+   "quantity": "in vivo subjects classified as Type II under the Pekala twist definition",
+   "value": 7,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "subjects",
+   "n": 30,
+   "population": "30 healthy young adults (19 F, 11 M), in vivo ultrasound with selective electrical stimulation",
+   "method": "US",
+   "landmark": "Pekala et al. twist types",
+   "description": "In vivo twist type from selective-stimulation displacement patterns, Pekala classification.",
+   "source": {
+    "paper_id": "pmid:39344756",
+    "locator": "Fig. 7",
+    "quote": "(a) Achilles tendon twist distribution based on the twist definitions of Edama et al. (2015). (b) Achilles tendon twist distribution following the twist definitions of Pekala et al. (2017)."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Counted from the subject lists in Fig. 7 (all 30 subjects placed). Text says only 22 (Edama) / 21 (Pekala) of 30 met both deep and superficial criteria."
+   },
+   "atlas_use": null,
+   "topic_file": "twist"
+  },
+  {
+   "rec_id": "q513_twist_lecompte2025_7",
+   "kind": "twist",
+   "region": "Achilles tendon",
+   "structures": [
+    {
+     "name": "Achilles tendon subtendons",
+     "atlas_id": null,
+     "role": "twisting"
+    }
+   ],
+   "quantity": "in vivo subjects classified as Type III under the Pekala twist definition",
+   "value": 4,
+   "sd": null,
+   "min": null,
+   "max": null,
+   "unit": "subjects",
+   "n": 30,
+   "population": "30 healthy young adults (19 F, 11 M), in vivo ultrasound with selective electrical stimulation",
+   "method": "US",
+   "landmark": "Pekala et al. twist types",
+   "description": "In vivo twist type from selective-stimulation displacement patterns, Pekala classification.",
+   "source": {
+    "paper_id": "pmid:39344756",
+    "locator": "Fig. 7",
+    "quote": "(a) Achilles tendon twist distribution based on the twist definitions of Edama et al. (2015). (b) Achilles tendon twist distribution following the twist definitions of Pekala et al. (2017)."
+   },
+   "extracted_by": "q519-verifier",
+   "extracted_on": "2026-12-30",
+   "verification": {
+    "status": "verified",
+    "by": "q519-verifier (full text, owner-supplied PDF)",
+    "on": "2026-12-30",
+    "note": "full text, owner-supplied PDF; Counted from the subject lists in Fig. 7 (all 30 subjects placed). Text says only 22 (Edama) / 21 (Pekala) of 30 met both deep and superficial criteria."
+   },
+   "atlas_use": null,
    "topic_file": "twist"
   }
  ]

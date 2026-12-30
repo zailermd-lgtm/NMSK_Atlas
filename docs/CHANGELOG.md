@@ -82,6 +82,8 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 **Dermatomes, plexus, cutaneous nerves (Q516/Q517):** owner: "the dermatomes, plexus and cutaneous sensory distribution are not correct". Both skin maps were region-level (one colour per mesh region, borders on mesh seams). Now per vertex, borders between landmarks of each body (ISNCSCI 2019 key points verified, PMID 34108832; band layout and textbook nerve territories recalled; rule-based, error 8-30 mm); click reports the label at the point. Plexus tree audited and fixed (lumbosacral trunk, ansa roots, scalene root twigs, plantar roots, exit order; docs/Q517_plexus_audit.md). Cutaneous legend rows no longer overlap. Live Base·M v147 / Base·F v144. 3-D plexus course errors measured, not fixed yet.
 
+**Literature from owner PDFs (Q519):** 11 full texts supplied by the owner, all already tracked. 16 abstract-only records verified, 4 had a wrong n (corrected to the full text), 41 new verified records (footprint 16, twist 12, attachment 10, overlap 3). Edama 2016 cohort settled. Now 157 verified / 142 abstract-only / 1 unverified of 300. Olewnik is an SSRN preprint and DePhillipo an accepted manuscript (noted on the records). Still-needed list: data/literature/STILL_NEEDED_q519.md.
+
 **Found, not fixed:** knee PCL +6 % / FCL slack -18 % with one fixed hinge (needs femoral roll-back); excluded RF/vasti and fan-shaped muscles still stretch at the tendon; split view landscape hides the sheet; injection card last row needs a small scroll.
 
 ## 2026-12-29

@@ -1,5 +1,7 @@
 # Q515: free full texts the verifier could not download
 
+> Superseded 2026-12-30 by STILL_NEEDED_q519.md (11 of these 17 were supplied by the owner and read in Q519).
+
 These papers are free to read, but the host blocked automated download (bot check or login).
 Opening one in a normal browser and saving the PDF (e.g. to Drive or Dropbox) lets its records be checked against the full text.
 

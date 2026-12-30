@@ -2,30 +2,38 @@
 
 Generated from papers_q513.json / records_q513.json by scripts/literature/tracking_md_q513.py. Only **verified** records may be used by the atlas; abstract-only facts carry the "recalled / unverified" badge.
 
-Papers: 283 (extracted 119, no_usable_data 97, rejected 66, not_accessible 1). Records: 259 (abstract_only 158, verified 96, unverified 5).
+Papers: 283 (extracted 119, no_usable_data 97, rejected 66, not_accessible 1). Records: 300 (verified 157, abstract_only 142, unverified 1).
 
 | paper | year | first author | topics | access | outcome | records (verified / total) | link | reason |
 |---|---|---|---|---|---|---|---|---|
 | pmid:26535335 Surgically Relevant Bony and Soft Tissue Anatomy of the Proximal Femur. | 2014 | Philippon MJ | footprint | full_text | extracted | 13 / 13 | https://doi.org/10.1177/2325967114535188 | PMC full text read; Table 1 areas, Table 2 distances |
+| pmid:30525875 Quantitative and Qualitative Assessment of the Posterior Medial Meniscus Anatomy: Defining | 2019 | DePhillipo NN | attachment_point,footprint | full_text | extracted | 9 / 9 | https://doi.org/10.1177/0363546518814258 | full text: author accepted manuscript (NIH/Brage copy) supplied by owner |
 | pmid:17923307 The distal biceps tendon: footprint and relevant clinical anatomy. | 2007 | Athwal GS | footprint,overlap,twist | abstract_only | extracted | 0 / 8 | https://doi.org/10.1016/j.jhsa.2007.05.027 | abstract only |
+| pmid:30098267 The Twist of the Achilles Tendon - Associations of Torsions in the Lower Extremity. | 2018 | Prosenz | footprint,twist | full_text | extracted | 8 / 8 | https://doi.org/10.1002/ca.23247 | full text supplied by owner (PDF), read in full by q519-verifier |
 | pmid:34196774 Morphological features of the chiasma tendinum and its relation with surface landmarks and | 2021 | Dinç U | crossing,twist | full_text | extracted | 8 / 8 | https://doi.org/10.1007/s00276-021-02783-w |  |
 | pmid:18451386 Humeral insertion of the supraspinatus and infraspinatus. New anatomical findings regardin | 2008 | Mochizuki T | attachment,footprint,overlap,twist | abstract_only | extracted | 0 / 7 | https://doi.org/10.2106/JBJS.G.00427 | no PMC full text; abstract numbers only |
+| pmid:27330029 Structure of the Achilles tendon at the insertion on the calcaneal tuberosity. | 2016 | Edama | attachment_point,footprint,overlap,twist | full_text | extracted | 7 / 7 | https://doi.org/10.1111/joa.12514 | full text supplied by owner (PDF), read in full by q519-verifier |
+| pmid:39344756 Estimation of the Achilles tendon twist in vivo by individual triceps surae muscle stimula | 2025 | Lecompte | twist | full_text | extracted | 7 / 7 | https://doi.org/10.1111/joa.14138 | full text supplied by owner (PDF), read in full by q519-verifier |
 | pmid:19876626 Chiasma crurale: intersection of the tibialis posterior and flexor digitorum longus tendon | 2010 | Buck FM | crossing,overlap | full_text | extracted | 6 / 6 | https://doi.org/10.1007/s00256-009-0817-4 |  |
 | pmid:28139009 The twisted structure of the Achilles tendon unraveled: A detailed quantitative and qualit | 2017 | Pekala PA | attachment,footprint,twist | abstract_only | extracted | 0 / 6 | https://doi.org/10.1111/sms.12835 | no PMC copy; abstract only |
 | pmid:29366540 Anatomy of Master Knot of Henry: A morphometric study on cadavers. | 2018 | Beger O | crossing,overlap | full_text | extracted | 6 / 6 | https://doi.org/10.1016/j.aott.2018.01.001 |  |
 | pmid:33004938 Distribution of the subtendons in the midportion of the Achilles tendon revealed in vivo o | 2020 | Szaro | overlap,twist | full_text | extracted | 6 / 6 | https://doi.org/10.1038/s41598-020-73345-0 |  |
+| pmid:34973425 Anatomy of the distal biceps tendon: an in vivo 3-T magnetic resonance imaging study. | 2022 | Boyle AB | footprint,twist | full_text | extracted | 6 / 6 | https://doi.org/10.1016/j.jse.2021.11.015 | full text supplied by owner (PDF), read in full by q519-verifier |
+| pmid:36549105 A new look at quadriceps tendon - Is it really composed of three layers? | 2023 | Olewnik | footprint,overlap,twist | full_text | extracted | 6 / 6 | https://doi.org/10.1016/j.knee.2022.11.005 | full text: SSRN preprint 4172665 supplied by owner (not peer-reviewed, not the v |
+| pmid:40402442 Ultrasound assessment of the distal pectoralis major: identification of two distinct tendo | 2025 | Guiu | attachment_point,footprint,overlap,twist | full_text | extracted | 6 / 6 | https://doi.org/10.1007/s40477-025-01026-7 | full text supplied by owner (PDF), read in full by q519-verifier |
 | pmid:42066866 Morphometry and functional topography of the pes anserinus complex: A standardized cadaver | 2026 | Możdżeń K | footprint,overlap | abstract_only | extracted | 0 / 6 | https://doi.org/10.1016/j.aanat.2026.152845 | abstract only |
 | pmid:16762697 The insertional footprint of the rotator cuff: an anatomic study. | 2006 | Curtis AS | footprint,twist | abstract_only | extracted | 0 / 5 | https://doi.org/10.1016/j.arthro.2006.04.001 | no PMC full text; abstract numbers only |
 | pmid:21698491 Insertional anatomy and clinical relevance of the distal biceps tendon. | 2011 | Cho CH | footprint,twist | abstract_only | extracted | 0 / 5 | https://doi.org/10.1007/s00167-011-1586-x | abstract only |
 | pmid:26798764 Anatomy of the Adductor Magnus Origin: Implications for Proximal Hamstring Injuries. | 2016 | Obey MR | footprint | full_text | extracted | 5 / 5 | https://doi.org/10.1177/2325967115625055 | PMC full text read |
-| pmid:27330029 Structure of the Achilles tendon at the insertion on the calcaneal tuberosity. | 2016 | Edama | overlap,twist | full_text | extracted | 1 / 5 | https://doi.org/10.1111/joa.12514 | full text read via PMC web page (PubMed tool returned no XML) |
-| pmid:34973425 Anatomy of the distal biceps tendon: an in vivo 3-T magnetic resonance imaging study. | 2022 | Boyle AB | footprint,twist | abstract_only | extracted | 0 / 5 | https://doi.org/10.1016/j.jse.2021.11.015 | abstract only |
+| pmid:28951280 The relationship of the anterior articular capsule to the adjacent subscapularis: An anato | 2017 | Lee | attachment_point,footprint,overlap | full_text | extracted | 5 / 5 | https://doi.org/10.1016/j.otsr.2017.08.011 | full text supplied by owner (PDF), read in full by q519-verifier |
 | pmid:14623649 The posterolateral attachments of the knee: a qualitative and quantitative morphologic ana | 2003 | LaPrade RF | footprint | abstract_only | extracted | 0 / 4 | https://doi.org/10.1177/03635465030310062101 | abstract only |
 | pmid:17768198 The anatomy of the medial part of the knee. | 2007 | LaPrade RF | footprint | abstract_only | extracted | 0 / 4 | https://doi.org/10.2106/JBJS.F.01176 | abstract only |
 | pmid:24929658 Gross anatomical and dimensional characteristics of the proximal hamstring origin. | 2015 | Feucht MJ | footprint | abstract_only | extracted | 0 / 4 | https://doi.org/10.1007/s00167-014-3124-0 | abstract only |
 | pmid:27011863 Iliopsoas tendon insertion footprint with surgical implications in lesser trochanterplasty | 2015 | Gomez-Hoyos J | footprint | full_text | extracted | 4 / 4 | https://doi.org/10.1093/jhps/hnv060 | PMC full text read |
 | pmid:32430082 The tibialis posterior tendon footprint: an anatomical dissection study. | 2020 | Willegger M | footprint | full_text | extracted | 4 / 4 | https://doi.org/10.1186/s13047-020-00392-1 | PMC full text read |
+| pmid:38677622 Clinical anatomy of the human Achilles subtendons twist - meta-analysis. | 2024 | Łazarz | twist | full_text | extracted | 4 / 4 | https://doi.org/10.1016/j.aanat.2024.152271 | full text supplied by owner (PDF), read in full by q519-verifier |
 | pmid:39101992 Course of the extensor pollicis longus tendon considering the different functional positio | 2025 | Grechenig P | crossing,overlap | full_text | extracted | 4 / 4 | https://doi.org/10.1007/s10354-024-01052-w |  |
+| doi:10.1016/j.tria.2023.100279 Prevalence, evaluation, and clinical implications of a reticular tunnel formed by uncharac | 2024 | White | attachment_point,crossing | full_text | extracted | 3 / 3 | https://doi.org/10.1016/j.tria.2023.100279 | full text supplied by owner (with corrigendum: ethics statement only); not in Pu |
 | pmid:17931901 Distal biceps tendon insertion: an anatomic study. | 2008 | Hutchinson HL | attachment,footprint,twist | abstract_only | extracted | 0 / 3 | https://doi.org/10.1016/j.jse.2007.05.005 | abstract only |
 | pmid:18237695 Anatomy and dimensions of the gluteus medius tendon insertion. | 2008 | Robertson WJ | footprint | abstract_only | extracted | 0 / 3 | https://doi.org/10.1016/j.arthro.2007.11.015 | abstract only |
 | pmid:18589262 An anatomic study of the subscapularis insertion to the humerus: the subscapularis footpri | 2008 | Ide J | footprint | abstract_only | extracted | 0 / 3 | https://doi.org/10.1016/j.arthro.2008.02.009 | abstract only |
@@ -36,7 +44,6 @@ Papers: 283 (extracted 119, no_usable_data 97, rejected 66, not_accessible 1). R
 | pmid:32301100 Surface localisation of master knot of Henry, in situ and ex vivo length of flexor halluci | 2021 | Wan-Ae-Loh P | crossing | full_text | extracted | 3 / 3 | https://doi.org/10.5603/FM.a2020.0045 | Full text read by the Q515 verifier |
 | pmid:35206468 A Simple Method to Locate the Master Knot of Henry Using the Correlation between the Flexo | 2022 | Park KR | crossing | full_text | extracted | 3 / 3 | https://doi.org/10.3390/ijerph19042281 |  |
 | pmid:40804597 Ultrasonic evaluation of the master knot of henry: anatomical relationships and predictive | 2025 | Qin K | crossing,overlap | abstract_only | extracted | 0 / 3 | https://doi.org/10.1007/s10396-025-01563-y | no PMC full text |
-| doi:10.1016/j.tria.2023.100279 Prevalence, evaluation, and clinical implications of a reticular tunnel formed by uncharac | 2024 | White | crossing | abstract_only | extracted | 0 / 2 | https://doi.org/10.1016/j.tria.2023.100279 | not in PubMed; DOI via Crossref |
 | pmid:15007313 The supraspinatus footprint: an anatomic study of the supraspinatus insertion. | 2004 | Ruotolo C | footprint | abstract_only | extracted | 0 / 2 | https://doi.org/10.1016/j.arthro.2004.01.002 | abstract only |
 | pmid:17055747 The anatomy of the bicipital tuberosity and distal biceps tendon. | 2007 | Mazzocca AD | footprint,twist | abstract_only | extracted | 0 / 2 | https://doi.org/10.1016/j.jse.2006.04.012 | abstract only |
 | pmid:17349466 The subscapularis footprint: an anatomic description of its insertion site. | 2007 | Richards DP | footprint | abstract_only | extracted | 0 / 2 | https://doi.org/10.1016/j.arthro.2006.11.023 | abstract only |
@@ -58,7 +65,6 @@ Papers: 283 (extracted 119, no_usable_data 97, rejected 66, not_accessible 1). R
 | pmid:35301578 Anatomic evaluation of the triceps tendon insertion at the proximal olecranon regarding pl | 2022 | Wegmann K | footprint | full_text | extracted | 2 / 2 | https://doi.org/10.1007/s00276-022-02921-y | PMC full text read by the Q513 verifier |
 | pmid:37225891 MRI evaluation of interconnections between flexor hallucis longus and flexor digitorum lon | 2023 | Park SH | crossing,overlap | abstract_only | extracted | 0 / 2 | https://doi.org/10.1007/s00330-023-09753-3 | no PMC full text |
 | pmid:37366039 3D characterization of the triple-bundle Achilles tendon from in vivo high-field MRI. | 2023 | Cone SG | footprint,overlap,twist | full_text | extracted | 2 / 2 | https://doi.org/10.1002/jor.25654 | subtendon cross-sections, not footprint (twist/crossing topic) |
-| pmid:38677622 Clinical anatomy of the human Achilles subtendons twist - meta-analysis. | 2024 | Łazarz | twist | abstract_only | extracted | 0 / 2 | https://doi.org/10.1016/j.aanat.2024.152271 |  |
 | pmid:39212710 Anatomy of the Achilles tendon-A pictorial review. | 2024 | Nanka O | footprint,twist | abstract_only | extracted | 0 / 2 | https://doi.org/10.1007/s00132-024-04555-x | review; one qualitative footprint fact and twist fact from abstract |
 | pmid:41200432 Anatomical relationship between the anterior arm of the semimembranosus tendon and the med | 2025 | Kikuchi K | crossing | full_text | extracted | 2 / 2 | https://doi.org/10.1002/jeo2.70530 | PMC available; abstract values used |
 | pmid:1414770 MR imaging of the quadriceps tendon: normal layered configuration and its importance in ca | 1992 | Zeiss | overlap,twist | abstract_only | extracted | 0 / 1 | https://doi.org/10.2214/ajr.159.5.1414770 |  |
@@ -97,11 +103,8 @@ Papers: 283 (extracted 119, no_usable_data 97, rejected 66, not_accessible 1). R
 | pmid:26852827 A new look at the shoulder anterior capsuloligamentous complex complementing the insertion | 2016 | Kordasiewicz B | footprint | abstract_only | extracted | 0 / 1 | https://doi.org/10.1016/j.aanat.2016.01.007 | abstract only |
 | pmid:27620470 Morphology of the fibular insertion of the posterolateral corner and biceps femoris tendon | 2017 | Takahashi H | overlap | abstract_only | extracted | 0 / 1 | https://doi.org/10.1007/s00167-016-4304-x | no PMC full text |
 | pmid:28394676 Communication of Contrast in the Flexor Hallucis Longus Tendon with Other Pedal Tendons at | 2017 | Ali S | crossing | full_text | extracted | 1 / 1 | https://doi.org/10.7547/14-148 | Full text read by the Q515 verifier |
-| pmid:28951280 The relationship of the anterior articular capsule to the adjacent subscapularis: An anato | 2017 | Lee | footprint | abstract_only | extracted | 0 / 1 | https://doi.org/10.1016/j.otsr.2017.08.011 | abstract only |
 | pmid:29016187 Quantitative and Qualitative Analysis of the Medial Patellar Ligaments: An Anatomic and Ra | 2018 | Kruckeberg BM | footprint | abstract_only | extracted | 0 / 1 | https://doi.org/10.1177/0363546517729818 | abstract only; MPFL not an atlas structure |
 | pmid:29089828 Anatomical Variants of Lister's Tubercle: A New Morphological Classification Based on Magn | 2017 | Chan WY | crossing | full_text | extracted | 1 / 1 | https://doi.org/10.3348/kjr.2017.18.6.957 | abstract carries the variant prevalence |
-| pmid:30098267 The Twist of the Achilles Tendon - Associations of Torsions in the Lower Extremity. | 2018 | Prosenz | twist | abstract_only | extracted | 0 / 1 | https://doi.org/10.1002/ca.23247 |  |
-| pmid:30525875 Quantitative and Qualitative Assessment of the Posterior Medial Meniscus Anatomy: Defining | 2019 | DePhillipo NN | footprint | abstract_only | extracted | 0 / 1 | https://doi.org/10.1177/0363546518814258 | abstract only |
 | pmid:30711396 Histologic characteristics of the subscapularis tendon from muscle to bone: reference to s | 2019 | Tebaa | overlap,twist | abstract_only | extracted | 0 / 1 | https://doi.org/10.1016/j.jse.2018.11.045 |  |
 | pmid:31867743 New insight into the iliofemoral ligament based on the anatomical study of the hip joint c | 2020 | Tsutsumi M | overlap | full_text | extracted | 1 / 1 | https://doi.org/10.1111/joa.13140 | PMC exists; abstract statement used |
 | pmid:32169467 Pectoralis major tendon and enthesis: anatomic, magnetic resonance imaging, ultrasonograph | 2020 | Huang | overlap,twist | full_text | extracted | 1 / 1 | https://doi.org/10.1016/j.jse.2019.12.020 |  |
@@ -113,16 +116,13 @@ Papers: 283 (extracted 119, no_usable_data 97, rejected 66, not_accessible 1). R
 | pmid:35239179 Anatomical variations of the biceps brachii insertion: a proposal for a new classification | 2023 | Szewczyk | footprint,twist | full_text | extracted | 1 / 1 | https://doi.org/10.5603/FM.a2022.0022 |  |
 | pmid:36402286 Anatomy of the biceps brachii osseous footprint: study of 100 radii and literature review. | 2023 | Dauzere F | footprint | abstract_only | extracted | 0 / 1 | https://doi.org/10.1016/j.hansur.2022.11.005 | abstract only |
 | pmid:36546361 The origins of the camper's chiasm asymmetry: a cadaveric study and clinical implications  | 2023 | Faccio D | crossing | abstract_only | extracted | 0 / 1 | https://doi.org/10.1080/2000656X.2022.2158844 | no PMC full text |
-| pmid:36549105 A new look at quadriceps tendon - Is it really composed of three layers? | 2023 | Olewnik | overlap,twist | abstract_only | extracted | 0 / 1 | https://doi.org/10.1016/j.knee.2022.11.005 |  |
 | pmid:37608446 Intratendinous pressure of the Achilles tendon during exercise is related to the degree of | 2023 | Pringels | twist | full_text | extracted | 1 / 1 | https://doi.org/10.1111/sms.14467 |  |
 | pmid:38189926 Distal insertion of the clavicular portion of pectoralis major muscle: anatomical study. | 2024 | Guerra Bresson | overlap,twist | abstract_only | extracted | 0 / 1 | https://doi.org/10.1007/s00264-023-06083-3 |  |
 | pmid:38818100 Triceps brachii insertional footprint: Under-estimated complexity. | 2024 | Kamineni S | footprint | full_text | extracted | 1 / 1 | https://doi.org/10.1177/17585732221135633 | PMC full text read by the Q513 verifier |
-| pmid:39344756 Estimation of the Achilles tendon twist in vivo by individual triceps surae muscle stimula | 2025 | Lecompte | twist | abstract_only | extracted | 0 / 1 | https://doi.org/10.1111/joa.14138 | PMC returned no full text; abstract only |
 | pmid:40135396 A Novel Method to Assess Subject-Specific Architecture of the Achilles Tendon In Vivo in H | 2025 | Finni | twist | full_text | extracted | 1 / 1 | https://doi.org/10.1111/sms.70042 |  |
-| pmid:40402442 Ultrasound assessment of the distal pectoralis major: identification of two distinct tendo | 2025 | Guiu | overlap,twist | abstract_only | extracted | 0 / 1 | https://doi.org/10.1007/s40477-025-01026-7 |  |
 | pmid:41067206 Anatomical variability in the quadriceps tendon: structural layering and patellar insertio | 2025 | Park | overlap,twist | abstract_only | extracted | 0 / 1 | https://doi.org/10.1016/j.knee.2025.09.004 |  |
 | pmid:41235464 Rectus femoris tendon morphometry and practical landmarks for harvesting: A cadaveric stud | 2026 | Marot | overlap,twist | full_text | extracted | 1 / 1 | https://doi.org/10.1002/ksa.70186 |  |
-| pmid:41306614 Ultrasound-guided injection of the rotator interval synovial lining: A cadaveric validatio | 2026 | Ricci V | overlap | abstract_only | extracted | 0 / 1 | https://doi.org/10.1177/17585732251398732 | tiny sample (4 shoulders); abstract value |
+| pmid:41306614 Ultrasound-guided injection of the rotator interval synovial lining: A cadaveric validatio | 2026 | Ricci V | overlap | full_text | extracted | 1 / 1 | https://doi.org/10.1177/17585732251398732 | full text supplied by owner (PDF), read in full by q519-verifier |
 | pmid:42299470 In Vivo Classification of Achilles Tendon Sub-Tendon Twist Patterns: A Novel Ultrasound-Ba | 2026 | Nobue | twist | abstract_only | extracted | 0 / 1 | https://doi.org/10.1111/sms.70323 |  |
 | pmid:42551176 In-vivo identification of subject-specific Achilles subtendon twist. | 2026 | Lin | twist | full_text | extracted | 1 / 1 | https://doi.org/10.1016/j.jbiomech.2026.113501 |  |
 | pmid:10668560 The relationship between the tibialis posterior tendon and the accessory navicular. | 2000 | Kiter E | footprint | abstract_only | no_usable_data | 0 / 0 | https://doi.org/10.1016/s0940-9602(00)80130-2 | accessory navicular subgroup only (13 legs); variant anatomy |
@@ -292,48 +292,56 @@ Papers: 283 (extracted 119, no_usable_data 97, rejected 66, not_accessible 1). R
 
 ## Records by structure (verified only)
 
-- **(no atlas id) Achilles tendon**: q513_overlap_szaro2020_6
-- **(no atlas id) Achilles tendon subtendons**: q513_twist_finni2025_1, q513_twist_pringels2023_1
+- **(no atlas id) Achilles tendon**: q513_footprint_edama2016_6, q513_footprint_prosenz2018_2, q513_overlap_szaro2020_6, q513_twist_edama2016_5, q513_twist_lazarz2024_2, q513_twist_prosenz2018_1, q513_twist_prosenz2018_6, q513_twist_prosenz2018_7, q513_twist_prosenz2018_8
+- **(no atlas id) Achilles tendon subtendons**: q513_twist_finni2025_1, q513_twist_lazarz2024_1, q513_twist_lazarz2024_3, q513_twist_lazarz2024_4, q513_twist_lecompte2025_1, q513_twist_lecompte2025_2, q513_twist_lecompte2025_3, q513_twist_lecompte2025_4, q513_twist_lecompte2025_5, q513_twist_lecompte2025_6, q513_twist_lecompte2025_7, q513_twist_pringels2023_1
+- **(no atlas id) deep MCL, meniscotibial part**: q513_attachment_point_mtl_dephillipo_7
 - **(no atlas id) iliacus**: q513_footprint_iliacus_gomez_2
 - **(no atlas id) iliopsoas**: q513_attachment_point_ilio_gomez_4, q513_footprint_ilio_philippon_9
 - **(no atlas id) iliopsoas (conjoined)**: q513_footprint_ilio_gomez_3
 - **(no atlas id) iliopsoas deep aponeurosis**: q513_overlap_iliopsoas_capsule_1
+- **(no atlas id) posterior oblique ligament, meniscotibial part**: q513_attachment_point_mtl_dephillipo_6
 - **(no atlas id) psoas major**: q513_footprint_psoas_gomez_1
+- **abductor_pollicis_longus**: q513_attachment_point_intersection_prox_5, q513_crossing_intersection_prox_3, q513_crossing_intersection_prox_4
 - **adductor_longus**: q513_attachment_point_al_perrone_2, q513_footprint_al_perrone_1
 - **adductor_magnus**: q513_attachment_point_am_obey_3, q513_attachment_point_am_obey_4, q513_attachment_point_ham_obey_5, q513_footprint_am_obey_1, q513_footprint_am_obey_2
-- **biceps_brachii**: q513_crossing_lhb_pm_2, q513_footprint_szewczyk2023_1
+- **biceps_brachii**: q513_crossing_lhb_pm_2, q513_footprint_bb_boyle_1, q513_footprint_bb_boyle_2, q513_footprint_boyle2022_2, q513_footprint_szewczyk2023_1, q513_overlap_lhb_tunnel_1, q513_twist_bb_boyle_3, q513_twist_boyle2022_1, q513_twist_boyle2022_3
 - **biceps_femoris**: q513_attachment_point_ham_obey_5
 - **brachialis**: q513_footprint_br_kamineni_1, q513_footprint_br_kamineni_2
+- **coracohumeral_ligament**: q513_overlap_lhb_tunnel_1
 - **crural_fascia**: q513_crossing_chiasma_crurale_4
-- **extensor_carpi_radialis_brevis**: q513_crossing_intersection_dist_2, q513_crossing_intersection_dist_3, q513_crossing_intersection_dist_4
-- **extensor_carpi_radialis_longus**: q513_crossing_intersection_dist_2, q513_crossing_intersection_dist_3, q513_crossing_intersection_dist_4
+- **deltoid**: q513_attachment_point_guiu2025_3, q513_overlap_guiu2025_1
+- **extensor_carpi_radialis_brevis**: q513_crossing_intersection_dist_2, q513_crossing_intersection_dist_3, q513_crossing_intersection_dist_4, q513_crossing_intersection_prox_3, q513_crossing_intersection_prox_4
+- **extensor_carpi_radialis_longus**: q513_crossing_intersection_dist_2, q513_crossing_intersection_dist_3, q513_crossing_intersection_dist_4, q513_crossing_intersection_prox_3, q513_crossing_intersection_prox_4
 - **extensor_pollicis_longus**: q513_crossing_intersection_dist_2, q513_crossing_intersection_dist_3, q513_crossing_intersection_dist_4, q513_crossing_intersection_dist_6, q513_overlap_intersection_dist_5
 - **flexor_digitorum_longus**: q513_crossing_chiasma_crurale_1, q513_crossing_chiasma_crurale_2, q513_crossing_chiasma_crurale_3, q513_crossing_chiasma_crurale_4, q513_crossing_mkh_ali_1, q513_crossing_mkh_beger_1, q513_crossing_mkh_beger_2, q513_crossing_mkh_beger_3, q513_crossing_mkh_beger_4, q513_crossing_mkh_beger_5, q513_crossing_mkh_park22_1, q513_crossing_mkh_park22_2, q513_crossing_mkh_park22_3, q513_crossing_mkh_wan_1, q513_crossing_mkh_wan_2, q513_crossing_mkh_wan_3, q513_overlap_chiasma_crurale_5, q513_overlap_chiasma_crurale_6, q513_overlap_mkh_beger_6
 - **flexor_digitorum_profundus**: q513_crossing_camper_dinc_1, q513_crossing_camper_dinc_3, q513_crossing_camper_dinc_6, q513_crossing_dinc2021_1
 - **flexor_digitorum_superficialis**: q513_crossing_camper_dinc_1, q513_crossing_camper_dinc_2, q513_crossing_camper_dinc_3, q513_crossing_camper_dinc_4, q513_crossing_camper_dinc_5, q513_crossing_camper_dinc_6, q513_crossing_dinc2021_1, q513_crossing_dinc2021_2
 - **flexor_hallucis_longus**: q513_crossing_mkh_ali_1, q513_crossing_mkh_beger_1, q513_crossing_mkh_beger_2, q513_crossing_mkh_beger_3, q513_crossing_mkh_beger_4, q513_crossing_mkh_beger_5, q513_crossing_mkh_park22_1, q513_crossing_mkh_park22_2, q513_crossing_mkh_park22_3, q513_crossing_mkh_wan_1, q513_crossing_mkh_wan_2, q513_crossing_mkh_wan_3, q513_overlap_mkh_beger_6
 - **flexor_tendon_pulley_system_hand**: q513_crossing_camper_dinc_2, q513_crossing_dinc2021_2
-- **gastrocnemius**: q513_overlap_achilles_glide_1, q513_overlap_achilles_glide_2, q513_overlap_cone2023_2, q513_overlap_edama2016_4, q513_overlap_szaro2020_1, q513_overlap_szaro2020_2, q513_twist_cone2023_1, q513_twist_lin2026_1, q513_twist_szaro2020_3, q513_twist_szaro2020_4
+- **gastrocnemius**: q513_footprint_edama2016_6, q513_footprint_prosenz2018_4, q513_footprint_prosenz2018_5, q513_overlap_achilles_glide_1, q513_overlap_achilles_glide_2, q513_overlap_cone2023_2, q513_overlap_edama2016_4, q513_overlap_szaro2020_1, q513_overlap_szaro2020_2, q513_twist_cone2023_1, q513_twist_edama2016_1, q513_twist_edama2016_2, q513_twist_edama2016_3, q513_twist_lin2026_1, q513_twist_szaro2020_3, q513_twist_szaro2020_4
+- **glenohumeral_ligament_complex**: q513_attachment_point_subscap_lee_2, q513_footprint_subscap_lee_1, q513_overlap_subscap_lee_3
 - **gluteus_maximus**: q513_footprint_gmax_philippon_1
 - **gluteus_medius**: q513_attachment_point_baldspot_gardner_1, q513_attachment_point_gmed_philippon_12, q513_footprint_gmed_lat_philippon_2, q513_footprint_gmed_sm_philippon_3
 - **gluteus_minimus**: q513_attachment_point_baldspot_gardner_1, q513_attachment_point_gmin_philippon_11, q513_footprint_gmin_philippon_4, q513_overlap_iliopsoas_capsule_1
 - **hip_ligament_complex**: q513_overlap_iliopsoas_capsule_1
+- **medial_meniscus**: q513_attachment_point_mtl_dephillipo_1, q513_attachment_point_mtl_dephillipo_4, q513_attachment_point_mtl_dephillipo_5, q513_attachment_point_mtl_dephillipo_8, q513_footprint_mtl_dephillipo_2, q513_footprint_mtl_dephillipo_3
 - **obturator_externus**: q513_attachment_point_piri_philippon_13, q513_footprint_oe_philippon_7
 - **obturator_internus**: q513_attachment_point_piri_philippon_13, q513_footprint_conj_philippon_6
 - **pectineus**: q513_footprint_pect_philippon_10
-- **pectoralis_major**: q513_crossing_lhb_pm_2, q513_overlap_huang2020_1
+- **pectoralis_major**: q513_attachment_point_guiu2025_3, q513_attachment_point_guiu2025_4, q513_crossing_lhb_pm_2, q513_footprint_guiu2025_2, q513_overlap_guiu2025_1, q513_overlap_guiu2025_5, q513_overlap_guiu2025_6, q513_overlap_huang2020_1
 - **piriformis**: q513_attachment_point_piri_philippon_13, q513_footprint_piri_philippon_5
 - **plantaris**: q513_overlap_szaro2020_6
 - **quadratus_femoris**: q513_footprint_qf_philippon_8
 - **quadratus_plantae**: q513_overlap_mkh_beger_6
-- **rectus_femoris**: q513_overlap_grob2016_1, q513_overlap_marot2026_1, q513_overlap_strauss2021_2
-- **semimembranosus**: q513_attachment_point_am_obey_4, q513_attachment_point_ham_obey_5, q513_crossing_sm_smcl_1, q513_crossing_sm_smcl_2
+- **rectus_femoris**: q513_footprint_olewnik2023_2, q513_overlap_grob2016_1, q513_overlap_marot2026_1, q513_overlap_olewnik2023_1, q513_overlap_strauss2021_2
+- **semimembranosus**: q513_attachment_point_am_obey_4, q513_attachment_point_ham_obey_5, q513_attachment_point_mtl_dephillipo_8, q513_crossing_sm_smcl_1, q513_crossing_sm_smcl_2, q513_footprint_mtl_dephillipo_9
 - **semitendinosus**: q513_attachment_point_am_obey_3, q513_attachment_point_ham_obey_5
-- **soleus**: q513_overlap_achilles_glide_1, q513_overlap_achilles_glide_2, q513_overlap_cone2023_2, q513_overlap_edama2016_4, q513_overlap_szaro2020_1, q513_overlap_szaro2020_2, q513_twist_cone2023_1, q513_twist_lin2026_1, q513_twist_szaro2020_5
+- **soleus**: q513_attachment_point_edama2016_7, q513_footprint_edama2016_6, q513_footprint_prosenz2018_3, q513_overlap_achilles_glide_1, q513_overlap_achilles_glide_2, q513_overlap_cone2023_2, q513_overlap_edama2016_4, q513_overlap_szaro2020_1, q513_overlap_szaro2020_2, q513_twist_cone2023_1, q513_twist_edama2016_1, q513_twist_edama2016_2, q513_twist_lin2026_1, q513_twist_szaro2020_5
+- **subscapularis**: q513_attachment_point_subscap_lee_2, q513_footprint_subscap_lee_1, q513_footprint_subscap_lee_4, q513_footprint_subscap_lee_5, q513_overlap_subscap_lee_3
 - **tibial_collateral_ligament**: q513_crossing_sm_smcl_1, q513_crossing_sm_smcl_2
 - **tibialis_anterior**: q513_attachment_point_ta_willegger_3, q513_footprint_ta_willegger_1, q513_footprint_ta_willegger_2
 - **tibialis_posterior**: q513_attachment_point_tp_park_1, q513_attachment_point_tp_willegger_3, q513_attachment_point_tp_willegger_4, q513_crossing_chiasma_crurale_1, q513_crossing_chiasma_crurale_2, q513_crossing_chiasma_crurale_3, q513_crossing_chiasma_crurale_4, q513_footprint_tp_willegger_1, q513_footprint_tp_willegger_2, q513_overlap_chiasma_crurale_5, q513_overlap_chiasma_crurale_6
 - **triceps_brachii**: q513_footprint_tb_kamineni_1, q513_footprint_tb_wegmann_1, q513_footprint_tb_wegmann_2
-- **vastus_intermedius**: q513_overlap_grob2016_1, q513_overlap_grob2016_2, q513_overlap_marot2026_1, q513_overlap_strauss2021_2, q513_twist_grob2016_3
-- **vastus_lateralis**: q513_crossing_strauss2021_1, q513_overlap_grob2016_2
-- **vastus_medialis**: q513_crossing_strauss2021_1, q513_overlap_strauss2021_2
+- **vastus_intermedius**: q513_footprint_olewnik2023_6, q513_overlap_grob2016_1, q513_overlap_grob2016_2, q513_overlap_marot2026_1, q513_overlap_olewnik2023_1, q513_overlap_strauss2021_2, q513_twist_grob2016_3
+- **vastus_lateralis**: q513_crossing_strauss2021_1, q513_footprint_olewnik2023_3, q513_footprint_olewnik2023_5, q513_overlap_grob2016_2, q513_overlap_olewnik2023_1
+- **vastus_medialis**: q513_crossing_strauss2021_1, q513_footprint_olewnik2023_4, q513_overlap_olewnik2023_1, q513_overlap_strauss2021_2
