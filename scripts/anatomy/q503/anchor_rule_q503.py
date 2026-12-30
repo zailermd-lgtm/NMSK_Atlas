@@ -43,6 +43,25 @@ JOINTS = ("knee", "hip", "elbow")
 SYSTEMS = ("muscle",)
 SITE_FADE = {("base_m", "popliteus", "femur"): 21.0, ("base_f", "popliteus", "femur"): 19.0}   # (page, structure, bone) or (structure, bone) -> fade mm; chosen in Q503 (summary)
 FADE_DEEP = {("popliteus", "femur"): 26.0}   # fade at knee >= 120 deg (ramped from the weight fade over 60..120 deg), per-node correctives only
+# Q514 knee motion (rig["q514"]): the tibia also turns inwards, and the popliteus exit direction at the femoral footprint changed 20 deg
+# at 140 with the 26-mm fade (limit 15, verify_anchor_q503): [[deg, mm], ...] from the weight fade at 60 deg (rule-based / our convention).
+# Tried on the round-1 Q514 rigs (exit k120 / k140, fold <= 60): 30 / 38 mm -> M 11.6 / 9.9, F 12.5 / 9.9 deg (folds 43-50);
+# 32 / 46 mm -> M 10.4 / 6.8, F 11.2 / 6.8; the smaller change kept.
+FADE_DEEP_Q514 = {("popliteus", "femur"): [[120, 30.0], [140, 38.0]]}
+if os.environ.get("Q503_FADE_DEEP_Q514"):       # experiments only: "120:28,140:36"
+    FADE_DEEP_Q514 = {("popliteus", "femur"): [[float(x) for x in t.split(":")] for t in os.environ["Q503_FADE_DEEP_Q514"].split(",")]}
+
+
+def deep_fade(f0, tab, a):
+    """fade (mm) at knee angle a: tab is a number (Q503: ramped from f0 over 60..120 deg, then constant) or a Q514 [[deg, mm], ...] table"""
+    if isinstance(tab, (int, float)):
+        u = float(np.clip((a - 60.0) / 60.0, 0.0, 1.0))
+        return (1 - u) * f0 + u * tab
+    return float(np.interp(a, [60.0] + [t[0] for t in tab], [f0] + [t[1] for t in tab]))
+
+
+if os.environ.get("Q503_SITE_FADE_X"):          # experiments only: "struct:bone:mm,..."
+    SITE_FADE.update({tuple(t.split(":")[:2]): float(t.split(":")[2]) for t in os.environ["Q503_SITE_FADE_X"].split(",")})
 
 
 def fade_of(key, struct, bone, default):
@@ -180,9 +199,12 @@ def run(key, page_dir, rig_in, out, fade=FADE, rep=None):
     # RETARGET structures: all their correctives of the knee go into the finest knee entry of that side, re-solved per node so that
     # posed = s x (carried by the bone) + (1 - s) x (as before), exactly at each node; the posed shape beyond the fade is the same as before
     retD = {}
+    fdeep = FADE_DEEP_Q514 if rig.get("q514") else FADE_DEEP
     for i, (sid, s_all, seg_all, d_tip, tip_seg, tip_key) in ret.items():
         sd = sid[-1]; jid = "knee_%s" % sd
-        cands = [(len(c["gx"]), ci) for ci, c in enumerate(clist) if c["src"] == jid and len(c.get("gy") or [0]) == 1]
+        # Q514: never the thigh-twist entry (knee_<s>_q514tw, thigh-side rule): the anchors go into the finest glide entry as before
+        cands = [(len(c["gx"]), ci) for ci, c in enumerate(clist) if c["src"] == jid and len(c.get("gy") or [0]) == 1
+                 and not c["id"].endswith("_q514tw")]
         if not cands:
             continue
         ci_best = max(cands)[1]; c = clist[ci_best]
@@ -193,9 +215,8 @@ def run(key, page_dir, rig_in, out, fade=FADE, rep=None):
             M = PR.fk(L.rig, {jid: {"flex": a}})
             P_old = blend(PR.cor_apply(M, i, v), o[1], o[2], M)
             s_n, seg_n = s_all, seg_all
-            if d_tip is not None and tip_key in FADE_DEEP:        # deeper flexion: the bone carries the tendon farther out
-                u = float(np.clip((a - 60.0) / 60.0, 0.0, 1.0))
-                fd = (1 - u) * fade_of(key, *tip_key, fade) + u * FADE_DEEP[tip_key]
+            if d_tip is not None and tip_key in fdeep:            # deeper flexion: the bone carries the tendon farther out
+                fd = deep_fade(fade_of(key, *tip_key, fade), fdeep[tip_key], a)
                 st_ = 1.0 - sstep(d_tip / fd); other = np.where(seg_all == tip_seg, 0.0, s_all)
                 use = st_ > other
                 s_n = np.where(use, st_, other); seg_n = np.where(use, tip_seg, seg_all)

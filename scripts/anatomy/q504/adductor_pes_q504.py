@@ -45,6 +45,8 @@ HIP = ["pectineus_%s", "adductor_longus_%s", "adductor_brevis_%s", "adductor_mag
 KNEE = ["sartorius_%s", "gracilis_%s"]
 NODES = [30, 60, 90, 110, 132]                      # hip nodes (the Q478 grid)
 KNEE_GOAL, KNEE_MA = -20.0, 10.0                    # mm behind the axis; mm/rad (the centre line kept no longer than rest - KNEE_MA x angle)
+KNEE_MA_Q514 = 14.0                                 # Q514 knee (tibia turning inwards with flexion): sartorius came out -1.4 / -1.9 % at 90 / 120
+                                                    # with 10, against the verifier's >= 2 % shorter (cited flexor) - a stronger pull, same cell
 KNEE_RAMP = 90.0                                    # deg over which the goal is reached (Q497: 45; slower here so gracilis stays out of bone at 45 deg)
 PAR = dict(G.W0, roi=(0, 1), clr=3.0, b1=0.25, wb=12.0, wd=2e-3, ws=0.05, wo=2.0, we=5.0, wm=1.0, wc=0.02, wt=0.02, lat=0.0, med=0.0)
 SKIN_SIGMA = (8.0, 12.0, 16.0)
@@ -185,7 +187,8 @@ def knee_stage(key, page_dir, rig_in, rig_out, cache, report):
     tmp_in = Path(rig_out).with_suffix(".k_in.json")
     tmp_in.write_text(json.dumps(src0, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     keep = (KG.RULE, KG.ORDER, KG.GOAL, KG.MA_MIN, KG.RAMP, KG.G.companions)
-    KG.RULE = {t: KG.RULE[t] for t in KNEE}; KG.ORDER = list(KNEE); KG.GOAL = KNEE_GOAL; KG.MA_MIN = KNEE_MA; KG.RAMP = KNEE_RAMP
+    KG.RULE = {t: KG.RULE[t] for t in KNEE}; KG.ORDER = list(KNEE); KG.GOAL = KNEE_GOAL; KG.RAMP = KNEE_RAMP
+    KG.MA_MIN = KNEE_MA_Q514 if src0["rig"].get("q514") else KNEE_MA
     KG.G.companions = lambda *a, **k: {}                  # only the two muscles move
     try:
         G.SEGS = {}

@@ -166,8 +166,25 @@ def fk(rig, pose):
             Mi = np.eye(4); Mi[:3, :3] = Rt; Mi[:3, 3] = pos - Rt @ c
             M[i] = Mi
         else:
-            M[i] = M[par] @ about(dR, c)
+            A = about(dR, c)
+            Gk = None if j.get("driven") else kin_G(j, q)      # Q514: knee roll-back / tibial rotation (rigs without kin: none)
+            M[i] = M[par] @ (A if Gk is None else A @ Gk)
     return M
+
+
+def kin_G(j, q):
+    """Q514: flexion-dependent glide of a joint's child segment (j["kin"]), same maths as scripts/anatomy/q384/pose_replica_q384.py
+    kin_G and viewer/pose/pose.js kinG: rotation rot(q) deg about u through p, then ap(q) mm along f, in the child's rest frame, measured
+    from the value at q0 (G = I at rest), piecewise linear in the first dof value. -> 4x4 or None"""
+    k = j.get("kin")
+    if not k:
+        return None
+    q0 = j["dof"][0]["q0"]
+    ph = float(np.interp(q[0], k["q"], k["rot"]) - np.interp(q0, k["q"], k["rot"]))
+    ap = float(np.interp(q[0], k["q"], k["ap"]) - np.interp(q0, k["q"], k["ap"]))
+    R = rot(k["u"], ph); p = np.asarray(k["p"], float)
+    G = np.eye(4); G[:3, :3] = R; G[:3, 3] = p - R @ p + ap * np.asarray(k["f"], float)
+    return G
 
 
 # ---------------------------------------------------------------- Q403: pose-space correctives (viewer/pose/pose.js corWeights / corApply)

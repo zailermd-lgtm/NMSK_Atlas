@@ -42,6 +42,8 @@ import anchor_rule_q503 as Q  # noqa: E402
 
 TRACT = ("iliotibial_tract",)
 ITB_FADE = 60.0          # mm from Gerdy's tubercle footprint (rule-based / our convention, Q507; see summary for the values tried)
+ITB_FADE_Q514 = 40.0     # Q514 knee (tibia turning inwards + roll-back): with 60 the tract part at the lateral epicondyle went with the tibia and
+                         # left it (0 vertices within 30 mm at knee 120, verify_ligaments_q507 'tract' cell); 40 keeps 2-8 there (Base M)
 FADE_ORIGIN = 5.0        # mm, as Q503
 IDW_P = 2.0
 CONTACT_LIGS = ("ischiofemoral_ligament", "pubofemoral_ligament", "transverse_part_of_iliofemoral_ligament", "oblique_popliteal_ligament",
@@ -87,6 +89,8 @@ def run(key, page_dir, rig_in, out, rep=None, itb_fade=ITB_FADE, push=True):
     src = json.loads(Path(rig_in).read_text(encoding="utf-8"))
     L = Q.Light(key, page_dir, rig_in)
     rig = src["rig"]; blob = L.blob; nseg = len(rig["segs"])
+    if rig.get("q514") and itb_fade == ITB_FADE:
+        itb_fade = ITB_FADE_Q514
     done = set((rig.get("q507") or {}).get("structures") or [])
     fps = {k: v for k, v in footprints(L).items() if k not in done and (key, base(k)) not in EXCLUDE}
     if not fps:                       # nothing new: the output is the input, byte for byte

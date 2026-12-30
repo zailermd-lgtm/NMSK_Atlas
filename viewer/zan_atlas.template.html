@@ -21069,6 +21069,23 @@ var NMSKPoseCore = (function(){
     });
     return o;
   }
+  /* Q514: a joint's flexion-dependent glide (j.kin; none in an older rig): the rigid motion G applied to the child segment in its REST
+     frame before the hinge turn -- rotation by rot(q) degrees about the axis u through the point p (knee: tibial internal rotation about
+     a medial axis), then ap(q) mm along f (medial roll-back); rot / ap piecewise linear in the first dof value over the table q, clamped
+     at the ends, measured from their value at q0 (G = I at rest). Segment motion = M_par . about(dR, c) . G. Same maths as
+     scripts/anatomy/q384/pose_replica_q384.py kin_G (and q241/fk.py kin_G); table and sources: scripts/anatomy/q514/knee_kin_q514.py. */
+  function lerpT(xs, ys, x){
+    var n = xs.length, k;
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[n - 1]) return ys[n - 1];
+    for (k = 1; k < n; k++) if (x <= xs[k]) return ys[k - 1] + (ys[k] - ys[k - 1]) * (x - xs[k - 1]) / (xs[k] - xs[k - 1]);
+    return ys[n - 1];
+  }
+  function kinG(j, qv){
+    var k = j.kin, q0 = j.dof[0].q0, ph = lerpT(k.q, k.rot, qv) - lerpT(k.q, k.rot, q0), ap = lerpT(k.q, k.ap, qv) - lerpT(k.q, k.ap, q0);
+    var Rg = rotM(k.u, ph), rp = mv3(Rg, k.p);
+    return [Rg, [k.p[0] - rp[0] + ap * k.f[0], k.p[1] - rp[1] + ap * k.f[1], k.p[2] - rp[2] + ap * k.f[2]]];
+  }
   /* segment matrices: M[s] = Float64Array(12) row-major 3x4 */
   function fk(P, pose, M){
     var rig = P.rig, n = P.nseg, i;
@@ -21083,7 +21100,7 @@ var NMSKPoseCore = (function(){
         m.set(dqMix(dqMix(M[hl.tref != null ? hl.tref : hs.ref], pm, hl.rho || 0), M[hs.seg], planeShare(hs, hd, hl.f)));
         continue;
       }
-      var lv = P.lev[i], c, dR, R, t;
+      var lv = P.lev[i], c, dR, R, t, kj = null;
       if (lv){
         var reg = rig.regions[lv[0]], L = reg.levels[lv[1]], th = pose.r[reg.id];
         var lof = pose.l && pose.l[reg.id] && pose.l[reg.id][lv[1]] ? pose.l[reg.id][lv[1]] : null;
@@ -21103,6 +21120,7 @@ var NMSKPoseCore = (function(){
           dR = rotM(d0.a, ang);
         } else {
           dR = mul3(jointR(j, q), tr3(jointR(j, j.dof.map(function(x){ return x.q0; }))));
+          if (j.kin) kj = j;
         }
         if (j.ref >= 0){
           var rm = M[j.ref], Rr = [rm[0], rm[1], rm[2], rm[4], rm[5], rm[6], rm[8], rm[9], rm[10]];
@@ -21114,6 +21132,10 @@ var NMSKPoseCore = (function(){
       }
       // M = M_par * about(dR, c):  R = Rp dR ; t = Rp (c - dR c) + tp
       var dc = mv3(dR, c), e = [c[0] - dc[0], c[1] - dc[1], c[2] - dc[2]];
+      if (kj){      /* Q514: the child's glide G (rest frame) before the turn: about(dR, c) . G -> dR Rg, e + dR tg */
+        var g = kinG(kj, pose.j[kj.id][0]), gt = mv3(dR, g[1]);
+        e = [e[0] + gt[0], e[1] + gt[1], e[2] + gt[2]]; dR = mul3(dR, g[0]);
+      }
       R = mul3(Rp, dR);
       t = [Rp[0]*e[0] + Rp[1]*e[1] + Rp[2]*e[2] + tp[0], Rp[3]*e[0] + Rp[4]*e[1] + Rp[5]*e[2] + tp[1], Rp[6]*e[0] + Rp[7]*e[1] + Rp[8]*e[2] + tp[2]];
       m.set([R[0], R[1], R[2], t[0], R[3], R[4], R[5], t[1], R[6], R[7], R[8], t[2]]);
@@ -21925,7 +21947,7 @@ function NMSKPose(E){
     var p1 = el("p", "", "Hard bounds of every slider = the NORMAL range of motion (population averages, AAOS / AMA style, e.g. shoulder flexion 180, abduction 180, elbow flexion 150, hip flexion 120, knee flexion 135, ankle dorsiflexion 20 / plantarflexion 50; " +
       "values quoted from the standard references as remembered, several are assumptions). The shaded band on a slider is the normal range, the tick is the model's own pose, the faint line is 0. " +
       "An individual's range differs with age, sex and method. A model pose outside the normal range (e.g. a slightly hyperextended knee) is shown as it is and can only be moved into the range.");
-    var p2 = el("p", "", "How it works: joint centres and axes are fitted to THIS page's own bones (hip and shoulder: femoral / humeral head spheres; " + (rig.q510 && !(rig.q510.joints && rig.q510.joints.knee_r) ? "knee: transepicondylar axis; elbow: one fixed hinge placed by a rule of ours (rule-based / our convention, not a measured axis) so that the attachments of the collateral ligaments stay nearly the same distance apart through the range and the bones do not run into each other - it lies near the line through the collateral ligament origins (London 1981)" : rig.q510 ? "elbow and knee: one fixed hinge each, placed by a rule of ours (rule-based / our convention, not a measured axis) so that the attachments of the cruciate and collateral ligaments stay nearly the same distance apart through the range and the bones do not run into each other - it lies near the line through the collateral ligament origins (Hollister 1993; elbow: London 1981); no femoral roll-back or tibial screw-home in this preview" : "elbow and knee: transepicondylar axis") + "; ankle: malleoli; ...). Bones move rigidly with their segment; " +
+    var p2 = el("p", "", "How it works: joint centres and axes are fitted to THIS page's own bones (hip and shoulder: femoral / humeral head spheres; " + (rig.q514 ? "knee: as it bends the shin bone turns inwards about an axis through the inner (medial) side of the knee - about 5 degrees by 10 degrees of flexion, 20 by 120 - and from 120 degrees the thigh bone also rolls back on it (means of MRI studies of living knees: Iwaki 2000, Johal 2005, Nakagawa 2000; individuals differ widely), and the bending itself is about one line in the thigh bone placed by a rule of ours (rule-based / our convention, not a measured axis) so that the attachments of the cruciate and collateral ligaments stay nearly the same distance apart through the range" + (rig.q510 ? "; elbow: one fixed hinge placed by a rule of ours (rule-based / our convention, not a measured axis) so that the attachments of the collateral ligaments stay nearly the same distance apart through the range and the bones do not run into each other - it lies near the line through the collateral ligament origins (London 1981)" : "; elbow: transepicondylar axis") : rig.q510 && !(rig.q510.joints && rig.q510.joints.knee_r) ? "knee: transepicondylar axis; elbow: one fixed hinge placed by a rule of ours (rule-based / our convention, not a measured axis) so that the attachments of the collateral ligaments stay nearly the same distance apart through the range and the bones do not run into each other - it lies near the line through the collateral ligament origins (London 1981)" : rig.q510 ? "elbow and knee: one fixed hinge each, placed by a rule of ours (rule-based / our convention, not a measured axis) so that the attachments of the cruciate and collateral ligaments stay nearly the same distance apart through the range and the bones do not run into each other - it lies near the line through the collateral ligament origins (Hollister 1993; elbow: London 1981); no femoral roll-back or tibial screw-home in this preview" : "elbow and knee: transepicondylar axis") + "; ankle: malleoli; ...). Bones move rigidly with their segment; " +
       "muscles, vessels, nerves, ligaments, organs and skin follow by skinning weights (from the distance to each segment's bones), so a muscle stretches between its origin and insertion on the moving bones. " +
       (rig.blend === "dq" ? "Around the hip, knee, shoulder and elbow the skin, vessels and nerves follow a blend zone along the limb through the joint centre, and the skin is treated as one surface: where the zone lies and how long it is are display conventions of this viewer, not anatomy - a posed vein or nerve is not where it would lie in a living flexed limb. " : "") +
       (rig.q478 ? "At the elbow and the hip the biceps, the long vessels and nerves are shifted by a display rule of ours, not from a source: the least shift that keeps an added bend under about 35 degrees and the length within about 12 percent at the usual angles. In a strongly flexed elbow (from about 120 degrees) a few of them still show through the skin by up to about 4 mm, some small branches fold, and a branch can part from its trunk by several mm. " : "") +

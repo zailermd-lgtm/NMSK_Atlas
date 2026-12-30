@@ -4,6 +4,7 @@ two-ended ligament as a straight attachment-to-attachment line labelled with its
 red cross; left panel = REF rig, right panel = NEW rig.
     python3 scripts/anatomy/q510/shots_q510.py <page dir> <ref rig.json> <new rig.json> --shots DIR
 """
+import os
 import sys
 from pathlib import Path
 
@@ -57,6 +58,7 @@ def panel(rgp, jt, ang, title):
 
 
 for jt, ang in (("knee", 0), ("knee", 90), ("knee", 140), ("elbow", 140)):
-    a = panel(ref, jt, ang, "%s r36 (old hinge)" % T); b = panel(new, jt, ang, "%s Q510 (re-fitted hinge)" % T)
+    a = panel(ref, jt, ang, "%s %s" % (T, os.environ.get("SHOT_REF_LABEL", "r36 (old hinge)")))
+    b = panel(new, jt, ang, "%s %s" % (T, os.environ.get("SHOT_NEW_LABEL", "Q510 (re-fitted hinge)")))
     im = Image.new("RGB", (2 * W + 10, H), "white"); im.paste(a, (0, 0)); im.paste(b, (W + 10, 0))
     f = out / ("pair_%s_%s%d.png" % (T, jt, ang)); im.save(f); print(f)

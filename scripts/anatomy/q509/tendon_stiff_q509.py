@@ -234,6 +234,14 @@ def offsets(rg, G, sid, M, part, foot_s, cap, bone=None, bone_rest=0):
 #   * spreads each move over the NB_K nearest rest neighbours (NB_PASS passes, a neighbour keeps its own move where that is larger),
 #     so the surface is dented smoothly rather than vertex by vertex; footprint vertices (FADE) do not move.
 CLEAR_JT = ("elbow",)
+# Q514 knee motion (rig["q514"]; the tibia turns inwards as the knee bends): the same clearance at the KNEE nodes for the muscles below.
+# Measured on the round-1 Q514 chain (verify_tendons_q509 against r36): semimembranosus 119-148 vertices inside bone at knee 90 / 120
+# (r36 86-110) and 71-89 outside the skin at 140 (r36 0-3), biceps femoris 42-104 outside the skin at 140 (r36 5-56), M vastus
+# lateralis 18-22 inside bone at 120 / 140 (r36 14-16); gracilis 1-2 outside the skin at knee 120 (verify_hip_lengths_q504), F
+# semitendinosus_l centre line inside bone at 90 / 120 (verify_knee_glide_q497). Skin states q514k<deg> = both knees at a node >= SKIN_FROM.
+KNEE_CLEAR_Q514 = ("semimembranosus", "biceps_femoris", "vastus_lateralis", "gracilis", "semitendinosus")
+if os.environ.get("Q509_KNEE_CLEAR") == "0":     # the Q514 knee clearance off (kept only where it adds no vertex outside the skin)
+    KNEE_CLEAR_Q514 = ()
 JUMP_MAX = 0.5        # Q512 (rule-based / our convention): a muscle whose tendon-rule share jumps by more than this between neighbouring
 #                       nodes is left as it is at that joint (the length dips between the nodes - M vasti k120 moment arm flipped,
 #                       Q497 extensor cells; the same cause as EXCLUDE_JT above, now found by the rule itself)
@@ -243,6 +251,32 @@ ONLY = [x for x in os.environ.get("Q509_ONLY", "").split(",") if x]
 CLEAR_OUT, CLEAR_MAX = 0.5, 12.0     # mm
 SKIN_FROM, SKIN_STEP, SKIN_IT = 90.0, 1.0, 12
 NB_K, NB_PASS = 8, 2
+
+
+# Q514 round 4 guard (rule-based / our convention), knee clearance on q514 rigs only: per knee node and muscle the clearance is kept
+# whole when the muscle has no more vertices out of the posed skin with it than without it; otherwise the vertices it brings out, and
+# their rest neighbours (GUARD_DIL passes), lose their clearance move (GUARD_IT rounds), and if the count still rises none is kept there.
+# Round 3 without it (M): semimembranosus_l k140 21 vertices outside with the clearance vs 11 without.
+GUARD_IT, GUARD_DIL = 4, 2
+
+
+def knee_guard(e, P, out, nbr):
+    """-> (e, [outside without the clearance, with it, after the guard])"""
+    o_base = out(P); n_base = int(o_base.sum()); n_cl = int(out(P + e).sum())
+    if n_cl <= n_base:
+        return e, [n_base, n_cl, n_cl]
+    for _ in range(GUARD_IT):
+        new = out(P + e) & ~o_base
+        if not new.any():
+            break
+        m = new.copy()
+        for _ in range(GUARD_DIL):
+            m = m | m[nbr].any(1)
+        e = e.copy(); e[m] = 0.0
+    n_g = int(out(P + e).sum())
+    if n_g > n_base:
+        e = np.zeros_like(e); n_g = n_base
+    return e, [n_base, n_cl, n_g]
 
 
 def clearance(P, M, mob, bone, drest, nbr, outside=None, orest=None, inward=None):
@@ -295,6 +329,7 @@ def run(key, page_dir, rig_in, out, rep=None, cap=CAP, cache=None, skin=True):
     from glide_q478 import sstep
     A = LL.A; G = LL.G
     rg = LL.rig(key, page_dir, rig_in, cache)
+    q514 = bool(src["rig"].get("q514"))
     st = A.sites(rg, ("muscle",)); cr = A.crossing(rg, st)
     foot = {}
     for s in st:
@@ -312,6 +347,10 @@ def run(key, page_dir, rig_in, out, rep=None, cap=CAP, cache=None, skin=True):
         en = clist[ENTRY["elbow"] % "l"]
         ang = sorted(set(float(x) for x in en["gx"][1:]) | set(EXTRA_NODES["elbow"]))
         stn = {"q512e%g" % a: {"j": {"elbow_l": {"flex": a}, "elbow_r": {"flex": a}}} for a in ang if a >= SKIN_FROM}
+        if q514 and KNEE_CLEAR_Q514:                      # Q514: the knee nodes too (KNEE_CLEAR_Q514)
+            kn = clist[ENTRY["knee"] % "l"]
+            kang = sorted(set(float(x) for x in kn["gx"][1:]) | set(EXTRA_NODES.get("knee", ())))
+            stn.update({"q514k%g" % a: {"j": {"knee_l": {"flex": a}, "knee_r": {"flex": a}}} for a in kang})   # every node: the guard below
         EV.U.STATES.update(stn)
         E = EV.Eval(Path(page_dir).resolve(), str(rig_in), states=["rest"] + list(stn), cache=str(Path(cache) / ("skin_" + key)) if cache else None)
         skin_test = lambda s_, X: E.test(s_, X)[0]  # noqa: E731
@@ -334,6 +373,7 @@ def run(key, page_dir, rig_in, out, rep=None, cap=CAP, cache=None, skin=True):
                         print("%s %s: no slabs (%s) - left as it is" % (key, sid, e)); parts[sid] = None
                 part = parts[sid]
                 clear = jt in CLEAR_JT          # Q512 elbow clearance: every muscle crossing the elbow, tendon or not
+                clear = clear or (q514 and jt == "knee" and base(sid) in KNEE_CLEAR_Q514)
                 tendon = part is not None
                 if tendon:
                     sl, b0, b1, u, c0 = part; s0 = arc(smooth(c0))
@@ -386,9 +426,12 @@ def run(key, page_dir, rig_in, out, rep=None, cap=CAP, cache=None, skin=True):
                     off = tof.get(i, np.zeros_like(v))
                     if clear:
                         Tm = rg.turn(sid, Ma); Pa = rg.posed(sid, Ma) + np.einsum("nij,nj->ni", Tm, off)
-                        st_ = "q512e%g" % a
+                        st_ = ("q512e%g" if jt == "elbow" else "q514k%g") % a
                         oc = (lambda X, st_=st_: skin_test(st_, X)) if skin_test and a >= SKIN_FROM else None
                         e, (n0, n1, o0, o1) = clearance(Pa, Ma, 1.0 - fs, bone, drest, nbr, oc, orest, inward)
+                        if jt == "knee" and skin_test:  # Q514 guard (KNEE_GUARD_Q514)
+                            e, gd = knee_guard(e, Pa, lambda X, st_=st_: skin_test(st_, X) & ~orest, nbr)
+                            n1 = bone(Pa + e, Ma); row.update(q514_guard=gd)
                         off = off + np.linalg.solve(Tm, e[:, :, None])[:, :, 0]
                         row.update(q512_bone=[n0, n1], q512_skin=[o0, o1], q512_max_mm=round(float(np.linalg.norm(e, axis=1).max()), 1))
                     nodes[i] = off
@@ -414,6 +457,9 @@ def run(key, page_dir, rig_in, out, rep=None, cap=CAP, cache=None, skin=True):
                               q512=dict(rule="elbow clearance: vertices newly > 1 mm inside the elbow's bones pushed %g mm outside (max %g mm); from elbow %g deg vertices newly outside the posed skin pulled towards the bones (%g mm steps, max %d); moves spread over %d neighbours"
                                         % (CLEAR_OUT, CLEAR_MAX, SKIN_FROM, SKIN_STEP, SKIN_IT, NB_K), badge="rule-based / our convention",
                                         cu="cross-section carried relative to the smoothed centre line (unit length change kept)"))
+    if q514 and KNEE_CLEAR_Q514:
+        src["rig"]["q509"]["q514"] = dict(rule="the Q512 clearance also at the knee nodes (skin from knee %g deg) for %s, on the Q514 knee motion"
+                                          % (SKIN_FROM, ", ".join(KNEE_CLEAR_Q514)), badge="rule-based / our convention")
     Path(out).write_text(json.dumps(src, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     if rep:
         Path(rep).write_text(json.dumps(report, indent=1))

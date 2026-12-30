@@ -662,6 +662,10 @@ def fk(rig, st):
             M[i] = M[par].copy()
             continue
         A = np.eye(4); A[:3, :3] = dR; A[:3, 3] = c - dR @ c
+        if i in byseg and i not in lev and not byseg[i].get("driven"):
+            Gk = PR.kin_G(byseg[i], qof(byseg[i]))      # Q514: knee roll-back / tibial rotation (pose.js kinG)
+            if Gk is not None:
+                A = A @ Gk
         M[i] = M[par] @ A
     return PR.with_cor(rig, M, qof)      # Q403: + the pose's corrective offsets (rigs without correctives: none)
 

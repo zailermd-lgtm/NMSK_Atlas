@@ -27,6 +27,21 @@ def jointR(j, q):
     for d, v in zip(j['dof'], q): R = R @ rot(d['a'], v)
     return R
 
+def kin_G(j, q):
+    """Q514: a joint's flexion-dependent glide (j["kin"]; absent = none): the rigid motion G applied to the child segment in its REST
+    frame before the hinge turn -- rotation by rot(q) degrees about the axis u through the point p, then translation ap(q) mm along the
+    unit vector f; rot / ap are piecewise linear in the first dof value over the table q (clamped at the ends) and measured from their
+    value at q0, so G = I at rest. Segment motion = M_par . about(dR, c) . G (viewer/pose/pose.js kinG, q241/fk.py kin_G). -> 4x4 or None"""
+    k = j.get("kin")
+    if not k:
+        return None
+    q0 = j["dof"][0]["q0"]
+    ph = float(np.interp(q[0], k["q"], k["rot"]) - np.interp(q0, k["q"], k["rot"]))
+    ap = float(np.interp(q[0], k["q"], k["ap"]) - np.interp(q0, k["q"], k["ap"]))
+    R = rot(k["u"], ph); p = np.asarray(k["p"], float)
+    G = np.eye(4); G[:3, :3] = R; G[:3, 3] = p - R @ p + ap * np.asarray(k["f"], float)
+    return G
+
 def elevation(j, q):
     v = jointR(j, q) @ np.array(j['down']); return np.degrees(np.arccos(np.clip(v @ np.array(j['down']), -1, 1)))
 
@@ -58,6 +73,9 @@ def fk(rig, pose):
         else:
             M[i] = M[par].copy(); continue
         A = np.eye(4); A[:3, :3] = dR; A[:3, 3] = c - dR @ c
+        if i in byseg and i not in lev and not byseg[i].get('driven'):
+            Gk = kin_G(byseg[i], qof(byseg[i]))      # Q514: knee roll-back / tibial rotation (rigs without kin: none)
+            if Gk is not None: A = A @ Gk
         M[i] = M[par] @ A
     return with_cor(rig, M, qof)
 
