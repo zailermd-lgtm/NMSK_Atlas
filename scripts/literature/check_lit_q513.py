@@ -20,6 +20,8 @@ VSTAT = {"unverified", "verified", "mismatch", "abstract_only"}
 OUTC = {"extracted", "no_usable_data", "rejected", "not_accessible"}
 ACC = {"full_text", "abstract_only", "none"}
 fails = []
+WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+         "seventeen eighteen nineteen twenty").split()
 
 
 def fail(msg):
@@ -34,8 +36,10 @@ def num_in(x, text):
     alts = {s, s.replace(".", ","), s.replace("-", "\u2212")}
     if isinstance(x, float) and x == int(x):
         alts |= {str(int(x)), "%.1f" % x}
+    if isinstance(x, (int, float)) and x == int(x) and 0 <= x < len(WORDS):  # numbers written in words ("ten")
+        alts.add(WORDS[int(x)])
     # a JSON float drops trailing zeros ("2.70" -> 2.7): allow them after a decimal value
-    return any(re.search(r"(?<![\d.])" + re.escape(a) + (r"0*" if "." in a or "," in a else "") + r"(?![\d])", text) for a in alts)
+    return any(re.search(r"(?i)(?<![\d.\w])" + re.escape(a) + (r"0*" if "." in a or "," in a else "") + r"(?![\d])", text) for a in alts)
 
 
 def main(argv):
