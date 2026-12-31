@@ -32,6 +32,7 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 from scipy.spatial import cKDTree
 
 REPO = Path(__file__).resolve().parents[3]
@@ -59,12 +60,13 @@ CUT = ["supraorbital", "supratrochlear", "lacrimal", "infratrochlear", "external
        "med_antebrachial", "post_antebrachial", "superficial_radial", "dorsal_ulnar", "palmar_median", "palmar_ulnar",
        "median_digital", "ulnar_superficial", "cluneal_superior", "cluneal_middle", "perforating_cutaneous", "pudendal", "lfcn",
        "femoral_ant_cut", "obturator_cut", "pfcn", "saphenous", "infrapatellar", "lat_sural_cut", "sural", "superficial_fibular",
-       "deep_fibular", "medial_calcaneal", "medial_plantar", "lateral_plantar"]
+       "deep_fibular", "medial_calcaneal", "medial_plantar", "lateral_plantar",
+       "genitofemoral_genital"]       # Q541: appended, so no earlier index moves
 CI = {k: i for i, k in enumerate(CUT)}
 # the sensory trigeminal divisions and the two new lateral-branch keys get colours of their own in the skin layers (a display convention:
 # the Q450 motor colours of V1-V3 are three near-identical golds, unreadable side by side on the face)
 DERM_COLOURS = {"CN V1": "#7b4f1d", "CN V2": "#e8b923", "CN V3": "#a7a83a", "CN X": "#2f6f73", "S4-5": "#7a1f3d"}
-CUT_COLOURS = {"intercostal_lat_cut": "#5f8fb4", "thoracoabdominal_lat_cut": "#b48a5f"}
+CUT_COLOURS = {"intercostal_lat_cut": "#5f8fb4", "thoracoabdominal_lat_cut": "#b48a5f", "genitofemoral_genital": "#ef8a2b"}
 
 # ISNCSCI key sensory points (text verbatim from Rupp et al. 2021, read on PMC this round) -- located on this body in key_points()
 KEY_TEXT = {
@@ -102,6 +104,21 @@ SOURCES = {
                 "label": "Lee et al. 2008 (evidence-based dermatome map)", "doi": "10.1002/ca.20636", "pmid": "18470936",
                 "note": "Abstract read on PubMed (verified citation); the map figure was not reachable: the band layout between the key points is "
                         "recalled from it -- recalled / unverified.", "recalled": True},
+    "zhang2020": {"citation": "Zhang J, He Y, Wang S, et al. The erector spinae plane block causes only cutaneous sensory loss on ipsilateral posterior thorax: a prospective observational volunteer study. BMC Anesthesiol 2020;20(1):88.",
+                  "label": "Zhang et al. 2020 (dorsal rami, 12 volunteers)", "doi": "10.1186/s12871-020-01002-0", "pmid": "32312233", "pmcid": "PMC7169010", "note": "Full text read on PMC (Q541)."},
+    "rab2001": {"citation": "Rab M, Ebmer J, Dellon AL. Anatomic variability of the ilioinguinal and genitofemoral nerve: implications for the treatment of groin pain. Plast Reconstr Surg 2001;108(6):1618-23.",
+                "label": "Rab et al. 2001 (groin and genital skin, 64 halves)", "doi": "10.1097/00006534-200111000-00029", "pmid": "11711938", "note": "Abstract read on PubMed (Q541)."},
+    "akita1999": {"citation": "Akita K, Niga S, Yamato Y, et al. Anatomic basis of chronic groin pain with special reference to sports hernia. Surg Radiol Anat 1999;21(1):1-5.",
+                  "label": "Akita et al. 1999 (inguinal cutaneous branches)", "doi": "10.1007/BF01635044", "pmid": "10370986", "note": "Abstract read on PubMed (Q541)."},
+    "huang1997": {"citation": "Huang JC, Deletis V, Vodusek DB, Abbott R. Preservation of pudendal afferents in sacral rhizotomies. Neurosurgery 1997;41(2):411-5.",
+                  "label": "Huang et al. 1997 (pudendal afferents by root)", "doi": "10.1097/00006123-199708000-00015", "pmid": "9257309", "note": "Abstract read on PubMed (Q541)."},
+    "deletis1992": {"citation": "Deletis V, Vodusek DB, Abbott R, et al. Intraoperative monitoring of the dorsal sacral roots: minimizing the risk of iatrogenic micturition disorders. Neurosurgery 1992;30(1):72-5.",
+                    "label": "Deletis et al. 1992 (dorsal penile / clitoral nerve)", "doi": "10.1227/00006123-199201000-00013", "pmid": "1738459", "note": "Abstract read on PubMed (Q541)."},
+    "jaspars1997": {"citation": "Jaspars JJ, Posma AN, van Immerseel AA, Gittenberger-de Groot AC. The cutaneous innervation of the female breast and nipple-areola complex: implications for surgery. Br J Plast Surg 1997;50(4):249-59.",
+                    "label": "Jaspars et al. 1997 (breast skin)", "doi": "10.1016/s0007-1226(97)91155-3", "pmid": "9215081", "note": "Abstract read on PubMed (Q541)."},
+    "schlenz2000": {"citation": "Schlenz I, Kuzbari R, Gruber H, Holle J. The sensitivity of the nipple-areola complex: an anatomic study. Plast Reconstr Surg 2000;105(3):905-9.",
+                    "label": "Schlenz et al. 2000 (nipple)", "doi": "10.1097/00006534-200003000-00012", "pmid": "10724249", "note": "Abstract read on PubMed (Q541)."},
+    "gurney2025": {"citation": "Gurney Z, Wei KSK, Boote L, et al. Optimizing peripheral nerve block placement in hip surgery: a cadaveric study mapping the posterior cutaneous innervation. Clin Anat 2025;38(8):836-51.", "label": "Gurney et al. 2025 (posterolateral hip)", "doi": "10.1002/ca.24262", "pmid": "39952782", "note": "Abstract read on PubMed (Q541)."},
 }
 
 # every border we draw: rule-based / our convention, with the error bound we claim for it (mm on this body)
@@ -113,10 +130,14 @@ BORDERS = {
     "derm_hand": {"rule": "Digit rays from this body's metacarpals and phalanges: C6 rays 1-2, C7 ray 3, C8 rays 4-5 (borders at the ray mid-lines between).", "error_mm": 8},
     "derm_leg": {"rule": "Leg coordinates (hip-knee-ankle axis, angle from anterior): oblique L1 / L2 / L3 bands down the anterior thigh to the medial knee (through the ISNCSCI L1-L3 points), L4 medial leg, L5 anterolateral leg and dorsum, S1 lateral foot, heel and lower calf, S2 posterior thigh and popliteal fossa.", "error_mm": 30},
     "derm_saddle": {"rule": "Concentric zones around the anus: S4-5 perianal, S3 out past the ischial tuberosity and infragluteal fold, S2 over the sacrum and medial buttock.", "error_mm": 15},
+    "derm_genital": {"rule": "Mons, root of the penis and anterolateral scrotum / labium majus L1; penis / clitoris and the rest of the scrotum / labia S2; the perineum behind (behind the testes; posterior quarter of the vulva) S3; S4-5 from 30 mm in front of the anus. Both S2 and S3 carry genital afferents (dorsal nerve of the penis / clitoris to both, Deletis 1992; pudendal afferents S1 4 %, S2 60.5 %, S3 35.5 %, Huang 1997); no published skin border between them was found, so S2 stands for 'S2 more than S3': contested.", "error_mm": 25},
     "cut_hand": {"rule": "Palm: median radial 3 1/2 digits, ulnar 1 1/2 (border on the ring-finger axis); dorsum: superficial radial / dorsal ulnar split on the middle-finger axis (2 1/2 / 2 1/2 digits, the most common pattern in 150 hands, Sulaiman et al. 2015, doi 10.1007/s00276-014-1416-1; textbooks: radial 3 1/2 / ulnar 1 1/2); dorsal skin beyond the PIP joint (thumb: beyond the IP joint) of the median digits = median palmar digital nerves; palmar cutaneous branches over the proximal 55 % of the palm, from the wrist line on (front of the wrist: forearm nerves); palmar / dorsal sides by the atlas's own surface names.", "error_mm": 8},
     "cut_foot": {"rule": "Sole: medial calcaneal over the heel, medial plantar medial 3 1/2 toes, lateral plantar lateral 1 1/2 (ray 4 axis); dorsum: superficial fibular, deep fibular in the 1st web, sural on the lateral border and 5th toe, saphenous on the medial border back of the 1st metatarsal head; nail beds by the plantar digital nerves; dorsal / plantar side from the offset to the nearest foot bone and the atlas's own surface names (not the skin normal, which cancels on the double-sided foot skin).", "error_mm": 10},
     "cut_limb": {"rule": "Limb coordinates as for the dermatomes; textbook territories (Gray's / Moore, recalled).", "error_mm": 30},
-    "cut_trunk": {"rule": "Ventral rami by the dermatome level (T2-T6 intercostal, T7-T11 thoracoabdominal, T12 subcostal), anterior vs lateral cutaneous branch split 20 mm lateral to the midclavicular line; dorsal rami within 65 mm of the posterior mid-line above the iliac crest.", "error_mm": 25},
+    "cut_trunk": {"rule": "Ventral rami by the dermatome level, so the bands slope with the ribs (T2-T6 intercostal, T7-T11 thoracoabdominal, T12 subcostal). Anterior | lateral cutaneous branches: from 15 mm lateral to the midclavicular line at the 2nd rib through the medial edge of the areola (midclavicular line on the male page), then this body's lateral edge of rectus abdominis to the pubic tubercle; over the breast both branches overlap (Jaspars 1997, Schlenz 2000). Suprapubic iliohypogastric field = the lower 55 % of the T12 band above the inguinal ligament's line.", "error_mm": 30},
+    "cut_dorsal_rami": {"rule": "Lateral limit = a curve: 0.6 of the way from the medial scapular border to the acromion at T2-T4, a fifth of the way from the scapular line to the posterior axillary line at the inferior angle, 0.9 of the scapular line at T12, down to the iliac crest. In 10 of 12 volunteers the numb skin after a dorsal-ramus block reached the scapular line, in none it passed the posterior axillary line (Zhang 2020); the reach of T2 toward the acromion is textbook, recalled.", "error_mm": 35},
+    "cut_buttock": {"rule": "Superior cluneal below the iliac crest line of this body's hip bone; middle cluneal over the sacrum and medial buttock; inferior cluneal below an arch; perforating cutaneous at the inferomedial fold; lateral branches of the subcostal (to the greater trochanter) and iliohypogastric nn. as fields that narrow downward from the crest. Gray's / Moore, recalled; the posterolateral hip is reached by both (Gurney 2025).", "error_mm": 35},
+    "cut_genital": {"rule": "Ilioinguinal: mons and root of the penis / anterior labium; genital branch of the genitofemoral: anterolateral scrotum / labium majus; pudendal: penis / clitoris, the rest and the perineum. Contested: the genital branch is sensory here in 72 % of 64 halves (Rab 2001: dominant 43.7 %, with the ilioinguinal 28.1 %; ilioinguinal alone 28.1 %) but in 35 % in Akita 1999.", "error_mm": 25},
     "cut_head": {"rule": "Trigeminal branches inside the divisions (supratrochlear medial forehead, lacrimal lateral upper lid, infratrochlear medial canthus, external nasal lower dorsum, zygomatic over the cheek bone and anterior temple, buccal lateral cheek); cervical plexus and dorsal rami behind and below.", "error_mm": 12},
 }
 
@@ -146,6 +167,7 @@ FOOT_PLANTAR = {"sole", "medial_part_of_longitudinal_arch_of_foot", "lateral_par
 FOOT_DORSAL = {"dorsum_of_foot", "dorsal_surfaces_of_digits_of_foot", "nail_plate_foot", "perionyx_foot"}
 HAND_PALMAR = {"palm", "palmar_surfaces_of_digits_of_hand"}
 HAND_DORSAL = {"dorsum_of_hand", "dorsal_surfaces_of_digits_of_hand", "nail_plate", "perionyx", "posterior_region_of_wrist", "radial_foveola"}
+GENITAL = ["urogenital_region", "skin_vulva_cvh", "skin_perineum_rule_q358"]
 PELVIC = {"gluteal_region", "gluteal_fold", "sacral_region", "anal_region", "urogenital_region", "skin_vulva_cvh", "skin_perineum_rule_q358"}
 ORD = ["first", "second", "third", "fourth", "fifth"]
 RIBS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"]
@@ -172,7 +194,7 @@ def load_page(src: Path, key: str):
     man, blob, _ = read_page(d, stem_of(d))
     out = {}
     for m in man["meshes"]:
-        if m.get("sys") not in ("skin", "bone") and m["id"] not in ILL:
+        if m.get("sys") not in ("skin", "bone") and m["id"] not in ILL + EXTRA:
             continue
         V, F = dec(m, blob)
         out[m["id"]] = dict(sys=m["sys"], V=V, F=F.astype(np.int64), vc=int(m["vc"]))
@@ -182,6 +204,7 @@ def load_page(src: Path, key: str):
 # Q520: the restored (sculpted, illustrative) nipple / areola of the Female page: drawn in the skin layers too. Their runtime offset onto
 # her breast surface (Q508, data/anatomy/variants_q508.json -> illustrative.<id>.offset_mm) is applied here the same way.
 ILL = ("nipple_l", "nipple_r", "areola_l", "areola_r")
+EXTRA = ("rectus_abdominis_r", "rectus_abdominis_l", "zan_testis_r", "zan_testis_l")      # Q541: landmarks of the trunk / genital borders
 ILL_OFF = {k: v.get("offset_mm") for k, v in json.loads((REPO / "data/anatomy/variants_q508.json").read_text(encoding="utf-8")).get("illustrative", {}).items()}
 BREAST_R = 35.0     # mm: the reach of the breast warp of the trunk bands (Gaussian radius around the nipple; rule-based / our convention)
 NIP_MARGIN = 8.0    # mm: the nipple is put at least this far inside the T4 band (about the areola's radius minus a few mm)
@@ -403,6 +426,53 @@ class Body:
         zf, zb, hw = fill(zf), fill(zb), fill(hw)
         zc = np.interp(y, c, (zf + zb) / 2); hd = np.interp(y, c, (zf - zb) / 2); w = np.interp(y, c, hw)
         return np.arctan2(self.X[idx] / np.maximum(w, 1), -(self.Vm[idx, 2] - zc) / np.maximum(hd, 1)), zc
+
+    def cut_curves(self):
+        """Q541: the borders between the cutaneous nerves of the trunk as smooth curves through this body's landmarks (rule-based / our
+        convention): dors(y) = lateral limit of the dorsal rami, ant(y) = anterior | lateral cutaneous branches, crest(X) = iliac crest."""
+        L = self.L
+        if getattr(L, "curves", None) is not None:
+            return L.curves
+        def curve(pts):
+            pts = sorted(pts); a = np.array(pts, float)
+            f = PchipInterpolator(a[:, 0], a[:, 1])
+            return lambda v: f(np.clip(v, a[0, 0], a[-1, 0]))
+        sc = np.vstack(L.mir("scapula")); ia = sc[sc[:, 1].argmin()]; xm = sc[:, 0].min()
+        sp = L.sp
+        xt = xm + 0.6 * (L.acj[0] - xm)                                   # over the scapular spine, 0.6 of the way to the acromion
+        xi = ia[0] + (self.axilla[0] - ia[0]) / 5                         # inferior angle: a fifth of the way to the posterior axillary line
+        dors = curve([(sp["C5"], 40), (sp["C7"], 0.75 * xm + 15), (sp["T2"], xt), (sp["T4"], xt), (ia[1], xi), (sp["T12"], 0.9 * ia[0]), (sp["L4"], 0.85 * ia[0])])
+        K = self.K
+        rc = np.vstack([self.P["rectus_abdominis_r"]["V"], self.P["rectus_abdominis_l"]["V"] * np.array([-1, 1, 1.0])])
+        edge = lambda y: float(np.percentile(rc[np.abs(rc[:, 1] - y) < 12][:, 0], 99))
+        xn = self.nip[0] - 16 if self.nip is not None else L.x_mcl       # medial edge of the areola (radius 16 mm): the anterior branches end there (Schlenz 2000)
+        yn = self.nip[1] if self.nip is not None else K["T4"]
+        ant = curve([(L.ptub[1], edge(L.ptub[1] + 10)), (K["T12"], edge(K["T12"])), ((K["T12"] + K["T10"]) / 2, edge((K["T12"] + K["T10"]) / 2)), (K["T10"], edge(K["T10"])),
+                     (K["T9"], edge(K["T9"])), (K["T8"], edge(K["T8"])), (K["T7"], edge(K["T7"])), (yn, xn), (L.rib[2], L.x_mcl + 15)])
+        hb = np.vstack(L.mir("hip_bone")); psis = hb[(hb[:, 2] + 0.0 * hb[:, 1]).argmin()]
+        up = hb[(hb[:, 1] > psis[1] - 15)]
+        xs = np.arange(psis[0] + 6, up[:, 0].max() - 4, 8.0)
+        cr = [(x, float(up[np.abs(up[:, 0] - x) < 5][:, 1].max())) for x in xs if (np.abs(up[:, 0] - x) < 5).any()]
+        crest = curve([(0.0, sp["L5"]), (psis[0] - 4, psis[1])] + cr)
+        L.curves = dict(dors=dors, ant=ant, crest=crest, psis=psis)
+        return L.curves
+
+    def butt_w(self):
+        """half-width of the buttock region (mm), kept from the body's own run"""
+        if getattr(self.L, "butt", None) is None:
+            self.L.butt = float(self.Vm[self.reg == "gluteal_region"][:, 0].max())
+        return self.L.butt
+
+    def hip_tongues(self, idx, phi):
+        """Q541: lateral cutaneous branches crossing the iliac crest: subcostal in front (to the greater trochanter), iliohypogastric behind
+        it (posterolateral gluteal skin); each a field that narrows downward (parabola in trunk angle and height)."""
+        L = self.L; y = self.Vm[idx, 1]; top = L.crest_y + 5
+        if getattr(L, "phi_asis", None) is None:           # kept from the body's own run
+            i = int(np.linalg.norm(self.Vm - L.asis, axis=1).argmin()); L.phi_asis = float(self.trunk_angle(np.array([i]))[0][0] / np.pi)
+        def tongue(a, b, bot):
+            c, w = (a + b) / 2, (b - a) / 2
+            return (y > bot) & (y < L.crest_y + 50) & (((phi / np.pi - c) / w) ** 2 < np.clip((y - bot) / (top - bot), 0, 1))
+        return tongue(0.47, L.phi_asis - 0.03, L.hip[1] - 5), tongue(0.30, 0.47, L.hip[1] + 0.35 * (L.crest_y - L.hip[1]))
 
     def trunk_profiles(self):
         """level borders on the trunk: (anterior height at the midclavicular line, posterior height at the spinous processes)."""
@@ -653,18 +723,37 @@ class Body:
         post = z < np.where(y < L.crest_y, hipc_z, zc + 10)
         e45 = np.sqrt((X / 24.0) ** 2 + (dyp / 30.0) ** 2)
         pel = ~isH & (y < L.sp["L3"]) & (post | np.isin(reg, list(PELVIC)))
-        front_gen = np.isin(reg, ["urogenital_region", "skin_vulva_cvh"]) & (z > an[2] + 70)          # the anterior genitals (mons, penis root, anterior scrotum / labia): L1
-        S2z = pel & (e(ax2, top2) < 1) & ~front_gen
-        S3z = pel & (e(ax3, top3) < 1) & ~front_gen
+        # Q541: the genital skin by itself (it was one S3 / S4-5 field with everything in front of it, penis included, L1): mons, root and
+        # the anterolateral scrotum / labium majus L1 (ilioinguinal n., genital branch), penis / clitoris and scrotum / labia S2, the
+        # perineum behind them S3, perianal S4-5. S2 = the larger share of the pudendal afferents (Huang 1997); the line itself is ours.
+        gen = np.isin(reg, GENITAL)
+        ga = getattr(self, "gen_lm", None)
+        if ga is None:
+            v = self.Vm[self.reg == "skin_vulva_cvh"]
+            if len(v):                                     # vulva: S3 = its posterior quarter
+                z0, z1 = v[:, 2].min(), v[:, 2].max(); ga = (z0 + 0.25 * (z1 - z0), 1e9, z0 + 0.5 * (z1 - z0))
+            else:                                          # scrotum: S3 = behind the testes; the penis is in front of them
+                t = np.vstack([self.P["zan_testis_r"]["V"], self.P["zan_testis_l"]["V"]]); ga = (t[:, 2].min() - 12, t[:, 2].max() + 5, t[:, 2].min())
+            self.gen_lm = ga
+        zs3, zpen, zal = ga
+        yroot = L.ptub[1] - 33
+        gen_root = gen & (y > yroot) & (z > zs3 + 20)
+        gen_gf = gen & ~gen_root & (z > zal) & (z < zpen) & (y > yroot - 45) & (X > 10 + 0.12 * (yroot - y))     # anterolateral scrotum / labium majus
+        front_gen = gen_root | gen_gf
+        S2z = pel & (e(ax2, top2) < 1) & ~gen
+        S3z = pel & (e(ax3, top3) < 1) & ~gen
         D = np.where(S2z, DI["S2"], D); D = np.where(S3z, DI["S3"], D)
-        D = np.where(pel & (e45 < 1) & ~front_gen, DI["S4-5"], D)
-        D = np.where(front_gen, DI["L1"], D)
+        D = np.where(pel & (e45 < 1) & ~gen, DI["S4-5"], D)
+        D = np.where(gen, np.where(front_gen, DI["L1"], np.where(z > zs3, DI["S2"], np.where(z > an[2] + 30, DI["S3"], DI["S4-5"]))), D)
         # posterior lumbar / sacral skin left between L3 and the S2 zone stays L3 (L4 / L5 have no constant trunk area on the map used)
         # ================= cutaneous nerves (axial)
         Cn = np.full(len(idx), CI["dorsal_rami"], np.int16)
         lvn = np.array([DERM[i] for i in D])
-        ant_zone = (X < L.x_mcl + 20) & (z > zc)
-        dors = (z < zc) & (X < 65) & (y > L.crest_y - 10)
+        # Q541: smooth curves through landmarks (cut_curves) in place of the vertical lines at midclavicular + 20 mm and 65 mm
+        cv = self.cut_curves()
+        crest = cv["crest"](X)
+        ant_zone = (X < cv["ant"](y)) & (z > zc)
+        dors = (z < zc) & (X < cv["dors"](y)) & (y > crest)
         def setc(m, k):
             Cn[m] = CI[k]
         for lo, hi, a, b in [(2, 6, "intercostal_cut", "intercostal_lat_cut"), (7, 11, "thoracoabdominal_cut", "thoracoabdominal_lat_cut")]:
@@ -681,23 +770,33 @@ class Body:
         setc(lvn == "C4", "supraclavicular")
         # lumbar / below the crest, anterior: iliohypogastric above the ligament line, ilioinguinal below and medially
         low = np.isin(lvn, ["L1", "L2", "L3"]) & (z > zc)
-        setc(low & (X < L.ptub[0] + 45), "ilioinguinal"); setc(low & (X >= L.ptub[0] + 45), "iliohypogastric")
-        supra = (lvn == "T12") & (z > zc) & (X < L.asis[0] - 15) & (y < self.K["T12"] + 30)
+        lig = L.asis - L.ptub                                                      # the inguinal ligament
+        s_lig = ((X - L.ptub[0]) * lig[0] + (y - L.ptub[1]) * lig[1]) / (lig[0] ** 2 + lig[1] ** 2)
+        setc(low & (s_lig < 0.45), "ilioinguinal"); setc(low & (s_lig >= 0.45), "iliohypogastric")
+        # suprapubic field of the iliohypogastric n.: the lower 55 % of the T12 band above the inguinal ligament's line, so the subcostal
+        # nerve keeps a continuous strip above it
+        y_lig = L.ptub[1] + (X - L.ptub[0]) * lig[1] / lig[0]
+        y_t12 = (self.K["T11"] + self.K["T12"]) / 2 + 0.6 * lig[1] / lig[0] * (np.clip(X, L.ptub[0] - 10, L.asis[0] + 40) - (L.asis[0] + L.ptub[0]) / 2)      # = trunk_level's T11 | T12
+        supra = (lvn == "T12") & (z > zc) & (y < y_lig + 0.55 * (y_t12 - y_lig))
         setc(supra, "iliohypogastric")
         # posterior
-        setc(dors & ~np.isin(lvn, ["C2", "C3", "C4"]), "dorsal_rami")
-        but = ~isH & post & (y < L.crest_y + 5) & ~np.isin(reg, ["urogenital_region", "skin_vulva_cvh"])
-        setc(but & (X >= 0), "cluneal_superior")
-        setc(but & (X < 55) & (y > an[1] + 50), "cluneal_middle")
-        setc(but & (y < it[1] + 55), "pfcn")
-        setc(but & (e(ax3, top3) < 0.85) & (y < an[1] + 60) & (X > 20), "perforating_cutaneous")
-        latbut = ~isH & (y < L.crest_y + 25) & (y > L.crest_y - 70) & (np.abs(phi - np.pi / 2) < 0.22 * np.pi)
+        setc(np.isin(lvn, ["L1", "L2", "L3"]) & (z <= zc) & (y > crest), "iliohypogastric")       # flank above the crest, lateral to the dorsal rami
+        setc(dors & ~isH & ~np.isin(lvn, ["C2", "C3"]), "dorsal_rami")
+        but = ~isH & post & (y <= crest) & ~gen
+        setc(but, "cluneal_superior")
+        yc, ry = (L.sp["L5"] + 15 + an[1] + 40) / 2, (L.sp["L5"] + 15 - an[1] - 40) / 2       # sacrum and medial buttock
+        setc(but & ((X / (cv["psis"][0] + 22)) ** 2.4 + (np.abs(y - yc) / ry) ** 2.4 < 1), "cluneal_middle")
+        arch = it[1] + 25 + 50 * np.clip(1 - ((X - 0.55 * self.butt_w()) / (0.5 * self.butt_w())) ** 2, 0, 1)
+        setc(but & (y < arch), "pfcn")
+        setc(but & (((X - 34) / 30) ** 2 + ((y - an[1] - 32) / 42) ** 2 < 1), "perforating_cutaneous")
+        ton_s, ton_i = self.hip_tongues(idx, phi)
         # Q533: subcostal lateral cutaneous branch in FRONT (anterior gluteal skin to the greater trochanter), iliohypogastric lateral
         # cutaneous branch BEHIND it (posterolateral gluteal skin) -- Gray's, recalled / unverified; the two were swapped (phi = pi is anterior)
-        setc(latbut & (phi >= np.pi / 2), "subcostal_cut"); setc(latbut & (phi < np.pi / 2) & (y > L.crest_y - 20), "iliohypogastric")
-        setc(pel & (e45 < 1.25), "pudendal")
-        setc(np.isin(reg, ["urogenital_region", "skin_perineum_rule_q358", "skin_vulva_cvh"]) & ~front_gen, "pudendal")
-        setc(front_gen, "ilioinguinal")
+        ab = (y < L.crest_y + 5) | (np.isin(lvn, ["T12", "L1", "L2", "L3"]))           # above the crest only inside their own levels
+        setc(~isH & ton_i & ~dors & ab, "iliohypogastric"); setc(~isH & ton_s & ab, "subcostal_cut")
+        setc(pel & (e45 < 1.25) & ~gen, "pudendal")
+        setc(gen, "pudendal")
+        setc(gen_root, "ilioinguinal"); setc(gen_gf, "genitofemoral_genital")
         # neck: transverse cervical in front, supraclavicular low, great auricular / lesser occipital up the side, dorsal rami behind
         nk = isC3 | (neck_band & (R >= R34))
         setc(nk & (z > neck_z + 10), "transverse_cervical")
@@ -858,15 +957,25 @@ class Body:
         C[thigh & (th >= -40) & (th <= 50)] = CI["femoral_ant_cut"]
         C[thigh & (th > 50) & (th <= 125) & (t >= 0.3) & (t < 0.85)] = CI["obturator_cut"]
         C[thigh & (th > 50) & (th <= 125) & (t >= 0.85)] = CI["femoral_ant_cut"]
-        C[thigh & (t < 0.16) & (th >= -30) & (th <= 45)] = CI["genitofemoral_femoral"]
-        C[thigh & (t < 0.3) & (th > 45) & (th <= 125)] = CI["ilioinguinal"]
+        # Q541: rounded fields hanging from the groin (were rectangles in t and angle)
+        gfe = (np.where(t > 0, t / 0.19, t / 0.24)) ** 2 + ((th - 5) / 42) ** 2 < 1
+        iie = (np.clip(t, 0, None) / 0.30) ** 2 + ((th - 85) / 45) ** 2 < 1
+        C[thigh & (t < 0.3) & (th > 50) & (th <= 125)] = CI["femoral_ant_cut"]
+        C[thigh & (t >= 0.0) & (t < 0.3) & (th > 85) & ~iie] = CI["obturator_cut"]
+        C[thigh & iie] = CI["ilioinguinal"]
+        C[thigh & (t < 0) & (th > -45) & (th < 5)] = CI["lfcn"]                   # under the ASIS, where the LFCN emerges
+        C[thigh & gfe] = CI["genitofemoral_femoral"]
         C[thigh & ((th > 125) | (th <= np.where(t < 0.5, -130, -110)))] = CI["pfcn"]
         C[thigh & (t > 0.9) & (th > -45) & (th < 70)] = CI["infrapatellar"]
         C[thigh & (t > 0.9) & (th >= 70) & (th < 125)] = CI["femoral_ant_cut"]     # medial knee: medial cutaneous n. of the thigh (femoral)
         C[thigh & (t > 0.9) & (th <= -45) & (th > -110)] = CI["lfcn"]
         # Q533: the hip above the greater trochanter: lateral cutaneous branches of the subcostal (front) and iliohypogastric (back) nn.
-        hipc = thigh & (self.Vm[idx, 1] > L.hip[1] + 10) & (th < -30) & (th > -150) & np.isin(self.reg[idx], ["hip_region"])
-        C[hipc] = np.where(th[hipc] > -90, CI["subcostal_cut"], CI["iliohypogastric"])
+        # Q541: two tapering fields shared with the buttock (was a split of the hip region at -90 deg; the skin up to the crest was all LFCN)
+        hipc = thigh & (self.Vm[idx, 1] > L.hip[1] - 5) & (th < -25) & (th > -150)
+        phi, _ = self.trunk_angle(idx)
+        ton_s, ton_i = self.hip_tongues(idx, phi)
+        C[hipc & (th < -105) & np.isin(self.reg[idx], ["hip_region"])] = CI["cluneal_superior"]
+        C[hipc & ton_i] = CI["iliohypogastric"]; C[hipc & ton_s] = CI["subcostal_cut"]
         C[leg & (th >= 40) & (th <= 155)] = CI["saphenous"]
         C[leg & (th < 40) & (th >= -110) & (u >= 0.38)] = CI["superficial_fibular"]
         C[leg & (th < 40) & (th >= 0) & (u < 0.38)] = CI["saphenous"]

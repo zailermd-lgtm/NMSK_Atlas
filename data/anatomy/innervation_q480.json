@@ -38,6 +38,16 @@
    "doi": "10.1016/j.eururo.2007.11.015",
    "pmid": "18036724"
   },
+  "aszmann2000": {
+   "label": "Aszmann et al. 2000",
+   "doi": "10.1053/jhsu.2000.17818",
+   "pmid": "11040310"
+  },
+  "porzionato2012": {
+   "label": "Porzionato et al. 2012 (review)",
+   "doi": "10.1002/ca.21301",
+   "pmid": "22125052"
+  },
   "mahakkanukrauh2002": {
    "label": "Mahakkanukrauh & Somsarp 2002",
    "doi": "10.1002/ca.10014",
@@ -568,31 +578,6 @@
     "repo"
    ]
   },
-  "pectoralis_minor": {
-   "parts": [
-    {
-     "id": "all",
-     "label": "Whole muscle",
-     "nerves": [
-      {
-       "key": "medial_pectoral_n",
-       "node": "medial_pectoral_n",
-       "label": "Medial pectoral n."
-      },
-      {
-       "key": "lateral_pectoral_n",
-       "node": "lateral_pectoral_n",
-       "label": "Lateral pectoral n."
-      }
-     ]
-    }
-   ],
-   "rule": "two nerves, no fixed part in the source: equal stripes.",
-   "err": "the stripes show only that both nerves supply it, not where.",
-   "src": [
-    "repo"
-   ]
-  },
   "levator_scapulae": {
    "parts": [
     {
@@ -1001,6 +986,37 @@
       "text": "a radial branch, mostly to the inferolateral part, in 81.6 % (76 cadavers)",
       "src": [
        "mahakkanukrauh2002"
+      ]
+     }
+    }
+   ],
+   "rule": "the usual nerve = the solid colour; the variant = thin stripes over the whole muscle.",
+   "err": "the stripes show only that the variant exists, not where in the muscle.",
+   "src": [
+    "repo"
+   ]
+  },
+  "pectoralis_minor": {
+   "parts": [
+    {
+     "id": "all",
+     "label": "Whole muscle",
+     "nerves": [
+      {
+       "key": "medial_pectoral_n",
+       "node": "medial_pectoral_n",
+       "label": "Medial pectoral n."
+      }
+     ],
+     "variant": {
+      "key": "lateral_pectoral_n",
+      "node": "lateral_pectoral_n",
+      "label": "Lateral pectoral n.",
+      "pct": null,
+      "text": "C7 fibres of the lateral (middle) pectoral n. through the loop between the two pectoral nerves (ansa pectoralis), in every one of 29 plexuses (Aszmann 2000); a review gives the medial pectoral n. alone (Porzionato 2012): contested",
+      "src": [
+       "aszmann2000",
+       "porzionato2012"
       ]
      }
     }

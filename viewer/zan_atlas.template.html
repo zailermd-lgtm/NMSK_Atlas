@@ -17043,7 +17043,9 @@ var NMSKInnervation = (function(){
   function markMuscles(keys, side, extra, pick){
     var c = sel(); if (!c) return 0;
     var ids = [];
-    keys.forEach(function(k){ ids = ids.concat(onSide(present(D.muscles[k].structures), side)); });
+    /* Q541: an unpaired structure (diaphragm, perineal body, anal sphincter on the mid-line) belongs to both sides: a click on the right or the
+       left nerve marks it too. onSide() alone dropped it, so the phrenic mesh marked nothing and the pudendal mesh 5 of its 13 muscles */
+    keys.forEach(function(k){ ids = ids.concat(present(D.muscles[k].structures).filter(function(id){ return !side || !sideOf(id) || sideOf(id) === side; })); });
     ids = ids.concat(present(extra || []));
     var n = c.markIds(ids, true, true, true);
     if (n) c.setGroup("oth", "fade", true);
@@ -17266,7 +17268,7 @@ var NMSKInnervation = (function(){
            (m.rule_based ? ' <span class="inn-badge" title="The level range is our rule (the segments its attachments span), not a sourced range">rule-based / our convention</span>' : "") + "</div>" +
            (m.note ? '<p class="inn-hint" style="font-size:12px">' + esc(m.note) + "</p>" : ""));
     if (R.per_source && R.per_source.length) h.push("<details><summary>Roots by source (" + R.per_source.length + ")</summary><ul class=\"inn-list\">" + R.per_source.map(function(p){
-      return '<li title="' + esc(p.note) + '">' + srcLink(p.src) + ": " + esc(p.levels.join(", ")) + (p.note ? ' <span class="inn-sub">— ' + esc(p.note) + "</span>" : "") + "</li>"; }).join("") + "</ul>" +
+      return '<li title="' + esc(p.note) + '">' + srcLink(p.src) + ": " + esc(p.levels.join(", ") || "no level named") + (p.note ? ' <span class="inn-sub">— ' + esc(p.note) + "</span>" : "") + "</li>"; }).join("") + "</ul>" +
       (R.rule ? '<p class="inn-rule">' + esc(R.rule) + "</p>" : "") + "</details>");
     if (R.conflict && R.conflict.length) h.push('<ul class="inn-conf">' + R.conflict.map(function(c){ return "<li>" + esc(typeof c === "string" ? c : JSON.stringify(c)) + "</li>"; }).join("") + "</ul>");
     h.push("<h4>Innervation zones (" + m.iz.length + ")</h4>");

@@ -9,6 +9,8 @@ Checks, per page:
   5. hand and foot cutaneous rules at points located on the bones (median 3 1/2 palmar, ulnar 1 1/2, dorsum split on the middle-finger axis (Sulaiman 2015),
      median dorsal finger tips, sole: medial calcaneal / medial plantar / lateral plantar, dorsum: superficial / deep fibular, sural, saphenous).
 
+  6. Q541: S2 and S3 both on the genital skin, the genital branch there on both sides, dorsal rami >= 25 % of the scapular region, curved trunk borders.
+
     python3 scripts/anatomy/q516/verify_skin_q516.py [--src /abs/build/q309]   -> Q516_SKIN_OK / Q516_SKIN_FAIL n
 """
 from __future__ import annotations
@@ -155,6 +157,21 @@ def main():
                     continue
                 w = float(np.isin(np.array(names_c)[cut[ii]], ks).mean())
                 ok(w <= 0.01, f"never: {rg} carries none of {', '.join(ks)} ({w * 100:.1f} % of {len(ii)} vertices)")
+        # Q541: genital, scapular and trunk fields
+        nd, nc = np.array(names_d)[derm], np.array(names_c)[cut]
+        gen = np.isin(B.reg, Q.GENITAL); ar = areas
+        def sh(m, q):
+            return float(ar[m & q].sum() / max(ar[m].sum(), 1e-9))
+        ok(sh(gen, nd == "S2") >= 0.2 and sh(gen, nd == "S3") >= 0.05, f"genital / perineal skin: S2 {sh(gen, nd == 'S2') * 100:.0f} % and S3 {sh(gen, nd == 'S3') * 100:.0f} % both drawn")
+        for sd, q in (("right", B.V[:, 0] > 0), ("left", B.V[:, 0] < 0)):
+            for k in ("genitofemoral_genital", "ilioinguinal", "pudendal"):
+                ok(sh(gen & q, nc == k) >= 0.02, f"genital skin, {sd}: {k} ({sh(gen & q, nc == k) * 100:.0f} % of its area)")
+            s_ = sh((B.reg == "scapular_region") & q, nc == "dorsal_rami")
+            ok(s_ >= 0.25, f"scapular region, {sd}: dorsal rami {s_ * 100:.0f} % of its area (Q533: 5 %)")
+        cv = B.cut_curves(); ys = np.linspace(B.L.sp["L3"], B.L.sp["T2"], 12)
+        wd = np.ptp(cv["dors"](ys)); wa = np.ptp(cv["ant"](np.linspace(B.L.ptub[1], B.L.rib[2], 12)))
+        ok(wd > 20 and wa > 30, f"trunk borders are curves, not vertical lines (X range: dorsal rami {wd:.0f} mm, anterior | lateral branches {wa:.0f} mm)")
+        ok(float(cv["dors"](ys).max()) < B.axilla[0], f"dorsal rami stay medial to the posterior axillary line ({float(cv['dors'](ys).max()):.0f} < {B.axilla[0]:.0f} mm)")
     print("Q516_SKIN_OK" if not bad else f"Q516_SKIN_FAIL {bad}", flush=True)
     return 0 if not bad else 1
 

@@ -917,26 +917,15 @@
      "parent": "brachial_cord_medial",
      "registry_roots": "C8-T1",
      "in_registry": true
-    },
-    {
-     "id": "lateral_pectoral_n",
-     "label": "Lateral pectoral nerve",
-     "parent": "brachial_cord_lateral",
-     "registry_roots": "C5-C7",
-     "in_registry": true
     }
    ],
-   "branch": null,
+   "branch": "Medial pectoral nerve, C8-T1. A C7 contribution through the loop between the two pectoral nerves (ansa pectoralis) is reported: contested, drawn as a variant.",
    "nerve_structures_on_page": {
     "base_m": [
-     "lateral_pectoral_n_l",
-     "lateral_pectoral_n_r",
      "medial_pectoral_n_l",
      "medial_pectoral_n_r"
     ],
     "base_f": [
-     "lateral_pectoral_n_l",
-     "lateral_pectoral_n_r",
      "medial_pectoral_n_l",
      "medial_pectoral_n_r"
     ]
@@ -947,7 +936,7 @@
      "T1"
     ],
     "adopted_text": "C8-T1",
-    "range_across_sources": "C8-T1",
+    "range_across_sources": "C7-T1",
     "per_source": [
      {
       "src": "repo_textbook",
@@ -956,9 +945,18 @@
        "T1"
       ],
       "note": "repo record data/muscles (pectoralis_minor): \"C8-T1\""
+     },
+     {
+      "src": "aszmann2000",
+      "levels": [
+       "C7"
+      ],
+      "note": "a deep branch of the anterior division of the middle trunk (C7) always joined the medial pectoral nerve in a plexus that sends branches to pectoralis minor (29 plexuses); not adopted, shown"
      }
     ],
-    "conflict": [],
+    "conflict": [
+     "aszmann2000: C7 outside textbook C8-T1"
+    ],
     "rule": "Adopted = textbook range (repo registry). Clinical/EMG sources name the dominant root(s) only and are shown, not merged."
    },
    "iz": [
@@ -1008,13 +1006,17 @@
    ],
    "iz_decision": "Adopt guide (mid-fascicle) - primary source of this round; conflict shown.",
    "conflicts": [
-    "Guide 50% (mid-fascicle) vs repo record 75% of origin-insertion (secondary source). The guide's supporting citation here is its ref 5 (a biceps study), so neither is strongly sourced; guide value kept as the primary, repo value shown as \"other source\"."
+    "Guide 50% (mid-fascicle) vs repo record 75% of origin-insertion (secondary source). The guide's supporting citation here is its ref 5 (a biceps study), so neither is strongly sourced; guide value kept as the primary, repo value shown as \"other source\".",
+    "Root levels: aszmann2000 C7 vs textbook C8-T1"
    ],
    "sources": {
     "nerve": [
-     "repo_textbook"
+     "repo_textbook",
+     "porzionato2012",
+     "aszmann2000"
     ],
     "roots": [
+     "aszmann2000",
      "repo_textbook"
     ],
     "iz": [
@@ -2865,15 +2867,11 @@
    "nerve_structures_on_page": {
     "base_m": [
      "radial_n_l",
-     "radial_n_r",
-     "zan_posterior_interosseous_nerve_of_forearm_l",
-     "zan_posterior_interosseous_nerve_of_forearm_r"
+     "radial_n_r"
     ],
     "base_f": [
      "radial_n_l",
-     "radial_n_r",
-     "zan_posterior_interosseous_nerve_of_forearm_l",
-     "zan_posterior_interosseous_nerve_of_forearm_r"
+     "radial_n_r"
     ]
    },
    "roots": {
@@ -2882,7 +2880,7 @@
      "C7"
     ],
     "adopted_text": "C6-C7",
-    "range_across_sources": "C6-C7",
+    "range_across_sources": "C5-C7",
     "per_source": [
      {
       "src": "repo_textbook",
@@ -2899,9 +2897,20 @@
       ],
       "note": "key muscle group for C6: wrist extensors (representative root, not a range)",
       "main": true
+     },
+     {
+      "src": "zhang2012rad",
+      "levels": [
+       "C5",
+       "C6",
+       "C7"
+      ],
+      "note": "intraoperative stimulation of single spinal nerves; the extensor carpi radialis branch answered to C5, C6 and C7 with no difference (longus and brevis not told apart)"
      }
     ],
-    "conflict": [],
+    "conflict": [
+     "zhang2012rad: C5 outside textbook C6-C7"
+    ],
     "rule": "Adopted = textbook range (repo registry). Clinical/EMG sources name the dominant root(s) only and are shown, not merged."
    },
    "iz": [
@@ -2921,14 +2930,17 @@
    ],
    "iz_other_sources": [],
    "iz_decision": "Adopt guide 20%.",
-   "conflicts": [],
+   "conflicts": [
+    "Root levels: zhang2012rad C5 vs textbook C6-C7"
+   ],
    "sources": {
     "nerve": [
      "repo_textbook"
     ],
     "roots": [
      "isncsci2019",
-     "repo_textbook"
+     "repo_textbook",
+     "zhang2012rad"
     ],
     "iz": [
      "guv2026"
@@ -2961,7 +2973,7 @@
      "in_registry": true
     }
    ],
-   "branch": null,
+   "branch": "From the radial nerve near its division: deep branch (posterior interosseous) in 50 %, superficial branch in 33 %, the radial nerve itself or the division point in 16 % (six dissection series, 262 limbs).",
    "nerve_structures_on_page": {
     "base_m": [
      "posterior_interosseous_n_l",
@@ -2978,11 +2990,12 @@
    },
    "roots": {
     "adopted": [
+     "C6",
      "C7",
      "C8"
     ],
-    "adopted_text": "C7-C8",
-    "range_across_sources": "C6-C8",
+    "adopted_text": "C6-C8",
+    "range_across_sources": "C5-C8",
     "per_source": [
      {
       "src": "repo_textbook",
@@ -2999,12 +3012,22 @@
       ],
       "note": "key muscle group for C6: wrist extensors (representative root, not a range)",
       "main": true
+     },
+     {
+      "src": "zhang2012rad",
+      "levels": [
+       "C5",
+       "C6",
+       "C7"
+      ],
+      "note": "intraoperative stimulation of single spinal nerves; the extensor carpi radialis branch answered to C5, C6 and C7 with no difference (longus and brevis not told apart)"
      }
     ],
     "conflict": [
-     "isncsci2019: C6 outside textbook C7-C8"
+     "isncsci2019: C6 outside textbook C7-C8",
+     "zhang2012rad: C5/C6 outside textbook C7-C8"
     ],
-    "rule": "Adopted = textbook range (repo registry). Clinical/EMG sources name the dominant root(s) only and are shown, not merged."
+    "rule": "Adopted = the textbook range C7-C8 plus C6, because two other sources give C6 (ISNCSCI key muscle; single-nerve stimulation C5-C7). The sources disagree: contested."
    },
    "iz": [
     {
@@ -3024,15 +3047,18 @@
    "iz_other_sources": [],
    "iz_decision": "Adopt guide 40%.",
    "conflicts": [
-    "Root levels: isncsci2019 C6 vs textbook C7-C8"
+    "Nerve of origin: contested. Single series put the deep branch (posterior interosseous) anywhere from 36 % to 93 % (caetano2020); the most frequent origin is shown, the others as a variant.",
+    "Root levels: isncsci2019 C6; zhang2012rad C5/C6 vs textbook C7-C8"
    ],
    "sources": {
     "nerve": [
-     "repo_textbook"
+     "repo_textbook",
+     "caetano2020"
     ],
     "roots": [
      "isncsci2019",
-     "repo_textbook"
+     "repo_textbook",
+     "zhang2012rad"
     ],
     "iz": [
      "guv2026"
@@ -4463,9 +4489,7 @@
      "lumbar_root_L2_l",
      "lumbar_root_L2_r",
      "lumbar_root_L3_l",
-     "lumbar_root_L3_r",
-     "lumbar_root_T12_l",
-     "lumbar_root_T12_r"
+     "lumbar_root_L3_r"
     ],
     "base_f": [
      "lumbar_root_L1_l",
@@ -4473,9 +4497,7 @@
      "lumbar_root_L2_l",
      "lumbar_root_L2_r",
      "lumbar_root_L3_l",
-     "lumbar_root_L3_r",
-     "lumbar_root_T12_l",
-     "lumbar_root_T12_r"
+     "lumbar_root_L3_r"
     ]
    },
    "roots": {
@@ -4485,7 +4507,7 @@
      "L3"
     ],
     "adopted_text": "L1-L3",
-    "range_across_sources": "L1-L3",
+    "range_across_sources": "L1-L4",
     "per_source": [
      {
       "src": "repo_textbook",
@@ -4503,9 +4525,21 @@
       ],
       "note": "key muscle group for L2: hip flexors (representative root, not a range)",
       "main": true
+     },
+     {
+      "src": "mahan2017",
+      "levels": [
+       "L1",
+       "L2",
+       "L3",
+       "L4"
+      ],
+      "note": "twigs from L1-L4 (24 muscles): L2 and L3 always present, L1 the least constant; no T12 twig described"
      }
     ],
-    "conflict": [],
+    "conflict": [
+     "mahan2017: L4 outside textbook L1-L3"
+    ],
     "rule": "Adopted = textbook range (repo registry). Clinical/EMG sources name the dominant root(s) only and are shown, not merged."
    },
    "iz": [
@@ -4539,13 +4573,16 @@
     }
    ],
    "iz_decision": "Adopt 50% (guide), the centre of Van Campenhout's 30-70% zone.",
-   "conflicts": [],
+   "conflicts": [
+    "Root levels: mahan2017 L4 vs textbook L1-L3"
+   ],
    "sources": {
     "nerve": [
      "repo_textbook"
     ],
     "roots": [
      "isncsci2019",
+     "mahan2017",
      "repo_textbook"
     ],
     "iz": [
@@ -8429,7 +8466,8 @@
    "n": null,
    "population": "children with cerebral palsy",
    "landmark_match": "n/a",
-   "verdict": "relevant (major root only)",
+   "verdict": "partly",
+   "reason": "Gives the major root of each muscle only, not its full range.",
    "accessed": "abstract (PubMed)",
    "role": "roots"
   },
@@ -8456,6 +8494,67 @@
    "verdict": "relevant",
    "reason": "One representative key muscle group per root (C5-T1, L2-S1); not a full root range. Full text not returned by the tool; the key-muscle list is the standard's published worksheet.",
    "accessed": "citation (PubMed); content = the standard key-muscle list"
+  },
+  "zhang2012rad": {
+   "citation": "Zhang L, Zhang CG, Dong Z, Gu YD. Spinal nerve origins of the muscular branches of the radial nerve: an electrophysiological study. Neurosurgery 2012;70(6):1438-41.",
+   "doi": "10.1227/NEU.0b013e3182486b35",
+   "pmid": "22227484",
+   "method": "intraoperative stimulation of C5-T1 one by one, CMAP of each radial-nerve muscle",
+   "n": "16 operations",
+   "population": "contralateral C7 transfer",
+   "landmark_match": "n/a (root levels)",
+   "verdict": "partly",
+   "reason": "One extensor carpi radialis branch, longus and brevis not told apart.",
+   "accessed": "abstract (PubMed)",
+   "role": "roots"
+  },
+  "caetano2020": {
+   "citation": "Caetano EB, Vieira LA, Sabongi Neto JJ, Caetano MF, Picin CP, Silva Junior LC. Anatomical study of the motor branches of the radial nerve in the forearm. Rev Bras Ortop (Sao Paulo) 2020;55(6):764-70.",
+   "doi": "10.1055/s-0040-1713403",
+   "pmid": "33364657",
+   "method": "cadaveric dissection; tabulates five earlier series",
+   "n": "30 limbs",
+   "population": "adult male cadavers",
+   "landmark_match": "n/a (nerve of origin)",
+   "verdict": "relevant",
+   "accessed": "full text (PubMed Central)",
+   "role": "nerve"
+  },
+  "aszmann2000": {
+   "citation": "Aszmann OC, Rab M, Kamolz L, Frey M. The anatomy of the pectoral nerves and their significance in brachial plexus reconstruction. J Hand Surg Am 2000;25(5):942-7.",
+   "doi": "10.1053/jhsu.2000.17818",
+   "pmid": "11040310",
+   "method": "cadaveric dissection",
+   "n": "29 brachial plexuses",
+   "population": "cadavers",
+   "landmark_match": "n/a (nerve and roots)",
+   "verdict": "relevant",
+   "accessed": "abstract (PubMed)",
+   "role": "nerve"
+  },
+  "porzionato2012": {
+   "citation": "Porzionato A, Macchi V, Stecco C, Loukas M, Tubbs RS, De Caro R. Surgical anatomy of the pectoral nerves and the pectoral musculature. Clin Anat 2012;25(5):559-75.",
+   "doi": "10.1002/ca.21301",
+   "pmid": "22125052",
+   "method": "review with meta-analysis",
+   "n": null,
+   "population": "cadavers",
+   "landmark_match": "n/a (nerve)",
+   "verdict": "relevant",
+   "accessed": "abstract (PubMed)",
+   "role": "nerve"
+  },
+  "mahan2017": {
+   "citation": "Mahan MA, Sanders LE, Guan J, Dailey AT, Taylor W, Morton DA. Anatomy of psoas muscle innervation: cadaveric study. Clin Anat 2017;30(4):479-86.",
+   "doi": "10.1002/ca.22879",
+   "pmid": "28321940",
+   "method": "cadaveric dissection",
+   "n": "24 psoas muscles / 16 cadavers",
+   "population": "embalmed cadavers",
+   "landmark_match": "n/a (root levels)",
+   "verdict": "relevant",
+   "accessed": "abstract (PubMed)",
+   "role": "roots"
   },
   "repo_textbook": {
    "citation": "Repository registry (data/muscles/*, data/nerves/*): Gray's Anatomy for Students 4th ed. (Drake, Vogl, Mitchell); Moore KL, Dalley AF, Agur AMR, Clinically Oriented Anatomy 8th ed.; Terminologia Anatomica (FICAT 1998).",

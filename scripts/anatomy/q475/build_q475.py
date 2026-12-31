@@ -57,6 +57,16 @@ SOURCES = {
                      "label": "Cirocchi et al. 2024 (intercostobrachial nerve, meta-analysis)", "doi": "10.1186/s12957-024-03374-w", "pmid": "38605346",
                      "note": "Abstract read on PubMed this round: the nerve is present in 98.9 % of axillae. Its skin territory is NOT in the abstract "
                              "(that part stays recalled)."},
+    # Q541
+    "rab2001": {"citation": "Rab M, Ebmer J, Dellon AL. Anatomic variability of the ilioinguinal and genitofemoral nerve: implications for the treatment of "
+                            "groin pain. Plast Reconstr Surg 2001;108(6):1618-23.", "label": "Rab et al. 2001 (groin and genital skin, 64 halves)",
+                "doi": "10.1097/00006534-200111000-00029", "pmid": "11711938",
+                "note": "Abstract read on PubMed: genitofemoral nerve sensory to scrotum / labium in 72 % (type A 43.7 %, C 20.3 %, D 7.8 %), "
+                        "ilioinguinal alone 28.1 %."},
+    "akita1999": {"citation": "Akita K, Niga S, Yamato Y, et al. Anatomic basis of chronic groin pain with special reference to sports hernia. "
+                              "Surg Radiol Anat 1999;21(1):1-5.", "label": "Akita et al. 1999 (inguinal cutaneous branches, 54 halves)",
+                  "doi": "10.1007/BF01635044", "pmid": "10370986",
+                  "note": "Abstract read on PubMed: cutaneous branches of the genital branch in 35.2 %, of the ilioinguinal nerve in 90.7 %."},
 }
 
 # key: (label, Hebrew, abbreviations, repo registry id or None, roots if no registry value, origin (parent trunk / plexus), page structures, sources)
@@ -188,6 +198,9 @@ N = [
      "Ventral rami T2-T6 (intercostal nerves), lateral cutaneous branches at the mid-axillary line", ["zan_intercostal_nerves"], ["repo_textbook"]),
     ("thoracoabdominal_lat_cut", "Thoracoabdominal nerves T7-T11: lateral cutaneous branches", "עצבים חזה-בטניים T7-T11 (ענפים עוריים צדדיים)", [], None, "T7-T11",
      "Ventral rami T7-T11, lateral cutaneous branches at the mid-axillary line", ["zan_intercostal_nerves"], ["textbook_recalled"]),
+    # --- Q541: last in the list, so no earlier nerve changes its colour ---
+    ("genitofemoral_genital", "Genitofemoral nerve, genital branch", "עצב מין-ירכי, ענף מיני", ["GFN"], "genitofemoral_n", None,
+     "Lumbar plexus (L1-L2), genitofemoral nerve; through the inguinal canal", ["genitofemoral_n"], ["repo_textbook", "rab2001", "akita1999"]),
 ]
 
 # region -> (dominant nerve or None, other nerves sharing it, note). Dominant = the nerve judged to cover most of the region (our convention).
@@ -271,7 +284,7 @@ R = {
     "gluteal_region": ("cluneal_superior", ["cluneal_middle", "pfcn", "iliohypogastric", "subcostal_cut"], "Superior cluneal (upper), middle cluneal (medial), inferior cluneal branches of the PFCN (lower), lateral cutaneous branches of the iliohypogastric / subcostal (upper lateral)."),
     "gluteal_fold": ("pfcn", ["perforating_cutaneous"], "Inferior cluneal branches of the posterior femoral cutaneous nerve."),
     "anal_region": ("pudendal", ["perforating_cutaneous"], "Inferior anal (rectal) nerves."),
-    "urogenital_region": ("pudendal", ["ilioinguinal", "pfcn", "genitofemoral_femoral"], "Posterior perineum pudendal (perineal nerves); anterior: ilioinguinal and the genital branch of the genitofemoral; lateral: perineal branch of the PFCN."),
+    "urogenital_region": ("pudendal", ["ilioinguinal", "genitofemoral_genital", "pfcn"], "Penis / clitoris and the posterior part pudendal; mons and root ilioinguinal; anterolateral scrotum / labium majus the genital branch of the genitofemoral (contested: sensory there in 72 % of 64 halves in Rab 2001, 35 % of 54 in Akita 1999); lateral: perineal branch of the PFCN."),
     # upper limb
     "deltoid_region": ("sup_lat_brachial", ["supraclavicular"], ""),
     "anterior_region_of_arm": ("med_brachial", ["inf_lat_brachial", "sup_lat_brachial", "intercostobrachial"], "Medial half medial cutaneous nerve of the arm (+ intercostobrachial); lateral half the lateral cutaneous nerves."),

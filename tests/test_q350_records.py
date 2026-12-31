@@ -81,13 +81,18 @@ def test_nerve_tree_lists_the_compartments_back():
 def test_innervation_groups_agree_with_the_records():
     g = json.loads((REPO / "data/anatomy/innervation_groups_q342.json").read_text(encoding="utf-8"))["muscles"]
     for mid, (nerves, roots, _page) in EXPECT.items():
-        assert g[mid]["nerves"] == nerves, mid
+        # Q541: nerve and roots settled together: the medial pectoral n. is the supply that goes with C8-T1; the lateral pectoral n. (C7 through
+        # the loop, Aszmann 2000 vs Porzionato 2012) is shown as a contested contribution, not as a second equal nerve
+        want = ["medial_pectoral_n"] if mid == "pectoralis_minor" else nerves
+        assert g[mid]["nerves"] == want, mid
     assert g["serratus_posterior_superior"]["roots_text"].startswith("T2-T5")
     assert g["serratus_posterior_superior"]["corrected_q348"]["was"] == "T1-T4"
     pm = g["pectoralis_minor"]
     assert pm["roots_text"] == "C8-T1" and pm["motor_levels"] == ["C8", "T1"] and pm["book_check_q348"]["status"] == "differs"
     q = json.loads((REPO / "data/anatomy/innervation_q322.json").read_text(encoding="utf-8"))["muscles"]["pectoralis_minor"]
-    assert [n["id"] for n in q["nerve"]] == ["medial_pectoral_n", "lateral_pectoral_n"] and q["roots"]["adopted_text"] == "C8-T1"
+    assert [n["id"] for n in q["nerve"]] == ["medial_pectoral_n"] and q["roots"]["adopted_text"] == "C8-T1"
+    v = json.loads((REPO / "data/anatomy/innervation_q480.json").read_text(encoding="utf-8"))["muscles"]["pectoralis_minor"]["parts"][0]["variant"]
+    assert v["key"] == "lateral_pectoral_n" and "contested" in v["text"]
 
 
 def _patch():

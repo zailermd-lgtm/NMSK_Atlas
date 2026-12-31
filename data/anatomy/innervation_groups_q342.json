@@ -1864,17 +1864,20 @@
    "nerves": [
     "posterior_interosseous_n"
    ],
-   "roots_text": "C7-C8",
-   "roots_range_across_sources": "C6-C8",
+   "roots_text": "C6-C8",
+   "roots_range_across_sources": "C5-C8 across sources (adopted C6-C8; earlier range C5-C8; Mannan 2017 p. 154: C7-C8)",
    "roots_conflict": [
-    "isncsci2019: C6 outside textbook C7-C8"
+    "isncsci2019: C6 outside textbook C7-C8",
+    "zhang2012rad: C5/C6 outside textbook C7-C8"
    ],
    "sources": [
     "isncsci2019",
     "mannan2017",
-    "repo_textbook"
+    "repo_textbook",
+    "zhang2012rad"
    ],
    "motor_levels": [
+    "C6",
     "C7",
     "C8"
    ],
@@ -1885,7 +1888,7 @@
    "isncsci_key_muscle_for": "C6",
    "source_of_roots": "innervation_q322",
    "book_check_q348": {
-    "status": "agrees",
+    "status": "differs",
     "entries": [
      {
       "ref": "mannan2017",
@@ -1927,12 +1930,15 @@
     "radial_n"
    ],
    "roots_text": "C6-C7",
-   "roots_range_across_sources": "C6-C7",
-   "roots_conflict": null,
+   "roots_range_across_sources": "C5-C7",
+   "roots_conflict": [
+    "zhang2012rad: C5 outside textbook C6-C7"
+   ],
    "sources": [
     "isncsci2019",
     "mannan2017",
-    "repo_textbook"
+    "repo_textbook",
+    "zhang2012rad"
    ],
    "motor_levels": [
     "C6",
@@ -7309,13 +7315,15 @@
     }
    },
    "nerves": [
-    "medial_pectoral_n",
-    "lateral_pectoral_n"
+    "medial_pectoral_n"
    ],
    "roots_text": "C8-T1",
-   "roots_range_across_sources": "C6-T1 across sources (adopted C8-T1; earlier range C8-T1; Mannan 2017 p. 106: C6-C8)",
-   "roots_conflict": null,
+   "roots_range_across_sources": "C6-T1 across sources (adopted C8-T1; earlier range C7-T1; Mannan 2017 p. 106: C6-C8)",
+   "roots_conflict": [
+    "aszmann2000: C7 outside textbook C8-T1"
+   ],
    "sources": [
+    "aszmann2000",
     "mannan2017",
     "repo_textbook"
    ],
@@ -7823,10 +7831,13 @@
     "lumbar_root_L3"
    ],
    "roots_text": "L1-L3",
-   "roots_range_across_sources": "L1-L3",
-   "roots_conflict": null,
+   "roots_range_across_sources": "L1-L4",
+   "roots_conflict": [
+    "mahan2017: L4 outside textbook L1-L3"
+   ],
    "sources": [
     "isncsci2019",
+    "mahan2017",
     "mannan2017",
     "repo_textbook"
    ],
@@ -12507,13 +12518,27 @@
        "isncsci_key_muscle": null
       },
       {
-       "muscle_id": "extensor_carpi_radialis_longus",
-       "roots_text": "C6-C7",
-       "range_across_sources": "C6-C7",
+       "muscle_id": "extensor_carpi_radialis_brevis",
+       "roots_text": "C6-C8",
+       "range_across_sources": "C5-C8 across sources (adopted C6-C8; earlier range C5-C8; Mannan 2017 p. 154: C7-C8)",
        "sources": [
         "isncsci2019",
         "mannan2017",
-        "repo_textbook"
+        "repo_textbook",
+        "zhang2012rad"
+       ],
+       "segmental": null,
+       "isncsci_key_muscle": true
+      },
+      {
+       "muscle_id": "extensor_carpi_radialis_longus",
+       "roots_text": "C6-C7",
+       "range_across_sources": "C5-C7",
+       "sources": [
+        "isncsci2019",
+        "mannan2017",
+        "repo_textbook",
+        "zhang2012rad"
        ],
        "segmental": null,
        "isncsci_key_muscle": true
@@ -12800,12 +12825,13 @@
       },
       {
        "muscle_id": "extensor_carpi_radialis_brevis",
-       "roots_text": "C7-C8",
-       "range_across_sources": "C6-C8",
+       "roots_text": "C6-C8",
+       "range_across_sources": "C5-C8 across sources (adopted C6-C8; earlier range C5-C8; Mannan 2017 p. 154: C7-C8)",
        "sources": [
         "isncsci2019",
         "mannan2017",
-        "repo_textbook"
+        "repo_textbook",
+        "zhang2012rad"
        ],
        "segmental": null,
        "isncsci_key_muscle": true
@@ -12813,11 +12839,12 @@
       {
        "muscle_id": "extensor_carpi_radialis_longus",
        "roots_text": "C6-C7",
-       "range_across_sources": "C6-C7",
+       "range_across_sources": "C5-C7",
        "sources": [
         "isncsci2019",
         "mannan2017",
-        "repo_textbook"
+        "repo_textbook",
+        "zhang2012rad"
        ],
        "segmental": null,
        "isncsci_key_muscle": true
@@ -13161,12 +13188,13 @@
       },
       {
        "muscle_id": "extensor_carpi_radialis_brevis",
-       "roots_text": "C7-C8",
-       "range_across_sources": "C6-C8",
+       "roots_text": "C6-C8",
+       "range_across_sources": "C5-C8 across sources (adopted C6-C8; earlier range C5-C8; Mannan 2017 p. 154: C7-C8)",
        "sources": [
         "isncsci2019",
         "mannan2017",
-        "repo_textbook"
+        "repo_textbook",
+        "zhang2012rad"
        ],
        "segmental": null,
        "isncsci_key_muscle": true
@@ -13431,8 +13459,9 @@
       {
        "muscle_id": "pectoralis_minor",
        "roots_text": "C8-T1",
-       "range_across_sources": "C6-T1 across sources (adopted C8-T1; earlier range C8-T1; Mannan 2017 p. 106: C6-C8)",
+       "range_across_sources": "C6-T1 across sources (adopted C8-T1; earlier range C7-T1; Mannan 2017 p. 106: C6-C8)",
        "sources": [
+        "aszmann2000",
         "mannan2017",
         "repo_textbook"
        ],
@@ -13741,8 +13770,9 @@
       {
        "muscle_id": "pectoralis_minor",
        "roots_text": "C8-T1",
-       "range_across_sources": "C6-T1 across sources (adopted C8-T1; earlier range C8-T1; Mannan 2017 p. 106: C6-C8)",
+       "range_across_sources": "C6-T1 across sources (adopted C8-T1; earlier range C7-T1; Mannan 2017 p. 106: C6-C8)",
        "sources": [
+        "aszmann2000",
         "mannan2017",
         "repo_textbook"
        ],
@@ -15011,9 +15041,10 @@
       {
        "muscle_id": "psoas_major",
        "roots_text": "L1-L3",
-       "range_across_sources": "L1-L3",
+       "range_across_sources": "L1-L4",
        "sources": [
         "isncsci2019",
+        "mahan2017",
         "mannan2017",
         "repo_textbook"
        ],
@@ -15140,9 +15171,10 @@
       {
        "muscle_id": "psoas_major",
        "roots_text": "L1-L3",
-       "range_across_sources": "L1-L3",
+       "range_across_sources": "L1-L4",
        "sources": [
         "isncsci2019",
+        "mahan2017",
         "mannan2017",
         "repo_textbook"
        ],
@@ -15336,9 +15368,10 @@
       {
        "muscle_id": "psoas_major",
        "roots_text": "L1-L3",
-       "range_across_sources": "L1-L3",
+       "range_across_sources": "L1-L4",
        "sources": [
         "isncsci2019",
+        "mahan2017",
         "mannan2017",
         "repo_textbook"
        ],
@@ -17643,11 +17676,6 @@
        "role": "motor"
       },
       {
-       "muscle_id": "pectoralis_minor",
-       "via": "lateral_pectoral_n",
-       "role": "motor"
-      },
-      {
        "muscle_id": "pronator_quadratus",
        "via": "anterior_interosseous_n",
        "role": "motor"
@@ -17981,11 +18009,6 @@
        "role": "motor"
       },
       {
-       "muscle_id": "pectoralis_minor",
-       "via": "lateral_pectoral_n",
-       "role": "motor"
-      },
-      {
        "muscle_id": "pronator_quadratus",
        "via": "anterior_interosseous_n",
        "role": "motor"
@@ -18246,11 +18269,6 @@
       },
       {
        "muscle_id": "pectoralis_major",
-       "via": "lateral_pectoral_n",
-       "role": "motor"
-      },
-      {
-       "muscle_id": "pectoralis_minor",
        "via": "lateral_pectoral_n",
        "role": "motor"
       },
@@ -18602,11 +18620,6 @@
       },
       {
        "muscle_id": "pectoralis_major",
-       "via": "lateral_pectoral_n",
-       "role": "motor"
-      },
-      {
-       "muscle_id": "pectoralis_minor",
        "via": "lateral_pectoral_n",
        "role": "motor"
       },
@@ -20404,20 +20417,11 @@
       {
        "muscle_id": "pectoralis_major",
        "role": "motor"
-      },
-      {
-       "muscle_id": "pectoralis_minor",
-       "role": "motor"
       }
      ],
      "all_members": [
       {
        "muscle_id": "pectoralis_major",
-       "via": "lateral_pectoral_n",
-       "role": "motor"
-      },
-      {
-       "muscle_id": "pectoralis_minor",
        "via": "lateral_pectoral_n",
        "role": "motor"
       }
@@ -32466,6 +32470,24 @@
    "doi": "10.46292/sci2702-1",
    "pmid": "34108832",
    "opened": "as recorded in innervation_q322 (citation (PubMed); content = the standard key-muscle list)"
+  },
+  "zhang2012rad": {
+   "citation": "Zhang L, Zhang CG, Dong Z, Gu YD. Spinal nerve origins of the muscular branches of the radial nerve: an electrophysiological study. Neurosurgery 2012;70(6):1438-41.",
+   "doi": "10.1227/NEU.0b013e3182486b35",
+   "pmid": "22227484",
+   "opened": "as recorded in innervation_q322 (abstract (PubMed))"
+  },
+  "aszmann2000": {
+   "citation": "Aszmann OC, Rab M, Kamolz L, Frey M. The anatomy of the pectoral nerves and their significance in brachial plexus reconstruction. J Hand Surg Am 2000;25(5):942-7.",
+   "doi": "10.1053/jhsu.2000.17818",
+   "pmid": "11040310",
+   "opened": "as recorded in innervation_q322 (abstract (PubMed))"
+  },
+  "mahan2017": {
+   "citation": "Mahan MA, Sanders LE, Guan J, Dailey AT, Taylor W, Morton DA. Anatomy of psoas muscle innervation: cadaveric study. Clin Anat 2017;30(4):479-86.",
+   "doi": "10.1002/ca.22879",
+   "pmid": "28321940",
+   "opened": "as recorded in innervation_q322 (abstract (PubMed))"
   }
  },
  "counts": {
@@ -32481,8 +32503,8 @@
   "patterns_ok": 22,
   "pattern_members": 202,
   "book_check_q348": {
-   "agrees": 105,
-   "differs": 33,
+   "agrees": 104,
+   "differs": 34,
    "nerve_only": 13
   },
   "book_checked_repo_only": 91,

@@ -322,7 +322,7 @@ ROWS = [
      dict(roots="L5-S1", src=X, note="Q521: deep fibular n. (L5, S1) as Moore (recalled). The repo record's S1-S2 lies outside the roots of its own nerve (deep fibular n., L4-S1 in the registry); Gray's for Students gives S1-S2.")),
     # ---- the remaining limb muscles
     ("anconeus", "Anconeus", "", "upper_limb", ["anconeus"], "anconeus", {}),
-    ("supinator", "Supinator", "", "upper_limb", ["supinator"], "supinator", {}),
+    ("supinator", "Supinator", "", "upper_limb", ["supinator"], "supinator", dict(page_nerves=["zan_posterior_interosseous_nerve_of_forearm"])),   # Q541: that mesh marked the extensors but not supinator
     ("abductor_digiti_minimi_hand", "Abductor digiti minimi (hand)", "", "upper_limb", ["abductor_digiti_minimi_hand"], "abductor_digiti_minimi_hand", {}),
     ("flexor_digiti_minimi_brevis_hand", "Flexor digiti minimi brevis (hand)", "", "upper_limb", ["flexor_digiti_minimi_brevis_hand"], "flexor_digiti_minimi_brevis_hand", {}),
     ("opponens_digiti_minimi", "Opponens digiti minimi (hand)", "", "upper_limb", ["opponens_digiti_minimi"], "opponens_digiti_minimi", {}),
@@ -638,12 +638,12 @@ def main() -> int:
             "kind": kind, "cranial": cn, "segmental": segmental,
             "roots": {"adopted": motor, "adopted_text": text or None, "proprioceptive": prop,
                       "per_source": [{"src": s_, "levels": motor + [c for c in cn], "note": (f'repo record data/muscles ({rid}): "{inn.get("root_levels", "")}"' if r and "roots" not in ov else "entered for this page structure")} for s_ in srcs] +
-                                    ([{"src": R, "levels": levels_of(inn["root_levels"])[0], "note": f'repo record data/muscles ({rid}): "{inn["root_levels"]}" -- not adopted (Q521, see the note)'}]
+                                    ([{"src": R, "levels": levels_of(inn["root_levels"])[0] if re.search(r"[CTLS]\d", inn["root_levels"]) else [], "note": f'repo record data/muscles ({rid}): "{inn["root_levels"]}" -- not adopted (Q521, see the note)'}]   # Q541: no levels read out of words ("cervical ... dorsal rami" gave C1-C8)
                                      if r and "roots" in ov and inn.get("root_levels") and levels_of(inn["root_levels"])[0] != motor else []) + MAIN.get(key, []),
                       "rule": ("No segmental level: " + ("autonomic smooth muscle" if kind == "autonomic" else "cranial nerve" if kind == "cranial" else "the source gives none") + ".") if not motor else
                               ("Segmental: each part takes its own level; the colour shows the middle of the range." if segmental else "Adopted = textbook range.")},
             "src": srcs, "recalled": X in srcs, **({"rule_based": True} if ov.get("rule") else {}),
-            "nerve_structures_on_page": {pg: sorted(i for n in nerve for i in (n, n + "_l", n + "_r") if i in ids) for pg, ids in page.items()},
+            "nerve_structures_on_page": {pg: sorted(i for n in nerve + ov.get("page_nerves", []) for i in (n, n + "_l", n + "_r") if i in ids) for pg, ids in page.items()},
         }
         if ov.get("autonomic"):
             rec["autonomic"] = ov["autonomic"]

@@ -168,9 +168,15 @@ src('christensen1959', citation='Christensen E. Topography of terminal motor inn
 src('diaconu', citation='Diaconu S et al. Visual-guide review series on image-guided botulinum toxin injection in spasticity, parts II-IV (Elias University Hospital approach); title withheld here because it contains a term the public pages must not carry. PMIDs 40423325, 41150208 (as recorded in the repo).', doi=None, pmid='40423325', method='secondary synthesis (review series)', n=None, population='n/a', landmark_match='mixed; already in data/muscles', verdict='partly', reason='Secondary source; at least two of its records in data/muscles carry a reversed counting direction (gastrocnemius) or swapped heads (triceps) relative to the primary papers - see conflicts.', accessed='repo record')
 src('levin1996', citation='Levin KH, Maggiano HJ, Wilbourn AJ. Cervical radiculopathies: comparison of surgical and EMG localization of single-root lesions. Neurology 1996;46(4):1022-5.', doi='10.1212/wnl.46.4.1022', pmid='8780083', method='needle EMG vs surgically proven single-root lesions', n='50 patients', population='cervical radiculopathy', landmark_match='n/a (root levels)', verdict='relevant', accessed='abstract (PubMed)')
 src('tsao2003', citation='Tsao BE, Levin KH, Bodner RA. Comparison of surgical and electrodiagnostic findings in single root lumbosacral radiculopathies. Muscle Nerve 2003;27(1):60-4.', doi='10.1002/mus.10291', pmid='12508296', method='needle EMG vs surgically confirmed single-level lesions', n='45 patients', population='lumbosacral radiculopathy', landmark_match='n/a (root levels)', verdict='relevant', accessed='abstract (PubMed)')
-src('phillips1991', citation='Phillips LH, Park TS. Electrophysiologic mapping of the segmental anatomy of the muscles of the lower extremity. Muscle Nerve 1991;14(12):1213-8.', doi='10.1002/mus.880141213', pmid='1766452', method='direct ventral-root stimulation during selective posterior rhizotomy, CMAP size', n=None, population='children with cerebral palsy', landmark_match='n/a', verdict='relevant (major root only)', accessed='abstract (PubMed)', role='roots')
+src('phillips1991', citation='Phillips LH, Park TS. Electrophysiologic mapping of the segmental anatomy of the muscles of the lower extremity. Muscle Nerve 1991;14(12):1213-8.', doi='10.1002/mus.880141213', pmid='1766452', method='direct ventral-root stimulation during selective posterior rhizotomy, CMAP size', n=None, population='children with cerebral palsy', landmark_match='n/a', verdict='partly', reason='Gives the major root of each muscle only, not its full range.', accessed='abstract (PubMed)', role='roots')
 src('schirmer2011', citation='Schirmer CM, Shils JL, Arle JE, et al. Heuristic map of myotomal innervation in humans using direct intraoperative nerve root stimulation. J Neurosurg Spine 2011;15(1):64-70.', doi='10.3171/2011.2.SPINE1068', pmid='21476796', method='intraoperative root stimulation + EMG', n='129 patients / 1589 stimulations', population='spinal surgery', landmark_match='n/a', verdict='partly', reason='Shows roots supply a broader set of muscles than textbooks; per-muscle map not in the abstract.', accessed='abstract (PubMed)')
 src('isncsci2019', citation='Rupp R, Biering-Sørensen F, Burns SP, et al. International Standards for Neurological Classification of Spinal Cord Injury: revised 2019. Top Spinal Cord Inj Rehabil 2021;27(2):1-22.', doi='10.46292/sci2702-1', pmid='34108832', method='consensus standard (key muscles per myotome)', n=None, population='n/a', landmark_match='n/a', verdict='relevant', reason='One representative key muscle group per root (C5-T1, L2-S1); not a full root range. Full text not returned by the tool; the key-muscle list is the standard\'s published worksheet.', accessed='citation (PubMed); content = the standard key-muscle list')
+# Q541: opened on PubMed this round
+src('zhang2012rad', citation='Zhang L, Zhang CG, Dong Z, Gu YD. Spinal nerve origins of the muscular branches of the radial nerve: an electrophysiological study. Neurosurgery 2012;70(6):1438-41.', doi='10.1227/NEU.0b013e3182486b35', pmid='22227484', method='intraoperative stimulation of C5-T1 one by one, CMAP of each radial-nerve muscle', n='16 operations', population='contralateral C7 transfer', landmark_match='n/a (root levels)', verdict='partly', reason='One extensor carpi radialis branch, longus and brevis not told apart.', accessed='abstract (PubMed)', role='roots')
+src('caetano2020', citation='Caetano EB, Vieira LA, Sabongi Neto JJ, Caetano MF, Picin CP, Silva Junior LC. Anatomical study of the motor branches of the radial nerve in the forearm. Rev Bras Ortop (Sao Paulo) 2020;55(6):764-70.', doi='10.1055/s-0040-1713403', pmid='33364657', method='cadaveric dissection; tabulates five earlier series', n='30 limbs', population='adult male cadavers', landmark_match='n/a (nerve of origin)', verdict='relevant', accessed='full text (PubMed Central)', role='nerve')
+src('aszmann2000', citation='Aszmann OC, Rab M, Kamolz L, Frey M. The anatomy of the pectoral nerves and their significance in brachial plexus reconstruction. J Hand Surg Am 2000;25(5):942-7.', doi='10.1053/jhsu.2000.17818', pmid='11040310', method='cadaveric dissection', n='29 brachial plexuses', population='cadavers', landmark_match='n/a (nerve and roots)', verdict='relevant', accessed='abstract (PubMed)', role='nerve')
+src('porzionato2012', citation='Porzionato A, Macchi V, Stecco C, Loukas M, Tubbs RS, De Caro R. Surgical anatomy of the pectoral nerves and the pectoral musculature. Clin Anat 2012;25(5):559-75.', doi='10.1002/ca.21301', pmid='22125052', method='review with meta-analysis', n=None, population='cadavers', landmark_match='n/a (nerve)', verdict='relevant', accessed='abstract (PubMed)', role='nerve')
+src('mahan2017', citation='Mahan MA, Sanders LE, Guan J, Dailey AT, Taylor W, Morton DA. Anatomy of psoas muscle innervation: cadaveric study. Clin Anat 2017;30(4):479-86.', doi='10.1002/ca.22879', pmid='28321940', method='cadaveric dissection', n='24 psoas muscles / 16 cadavers', population='embalmed cadavers', landmark_match='n/a (root levels)', verdict='relevant', accessed='abstract (PubMed)', role='roots')
 src('repo_textbook', citation='Repository registry (data/muscles/*, data/nerves/*): Gray\'s Anatomy for Students 4th ed. (Drake, Vogl, Mitchell); Moore KL, Dalley AF, Agur AMR, Clinically Oriented Anatomy 8th ed.; Terminologia Anatomica (FICAT 1998).', doi=None, pmid=None, method='textbook', n=None, population='n/a', landmark_match='n/a', verdict='relevant', reason='Nerve, branch and textbook root levels; not re-opened this round, reconciled as-is.', accessed='repo record')
 
 # ---------------------------------------------------------------- root-level evidence by muscle
@@ -193,6 +199,19 @@ TSAO = {'tibialis_anterior': (['L5'], 'predominantly L5 in this series'), 'gastr
 PHILLIPS = {'adductor_longus': (['L3'], 'major root L3 (ventral-root stimulation)'), 'vastus_medialis': (['L3'], 'major root L3 (ventral-root stimulation)'),
             'vastus_lateralis': (['L3'], 'major root L3 (ventral-root stimulation)'), 'tibialis_anterior': (['L4'], 'major root L4 (ventral-root stimulation)'),
             'fibularis_longus': (['L5'], 'major root L5 (ventral-root stimulation)'), 'gastrocnemius': (['S1'], 'major root S1, both heads (ventral-root stimulation)')}
+# Q541: further root evidence per muscle (src, levels, note)
+ZR = 'intraoperative stimulation of single spinal nerves; '
+MORE_ROOTS = {
+    'extensor_carpi_radialis_longus': [('zhang2012rad', ['C5', 'C6', 'C7'], ZR + 'the extensor carpi radialis branch answered to C5, C6 and C7 with no difference (longus and brevis not told apart)', False)],
+    'extensor_carpi_radialis_brevis': [('zhang2012rad', ['C5', 'C6', 'C7'], ZR + 'the extensor carpi radialis branch answered to C5, C6 and C7 with no difference (longus and brevis not told apart)', False)],
+    'pectoralis_minor': [('aszmann2000', ['C7'], 'a deep branch of the anterior division of the middle trunk (C7) always joined the medial pectoral nerve in a plexus that sends branches to pectoralis minor (29 plexuses); not adopted, shown', False)],
+    'psoas_major': [('mahan2017', ['L1', 'L2', 'L3', 'L4'], 'twigs from L1-L4 (24 muscles): L2 and L3 always present, L1 the least constant; no T12 twig described', False)],
+}
+# Q541: adopted range that differs from the registry's text, with the reason
+NERVE_SRC = {'extensor_carpi_radialis_brevis': ['caetano2020'], 'pectoralis_minor': ['porzionato2012', 'aszmann2000']}
+ADOPT = {
+    'extensor_carpi_radialis_brevis': ('C6-C8', 'Adopted = the textbook range C7-C8 plus C6, because two other sources give C6 (ISNCSCI key muscle; single-nerve stimulation C5-C7). The sources disagree: contested.'),
+}
 ORDER = ['C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'T1', 'T12', 'L1', 'L2', 'L3', 'L4', 'L5', 'S1', 'S2', 'S3', 'S4']
 def levels(s):
     s = s.split('(')[0]
@@ -241,7 +260,9 @@ mus('pectoralis_minor', 'Pectoralis minor', 'upper_limb', ['pectoralis_minor'], 
     others=[O('diaconu', 'fascicle', 75, same_line='muscle-relative', agreement='conflict', note='repo record (secondary) puts it at three-quarters of origin-insertion'),
             O('li2021', None, None, note='one nerve-dense region')],
     conflicts=['Guide 50% (mid-fascicle) vs repo record 75% of origin-insertion (secondary source). The guide\'s supporting citation here is its ref 5 (a biceps study), so neither is strongly sourced; guide value kept as the primary, repo value shown as "other source".'],
-    decision='Adopt guide (mid-fascicle) - primary source of this round; conflict shown.', page_nerves=['medial_pectoral_n', 'lateral_pectoral_n'], guide_cite=T1)
+    decision='Adopt guide (mid-fascicle) - primary source of this round; conflict shown.', nerve=['medial_pectoral_n'],
+    branch='Medial pectoral nerve, C8-T1. A C7 contribution through the loop between the two pectoral nerves (ansa pectoralis) is reported: contested, drawn as a variant.',
+    page_nerves=['medial_pectoral_n'], guide_cite=T1)
 mus('latissimus_dorsi', 'Latissimus dorsi', 'upper_limb', ['latissimus_dorsi'], 'latissimus_dorsi',
     [Z('t12_line', 'ld_t12', 50, T1+'; text p.444'), Z('l4_line', 'ld_l4', 50, T1+'; text p.444'), Z('iliac_line', 'ld_iliac', 50, T1+'; text p.444')],
     others=[O('diaconu', None, [30, 90], note='repo record: three bands on a T5-spine-to-humerus line; different line')],
@@ -315,6 +336,9 @@ mus('flexor_pollicis_longus', 'Flexor pollicis longus', 'upper_limb', ['flexor_p
     others=[O('zhou2023', 'me_ulnar_styloid', 64.1)],
     conflicts=['Table I gives 50% and 65%; the FPL paragraph (p.448) gives no IZ - Table I adopted.'],
     decision='Adopt Table I.', page_nerves=['anterior_interosseous_n'], guide_cite=T1)
+# Q541: six dissection series, 262 limbs, as tabulated by Caetano 2020: deep branch 132 (50 %), superficial branch 87 (33 %), radial nerve or its division 43 (16 %)
+ECRB_NERVE = dict(branch='From the radial nerve near its division: deep branch (posterior interosseous) in 50 %, superficial branch in 33 %, the radial nerve itself or the division point in 16 % (six dissection series, 262 limbs).',
+                  conflicts=['Nerve of origin: contested. Single series put the deep branch (posterior interosseous) anywhere from 36 % to 93 % (caetano2020); the most frequent origin is shown, the others as a variant.'])
 for k, nm, pct, pg, nv in [('extensor_carpi_radialis_longus', 'Extensor carpi radialis longus', 20, 'p.446', 'radial_n'),
                            ('extensor_carpi_radialis_brevis', 'Extensor carpi radialis brevis', 40, 'p.446', 'posterior_interosseous_n'),
                            ('extensor_carpi_ulnaris', 'Extensor carpi ulnaris', 40, 'p.448-449', 'posterior_interosseous_n'),
@@ -323,7 +347,8 @@ for k, nm, pct, pg, nv in [('extensor_carpi_radialis_longus', 'Extensor carpi ra
                            ('abductor_pollicis_longus', 'Abductor pollicis longus', 60, 'p.449', 'posterior_interosseous_n'),
                            ('extensor_pollicis_brevis', 'Extensor pollicis brevis', 75, 'p.449', 'posterior_interosseous_n'),
                            ('extensor_indicis', 'Extensor indicis', 85, 'p.449', 'posterior_interosseous_n')]:
-    mus(k, nm, 'upper_limb', [k], k, [FA('main', pct, pg)], decision=f'Adopt guide {pct}%.', page_nerves=[nv, 'zan_posterior_interosseous_nerve_of_forearm'], guide_cite=T1)
+    mus(k, nm, 'upper_limb', [k], k, [FA('main', pct, pg)], decision=f'Adopt guide {pct}%.', page_nerves=[nv] + (['zan_posterior_interosseous_nerve_of_forearm'] if nv == 'posterior_interosseous_n' else []), guide_cite=T1,
+        **ECRB_NERVE if k == 'extensor_carpi_radialis_brevis' else {})
 mus('extensor_pollicis_longus', 'Extensor pollicis longus', 'upper_limb', ['zan_extensor_pollicis_longus'], 'extensor_pollicis_longus', [FA('main', 70, 'p.449')],
     decision='Adopt guide 70%.', page_nerves=['posterior_interosseous_n', 'zan_posterior_interosseous_nerve_of_forearm'], guide_cite=T1)
 for k, nm, pct, nv in [('abductor_pollicis_brevis', 'Abductor pollicis brevis', 40, 'recurrent_branch_of_median_n'), ('opponens_pollicis', 'Opponens pollicis', 60, 'recurrent_branch_of_median_n'),
@@ -350,7 +375,7 @@ mus('dorsal_interossei_hand', 'Dorsal interossei (hand)', 'upper_limb', ['dorsal
 mus('psoas_major', 'Psoas major', 'lower_limb', ['zan_psoas_major'], 'iliopsoas', [Z('main', 't12_inguinal', 50, T2+'; text p.451', note='"just above the iliac crest"')],
     others=[O('vancamp2010', 't12_inguinal', [30, 70], kind='endplate_zone', same_line='near', agreement='agree', note='T12 to where psoas passes under the inguinal ligament; n=24')],
     decision='Adopt 50% (guide), the centre of Van Campenhout\'s 30-70% zone.', nerve=['lumbar_root_L1', 'lumbar_root_L2', 'lumbar_root_L3'], branch='direct muscular branches of the lumbar plexus (repo record)',
-    page_nerves=['lumbar_root_L3', 'lumbar_root_T12'], guide_cite=T2)
+    page_nerves=['lumbar_root_L3'], guide_cite=T2)   # Q541: no T12 twig to psoas (mahan2017: L1-L4)
 mus('iliacus', 'Iliacus', 'lower_limb', ['zan_iliacus_muscle'], 'iliopsoas', [], decision='The guide describes iliacus but gives no IZ; nerve/roots only.',
     nerve=['femoral_n_branch_to_iliacus'], page_nerves=['femoral_n'], guide_cite='text p.451')
 mus('piriformis', 'Piriformis', 'lower_limb', ['piriformis'], 'piriformis', [],
@@ -499,6 +524,8 @@ for key, m in MUS.items():
     if key in LEVIN: per.append({'src': 'levin1996', 'levels': LEVIN[key][0], 'note': LEVIN[key][1], 'main': True})
     if key in TSAO: per.append({'src': 'tsao2003', 'levels': TSAO[key][0], 'note': TSAO[key][1], 'main': True})
     if key in PHILLIPS: per.append({'src': 'phillips1991', 'levels': PHILLIPS[key][0], 'note': PHILLIPS[key][1], 'main': True})   # Q521
+    per += [{'src': a, 'levels': b, 'note': c, **({'main': True} if d_ else {})} for a, b, c, d_ in MORE_ROOTS.get(key, [])]   # Q541
+    adopt_text, adopt_rule = ADOPT.get(key, (repo_roots, None))
     allv = sorted({l for p in per for l in p['levels']}, key=ORDER.index)
     rng = (allv[0] + '-' + allv[-1]) if len(allv) > 1 else (allv[0] if allv else None)
     rconf = [p for p in per[1:] if not set(p['levels']) <= set(rlev)]
@@ -520,16 +547,16 @@ for key, m in MUS.items():
         'nerve': nerves_out,
         'branch': m['branch'],
         'nerve_structures_on_page': pn,
-        'roots': {'adopted': rlev, 'adopted_text': repo_roots, 'range_across_sources': rng, 'per_source': per,
-                  'conflict': [f'{p["src"]}: {"/".join(p["levels"])} outside textbook {repo_roots}' for p in rconf],
-                  'rule': 'Adopted = textbook range (repo registry). Clinical/EMG sources name the dominant root(s) only and are shown, not merged.'},
+        'roots': {'adopted': levels(adopt_text), 'adopted_text': adopt_text, 'range_across_sources': rng, 'per_source': per,
+                  'conflict': [f'{p["src"]}: {"/".join(l for l in p["levels"] if l not in rlev)} outside textbook {repo_roots}' for p in rconf],
+                  'rule': adopt_rule or 'Adopted = textbook range (repo registry). Clinical/EMG sources name the dominant root(s) only and are shown, not merged.'},
         'iz': m['iz'],
         'iz_band_count': len(m['iz']),
         'iz_parts': iz_parts,
         'iz_other_sources': m['others'],
         'iz_decision': m['decision'],
-        'conflicts': m['conflicts'] + ([f'Root levels: ' + '; '.join(f'{p["src"]} {"/".join(p["levels"])}' for p in rconf) + f' vs textbook {repo_roots}'] if rconf else []),
-        'sources': {'nerve': ['repo_textbook'], 'roots': sorted({p['src'] for p in per}),
+        'conflicts': m['conflicts'] + ([f'Root levels: ' + '; '.join(f'{p["src"]} {"/".join(l for l in p["levels"] if l not in rlev)}' for p in rconf) + f' vs textbook {repo_roots}'] if rconf else []),
+        'sources': {'nerve': ['repo_textbook'] + NERVE_SRC.get(key, []), 'roots': sorted({p['src'] for p in per}),
                     'iz': sorted({s for z in m['iz'] for s in z['src']}) or [],
                     'iz_comparison': sorted({o['src'] for o in m['others'] if o['src'] in SRC})},
         'guide_cite': m['guide_cite'],

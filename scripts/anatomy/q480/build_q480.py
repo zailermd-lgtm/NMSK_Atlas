@@ -38,6 +38,8 @@ SOURCES = {
     "barber2002": {"label": "Barber et al. 2002", "doi": "10.1067/mob.2002.124844", "pmid": "12114890"},
     "grigorescu2008": {"label": "Grigorescu et al. 2008", "doi": "10.1007/s00192-007-0395-8", "pmid": "17565421"},
     "wallner2008": {"label": "Wallner et al. 2008 (fetuses)", "doi": "10.1016/j.eururo.2007.11.015", "pmid": "18036724"},
+    "aszmann2000": {"label": "Aszmann et al. 2000", "doi": "10.1053/jhsu.2000.17818", "pmid": "11040310"},          # Q541: abstract read
+    "porzionato2012": {"label": "Porzionato et al. 2012 (review)", "doi": "10.1002/ca.21301", "pmid": "22125052"},   # Q541: abstract read
     "mahakkanukrauh2002": {"label": "Mahakkanukrauh & Somsarp 2002", "doi": "10.1002/ca.10014", "pmid": "11948956"},
 }
 # nerves that share a trunk colour in the legend but are two different nerves of one muscle: a colour of their own
@@ -123,8 +125,6 @@ MUSCLES = {
         {"id": "main", "label": "Main part", "nerves": [nv("intercostal", "outside:thoracic", "Thoracoabdominal + subcostal nn. (T7-T12)")], "roots": ["T7", "T8", "T9", "T10", "T11", "T12"]},
         {"id": "inferior", "label": "Lowest fibres", "nerves": [nv("ilio", "iliohypogastric_n", "Iliohypogastric n. (L1)"), nv("ilio", "ilioinguinal_n", "Ilioinguinal n. (L1)")], "roots": ["L1"]}],   # Q521: both drawn (the Ilioinguinal chip marked it, the colour did not show it)
         "rule": "the lowest seventh of the height (one of its seven segments, T7-L1).", "err": "about one segment.", "src": ["repo"]},
-    "pectoralis_minor": {"parts": [{"id": "all", "label": "Whole muscle", "nerves": [MPN, LPN]}],
-        "rule": "two nerves, no fixed part in the source: equal stripes.", "err": "the stripes show only that both nerves supply it, not where.", "src": ["repo"]},
     "levator_scapulae": {"parts": [{"id": "all", "label": "Whole muscle", "nerves": [nv("dorsal_scapular", "dorsal_scapular_n", "Dorsal scapular n. (C5)"), nv("cervical", "@cervical", "Cervical plexus, direct branches (C3-C4)")]}],
         "rule": "two nerves, no fixed part in the source: equal stripes.", "err": "the stripes show only that both nerves supply it, not where.", "src": ["repo"]},
     # Q521: the scalenes / longus colli take the upper levels from the cervical plexus and the lower ones from the brachial-plexus roots; the
@@ -162,6 +162,8 @@ for _k, _main, _v in (
     ("opponens_pollicis", MED, {**UL, "pct": 82.5, "text": "an ulnar branch into the distal third in 33 of 40 hands (82.5 %)", "src": ["xie2013"]}),
     ("brachialis", nv("musculocutaneous", "musculocutaneous_n", "Musculocutaneous n."),
      {**nv("radial", "radial_n", "Radial n."), "pct": 81.6, "text": "a radial branch, mostly to the inferolateral part, in 81.6 % (76 cadavers)", "src": ["mahakkanukrauh2002"]}),
+    # Q541: was two equal nerves with roots C8-T1; the usual supply is the medial pectoral n. (C8-T1), the C7 share through the loop is contested
+    ("pectoralis_minor", MPN, {**LPN, "pct": None, "text": "C7 fibres of the lateral (middle) pectoral n. through the loop between the two pectoral nerves (ansa pectoralis), in every one of 29 plexuses (Aszmann 2000); a review gives the medial pectoral n. alone (Porzionato 2012): contested", "src": ["aszmann2000", "porzionato2012"]}),
     ("pectineus", nv("femoral", "femoral_n", "Femoral n."),
      {**nv("obturator", "obturator_n", "Obturator / accessory obturator n."), "pct": None, "text": "variant reported (no percentage in our source)", "src": ["repo"]}),
 ):
