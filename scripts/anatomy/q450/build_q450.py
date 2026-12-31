@@ -380,6 +380,7 @@ PLEX = {
         ("ulnar_n", "Ulnar n.", "branch", ["brachial_cord_medial"], ["C8", "T1"]),
         ("median_n", "Median n. (lateral + medial roots)", "branch", ["brachial_cord_lateral", "brachial_cord_medial"], ["C5", "C6", "C7", "C8", "T1"]),
         ("posterior_interosseous_n", "Posterior interosseous n.", "distal", ["radial_n"], ["C7", "C8"]),
+        ("posterior_cutaneous_n_forearm", "Posterior cutaneous n. of forearm", "distal", ["radial_n"], ["C5", "C6", "C7", "C8"]),   # Q529 (repo Q475 row)
         ("anterior_interosseous_n", "Anterior interosseous n.", "distal", ["median_n"], ["C8", "T1"]),
     ]},
     "lumbar": {"label": "Lumbar plexus", "he": "מקלעת מותנית", "nodes": [

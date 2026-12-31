@@ -68,6 +68,7 @@
    "medial_cutaneous_n_arm",
    "medial_cutaneous_n_forearm",
    "median_n_palmar_digital_nn",
+   "posterior_cutaneous_n_forearm",
    "radial_n_superficial_branch",
    "ulnar_n_dorsal_cutaneous_branch",
    "ulnar_n_superficial_branch"
@@ -336,6 +337,7 @@
     "median_n_recurrent_thenar_branch",
     "musculocutaneous_n",
     "nerve_to_subclavius",
+    "posterior_cutaneous_n_forearm",
     "posterior_interosseous_n",
     "radial_n",
     "radial_n_superficial_branch",
@@ -343,7 +345,7 @@
     "thoracodorsal_n",
     "upper_subscapular_n"
    ],
-   "downstream_count": 24,
+   "downstream_count": 25,
    "is_leaf": false,
    "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell) ch.7; Moore KL, Dalley AF, Agur AMR, Clinically Oriented Anatomy, 8th ed. -- brachial plexus chapter; Terminologia Anatomica (FICAT 1998)",
    "targets": [],
@@ -475,6 +477,7 @@
     "median_n_recurrent_thenar_branch",
     "musculocutaneous_n",
     "nerve_to_subclavius",
+    "posterior_cutaneous_n_forearm",
     "posterior_interosseous_n",
     "radial_n",
     "radial_n_superficial_branch",
@@ -482,7 +485,7 @@
     "thoracodorsal_n",
     "upper_subscapular_n"
    ],
-   "downstream_count": 21,
+   "downstream_count": 22,
    "is_leaf": false,
    "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell) ch.7; Moore KL, Dalley AF, Agur AMR, Clinically Oriented Anatomy, 8th ed. -- brachial plexus chapter; Terminologia Anatomica (FICAT 1998)",
    "targets": [],
@@ -591,13 +594,14 @@
     "brachial_cord_posterior",
     "brachial_div_superior_post",
     "lower_subscapular_n",
+    "posterior_cutaneous_n_forearm",
     "posterior_interosseous_n",
     "radial_n",
     "radial_n_superficial_branch",
     "thoracodorsal_n",
     "upper_subscapular_n"
    ],
-   "downstream_count": 9,
+   "downstream_count": 10,
    "is_leaf": false,
    "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell) ch.7; Moore KL, Dalley AF, Agur AMR, Clinically Oriented Anatomy, 8th ed. -- brachial plexus chapter; Terminologia Anatomica (FICAT 1998)",
    "targets": [],
@@ -740,13 +744,14 @@
     "axillary_n",
     "brachial_cord_posterior",
     "lower_subscapular_n",
+    "posterior_cutaneous_n_forearm",
     "posterior_interosseous_n",
     "radial_n",
     "radial_n_superficial_branch",
     "thoracodorsal_n",
     "upper_subscapular_n"
    ],
-   "downstream_count": 8,
+   "downstream_count": 9,
    "is_leaf": false,
    "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell) ch.7; Moore KL, Dalley AF, Agur AMR, Clinically Oriented Anatomy, 8th ed. -- brachial plexus chapter; Terminologia Anatomica (FICAT 1998)",
    "targets": [],
@@ -1095,15 +1100,17 @@
    "root_contributions": "C5-T1",
    "display_name": "Radial nerve (C5-T1)",
    "children": [
+    "posterior_cutaneous_n_forearm",
     "posterior_interosseous_n",
     "radial_n_superficial_branch"
    ],
    "downstream": [
+    "posterior_cutaneous_n_forearm",
     "posterior_interosseous_n",
     "radial_n",
     "radial_n_superficial_branch"
    ],
-   "downstream_count": 3,
+   "downstream_count": 4,
    "is_leaf": false,
    "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell) ch.7; Moore KL, Dalley AF, Agur AMR, Clinically Oriented Anatomy, 8th ed. -- brachial plexus chapter; Terminologia Anatomica (FICAT 1998)",
    "targets": [
@@ -1194,6 +1201,27 @@
     "dorsum of hand, radial 3.5 digits (dorsal aspect, proximal to nail beds)"
    ],
    "notes": "Purely sensory distal to the elbow."
+  },
+  "posterior_cutaneous_n_forearm": {
+   "id": "posterior_cutaneous_n_forearm",
+   "name": "Posterior cutaneous nerve of forearm",
+   "plexus": "brachial_plexus",
+   "level": "cutaneous_branch",
+   "level_label": "Cutaneous branch",
+   "parent_id": "radial_n",
+   "root_contributions": "C5-C8",
+   "display_name": "Posterior cutaneous nerve of forearm (C5-C8)",
+   "children": [],
+   "downstream": [
+    "posterior_cutaneous_n_forearm"
+   ],
+   "downstream_count": 1,
+   "is_leaf": true,
+   "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell) ch.7; Moore KL, Dalley AF, Agur AMR, Clinically Oriented Anatomy, 8th ed. -- brachial plexus chapter; Terminologia Anatomica (FICAT 1998)",
+   "targets": [
+    "skin of the posterior forearm"
+   ],
+   "notes": "Given off by the radial nerve in the arm (with the posterior cutaneous nerve of the arm); runs down the back of the forearm to the wrist. Q529: page meshes are the Z-Anatomy pieces split from the posterior femoral cutaneous nerve object."
   },
   "medial_pectoral_n": {
    "id": "medial_pectoral_n",

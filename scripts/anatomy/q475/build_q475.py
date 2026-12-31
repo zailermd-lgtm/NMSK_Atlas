@@ -130,8 +130,9 @@ N = [
     ("med_antebrachial", "Medial cutaneous nerve of the forearm", "עצב עורי מדיאלי של האמה", ["MABCN", "MACN"], "medial_cutaneous_n_forearm", None,
      "Medial cord <- brachial plexus", ["zan_medial_antebrachial_cutaneous_nerve", "zan_anterior_branch_of_medial_antebrachial_cutaneous_nerve",
      "zan_posterior_branch_of_medial_antebrachial_cutaneous_nerve"], ["repo_textbook"]),
-    ("post_antebrachial", "Posterior cutaneous nerve of the forearm (radial nerve)", "עצב עורי אחורי של האמה", ["PABCN", "PACN"], None, "C5-C8",
-     "Radial nerve <- posterior cord (in the arm)", ["radial_n"], ["textbook_recalled"]),
+    ("post_antebrachial", "Posterior cutaneous nerve of the forearm (radial nerve)", "עצב עורי אחורי של האמה", ["PABCN", "PACN"],
+     "posterior_cutaneous_n_forearm", None,     # Q529: own mesh (split from the Z posterior femoral cutaneous object) + registry node
+     "Radial nerve <- posterior cord (in the arm)", ["posterior_cutaneous_n_forearm", "radial_n"], ["textbook_recalled"]),
     ("superficial_radial", "Superficial branch of the radial nerve", "ענף שטחי של העצב הרדיאלי", ["SBRN", "SRN"], "radial_n_superficial_branch", None,
      "Radial nerve <- posterior cord", ["radial_n_superficial_branch", "zan_dorsal_digital_branches_of_radial_nerve"], ["repo_textbook"]),
     ("dorsal_ulnar", "Dorsal (cutaneous) branch of the ulnar nerve", "ענף גבי של העצב האולנרי", ["DBUN", "DCBUN"], "ulnar_n_dorsal_cutaneous_branch", None,

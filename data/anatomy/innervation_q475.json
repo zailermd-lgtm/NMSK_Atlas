@@ -1,7 +1,7 @@
 {
  "schema": "nmsk.innervation.q475.v1",
  "round": "Q475",
- "generated": "2026-12-30",
+ "generated": "2026-12-31",
  "doc": "The skin of the Base pages by peripheral (named) cutaneous nerve; the third layer ('cut') of the Muscle innervation mode. Built by scripts/anatomy/q475/build_q475.py; merged into each Base sidecar (innervation_q322.json, key q475) by build_sidecar_q322.py.",
  "sources": {
   "repo_textbook": {
@@ -646,9 +646,10 @@
    "colour": "#d345cd",
    "roots": "C5-C8",
    "origin": "Radial nerve <- posterior cord (in the arm)",
-   "registry_id": null,
-   "territory": null,
+   "registry_id": "posterior_cutaneous_n_forearm",
+   "territory": "skin of the posterior forearm",
    "structures": [
+    "posterior_cutaneous_n_forearm",
     "radial_n"
    ],
    "src": [
