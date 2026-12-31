@@ -14807,3 +14807,6 @@ the Q378 agent's `q378/v/`, the Q377 agent's `q377/v/`.
 
 ## Moved from PROJECT_STATE 2026-12-31 (Q527 live)
   - **Q512 (commit 122e4c6e) in tendon_stiff_q509.py:** cross-section carried on the smoothed centre (unit length change = rig's), elbow bone push (<=12 mm) + skin pull from 90 deg, knee share-jump rule (M vastus lateralis/intermedius out at knee). Guards q512c: q509 cap-only vs q510s (M 37 / F 22); 37 unit cells/page vs r36 = elbow moment-arm change (accepted with Q510); q510 8 knee FAILs; q384 tile only; q497/q502/q503/q476 OK; q507 26 caps; q504 = r36 set; q505 M 8 / F 8. OPEN: F biceps insertion drift 11.2 vs 9.35 mm; biceps-brachialis overlap unchecked. Chain: Q510 elbow -> Q478 -> Q497 -> Q502 -> Q504 -> Q503 -> Q507 -> elbow glide splice -> Q509 LAST.
+
+## Moved from PROJECT_STATE 2026-12-31 (Q529 live)
+  - **Q401 (2026-11-29): no change** — a skin re-weighting rule fixes abduction but worsens flexion (one weight set per vertex cannot serve both); led to Q402/Q403. `docs/Q401_skin_shoulder.md`.

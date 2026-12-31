@@ -42,6 +42,7 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
    NOT now (no measured shapes → would be sculpted) · the four "give-up" muscles per Base page stay as they are ·
    an abbreviation ".2" means a second piece of the same structure, never another structure (2026-11-14) ·
    muscle length limit of 12 % dropped for muscles in the pose checks (2026-12-23; vessels/nerves keep 12 %).
+11. **Every reply ends with a minimal progress table** (2026-12-31): interface by module and by desktop / tablet / phone, and the models themselves.
 
 ## 2. System specification (what exists)
 - **Product:** 3D atlas of the musculoskeletal, neural and vascular systems for planning injections (PRP, botulinum
@@ -71,6 +72,8 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 ## 2026-12-31
 
 **Plexus nerves in 3-D (Q527), live Base·M v151 / Base·F v148:** the brachial plexus trunks now start in the gap between the scalenes (were 17-31 mm off), the lateral cord runs beside the axillary artery instead of behind it, the medial cord reaches the end of its second part, the obturator nerve no longer passes through the hip bone, and the male median nerve no longer runs inside biceps. Done by moving existing vertices; marked rule-based. The owner approved replacing the base geometry files (originals kept in build/q309_pre_q527). Still open: L1/L2/L4 root meshes, and a forearm piece labelled posterior femoral cutaneous nerve.
+
+**New nerves (Q529), live Base·M v152 / Base·F v150:** lumbar plexus roots L1, L2 and L4 (and L3 where it was missing) now exist on both pages, running from the intervertebral foramen into psoas to their branch (route rule-based, ±10 mm). The forearm piece wrongly labelled posterior femoral cutaneous nerve is now its own structure, the posterior cutaneous nerve of the forearm (radial, C5–C8). Base geometry in build/q309 replaced again with a backup (build/q309_pre_q529).
 
 ## 2026-12-30
 
