@@ -68,6 +68,10 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 ## 3. Daily log (newest first)
 
+## 2026-12-31
+
+**Plexus nerves in 3-D (Q527), live Base·M v151 / Base·F v148:** the brachial plexus trunks now start in the gap between the scalenes (were 17-31 mm off), the lateral cord runs beside the axillary artery instead of behind it, the medial cord reaches the end of its second part, the obturator nerve no longer passes through the hip bone, and the male median nerve no longer runs inside biceps. Done by moving existing vertices; marked rule-based. The owner approved replacing the base geometry files (originals kept in build/q309_pre_q527). Still open: L1/L2/L4 root meshes, and a forearm piece labelled posterior femoral cutaneous nerve.
+
 ## 2026-12-30
 
 **Owner asked:** (12-29 late) start both fixes (stiff tendons, knee/elbow axes); a phone UI for ultrasound and injection planning "already tomorrow".
