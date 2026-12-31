@@ -27,18 +27,13 @@
  "systems": [
   {
    "key": "skeletal",
-   "label": "Skeleton & joints",
+   "label": "Skeleton and joints",
    "he": "שלד ומפרקים",
-   "cats": [
-    "bone",
-    "cartilage",
-    "joint",
-    "ligament"
-   ],
+   "cats": ["bone", "cartilage", "joint"],
    "strata": [
     {
      "key": "capsule",
-     "label": "Joint capsules & ligaments",
+     "label": "Joint capsules & discs",
      "he": "קופסיות מפרק ורצועות",
      "cats": [
       "joint",
@@ -71,13 +66,11 @@
   },
   {
    "key": "muscular",
-   "label": "Muscles",
-   "he": "שרירים",
-   "cats": [
-    "muscle",
-    "tendon",
-    "insertion"
-   ],
+   "label": "Muscles, tendons and ligaments",
+   "he": "שרירים, גידים ורצועות",
+   "cats": ["muscle", "tendon", "insertion", "ligament"],
+   "take": {"cats": ["joint", "ligament"], "re": "ligament|ligamentum|ligamenta|retinacul|tendinous arch|arcus tendineus|intercostal membrane|zona orbicularis", "not": "capsule|\\bnode\\b|nucleus|\\bdisc\\b"},
+   "take_stratum": {"key": "lig", "label": "Ligaments & retinacula", "he": "רצועות ורטינקולום", "basis": "data", "cite": "owner Q531: ligaments belong with muscles and tendons; recognised by the structure's own name, deeper than every muscle layer"},
    "region_rule": "Q391. The muscles are layered BY REGION. Each region lists its layers outermost first; each layer is one or more groups, and a group is a regex over the structure's displayed name (anchored at the start), with its basis (`literature` = the cited page settles it, `convention` = ours, said why in `note`) and its citation. A muscle takes the FIRST group it matches, region by region in the order below; a muscle no group matches is `no sourced layer`, named that way on the screen. The viewer builds the system's depth strata from this: stratum n = layer n of every region.",
    "regions": [
     {
@@ -90,7 +83,7 @@
        "he": "שרירי ההבעה והקרקפת, בפסציה השטחית",
        "groups": [
         {
-         "re": "^(?:frontalis|occipitalis muscle|temporoparietalis muscle|orbicularis oculi|orbicularis oris|procerus|nasalis|depressor septi nasi|levator labii superioris|levator nasolabialis|zygomaticus major|zygomaticus minor|risorius|depressor anguli oris|depressor labii inferioris|mentalis)(?![a-z])",
+         "re": "^(?:epicranial aponeurosis|frontalis|occipitalis muscle|temporoparietalis muscle|orbicularis oculi|orbicularis oris|procerus|nasalis|depressor septi nasi|levator labii superioris|levator nasolabialis|zygomaticus major|zygomaticus minor|risorius|depressor anguli oris|depressor labii inferioris|mentalis)(?![a-z])",
          "basis": "literature",
          "cite": "sontakke2023 pp. 51-52, 56-57 (scalp: occipitofrontalis inserts into the epicranial aponeurosis; face: no deep fascia, the muscles of facial expression lie in the superficial fascia)"
         }
@@ -634,7 +627,7 @@
        "he": "שכבת ביניים",
        "groups": [
         {
-         "re": "^(?:flexor digitorum superficialis|humero-ulnar head of flexor digitorum superficialis)(?![a-z])",
+         "re": "^(?:flexor digitorum superficialis|humero-ulnar head of flexor digitorum superficialis|radial head of flexor digitorum superficialis)(?![a-z])",
          "basis": "literature",
          "cite": "grays_atlas p. 399 (intermediate layer); mannan2017 p. 144 (its muscular part lies under cover of the superficial group)"
         }
@@ -692,7 +685,7 @@
        "he": "שרירי כף היד השטחיים",
        "groups": [
         {
-         "re": "^(?:abductor pollicis brevis|flexor pollicis brevis|abductor digiti minimi \\(hand\\)|flexor digiti minimi brevis \\(hand\\)|lumbrical muscles of hand)(?![a-z])",
+         "re": "^(?:palmar aponeurosis|abductor pollicis brevis|flexor pollicis brevis|abductor digiti minimi \\(hand\\)|flexor digiti minimi brevis \\(hand\\)|lumbrical muscles of hand)(?![a-z])",
          "basis": "literature",
          "cite": "grays_atlas pp. 410-411 (superficial muscles of the hand, palmar view; lumbricals)"
         },
@@ -778,7 +771,7 @@
        "he": "הישר והפירמידלי",
        "groups": [
         {
-         "re": "^(?:rectus abdominis|pyramidalis)(?![a-z])",
+         "re": "^(?:linea alba|rectus abdominis|pyramidalis)(?![a-z])",
          "basis": "literature",
          "cite": "grays_atlas pp. 130-131 (one group inside the rectus sheath)"
         }
@@ -865,7 +858,7 @@
        "he": "העכוז הגדול, מותח הפסציה",
        "groups": [
         {
-         "re": "^(?:gluteus maximus|tensor fasciae latae)(?![a-z])",
+         "re": "^(?:iliotibial|gluteus maximus|tensor fasciae latae)(?![a-z])",
          "basis": "literature",
          "cite": "grays_atlas p. 281 (superficial muscles of the gluteal region)"
         }
@@ -1125,7 +1118,7 @@
        "he": "שכבה 1",
        "groups": [
         {
-         "re": "^(?:abductor hallucis|flexor digitorum brevis|abductor digiti minimi \\(foot\\))(?![a-z])",
+         "re": "^(?:plantar aponeurosis|abductor hallucis|flexor digitorum brevis|abductor digiti minimi \\(foot\\))(?![a-z])",
          "basis": "literature",
          "cite": "mannan2017 p. 281 (muscles of the 1st layer); grays_atlas p. 337"
         }

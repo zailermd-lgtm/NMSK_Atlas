@@ -3595,7 +3595,6 @@
    "segmental": true,
    "roots": {
     "adopted": [
-     "C1",
      "C2",
      "C3",
      "C4",
@@ -3604,9 +3603,22 @@
      "C7",
      "C8"
     ],
-    "adopted_text": "cervical dorsal rami (medial branches)",
+    "adopted_text": "C2-C8, segmental (medial branches of the cervical dorsal rami)",
     "proprioceptive": [],
     "per_source": [
+     {
+      "src": "textbook_recalled",
+      "levels": [
+       "C2",
+       "C3",
+       "C4",
+       "C5",
+       "C6",
+       "C7",
+       "C8"
+      ],
+      "note": "entered for this page structure"
+     },
      {
       "src": "repo_textbook",
       "levels": [
@@ -3619,19 +3631,20 @@
        "C7",
        "C8"
       ],
-      "note": "repo record data/muscles (semispinalis_cervicis): \"cervical dorsal rami (medial branches)\""
+      "note": "repo record data/muscles (semispinalis_cervicis): \"cervical dorsal rami (medial branches)\" -- not adopted (Q521, see the note)"
      }
     ],
     "rule": "Segmental: each part takes its own level; the colour shows the middle of the range."
    },
    "src": [
-    "repo_textbook"
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
    "nerve_structures_on_page": {
     "base_m": [],
     "base_f": []
-   }
+   },
+   "note": "Q533: the C1 dorsal ramus is the suboccipital nerve (suboccipital muscles); it does not reach semispinalis cervicis. The repo text 'cervical dorsal rami (medial branches)' was read as C1-C8 (textbook, recalled / unverified)."
   },
   "longissimus_capitis_cervicis": {
    "name": "Longissimus capitis / cervicis",
@@ -8383,27 +8396,47 @@
    "segmental": false,
    "roots": {
     "adopted": [
+     "S3",
      "S4",
      "S5"
     ],
-    "adopted_text": "S4-S5",
+    "adopted_text": "S3-S5 (ventral rami S3-S4 and S4-S5; the sources differ)",
     "proprioceptive": [],
     "per_source": [
+     {
+      "src": "repo_textbook",
+      "levels": [
+       "S3",
+       "S4",
+       "S5"
+      ],
+      "note": "entered for this page structure"
+     },
+     {
+      "src": "textbook_recalled",
+      "levels": [
+       "S3",
+       "S4",
+       "S5"
+      ],
+      "note": "entered for this page structure"
+     },
      {
       "src": "repo_textbook",
       "levels": [
        "S4",
        "S5"
       ],
-      "note": "repo record data/muscles (coccygeus): \"S4-S5\""
+      "note": "repo record data/muscles (coccygeus): \"S4-S5\" -- not adopted (Q521, see the note)"
      }
     ],
     "rule": "Adopted = textbook range."
    },
    "src": [
-    "repo_textbook"
+    "repo_textbook",
+    "textbook_recalled"
    ],
-   "recalled": false,
+   "recalled": true,
    "nerve_structures_on_page": {
     "base_m": [
      "nerve_to_levator_ani_l",
@@ -8413,7 +8446,8 @@
      "nerve_to_levator_ani_l",
      "nerve_to_levator_ani_r"
     ]
-   }
+   },
+   "note": "Q533: Gray's gives the ventral rami of S3-S4, Moore (the repo record) S4-S5 (both recalled / unverified). Dissection: branches of S3 and/or S4 enter coccygeus in 94 % of 14 female cadavers (Florian-Rodriguez et al. 2016, doi 10.1016/j.ajog.2016.06.025); nerves from S3, S4, S5 cross it in 21 (Roshanravan et al. 2007, doi 10.1016/j.ajog.2007.08.061). Adopted = S3-S5."
   },
   "external_anal_sphincter": {
    "name": "External anal sphincter",
@@ -9065,13 +9099,6 @@
      "parent": "medial_plantar_n",
      "registry_roots": "S1-S3",
      "in_registry": true
-    },
-    {
-     "id": "lateral_plantar_n_deep_branch",
-     "label": "Lateral plantar n., deep branch",
-     "parent": "lateral_plantar_n",
-     "registry_roots": "S1-S3",
-     "in_registry": true
     }
    ],
    "kind": "spinal",
@@ -9105,7 +9132,8 @@
    "nerve_structures_on_page": {
     "base_m": [],
     "base_f": []
-   }
+   },
+   "note": "Q533: this page's mesh is the 1st lumbrical only (it lies between the 1st and 2nd metatarsals): medial plantar n. Lumbricals 2-4 (lateral plantar n., deep branch) have no mesh here, so the lateral plantar chip no longer marks it."
   },
   "adductor_hallucis": {
    "name": "Adductor hallucis",

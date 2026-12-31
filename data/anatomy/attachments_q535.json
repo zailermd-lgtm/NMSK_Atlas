@@ -1,0 +1,3492 @@
+{
+ "schema": "nmsk.attachments_multi.v1",
+ "round": "Q535",
+ "doc": "Owner 2026-12-31: every origin and insertion separately, fascial attachments included. Curated rows per structure: label, target (bone or a soft-tissue mesh), placement rule, sources, status. Read by scripts/anatomy/q535/multi_q535.py from scripts/anatomy/q451/build_sidecar_q451.py.",
+ "status": {
+  "verified": "checked against the cited source in this project (book page read, or abstract read)",
+  "recalled-unverified": "textbook statement not checked against a page here",
+  "contested": "sources disagree; both sides cited in the row / note"
+ },
+ "rules": {
+  "part": "the existing parts-data placement (end_snap_bone etc.)",
+  "mesh_contact": "point = vertex of the TARGET mesh nearest the centre of the patch where this structure's own mesh comes within (closest gap + 4 mm) of it; source vertices limited to the proximal / distal 35 % by height when a zone is given, and to the medial / lateral half by x when a half is given; error = max(80th-percentile distance of the patch from the point, closest gap) + 1 mm; not placed when the closest gap exceeds the row's limit",
+  "bone_contact": "the same rule against the named bone's mesh",
+  "none": "listed, not drawn"
+ },
+ "sources": {
+  "mannan14": {
+   "t": "Noor MA. Mannan's Regional Dissection and Surface Anatomy, 14th ed. Jaypee Brothers, New Delhi (owner's copy; page in each row)",
+   "doi": null,
+   "pmid": null,
+   "k": "textbook",
+   "v": "read in this round (page cited per row)"
+  },
+  "laprade2007post": {
+   "t": "LaPrade RF et al. 2007, J Bone Joint Surg Am 89(4):758-764 (posterior knee)",
+   "doi": "10.2106/JBJS.F.00120",
+   "pmid": "17403797",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "benninger2013": {
+   "t": "Benninger B, Delamarter T 2013, Folia Morphol (Warsz) 72(1):1-9",
+   "doi": "10.5603/fm.2013.0001",
+   "pmid": "23749704",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "godin2017": {
+   "t": "Godin JA et al. 2017, Am J Sports Med 45(11):2595-2603",
+   "doi": "10.1177/0363546517707961",
+   "pmid": "28609131",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "vieira2007": {
+   "t": "Vieira EL et al. 2007, Arthroscopy 23(3):269-274",
+   "doi": "10.1016/j.arthro.2006.11.019",
+   "pmid": "17349469",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "fairclough2006": {
+   "t": "Fairclough J et al. 2006, J Anat 208(3):309-316",
+   "doi": "10.1111/j.1469-7580.2006.00531.x",
+   "pmid": "16533314",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "stecco2013gm": {
+   "t": "Stecco A et al. 2013, J Bodyw Mov Ther 17(4):512-517",
+   "doi": "10.1016/j.jbmt.2013.04.004",
+   "pmid": "24139012",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "anetai2025": {
+   "t": "Anetai H et al. 2025, Sci Rep 15:21251 (gluteus maximus re-evaluated, 25 cadavers)",
+   "doi": "10.1038/s41598-025-05361-x",
+   "pmid": "40593049",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "huang2013": {
+   "t": "Huang BK et al. 2013, Radiographics 33(5):1437-1452",
+   "doi": "10.1148/rg.335125171",
+   "pmid": "24025934",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "cho2018tfl": {
+   "t": "Cho KH et al. 2018, Folia Morphol (Warsz) 77(4):703-710",
+   "doi": "10.5603/FM.a2018.0015",
+   "pmid": "29500891",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "caetano2018": {
+   "t": "Caetano EB et al. 2018, Rev Bras Ortop 53(1):75-81 (bicipital aponeurosis, 60 limbs)",
+   "doi": "10.1016/j.rboe.2017.11.014",
+   "pmid": "29367910",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "mochizuki2004": {
+   "t": "Mochizuki T et al. 2004, Clin Anat 17(1):50-54",
+   "doi": "10.1002/ca.10142",
+   "pmid": "14695588",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "olewnik2019tp": {
+   "t": "Olewnik L 2019, Clin Anat 32(4):557-565",
+   "doi": "10.1002/ca.23350",
+   "pmid": "30758860",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "park2021tp": {
+   "t": "Park JH et al. 2021, Diagnostics (Basel) 11(9):1619",
+   "doi": "10.3390/diagnostics11091619",
+   "pmid": "34573961",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "sakamoto2025pl": {
+   "t": "Sakamoto K et al. 2025, BMC Musculoskelet Disord 26:82",
+   "doi": "10.1186/s12891-025-08319-2",
+   "pmid": "39849446",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "willard2012": {
+   "t": "Willard FH et al. 2012, J Anat 221(6):507-536",
+   "doi": "10.1111/j.1469-7580.2012.01511.x",
+   "pmid": "22630613",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "kurtys2020": {
+   "t": "Kurtys K et al. 2020, Anat Sci Int 95(4):553-558 (plantaris insertion, case report)",
+   "doi": "10.1007/s12565-020-00540-4",
+   "pmid": "32248353",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535"
+  },
+  "terry_laprade1996pl": {
+   "t": "Terry GC, LaPrade RF 1996, Am J Sports Med 24(6):732-739 (posterolateral knee)",
+   "doi": "10.1177/036354659602400606",
+   "pmid": "8947393",
+   "k": "journal",
+   "v": "abstract checked (PubMed) in Q535: lists the structures only, not the arms"
+  }
+ },
+ "structures": {
+  "semimembranosus": {
+   "note": "LaPrade 2007 counts eight distal attachments; its abstract names four (OPL expansion, direct arm, anterior arm, distal tibial expansion over popliteus). Mannan p. 240 gives the groove insertion and three expansions (OPL, popliteus fascia, tibial collateral ligament + fascia cruris). Benninger 2013: consistent trifurcation; the OPL is a tendon expansion of the unit. The one-to-one match of our eight rows to LaPrade's eight is not stated in the abstract.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Ischial tuberosity, upper lateral impression",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "miller2007",
+      "mannan14:240"
+     ],
+     "st": "verified",
+     "part": "semimembranosus.origin_ischial_tuberosity"
+    },
+    {
+     "r": "i",
+     "lab": "Direct arm: groove on the posterior surface of the medial tibial condyle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "laprade2007post",
+      "mannan14:240",
+      "beltran2003"
+     ],
+     "st": "verified",
+     "part": "semimembranosus.insertion_tibial_complex"
+    },
+    {
+     "r": "i",
+     "lab": "Anterior (reflected) arm: medial tibial condyle, deep to the tibial collateral ligament",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "laprade2007post",
+      "beltran2003"
+     ],
+     "st": "verified",
+     "part": "semimembranosus.insertion_anterior_arm",
+     "note": "no separate geometry: the muscle mesh ends as one tendon; the arm is listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Oblique popliteal ligament (lateral expansion across the posterior capsule)",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "oblique_popliteal_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 25,
+      "zone": "distal"
+     },
+     "src": [
+      "laprade2007post",
+      "benninger2013",
+      "mannan14:240"
+     ],
+     "st": "verified",
+     "part": "semimembranosus.insertion_oblique_popliteal_ligament_arm",
+     "note": "Benninger 2013 calls it an oblique popliteal tendon / expansion of semimembranosus rather than a ligament"
+    },
+    {
+     "r": "i",
+     "lab": "Fascia over popliteus (distal tibial expansion)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "popliteus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "laprade2007post",
+      "mannan14:240"
+     ],
+     "st": "verified",
+     "part": "semimembranosus.insertion_distal_tibial_expansion_popliteus_fascia",
+     "note": "the popliteus fascia has no mesh of its own: the point sits on the surface of the popliteus muscle it covers (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Tibial collateral ligament and fascia cruris (medial expansion)",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "tibial_collateral_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:240",
+      "mochizuki2004"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Posteromedial joint capsule (capsular arm)",
+     "tg": {
+      "k": "capsule"
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "beltran2003",
+      "sims2004"
+     ],
+     "st": "verified",
+     "part": "semimembranosus.insertion_capsular_arm",
+     "note": "the knee capsule has no mesh on this page"
+    },
+    {
+     "r": "i",
+     "lab": "Posterior horn of the medial meniscus (meniscal arm)",
+     "tg": {
+      "k": "meniscus",
+      "mesh": [
+       "medial_meniscus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 15,
+      "zone": "distal"
+     },
+     "src": [
+      "demaeseneer2014sm",
+      "beltran2003"
+     ],
+     "st": "verified",
+     "part": "semimembranosus.insertion_meniscal_arm"
+    }
+   ]
+  },
+  "iliotibial_tract": {
+   "note": "A thickening of the fascia lata, so 'origin' / 'insertion' are by convention. Distal attachments per Vieira 2007 (linea aspera, upper border of the lateral epicondyle, patella, Gerdy's tubercle, capsulo-osseous layer) and Godin 2017 (two Kaplan bundles 53.6 and 31.4 mm proximal to the lateral epicondyle; patella; Gerdy; capsulo-osseous layer to the lateral tibial tubercle).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Iliac crest, anterior part (iliac tubercle)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:204",
+      "huang2013"
+     ],
+     "st": "verified",
+     "part": "iliotibial_tract.origin_q256"
+    },
+    {
+     "r": "o",
+     "lab": "Gluteal aponeurosis (fascia over gluteus medius), merging with the tract at the hip",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "gluteus_medius"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 15,
+      "zone": "proximal"
+     },
+     "src": [
+      "huang2013",
+      "mannan14:205"
+     ],
+     "st": "verified",
+     "note": "receives: the gluteal aponeurosis has no mesh of its own; the point is where the tract meets the surface of gluteus medius (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral intermuscular septum and linea aspera",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "lateral_femoral_intermuscular_septum",
+       "lateral_intermuscular_septum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10,
+      "zone": "distal"
+     },
+     "src": [
+      "vieira2007",
+      "stecco2013gm"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Distal femur: deep (Kaplan) fibres, proximal and distal bundles above the lateral epicondyle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "femur"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 15,
+      "zone": "distal"
+     },
+     "src": [
+      "godin2017",
+      "fairclough2006",
+      "vieira2007"
+     ],
+     "st": "verified",
+     "part": "iliotibial_tract.distal_femoral_anchorage",
+     "note": "one composite point for both bundles (the tract mesh does not separate them); Godin 2017: bundles 53.6 mm and 31.4 mm proximal to the lateral epicondyle"
+    },
+    {
+     "r": "i",
+     "lab": "Patella and lateral patellar retinaculum (iliopatellar band)",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "lateral_patellar_retinaculum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 15,
+      "zone": "distal"
+     },
+     "src": [
+      "vieira2007",
+      "godin2017",
+      "mannan14:204"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Gerdy's tubercle (anterolateral tibia)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "godin2017",
+      "vieira2007",
+      "mannan14:204"
+     ],
+     "st": "verified",
+     "part": "iliotibial_tract.insertion_q256"
+    },
+    {
+     "r": "i",
+     "lab": "Capsulo-osseous layer: lateral tibial tubercle between the fibular head and Gerdy's tubercle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "godin2017",
+      "vieira2007"
+     ],
+     "st": "verified",
+     "note": "the layer has no mesh; listed, not drawn"
+    }
+   ]
+  },
+  "tensor_fasciae_latae": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Iliac crest, anterior outer lip (behind the ASIS)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "alhayani2009"
+     ],
+     "st": "verified",
+     "part": "tensor_fasciae_latae.origin_iliac_crest_outer_lip"
+    },
+    {
+     "r": "i",
+     "lab": "Iliotibial tract, below and in front of the greater trochanter (continues to Gerdy's tubercle)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "iliotibial_tract"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:205",
+      "alhayani2009",
+      "cho2018tfl",
+      "huang2013"
+     ],
+     "st": "verified",
+     "part": "tensor_fasciae_latae.insertion_iliotibial_tract"
+    }
+   ]
+  },
+  "gluteus_maximus": {
+   "note": "CONTESTED extent of the fascial insertion: Mannan p. 226 and Stecco 2013 give the iliotibial tract as the major insertion; Anetai 2025 (25 cadavers) found the superior three-fourths mostly inserted into the gluteal tuberosity with partial adhesion to the tract, the inferior part into a complex with the lateral femoral intermuscular septum.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Ilium behind the posterior gluteal line and dorsal iliac crest",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:226"
+     ],
+     "st": "verified",
+     "part": "gluteus_maximus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior lower sacrum and side of the coccyx",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sacrum",
+       "coccyx"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 15,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:226"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Sacrotuberous ligament (dorsal surface)",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "sacrotuberous_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12
+     },
+     "src": [
+      "mannan14:226"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Aponeurosis of erector spinae",
+     "tg": {
+      "k": "aponeurosis"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:226"
+     ],
+     "st": "verified",
+     "note": "no mesh for the aponeurosis; listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Fascia covering gluteus medius (gluteal aponeurosis)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "gluteus_medius"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:226"
+     ],
+     "st": "verified",
+     "note": "no mesh for the gluteal aponeurosis: point on the surface of gluteus medius it covers (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Iliotibial tract (upper greater part and lower superficial fibres)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "iliotibial_tract"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 15,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:226",
+      "stecco2013gm",
+      "anetai2025"
+     ],
+     "st": "contested",
+     "part": "gluteus_maximus.insertion_fascia_lata_iliotibial_tract",
+     "note": "Anetai 2025: partial adhesion only; the main tendon goes to the gluteal tuberosity"
+    },
+    {
+     "r": "i",
+     "lab": "Gluteal tuberosity of the femur (lower deep fibres)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "femur"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:226",
+      "stecco2013gm",
+      "anetai2025"
+     ],
+     "st": "verified",
+     "part": "gluteus_maximus.insertion_femur",
+     "note": "how much of the muscle ends here is contested (row above)"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral intermuscular septum of the thigh",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "lateral_femoral_intermuscular_septum",
+       "lateral_intermuscular_septum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 15,
+      "zone": "distal"
+     },
+     "src": [
+      "stecco2013gm",
+      "anetai2025"
+     ],
+     "st": "verified",
+     "part": "gluteus_maximus.insertion_lateral_intermuscular_septum"
+    }
+   ]
+  },
+  "gluteus_medius": {
+   "note": "No source found for an insertion of gluteus medius INTO the iliotibial tract. The fascial link is its origin from the gluteal aponeurosis covering it (Mannan p. 235), which merges with the iliotibial tract at the hip (Huang 2013).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Outer ilium between the iliac crest / posterior gluteal line and the anterior gluteal line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "zone": "proximal",
+      "gap": 12
+     },
+     "src": [
+      "mannan14:235"
+     ],
+     "st": "verified",
+     "part": "gluteus_medius.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Gluteal aponeurosis covering it (continuous with the fascia lata / iliotibial tract)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "fascia_lata",
+       "iliotibial_tract"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 15,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:235",
+      "huang2013"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Greater trochanter: lateral facet and superoposterior facet",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "femur"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:235",
+      "robertson2008",
+      "pfirrmann2001"
+     ],
+     "st": "verified",
+     "part": "gluteus_medius.insertion_greater_trochanter_complex"
+    }
+   ]
+  },
+  "biceps_femoris": {
+   "note": "Mannan pp. 239-240 for heads and main insertions. The arm-level rows (Terry & LaPrade 1996, biceps femoris complex) are kept as detail under the numbered rows; the muscle mesh is one piece, so arms are not drawn separately.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Long head: ischial tuberosity (common tendon with semitendinosus)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:239"
+     ],
+     "st": "verified",
+     "part": "biceps_femoris.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Long head: lower part of the sacrotuberous ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "sacrotuberous_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:239"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Short head: lateral lip of the linea aspera and upper lateral supracondylar line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "femur"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 10
+     },
+     "src": [
+      "mannan14:240"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Short head: lateral intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "lateral_femoral_intermuscular_septum",
+       "lateral_intermuscular_septum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10
+     },
+     "src": [
+      "mannan14:240"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Head of the fibula (main tendon, embracing the fibular collateral ligament)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:240",
+      "terry1996"
+     ],
+     "st": "verified",
+     "part": "biceps_femoris.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Fibular collateral ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "fibular_collateral_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:240",
+      "terry1996"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral condyle of the tibia",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12,
+      "zone": "distal",
+      "excl": "biceps_femoris.insertion_q323"
+     },
+     "src": [
+      "mannan14:240"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Short head: confluens with the capsulo-osseous layer of the iliotibial tract",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "iliotibial_tract"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "terry1996"
+     ],
+     "st": "verified",
+     "part": "biceps_femoris.insertion_sh_confluens",
+     "note": "the capsulo-osseous layer has no mesh; listed, not drawn"
+    }
+   ]
+  },
+  "sartorius": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Anterior superior iliac spine and upper half of the notch below it",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:212"
+     ],
+     "st": "verified",
+     "part": "sartorius.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Upper medial surface of the tibia, in front of gracilis and semitendinosus (pes anserinus)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:212"
+     ],
+     "st": "verified",
+     "part": "sartorius.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Crural fascia (superficial fibrous bundle on sartorius fused with the fascia cruris)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "crural_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "mochizuki2004",
+      "zielinska2023pes"
+     ],
+     "st": "verified",
+     "part": "sartorius.insertion_pes_anserinus_superficial_layer"
+    }
+   ]
+  },
+  "gracilis": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Body and inferior ramus of the pubis, and ischial ramus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:242"
+     ],
+     "st": "verified",
+     "part": "gracilis.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Upper medial surface of the tibia, behind sartorius, above semitendinosus (pes anserinus)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:242",
+      "zielinska2023pes"
+     ],
+     "st": "verified",
+     "part": "gracilis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Crural fascia (aponeurotic membrane of the distal tendon)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "crural_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "mochizuki2004"
+     ],
+     "st": "verified",
+     "part": "gracilis.distal_tendon_aponeurotic_membrane"
+    }
+   ]
+  },
+  "semitendinosus": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Ischial tuberosity, lower medial impression (common tendon with the long head of biceps femoris)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:240"
+     ],
+     "st": "verified",
+     "part": "semitendinosus.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Upper medial surface of the tibia, behind and below sartorius and gracilis (pes anserinus)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:240"
+     ],
+     "st": "verified",
+     "part": "semitendinosus.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Crural fascia (aponeurotic membrane of the distal tendon)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "crural_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "mochizuki2004"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "plantaris": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Popliteal surface of the femur, lateral supracondylar line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "femur"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12,
+      "zone": "proximal"
+     },
+     "src": [
+      "kurtys2020"
+     ],
+     "st": "verified",
+     "part": "plantaris.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Knee joint capsule (posterior)",
+     "tg": {
+      "k": "capsule"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "kurtys2020"
+     ],
+     "st": "verified",
+     "note": "the knee capsule has no mesh on this page"
+    },
+    {
+     "r": "i",
+     "lab": "Calcaneal tuberosity, medial to the calcaneal (Achilles) tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "kurtys2020"
+     ],
+     "st": "verified",
+     "part": "plantaris.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Variant: merging with the calcaneal (Achilles) tendon",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "calcaneal_tendon"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "kurtys2020"
+     ],
+     "st": "verified",
+     "var": 1
+    }
+   ]
+  },
+  "tibialis_posterior": {
+   "note": "Mannan p. 292: all tarsal bones except the talus and the metatarsals except the first; navicular (larger medial part) and slips. Olewnik 2019 (80 limbs) types I-IV and Park 2021 (118 feet): number of bands varies; the main tendon always reaches the navicular and medial cuneiform. The muscle mesh ends above the ankle, so foot attachments are listed, not drawn.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Posterior tibia, interosseous membrane and posterior fibula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "tibialis_posterior.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous membrane of the leg",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "interosseous_membrane_of_leg",
+       "interosseous_membrane_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10,
+      "zone": "proximal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Navicular tuberosity (main tendon)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "navicular"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 10,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:292",
+      "olewnik2019tp",
+      "park2021tp"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.insertion_navicular_tuberosity"
+    },
+    {
+     "r": "i",
+     "lab": "Medial cuneiform (main tendon)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuneiform_medial"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 10,
+      "zone": "distal"
+     },
+     "src": [
+      "olewnik2019tp",
+      "park2021tp"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.insertion_medial_cuneiform"
+    },
+    {
+     "r": "i",
+     "lab": "Intermediate cuneiform (accessory band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuneiform_intermediate"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:292",
+      "olewnik2019tp"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.insertion_intermediate_cuneiform",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Lateral cuneiform (accessory band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuneiform_lateral"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:292",
+      "olewnik2019tp"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.insertion_lateral_cuneiform",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Cuboid (slip)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuboid"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:292"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.insertion_cuboid"
+    },
+    {
+     "r": "i",
+     "lab": "Bases of metatarsals 2-4 (accessory bands)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metatarsal_bone"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:292",
+      "olewnik2019tp"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.insertion_metatarsal_2_base",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Base of metatarsal 5 (accessory band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metatarsal_bone"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "olewnik2019tp",
+      "bloome2003"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.insertion_metatarsal_5_base",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Sustentaculum tali (posterior band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "bothe2026"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.insertion_sustentaculum_tali_ramus_sustentacularis"
+    }
+   ]
+  },
+  "fibularis_longus": {
+   "note": "Sakamoto 2025 (100 feet): type I first metatarsal base only, type II medial cuneiform and first metatarsal. Accessory slips (Edama 2020) are kept as detail.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Head and upper two-thirds of the lateral surface of the fibula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:259"
+     ],
+     "st": "verified",
+     "part": "fibularis_longus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Deep surface of the fascia cruris",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "crural_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:259"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior crural intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "anterior_intermuscular_septum_of_leg",
+       "anterior_intermuscular_septum_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:259"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior crural intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "posterior_intermuscular_septum_of_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:259"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral condyle of the tibia (occasional)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:259"
+     ],
+     "st": "verified",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Lateral side of the base of the first metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_metatarsal_bone"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:259",
+      "sakamoto2025pl"
+     ],
+     "st": "verified",
+     "part": "fibularis_longus.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Medial cuneiform (lateral side; type II)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuneiform_medial"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:259",
+      "sakamoto2025pl"
+     ],
+     "st": "verified",
+     "part": "fibularis_longus.insertion_medial_cuneiform"
+    }
+   ]
+  },
+  "extensor_digitorum_longus": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper three-fourths of the anterior (medial) surface of the fibula and lateral tibial condyle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula",
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:256"
+     ],
+     "st": "verified",
+     "part": "extensor_digitorum_longus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous membrane (upper anterior part)",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "interosseous_membrane_of_leg",
+       "interosseous_membrane_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:256"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Deep surface of the fascia cruris",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "crural_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:256"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior crural intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "anterior_intermuscular_septum_of_leg",
+       "anterior_intermuscular_septum_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:256"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal digital expansion of toe 2 (middle and distal phalanges)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_finger_of_foot"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:256"
+     ],
+     "st": "verified",
+     "part": "extensor_digitorum_longus.insertion_q323",
+     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal digital expansion of toe 3 (middle and distal phalanges)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_finger_of_foot"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:256"
+     ],
+     "st": "verified",
+     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal digital expansion of toe 4 (middle and distal phalanges)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fourth_finger_of_foot"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:256"
+     ],
+     "st": "verified",
+     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal digital expansion of toe 5 (middle and distal phalanges)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_finger_of_foot"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:256"
+     ],
+     "st": "verified",
+     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+    }
+   ]
+  },
+  "flexor_digitorum_longus": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Posterior surface of the tibia, medial part below the soleal line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "flexor_digitorum_longus.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the distal phalanx of toe 2",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_second_finger_of_foot"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "flexor_digitorum_longus.insertion_q323",
+     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the distal phalanx of toe 3",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_third_finger_of_foot"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the distal phalanx of toe 4",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_fourth_finger_of_foot"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the distal phalanx of toe 5",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_fifth_finger_of_foot"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+    }
+   ]
+  },
+  "pectoralis_major": {
+   "note": "Mannan pp. 105-106: five origins; bilaminar tendon to the lateral lip of the intertubercular sulcus with three expansions (roof of the groove to the shoulder capsule, floor of the groove, deep fascia of the arm). Fung 2009 anterior / posterior laminae kept as detail.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Medial half of the clavicle, anterior surface (clavicular head)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "clavicle"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 10,
+      "from": [
+       "clavicular_head"
+      ]
+     },
+     "src": [
+      "mannan14:105"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior surface of the manubrium and body of the sternum",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sternum"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12,
+      "from": [
+       "sternocostal_head"
+      ]
+     },
+     "src": [
+      "mannan14:105"
+     ],
+     "st": "verified",
+     "part": "pectoralis_major.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Costal cartilages 2-6",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "costal_cartilage"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12,
+      "from": [
+       "sternocostal_head"
+      ],
+      "excl": "row:1"
+     },
+     "src": [
+      "mannan14:105"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Aponeurosis of the external oblique (abdominal part)",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "external_oblique"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "from": [
+       "abdominal_part"
+      ]
+     },
+     "src": [
+      "mannan14:105"
+     ],
+     "st": "verified",
+     "note": "the aponeurosis is part of the external oblique mesh: point where the abdominal part meets it (rule-based)"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior intercostal membrane",
+     "tg": {
+      "k": "membrane"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:105"
+     ],
+     "st": "verified",
+     "note": "no mesh; listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral lip of the intertubercular sulcus (bilaminar tendon)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:105",
+      "fung2009"
+     ],
+     "st": "verified",
+     "part": "pectoralis_major.insertion_humerus_complex"
+    },
+    {
+     "r": "i",
+     "lab": "Expansion roofing the intertubercular groove, blending with the shoulder joint capsule",
+     "tg": {
+      "k": "capsule"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:106"
+     ],
+     "st": "verified",
+     "note": "the shoulder capsule has no mesh on this page"
+    },
+    {
+     "r": "i",
+     "lab": "Expansion lining the floor of the intertubercular groove",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:106"
+     ],
+     "st": "verified",
+     "note": "not separable from the main insertion on this mesh"
+    },
+    {
+     "r": "i",
+     "lab": "Expansion to the deep fascia of the arm",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "brachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:106"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "latissimus_dorsi": {
+   "note": "Mannan pp. 121-122. Willard 2012: the superficial lamina of the posterior layer of the thoracolumbar fascia is dominated by the latissimus dorsi aponeurosis. Tendon relation types with teres major (Kwon 2025) kept as detail.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Spines of the lower six thoracic vertebrae and their supraspinous ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "supraspinous_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 15
+     },
+     "src": [
+      "mannan14:121"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior layer of the thoracolumbar fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "posterior_layer_of_thoracolumbar_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 15
+     },
+     "src": [
+      "mannan14:121",
+      "willard2012"
+     ],
+     "st": "verified",
+     "part": "latissimus_dorsi.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior part of the outer lip of the iliac crest",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 15
+     },
+     "src": [
+      "mannan14:121"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Outer surfaces of the lower 3 or 4 ribs",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tenth_rib",
+       "eleventh_rib",
+       "twelfth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12
+     },
+     "src": [
+      "mannan14:121"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Dorsal aspect of the inferior angle of the scapula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scapula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 10
+     },
+     "src": [
+      "mannan14:121"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "Mannan lists it; not present in every body"
+    },
+    {
+     "r": "i",
+     "lab": "Floor of the intertubercular sulcus (flat tendon)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:122"
+     ],
+     "st": "verified",
+     "part": "latissimus_dorsi.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Accessory tendinous slips (triceps tendon, brachial fascia, coracoid ...)",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "kwon2025ld"
+     ],
+     "st": "verified",
+     "part": "latissimus_dorsi.tendinous_slips_accessory",
+     "var": 1
+    }
+   ]
+  },
+  "deltoid": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lateral third of the clavicle, anterior border and upper surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "clavicle"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:110"
+     ],
+     "st": "verified",
+     "part": "deltoid.origin_lateral_third_clavicle"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral margin and upper surface of the acromion",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scapula"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:110"
+     ],
+     "st": "verified",
+     "part": "deltoid.origin_acromion"
+    },
+    {
+     "r": "o",
+     "lab": "Lower lip of the crest of the spine of the scapula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scapula"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:110"
+     ],
+     "st": "verified",
+     "part": "deltoid.origin_scapular_spine"
+    },
+    {
+     "r": "i",
+     "lab": "Deltoid tuberosity of the humerus (anterior, middle and posterior tendons together)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:110",
+      "rispoli2009",
+      "sakoma2011"
+     ],
+     "st": "verified",
+     "part": "deltoid.insertion_deltoid_tuberosity_complex"
+    },
+    {
+     "r": "i",
+     "lab": "Fascial continuity with the lateral intermuscular septum (posterior part)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "lateral_intermuscular_septum_of_arm"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "rispoli2009"
+     ],
+     "st": "verified",
+     "part": "deltoid.insertion_lateral_intermuscular_septum_continuity"
+    },
+    {
+     "r": "i",
+     "lab": "Fascial continuity with brachialis and the deep brachial fascia (anterior part)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "brachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "rispoli2009"
+     ],
+     "st": "verified",
+     "part": "deltoid.insertion_brachialis_deep_brachial_fascia_continuity"
+    }
+   ]
+  },
+  "biceps_brachii": {
+   "note": "Mannan p. 130: long head from the supraglenoid tubercle, short head from the tip of the coracoid; insertion on the rough posterior part of the radial tuberosity and, through the bicipital aponeurosis, into the deep fascia over pronator teres. Caetano 2018 (60 limbs): the aponeurosis was formed by both heads in 55, by the short head alone in 3, absent in 2.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Long head: supraglenoid tubercle of the scapula (intracapsular)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scapula"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:130",
+      "vangsness1994"
+     ],
+     "st": "verified",
+     "part": "biceps_brachii.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Short head: tip of the coracoid process (with coracobrachialis)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scapula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12,
+      "zone": "proximal",
+      "excl": "biceps_brachii.origin_q323"
+     },
+     "src": [
+      "mannan14:130"
+     ],
+     "st": "verified",
+     "part": "biceps_brachii.origin_coracoid_apex_short_head"
+    },
+    {
+     "r": "i",
+     "lab": "Radial tuberosity, rough posterior part (long-head tendon proximal, short-head distal)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:130",
+      "athwal2007",
+      "eames2007"
+     ],
+     "st": "verified",
+     "part": "biceps_brachii.insertion_radial_tuberosity_complex"
+    },
+    {
+     "r": "i",
+     "lab": "Bicipital aponeurosis to the deep (antebrachial) fascia over pronator teres",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "antebrachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:130",
+      "mannan14:138",
+      "caetano2018"
+     ],
+     "st": "verified",
+     "part": "biceps_brachii.insertion_lacertus_fibrosus",
+     "note": "the aponeurosis itself has no mesh: the point is where the biceps meets the antebrachial fascia mesh (rule-based)"
+    }
+   ]
+  },
+  "triceps_brachii": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Long head: infraglenoid tubercle of the scapula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scapula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12,
+      "zone": "proximal",
+      "from": [
+       "long_head"
+      ]
+     },
+     "src": [
+      "mannan14:135"
+     ],
+     "st": "verified",
+     "part": "triceps_brachii.origin_infraglenoid_tubercle"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral head: posterior humerus above the spiral groove and lateral border",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 10,
+      "zone": "proximal",
+      "from": [
+       "lateral_head"
+      ]
+     },
+     "src": [
+      "mannan14:135"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral head: lateral intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "lateral_intermuscular_septum_of_arm"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10,
+      "from": [
+       "lateral_head"
+      ]
+     },
+     "src": [
+      "mannan14:135"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Medial head: posterior humerus below the spiral groove and medial border",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 10,
+      "from": [
+       "medial_head"
+      ]
+     },
+     "src": [
+      "mannan14:135"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Medial head: back of the medial intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "medial_intermuscular_septum_of_arm"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10,
+      "from": [
+       "medial_head"
+      ]
+     },
+     "src": [
+      "mannan14:135"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Olecranon, posterior part of the upper surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:135",
+      "keener2010"
+     ],
+     "st": "verified",
+     "part": "triceps_brachii.insertion_tendon_proper_olecranon"
+    },
+    {
+     "r": "i",
+     "lab": "Tricipital aponeurosis over anconeus to the antebrachial fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "antebrachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:135",
+      "keener2010"
+     ],
+     "st": "verified",
+     "part": "triceps_brachii.insertion_lateral_expansion_anconeus_fascia"
+    },
+    {
+     "r": "i",
+     "lab": "Medial triceps tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "keener2010"
+     ],
+     "st": "verified",
+     "part": "triceps_brachii.insertion_medial_tendon",
+     "note": "not separable on this mesh; listed, not drawn"
+    }
+   ]
+  },
+  "trapezius": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "External occipital protuberance and medial third of the superior nuchal line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:92"
+     ],
+     "st": "verified",
+     "part": "trapezius.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Ligamentum nuchae",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:92"
+     ],
+     "st": "verified",
+     "note": "no mesh for the ligamentum nuchae"
+    },
+    {
+     "r": "o",
+     "lab": "Spines of C7 and the thoracic vertebrae",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c7",
+       "vertebra_t1",
+       "vertebra_t2",
+       "vertebra_t3",
+       "vertebra_t4",
+       "vertebra_t5",
+       "vertebra_t6",
+       "vertebra_t7",
+       "vertebra_t8",
+       "vertebra_t9",
+       "vertebra_t10",
+       "vertebra_t11",
+       "vertebra_t12"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 15
+     },
+     "src": [
+      "mannan14:92"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Supraspinous ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "supraspinous_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 15
+     },
+     "src": [
+      "mannan14:92"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Upper fibres: posterior border of the lateral third of the clavicle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "clavicle"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 10
+     },
+     "src": [
+      "mannan14:92",
+      "sugiura2025"
+     ],
+     "st": "verified",
+     "part": "trapezius.aponeurosis_clavicular_insertion"
+    },
+    {
+     "r": "i",
+     "lab": "Middle fibres: medial margin of the acromion and upper lip of the spine of the scapula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scapula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 10
+     },
+     "src": [
+      "mannan14:92",
+      "sugiura2025"
+     ],
+     "st": "verified",
+     "part": "trapezius.aponeurosis_acromial_insertion"
+    },
+    {
+     "r": "i",
+     "lab": "Lower fibres: tubercle at the medial end of the spine of the scapula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scapula"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:92"
+     ],
+     "st": "verified",
+     "note": "one contact point on the scapula is drawn (row above); this tubercle is listed"
+    }
+   ]
+  },
+  "serratus_anterior": {
+   "note": "Digitations from ribs 1-8 (often 9). One point per rib = where this body's serratus mesh lies on that rib (rule-based); the mesh is one piece, so the points mark contact, not the exact digitation footprint.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Digitation from rib 1",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "serratus_anterior.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Digitation from rib 2",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "o",
+     "lab": "Digitation from rib 3",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "o",
+     "lab": "Digitation from rib 4",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fourth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "o",
+     "lab": "Digitation from rib 5",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "o",
+     "lab": "Digitation from rib 6",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sixth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "o",
+     "lab": "Digitation from rib 7",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "seventh_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "o",
+     "lab": "Digitation from rib 8",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "eighth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "o",
+     "lab": "Digitation from rib 9",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ninth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Costal surface of the medial border of the scapula (superior angle to inferior angle)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scapula"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "serratus_anterior.insertion_q323"
+    }
+   ]
+  },
+  "rectus_abdominis": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lateral head: lateral half of the upper border of the pubic crest",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:310"
+     ],
+     "st": "verified",
+     "part": "rectus_abdominis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Medial head: anterior pubic ligament, interlacing with the opposite side",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "superior_pubic_ligament",
+       "arcuate_pubic_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 15,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:310"
+     ],
+     "st": "verified",
+     "note": "no anterior pubic ligament mesh: nearest pubic ligament mesh used (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Costal cartilage of rib 5",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "costal_cartilage_of_fifth_rib",
+       "costal_cartilage"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:311"
+     ],
+     "st": "verified",
+     "part": "rectus_abdominis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Costal cartilage of rib 6",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "costal_cartilage_of_sixth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:311"
+     ],
+     "st": "verified",
+     "note": "no separate cartilage mesh for this rib; listed"
+    },
+    {
+     "r": "i",
+     "lab": "Costal cartilage of rib 7",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "costal_cartilage_of_seventh_rib"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:311"
+     ],
+     "st": "verified",
+     "note": "no separate cartilage mesh for this rib; listed"
+    },
+    {
+     "r": "i",
+     "lab": "Anterior surface and margin of the xiphoid process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "xiphoid_process"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 15,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:311"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "external_oblique": {
+   "note": "Mannan p. 329: eight slips from the lower eight ribs, interdigitating with serratus anterior and latissimus dorsi; lower fibres to the iliac crest; the aponeurosis to xiphoid, linea alba, ASIS, pubic tubercle and pecten. The inguinal ligament is the lower border of this aponeurosis (recalled, not in the read page).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Slip from rib 5",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "mannan14:329"
+     ],
+     "st": "verified",
+     "part": "external_oblique.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Slip from rib 6",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sixth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "mannan14:329"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Slip from rib 7",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "seventh_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "mannan14:329"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Slip from rib 8",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "eighth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "mannan14:329"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Slip from rib 9",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ninth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "mannan14:329"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Slip from rib 10",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tenth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "mannan14:329"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Slip from rib 11",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "eleventh_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "mannan14:329"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Slip from rib 12",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "twelfth_rib"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 8
+     },
+     "src": [
+      "mannan14:329"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Anterior two-thirds of the outer lip of the iliac crest (lower fibres)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:329"
+     ],
+     "st": "verified",
+     "part": "external_oblique.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Linea alba (aponeurosis)",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "linea_alba"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 15
+     },
+     "src": [
+      "mannan14:329"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Inguinal ligament (lower border of the aponeurosis, ASIS to pubic tubercle)",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "inguinal_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 15,
+      "zone": "distal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Pubic tubercle and pecten pubis (aponeurosis)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hip_bone"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:329"
+     ],
+     "st": "verified",
+     "note": "not separable from the iliac-crest contact on this mesh; listed"
+    },
+    {
+     "r": "i",
+     "lab": "Xiphoid process (aponeurosis)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "xiphoid_process"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:329"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "gastrocnemius": {
+   "note": "Mannan p. 263. One mesh carries both heads: each head's point is the femoral contact of the medial or lateral half of the mesh's upper part (rule-based).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Medial head: popliteal surface of the femur above the medial condyle, behind the adductor tubercle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "femur"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12,
+      "half": "medial",
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:263"
+     ],
+     "st": "verified",
+     "part": "gastrocnemius.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Medial head: capsular ligament of the knee",
+     "tg": {
+      "k": "capsule"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:263"
+     ],
+     "st": "verified",
+     "note": "the knee capsule has no mesh on this page"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral head: lateral surface of the lateral condyle and lower lateral supracondylar line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "femur"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12,
+      "half": "lateral",
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:263"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral head: capsular ligament of the knee",
+     "tg": {
+      "k": "capsule"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:263"
+     ],
+     "st": "verified",
+     "note": "the knee capsule has no mesh on this page"
+    },
+    {
+     "r": "i",
+     "lab": "Aponeurosis uniting with the soleus tendon to form the calcaneal tendon",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "calcaneal_tendon"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 20,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:263"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Calcaneus, middle of the posterior surface (through the calcaneal tendon)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:263"
+     ],
+     "st": "verified",
+     "part": "gastrocnemius.insertion_q323",
+     "note": "reached through the calcaneal tendon (its own record: Achilles tendon); the muscle mesh ends at mid-calf"
+    }
+   ]
+  },
+  "soleus": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Back of the head and upper quarter of the posterior shaft of the fibula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 12,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:263"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Soleal line and middle third of the medial border of the tibia",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:263"
+     ],
+     "st": "verified",
+     "part": "soleus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Deep transverse fascia of the leg",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "transverse_intermuscular_septum_of_leg",
+       "posterior_intermuscular_septum_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10
+     },
+     "src": [
+      "mannan14:263"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Calcaneal tendon (with the gastrocnemius aponeurosis)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "calcaneal_tendon"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 20,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:263"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Calcaneus, middle of the posterior surface (through the calcaneal tendon)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:263"
+     ],
+     "st": "verified",
+     "part": "soleus.insertion_q323",
+     "note": "reached through the calcaneal tendon (its own record: Achilles tendon)"
+    }
+   ]
+  },
+  "vastus_lateralis": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Intertrochanteric line (upper part), greater trochanter, gluteal tuberosity, lateral lip of the linea aspera",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "femur"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:214"
+     ],
+     "st": "verified",
+     "part": "vastus_lateralis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Tendon of gluteus maximus",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "gluteus_maximus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:214"
+     ],
+     "st": "verified",
+     "note": "the tendon is part of the gluteus maximus mesh: point where the two meshes meet (rule-based)"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "lateral_femoral_intermuscular_septum",
+       "lateral_intermuscular_septum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10
+     },
+     "src": [
+      "mannan14:214"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral border of the patella, blending with the quadriceps tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "patella"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:214"
+     ],
+     "st": "verified",
+     "part": "vastus_lateralis.insertion_q323"
+    }
+   ]
+  },
+  "vastus_medialis": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lower intertrochanteric line, spiral line, medial lip of the linea aspera, upper medial supracondylar line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "femur"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:215"
+     ],
+     "st": "verified",
+     "part": "vastus_medialis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Tendons of adductor longus and adductor magnus",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "adductor_magnus",
+       "adductor_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10
+     },
+     "src": [
+      "mannan14:215"
+     ],
+     "st": "verified",
+     "note": "the tendons are part of the adductor meshes: point where the meshes meet (rule-based)"
+    },
+    {
+     "r": "o",
+     "lab": "Medial intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "medial_femoral_intermuscular_septum",
+       "medial_intermuscular_septum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 10
+     },
+     "src": [
+      "mannan14:215"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Medial border of the patella, blending with the quadriceps tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "patella"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:215"
+     ],
+     "st": "verified",
+     "part": "vastus_medialis.insertion_q323"
+    }
+   ]
+  }
+ }
+}

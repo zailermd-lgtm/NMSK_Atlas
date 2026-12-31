@@ -276,6 +276,15 @@ def build(page: str, d: Path) -> dict:
            "frame": pdj.get("frame"), "groups": GROUPS, "refs": refs, "items": items, "coverage": coverage(items),
            "rules": {"end_snap_bone": "the end of the structure's own mesh that touches the bone; point = the nearest bone-surface point to "
                                       "the centre of the contact patch; error bound = max(contact-patch radius, median gap) + 1 mm"}}
+    # Q535: several origins / insertions per structure and fascial targets (data/anatomy/attachments_q535.json), then the coverage again
+    sys.path.insert(0, str(REPO / "scripts" / "anatomy" / "q535"))
+    import multi_q535
+    multi_q535.apply(doc, d, html, man, pdj.get("refs") or {})
+    doc["coverage"] = coverage(items)
+    doc["rules"].update({k: v for k, v in doc["q535"]["rules"].items() if k != "part"})
+    blob = json.dumps(doc, ensure_ascii=False)
+    if FORBID.search(blob):
+        raise SystemExit("a word the public pages must not carry reached the attachments sidecar (Q535): " + FORBID.search(blob).group(0))
     return doc
 
 

@@ -83,11 +83,22 @@ var NMSKSysMap = (function(){
       T = read();
       if (!T || !E || typeof E.all !== "function") return api;
       var all = E.all() || [];
+      /* Q531: a system may `take` structures of another category by name (the ligaments out of the joint category); what it takes is its own only */
+      var TK = {};
       T.systems.forEach(function(sp){
-        var mine = all.filter(function(x){ return sp.cats.indexOf(x.cat) >= 0; });
+        var t = sp.take; if (!t) return;
+        var r = rx(t.re), no = rx(t.not);
+        all.forEach(function(x){ if (t.cats.indexOf(x.cat) >= 0 && r && r.test(x.name || "") && !(no && no.test(x.name || ""))) TK[x.id] = sp.key; });
+      });
+      T.systems.forEach(function(sp){
+        var mine = all.filter(function(x){ return TK[x.id] ? TK[x.id] === sp.key : sp.cats.indexOf(x.cat) >= 0; });
         if (!mine.length) return;                                /* this page does not carry the system at all */
         var left = mine.slice(), strata = [], sourced = 0;
-        if (sp.regions){ strata = byRegion(sp, mine, function(n){ sourced += n; }); left = []; }
+        if (sp.regions){
+          var lg = sp.take_stratum ? mine.filter(function(x){ return TK[x.id] || x.cat === "ligament"; }) : [];
+          strata = byRegion(sp, mine.filter(function(x){ return lg.indexOf(x) < 0; }), function(n){ sourced += n; }); left = [];
+          if (lg.length){ var ts = sp.take_stratum; strata.push({key:ts.key, label:ts.label, he:ts.he, basis:ts.basis, cite:ts.cite, ids:lg.map(function(x){ return x.id; }), n:lg.length}); sourced += lg.length; }
+        }
         (sp.strata || []).forEach(function(stp){
           var st = {key:stp.key, label:stp.label, he:stp.he, basis:stp.basis || "none", cite:stp.cite || "",
                     rest:!!stp.rest, cats:stp.cats || null, re:stp.re || "", _r:rx(stp.re)};

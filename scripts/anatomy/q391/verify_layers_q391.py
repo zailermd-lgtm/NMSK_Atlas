@@ -138,7 +138,7 @@ def run_view(pg, tag, phone, R):
                 units:ord.length, mono:mono, interleaved:back.length,
                 conv:ord.filter(u => (NMSKSysMap.layerOf(u.ids[0]) || {}).basis === 'convention').length}; }""", k)
     R["A"] = a
-    keys = [s[0] for s in a["strata"]]
+    keys = [s[0] for s in a["strata"] if s[0] != "lig"]      # Q531: the ligaments are one more, deepest, stratum of the system
     check("%s A muscles layered by region: %d regions, %d muscles, peel offered" % (tag, a["regions"], a["n"]), a["regions"] >= 25 and a["peel"])
     check("%s A strata are layers 1..%d of each region (%s)" % (tag, len(keys), ",".join(keys)),
           keys[:1] == ["L1"] and all(x.startswith("L") for x in keys) and "Outermost" in a["strata"][0][1])

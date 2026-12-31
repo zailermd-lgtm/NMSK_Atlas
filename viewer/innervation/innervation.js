@@ -234,9 +234,13 @@ var NMSKInnervation = (function(){
   function rootMuscles(lv){ return Object.keys(D.muscles).filter(function(k){ return hasLevel(k, lv); }); }
   function rootSkin(lv){ lv = S() ? dermKey(lv) : lv; return Object.keys(IX.skinIds).filter(function(b){ var d = dermOf(b); return d && d.spans.indexOf(lv) >= 0; }); }
   function nerveMuscles(id){
-    var out = {}, b = base(id);
+    var out = {}, b = base(id), pn = IX.node[b];
     Object.keys(D.muscles).forEach(function(k){ if (D.muscles[k].nerve_structures.indexOf(id) >= 0) out[k] = 1; });
-    (IX.chainSet[b] || []).forEach(function(k){ out[k] = 1; });
+    /* Q533: a plexus mesh clicked on the model (root, trunk, division, cord, lumbosacral trunk, tibial / common fibular n.) marks what its
+       chip marks (the node's downstream records, along each muscle's own roots); the registry's single-parent chain put every median /
+       radial muscle under C5 / the upper trunk and none under C6-T1 or the middle / lower trunk */
+    if (pn && pn.tier !== "outside" && Array.isArray(pn.muscles)) pn.muscles.forEach(function(k){ if (D.muscles[k]) out[k] = 1; });
+    else (IX.chainSet[b] || []).forEach(function(k){ out[k] = 1; });
     return Object.keys(out);
   }
   /* ---------- Q480: what a muscle takes at the chosen level, part by part ---------- */
@@ -541,7 +545,10 @@ var NMSKInnervation = (function(){
      engine's pick is not one of this mode's structures, the frontmost VISIBLE structure under the pointer, faded ones included (the
      engine's pick with {all:true}), is taken if it is one of the mode's own: a skin region in the dermatome view, a muscle or a nerve in
      the muscle view. */
-  function mine(id){ return st.layer === "derm" ? !!IX.skin[id] : st.layer === "cut" ? !!(IX.skin[id] || IX.cutIds[id]) : !!(IX.s2m[id] || IX.nerveIds[id] || IX.chainSet[base(id)]); }
+  /* Q533: a plexus mesh (a trunk, a division, the lumbosacral trunk ...) is a nerve of this mode even when the registry's single-parent chain
+     gives it no muscle -- the middle trunk read as "nothing of this mode" */
+  function isNerve(id){ var pn = IX.node[base(id)]; return !!(IX.nerveIds[id] || IX.chainSet[base(id)] || (pn && pn.tier !== "outside" && pn.muscles && pn.muscles.length)); }
+  function mine(id){ return st.layer === "derm" ? !!IX.skin[id] : st.layer === "cut" ? !!(IX.skin[id] || IX.cutIds[id]) : !!(IX.s2m[id] || isNerve(id)); }
   function throughFade(id){
     if (!lastPtr || Date.now() - lastPtr.t > 2000 || !api.pick) return null;
     try {
@@ -558,7 +565,7 @@ var NMSKInnervation = (function(){
     if (id === st.lastSel && !again) return;
     st.lastSel = id; if (lastPtr) st.ptT = lastPtr.t;
     if (!id){ render(); return; }
-    if (!IX.s2m[id] && !IX.skin[id] && !IX.nerveIds[id] && !IX.chainSet[base(id)] && !IX.cutIds[id]){ var alt = throughFade(id); if (alt){ id = alt; st.lastSel = alt; } }
+    if (!IX.s2m[id] && !IX.skin[id] && !isNerve(id) && !IX.cutIds[id]){ var alt = throughFade(id); if (alt){ id = alt; st.lastSel = alt; } }
     /* Q450: a click on a muscle (or, in the dermatome view, a skin region) marks it as the search list does */
     if (st.layer === "cut" && IX.skin[id]){ pickSkin(IX.skin[id], id, true); st.view.shown = null; st.view.pt = pointAt(id); }        // Q475: a skin region: its nerve card (Q516: + the nerve at the point)
     else if (st.layer === "cut" && IX.cutIds[id]){                                                           // Q475: a cutaneous nerve on the model
@@ -569,7 +576,7 @@ var NMSKInnervation = (function(){
     else if (st.layer === "cut"){ clearPick(); st.view = {kind:"other", id:id}; }                            // Q475: anything else: nothing of this layer
     else if (IX.s2m[id]){ if (!(st.pick && st.pick.kind === "muscle" && st.pick.key === IX.s2m[id])) pickMuscle(IX.s2m[id], id); st.view = {kind:"muscle", key:IX.s2m[id], id:id, side:sideOf(id)}; }
     else if (IX.skin[id] && st.layer === "derm"){ pickSkin(IX.skin[id], id, true); st.view.pt = pointAt(id); }     // Q516: + the dermatome at the point
-    else if (IX.nerveIds[id] || IX.chainSet[base(id)]) pickNerve(id);
+    else if (isNerve(id)) pickNerve(id);
     else { clearPick(); st.view = {kind:"other", id:id}; }   // Q453: nothing of this mode under the pointer: the old marks go (the card says so)
     render(); legendSync();
     if (api && api.redraw) api.redraw();

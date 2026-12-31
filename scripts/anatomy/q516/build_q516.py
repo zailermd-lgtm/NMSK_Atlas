@@ -113,8 +113,8 @@ BORDERS = {
     "derm_hand": {"rule": "Digit rays from this body's metacarpals and phalanges: C6 rays 1-2, C7 ray 3, C8 rays 4-5 (borders at the ray mid-lines between).", "error_mm": 8},
     "derm_leg": {"rule": "Leg coordinates (hip-knee-ankle axis, angle from anterior): oblique L1 / L2 / L3 bands down the anterior thigh to the medial knee (through the ISNCSCI L1-L3 points), L4 medial leg, L5 anterolateral leg and dorsum, S1 lateral foot, heel and lower calf, S2 posterior thigh and popliteal fossa.", "error_mm": 30},
     "derm_saddle": {"rule": "Concentric zones around the anus: S4-5 perianal, S3 out past the ischial tuberosity and infragluteal fold, S2 over the sacrum and medial buttock.", "error_mm": 15},
-    "cut_hand": {"rule": "Palm: median radial 3 1/2 digits, ulnar 1 1/2 (border on the ring-finger axis); dorsum: superficial radial / dorsal ulnar split on the middle-finger axis; dorsal skin beyond the PIP joint (thumb: beyond the IP joint) of the median digits = median palmar digital nerves; palmar cutaneous branches over the proximal 55 % of the palm.", "error_mm": 8},
-    "cut_foot": {"rule": "Sole: medial calcaneal over the heel, medial plantar medial 3 1/2 toes, lateral plantar lateral 1 1/2 (ray 4 axis); dorsum: superficial fibular, deep fibular in the 1st web, sural on the lateral border and 5th toe, saphenous on the medial border back of the 1st metatarsal head; nail beds by the plantar digital nerves.", "error_mm": 10},
+    "cut_hand": {"rule": "Palm: median radial 3 1/2 digits, ulnar 1 1/2 (border on the ring-finger axis); dorsum: superficial radial / dorsal ulnar split on the middle-finger axis (2 1/2 / 2 1/2 digits, the most common pattern in 150 hands, Sulaiman et al. 2015, doi 10.1007/s00276-014-1416-1; textbooks: radial 3 1/2 / ulnar 1 1/2); dorsal skin beyond the PIP joint (thumb: beyond the IP joint) of the median digits = median palmar digital nerves; palmar cutaneous branches over the proximal 55 % of the palm, from the wrist line on (front of the wrist: forearm nerves); palmar / dorsal sides by the atlas's own surface names.", "error_mm": 8},
+    "cut_foot": {"rule": "Sole: medial calcaneal over the heel, medial plantar medial 3 1/2 toes, lateral plantar lateral 1 1/2 (ray 4 axis); dorsum: superficial fibular, deep fibular in the 1st web, sural on the lateral border and 5th toe, saphenous on the medial border back of the 1st metatarsal head; nail beds by the plantar digital nerves; dorsal / plantar side from the offset to the nearest foot bone and the atlas's own surface names (not the skin normal, which cancels on the double-sided foot skin).", "error_mm": 10},
     "cut_limb": {"rule": "Limb coordinates as for the dermatomes; textbook territories (Gray's / Moore, recalled).", "error_mm": 30},
     "cut_trunk": {"rule": "Ventral rami by the dermatome level (T2-T6 intercostal, T7-T11 thoracoabdominal, T12 subcostal), anterior vs lateral cutaneous branch split 20 mm lateral to the midclavicular line; dorsal rami within 65 mm of the posterior mid-line above the iliac crest.", "error_mm": 25},
     "cut_head": {"rule": "Trigeminal branches inside the divisions (supratrochlear medial forehead, lacrimal lateral upper lid, infratrochlear medial canthus, external nasal lower dorsum, zygomatic over the cheek bone and anterior temple, buccal lateral cheek); cervical plexus and dorsal rami behind and below.", "error_mm": 12},
@@ -140,6 +140,12 @@ LOWER = {"anterior_region_of_thigh", "femoral_triangle", "hip_region", "posterio
          "dorsal_surfaces_of_digits_of_foot", "medial_border_of_foot", "lateral_border_of_foot", "heel_region", "sole", "hallucial_eminence",
          "metatarsal_region", "medial_part_of_longitudinal_arch_of_foot", "lateral_part_of_longitudinal_arch_of_foot",
          "proximal_transverse_arch_of_foot", "distal_transverse_arch_of_foot", "plantar_surfaces_of_digits_of_foot", "nail_plate_foot", "perionyx_foot"}
+# Q533: foot skin surfaces whose atlas name fixes the side (see foot_coords)
+FOOT_PLANTAR = {"sole", "medial_part_of_longitudinal_arch_of_foot", "lateral_part_of_longitudinal_arch_of_foot", "proximal_transverse_arch_of_foot",
+                "distal_transverse_arch_of_foot", "plantar_surfaces_of_digits_of_foot"}
+FOOT_DORSAL = {"dorsum_of_foot", "dorsal_surfaces_of_digits_of_foot", "nail_plate_foot", "perionyx_foot"}
+HAND_PALMAR = {"palm", "palmar_surfaces_of_digits_of_hand"}
+HAND_DORSAL = {"dorsum_of_hand", "dorsal_surfaces_of_digits_of_hand", "nail_plate", "perionyx", "posterior_region_of_wrist", "radial_foveola"}
 PELVIC = {"gluteal_region", "gluteal_fold", "sacral_region", "anal_region", "urogenital_region", "skin_vulva_cvh", "skin_perineum_rule_q358"}
 ORD = ["first", "second", "third", "fourth", "fifth"]
 RIBS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"]
@@ -531,6 +537,10 @@ class Body:
         off = p - bonept
         nrm = np.where(th[:, None], unit(0.5 * palm_n + 0.85 * uln), palm_n)
         side = np.sign((off * nrm).sum(1) + 0.3 * (self.Nm[idx] * nrm).sum(1) + 1e-9)
+        # Q533: the atlas's own palmar / dorsal surface names win on the hand (curled digits turn the palm frame: nail plates were read
+        # as palmar on a third of their vertices, palmar digit skin as dorsal on an eighth)
+        rg = self.reg[idx]
+        side = np.where(np.isin(rg, list(HAND_PALMAR)), 1.0, np.where(np.isin(rg, list(HAND_DORSAL)), -1.0, side))
         lon = np.clip(((p - L.wri) @ fwd) / max(1, (L.mc_head[3] - L.wri) @ fwd), -0.3, 1.5)
         return r, ph, side, lon, ray
 
@@ -555,8 +565,17 @@ class Body:
         n_up = (self.Nm[idx] * up).sum(1)
         bonept = self.foot_tree.data[k]
         o_up = ((p - bonept) * up).sum(1)
-        n_lat = np.abs((self.Nm[idx] * lat).sum(1))
-        side = np.where(dig, np.sign(o_up + 1e-9), np.where(n_lat > 0.8, 0, np.where(n_up >= 0, 1, -1)))   # +1 dorsal, -1 plantar, 0 border (skin facing medially / laterally)
+        # Q533: dorsal / plantar / border from the offset to the nearest foot bone, not from the vertex normal: the foot skin meshes are
+        # double-sided (the summed face normals cancel, mean |N.up| ~ 0), so the normal test put half the sole on the dorsum and half the
+        # dorsum on the sole. A vertex is "border" where its offset points more sideways (x 1.2) than up / down. The atlas's own surface
+        # names override where they are unambiguous (sole / arches / plantar digits = plantar; dorsum / dorsal digits / nails = dorsal).
+        o_lat = ((p - bonept) * lat).sum(1)
+        side = np.where(dig, np.sign(o_up + 1e-9), np.where(np.abs(o_lat) > 1.2 * np.abs(o_up), 0, np.sign(o_up + 1e-9)))   # +1 dorsal, -1 plantar, 0 border
+        rg = self.reg[idx]
+        side = np.where(np.isin(rg, list(FOOT_PLANTAR)), -1, side)
+        side = np.where(np.isin(rg, list(FOOT_DORSAL)) & ~((rg == "dorsum_of_foot") & (side == 0)), 1, side)
+        side = np.where(np.isin(rg, ["medial_border_of_foot", "lateral_border_of_foot"]), 0, side)
+        side = side.astype(int)
         return r, ph, side, f, ray
 
     # ---------------------------------------------------------------- per body part
@@ -654,7 +673,11 @@ class Body:
         setc(lvn == "T1", "intercostal_lat_cut")
         setc(np.isin(lvn, ["T12"]), "subcostal_cut")
         # T2 lateral cutaneous branch = intercostobrachial (axilla, lateral chest wall at the axilla)
-        setc((lvn == "T2") & ~ant_zone & (phi > 0.3 * np.pi), "intercostobrachial")
+        # Q533: only at the axilla (lateral, within 90 mm of its apex); the T2 band further forward (deltopectoral triangle, pectoral
+        # region) is not intercostobrachial skin -> lateral cutaneous branches (Gray's, recalled / unverified)
+        axd = np.linalg.norm(self.Vm[idx] - self.axilla, axis=1)
+        setc((lvn == "T2") & ~ant_zone & (phi > 0.3 * np.pi) & ((phi > 0.65 * np.pi) | (axd > 70)), "intercostal_lat_cut")
+        setc((lvn == "T2") & ~ant_zone & (phi > 0.3 * np.pi) & (phi <= 0.65 * np.pi) & (axd <= 70), "intercostobrachial")
         setc(lvn == "C4", "supraclavicular")
         # lumbar / below the crest, anterior: iliohypogastric above the ligament line, ilioinguinal below and medially
         low = np.isin(lvn, ["L1", "L2", "L3"]) & (z > zc)
@@ -669,7 +692,9 @@ class Body:
         setc(but & (y < it[1] + 55), "pfcn")
         setc(but & (e(ax3, top3) < 0.85) & (y < an[1] + 60) & (X > 20), "perforating_cutaneous")
         latbut = ~isH & (y < L.crest_y + 25) & (y > L.crest_y - 70) & (np.abs(phi - np.pi / 2) < 0.22 * np.pi)
-        setc(latbut & (phi >= np.pi / 2), "iliohypogastric"); setc(latbut & (phi < np.pi / 2) & (y > L.crest_y - 20), "subcostal_cut")
+        # Q533: subcostal lateral cutaneous branch in FRONT (anterior gluteal skin to the greater trochanter), iliohypogastric lateral
+        # cutaneous branch BEHIND it (posterolateral gluteal skin) -- Gray's, recalled / unverified; the two were swapped (phi = pi is anterior)
+        setc(latbut & (phi >= np.pi / 2), "subcostal_cut"); setc(latbut & (phi < np.pi / 2) & (y > L.crest_y - 20), "iliohypogastric")
         setc(pel & (e45 < 1.25), "pudendal")
         setc(np.isin(reg, ["urogenital_region", "skin_perineum_rule_q358", "skin_vulva_cvh"]) & ~front_gen, "pudendal")
         setc(front_gen, "ilioinguinal")
@@ -763,6 +788,12 @@ class Body:
         C[pal & proximal_palm & (r < 4.0)] = CI["palmar_median"]
         C[pal & proximal_palm & (r >= 4.0)] = CI["palmar_ulnar"]
         C[pal & (ray == 1) & (ph <= 0)] = CI["palmar_median"]         # thenar
+        # Q533: the palmar cutaneous branches start at the wrist crease (they supply the proximal palm); front-of-wrist skin proximal to
+        # the wrist line stays with the forearm nerves (lateral / medial cutaneous nerves of the forearm)
+        wr = h & (side > 0) & (ph <= 0) & (lon < -0.05) & (ray != 1)
+        C[wr] = np.where(phi[wr] < 0.5, CI["lat_antebrachial"], CI["med_antebrachial"])
+        # dorsum split on the MIDDLE-finger axis: radial 2 1/2 / ulnar 2 1/2 digits = the most common pattern in 150 dissected hands
+        # (Sulaiman et al. 2015, doi 10.1007/s00276-014-1416-1, abstract read on PubMed in Q533); textbooks draw radial 3 1/2 / ulnar 1 1/2
         C[dor & (r < 3.0)] = CI["superficial_radial"]
         C[dor & (r >= 3.0)] = CI["dorsal_ulnar"]
         tip_med = dor & (((ray >= 2) & (ray <= 4) & (ph >= 2) & (r < 4.0)) | ((ray == 1) & (ph >= 3)))
@@ -807,7 +838,10 @@ class Body:
         # foot
         fo = foot
         dor = fo & (side > 0); pla = fo & (side < 0); bor = fo & (side == 0)
-        latside = bor & (r > 3.0); medside = bor & (r <= 3.0)
+        # Q533: the side bands of the foot are its medial / lateral edges (and the heel's sides); border-facing skin on the dorsum's slopes
+        # between them is dorsal skin (superficial fibular, L5), not sural / saphenous
+        latside = bor & ((r > 4.3) | ((r > 3.0) & (f < 0.45))); medside = bor & ((r < 1.5) | ((r <= 3.0) & (f < 0.45)))
+        dor = dor | (bor & ~latside & ~medside)
         D[fo] = DI["L5"]
         D[dor & (r < 1.15) & (ray <= 1) & (f < 0.95)] = DI["L4"]
         D[medside & (f < 0.95)] = DI["L4"]
@@ -818,15 +852,21 @@ class Body:
         D[pla & (f < 0.30)] = DI["S1"]
         D[fo & (f < 0.32) & (self.Vm[idx, 0] <= L.ank[0] - 2) & (self.Vm[idx, 1] > L.heel[1] + 18) & ~pla] = DI["L4"]
         # ================= cutaneous
-        C[thigh & (th < -40) & (th > -150)] = CI["lfcn"]
+        # Q533: LFCN = lateral thigh (its posterior branch reaches back only on the upper half); the back of the thigh and the popliteal
+        # fossa = PFCN (Gray's / Moore, recalled / unverified). Was lfcn to -150 deg all the way down, i.e. into the popliteal fossa.
+        C[thigh & (th < -40) & (th > np.where(t < 0.5, -130, -110))] = CI["lfcn"]
         C[thigh & (th >= -40) & (th <= 50)] = CI["femoral_ant_cut"]
         C[thigh & (th > 50) & (th <= 125) & (t >= 0.3) & (t < 0.85)] = CI["obturator_cut"]
         C[thigh & (th > 50) & (th <= 125) & (t >= 0.85)] = CI["femoral_ant_cut"]
         C[thigh & (t < 0.16) & (th >= -30) & (th <= 45)] = CI["genitofemoral_femoral"]
         C[thigh & (t < 0.3) & (th > 45) & (th <= 125)] = CI["ilioinguinal"]
-        C[thigh & ((th > 125) | (th <= -150))] = CI["pfcn"]
-        C[thigh & (t > 0.9) & (th > -45) & (th < 125)] = CI["infrapatellar"]
-        C[thigh & (t > 0.9) & (th <= -45) & (th > -150)] = CI["lfcn"]
+        C[thigh & ((th > 125) | (th <= np.where(t < 0.5, -130, -110)))] = CI["pfcn"]
+        C[thigh & (t > 0.9) & (th > -45) & (th < 70)] = CI["infrapatellar"]
+        C[thigh & (t > 0.9) & (th >= 70) & (th < 125)] = CI["femoral_ant_cut"]     # medial knee: medial cutaneous n. of the thigh (femoral)
+        C[thigh & (t > 0.9) & (th <= -45) & (th > -110)] = CI["lfcn"]
+        # Q533: the hip above the greater trochanter: lateral cutaneous branches of the subcostal (front) and iliohypogastric (back) nn.
+        hipc = thigh & (self.Vm[idx, 1] > L.hip[1] + 10) & (th < -30) & (th > -150) & np.isin(self.reg[idx], ["hip_region"])
+        C[hipc] = np.where(th[hipc] > -90, CI["subcostal_cut"], CI["iliohypogastric"])
         C[leg & (th >= 40) & (th <= 155)] = CI["saphenous"]
         C[leg & (th < 40) & (th >= -110) & (u >= 0.38)] = CI["superficial_fibular"]
         C[leg & (th < 40) & (th >= 0) & (u < 0.38)] = CI["saphenous"]
@@ -839,17 +879,26 @@ class Body:
         # foot
         C[fo] = CI["superficial_fibular"]
         C[dor & (r >= 1.3) & (r <= 1.85) & (f > 0.84)] = CI["deep_fibular"]
-        C[dor & (r >= 4.75)] = CI["sural"]
+        C[dor & (r >= 5.0)] = CI["sural"]          # Q533: lateral of the 5th ray axis (was 4.75)
         C[latside] = CI["sural"]
         C[(medside | (dor & (r < 0.95))) & (f < 0.92)] = CI["saphenous"]
         behind = fo & (self.Vm[idx, 1] > L.ank[1] - 10) & (self.Vm[idx, 2] < L.ank[2] + 12)      # around and behind the malleoli
         C[behind & (self.Vm[idx, 0] <= L.ank[0])] = CI["saphenous"]
         C[behind & (self.Vm[idx, 0] > L.ank[0])] = CI["sural"]
-        C[pla] = np.where(r[pla] < 3.5, CI["medial_plantar"], CI["lateral_plantar"])
+        C[pla] = np.where(r[pla] < 4.0, CI["medial_plantar"], CI["lateral_plantar"])        # Q533: border on the 4th-ray axis (medial 3 1/2 toes), was 3.5
         C[(pla | (fo & (f < 0.0))) & (f < 0.28)] = CI["medial_calcaneal"]
         C[fo & (f < 0.22) & (self.Vm[idx, 0] > L.ank[0] + 4) & ~pla & ~dor] = CI["sural"]
         nail = fo & (ray >= 1) & (ph == 3) & (side > 0)
-        C[nail & (r < 3.5)] = CI["medial_plantar"]; C[nail & (r >= 3.5)] = CI["lateral_plantar"]
+        C[nail & (r < 4.0)] = CI["medial_plantar"]; C[nail & (r >= 4.0)] = CI["lateral_plantar"]
+        # Q533: the atlas's named medial / lateral ankle surfaces cannot carry the other side's nerves (the ankle-centre x threshold put
+        # medial calcaneal / saphenous behind the lateral malleolus and sural behind the medial one); front of the ankle: no plantar nerve
+        rg = self.reg[idx]
+        latR = np.isin(rg, ["lateral_malleolus", "lateral_retromalleolar_region", "lateral_border_of_foot"])
+        C[latR & np.isin(C, [CI["saphenous"], CI["medial_calcaneal"], CI["medial_plantar"]])] = CI["sural"]
+        medR = np.isin(rg, ["medial_malleolus", "medial_retromalleolar_region", "medial_border_of_foot"])
+        C[medR & (C == CI["sural"])] = np.where(f[medR & (C == CI["sural"])] < 0.22, CI["medial_calcaneal"], CI["saphenous"])
+        C[medR & (C == CI["lateral_plantar"])] = CI["medial_plantar"]
+        C[np.isin(rg, ["anterior_region_of_ankle", "dorsum_of_foot", "metatarsal_region"]) & np.isin(C, [CI["medial_plantar"], CI["lateral_plantar"], CI["medial_calcaneal"]])] = CI["superficial_fibular"]
         self.derm[idx] = D; self.cut[idx] = C
         self.lo_idx = idx
         self.lo = dict(t=t, th=th, r=r, ph=ph, side=side, f=f, ray=ray, foot=foot)

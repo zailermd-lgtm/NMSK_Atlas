@@ -139,7 +139,7 @@ def test_no_muscle_name_on_the_base_pages_matches_two_groups(mus):
         if not (d / "index.html").is_file():
             continue
         for r in T._rows(d):
-            if r["cat"] not in mus["cats"]:
+            if r["cat"] not in mus["cats"] or r["cat"] == "ligament":   # Q531: ligaments are the system's own deepest stratum, not a layer group
                 continue
             hits = [(rg["key"], i) for rg, i, l, g in _groups(mus) if re.search(g["re"], r["name"] or "", re.I)]
             assert len(hits) == 1, (key, r["name"], hits)

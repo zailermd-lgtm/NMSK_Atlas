@@ -54,7 +54,7 @@ function NMSKSelect(E){
      a vessel it does not classify stays under "all vessels" only. keep travels like the fade level: undo snapshot, saved sets, library,
      preferences. */
   var keep = {}, KEEP_ALL = ["skeletal", "muscular", "fascial", "nervous", "arteries", "veins", "vascular", "lymphatic", "visceral", "integument", "adipose"];
-  var KEEP_HE = {skeletal:"שלד ומפרקים", muscular:"שרירים", fascial:"פאסציות וכיסים", nervous:"עצבים", arteries:"עורקים", veins:"ורידים", vascular:"כל כלי הדם",
+  var KEEP_HE = {skeletal:"שלד ומפרקים", muscular:"שרירים, גידים ורצועות", fascial:"פאסציות וכיסים", nervous:"עצבים", arteries:"עורקים", veins:"ורידים", vascular:"כל כלי הדם",
     lymphatic:"לימפה", visceral:"איברים", integument:"עור", adipose:"שומן"};
   var KEEP_PRE = [["bones", "עצמות שלמות", ["skeletal"]], ["mlb", "שרירים + רצועות + עצמות", ["muscular", "skeletal"]], ["na", "עצבים + עורקים", ["nervous", "arteries"]],
     ["ves", "כל כלי הדם", ["vascular"]]];

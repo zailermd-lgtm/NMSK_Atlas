@@ -134,7 +134,8 @@ def main():
                 pg.wait_for_timeout(1800)
                 s = pg.evaluate(ST); mks = [m for m in pg.evaluate(MK) if m["k"] == it["k"] and s["pick"] and m["s"] == s["pick"]["s"]]
                 on_bone = [pg.evaluate(BONE_OF, m["bi"]) for m in mks]
-                ok_b = bool(mks) and all(o and o["cat"] == "bone" for o in on_bone) and all(m["shift"] <= 3.0 for m in mks)
+                # Q535: a point whose target is a fascia / ligament / tendon sits on that target's own mesh (m.tm), every other one on bone
+                ok_b = bool(mks) and all(o and (o["id"] in m["tm"] if m.get("tm") else o["cat"] == "bone") for m, o in zip(mks, on_bone)) and all(m["shift"] <= 3.0 for m in mks)
                 say(s["pick"] and s["pick"]["k"] == it["k"] and ok_b,
                     f"B {g} '{it['n']}' ({s['pick'] and s['pick']['s']}): {len(mks)} marker(s) on bone " +
                     "; ".join(f"{m['role']} on {o and o['id']} shift {m['shift']:.2f} mm, footprint r {m['R']} mm" for m, o in zip(mks, on_bone)))

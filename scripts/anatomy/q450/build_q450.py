@@ -186,7 +186,9 @@ ROWS = [
     ("obliquus_capitis_inferior", "Obliquus capitis inferior", "", "neck", ["obliquus_capitis_inferior"], "obliquus_capitis_inferior", {}),
     ("splenius_capitis", "Splenius capitis", "", "neck", ["splenius_capitis"], "splenius_capitis", {}),
     ("splenius_cervicis", "Splenius cervicis (colli)", "", "neck", ["zan_splenius_colli_muscle"], "splenius_cervicis", {}),
-    ("semispinalis_cervicis", "Semispinalis cervicis (colli)", "", "neck", ["zan_semispinalis_colli_muscle"], "semispinalis_cervicis", {}),
+    ("semispinalis_cervicis", "Semispinalis cervicis (colli)", "", "neck", ["zan_semispinalis_colli_muscle"], "semispinalis_cervicis",
+     dict(roots="C2-C8, segmental (medial branches of the cervical dorsal rami)", src=X,   # Q533: 'cervical dorsal rami' was read as C1-C8
+          note="Q533: the C1 dorsal ramus is the suboccipital nerve (suboccipital muscles); it does not reach semispinalis cervicis. The repo text 'cervical dorsal rami (medial branches)' was read as C1-C8 (textbook, recalled / unverified).")),
     ("longissimus_capitis_cervicis", "Longissimus capitis / cervicis", "", "neck", ["zan_longissimus_capitis_muscle", "zan_longissimus_colli_muscle"], "longissimus",
      dict(roots="C2-T5, segmental (dorsal rami, lateral branches)", src=X, rule=True,   # Q521: the note promised the upper levels, the data took all of C1-L5
           note="Q521, rule-based: the segments its attachments span (longissimus capitis / cervicis: transverse processes T1-T5 and articular processes C4-C7 to the mastoid and C2-C6), dorsal rami of those levels (textbook, recalled). The repo record is the whole longissimus (C1-L5).")),
@@ -275,7 +277,9 @@ ROWS = [
     # ---- internal pelvis / pelvic floor / perineum
     ("levator_ani", "Levator ani (iliococcygeus, pubococcygeus, puboanalis)", "מרים פי הטבעת", "internal_pelvis",
      ["levator_ani", "zan_iliococcygeus_muscle", "zan_pubococcygeus_muscle", "zan_pubo_analis_muscle"], "levator_ani", dict(nerve=["sacral_root_S3", "sacral_root_S4", "pudendal_n", "nerve_to_levator_ani"])),   # Q517: + the plexus node
-    ("coccygeus", "Coccygeus (ischiococcygeus)", "שריר העוקץ", "internal_pelvis", ["coccygeus"], "coccygeus", dict(nerve=["sacral_root_S3", "sacral_root_S4", "nerve_to_levator_ani"])),
+    ("coccygeus", "Coccygeus (ischiococcygeus)", "שריר העוקץ", "internal_pelvis", ["coccygeus"], "coccygeus", dict(nerve=["sacral_root_S3", "sacral_root_S4", "nerve_to_levator_ani"],
+     roots="S3-S5 (ventral rami S3-S4 and S4-S5; the sources differ)", src=["repo_textbook", X],   # Q533: roots S4-S5 under nerves S3 / S4 were inconsistent
+     note="Q533: Gray's gives the ventral rami of S3-S4, Moore (the repo record) S4-S5 (both recalled / unverified). Dissection: branches of S3 and/or S4 enter coccygeus in 94 % of 14 female cadavers (Florian-Rodriguez et al. 2016, doi 10.1016/j.ajog.2016.06.025); nerves from S3, S4, S5 cross it in 21 (Roshanravan et al. 2007, doi 10.1016/j.ajog.2007.08.061). Adopted = S3-S5.")),
     ("external_anal_sphincter", "External anal sphincter", "הסוגר החיצוני של פי הטבעת", "internal_pelvis", ["external_anal_sphincter", "external_anal_sphincter_ct_vhf"], "external_anal_sphincter", {}),
     ("bulbospongiosus", "Bulbospongiosus", "", "internal_pelvis", ["bulbospongiosus_cvh"], "bulbospongiosus", {}),
     ("ischiocavernosus", "Ischiocavernosus", "", "internal_pelvis", ["ischiocavernosus_cvh"], "ischiocavernosus", {}),
@@ -296,7 +300,9 @@ ROWS = [
     ("abductor_hallucis", "Abductor hallucis", "מרחיק הבוהן", "sole", ["abductor_hallucis"], "abductor_hallucis", {}),
     ("abductor_digiti_minimi_foot", "Abductor digiti minimi (foot)", "מרחיק הזרת (כף רגל)", "sole", ["abductor_digiti_minimi_foot"], "abductor_digiti_minimi_foot", {}),
     ("quadratus_plantae", "Quadratus plantae", "מרובע כף הרגל", "sole", ["quadratus_plantae"], "quadratus_plantae", {}),
-    ("lumbricals_foot", "Lumbricals (foot)", "שרירי התולעת (כף רגל)", "sole", ["zan_lumbrical_muscles_of_foot"], "lumbricals_foot", {}),
+    ("lumbricals_foot", "Lumbricals (foot)", "שרירי התולעת (כף רגל)", "sole", ["zan_lumbrical_muscles_of_foot"], "lumbricals_foot",
+     dict(nerve=["medial_plantar_n_muscular_branches"],   # Q533: the only mesh lies between the 1st and 2nd metatarsals = 1st lumbrical (Q480 'l1')
+          note="Q533: this page's mesh is the 1st lumbrical only (it lies between the 1st and 2nd metatarsals): medial plantar n. Lumbricals 2-4 (lateral plantar n., deep branch) have no mesh here, so the lateral plantar chip no longer marks it.")),
     ("adductor_hallucis", "Adductor hallucis", "מקרב הבוהן", "sole", ["adductor_hallucis"], "adductor_hallucis", {}),
     ("flexor_digiti_minimi_brevis_foot", "Flexor digiti minimi brevis (foot)", "", "sole", ["flexor_digiti_minimi_brevis_foot"], "flexor_digiti_minimi_brevis_foot", {}),
     ("opponens_digiti_minimi_foot", "Opponens digiti minimi (foot)", "", "sole", ["opponens_digiti_minimi_foot"], None,

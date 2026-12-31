@@ -6,7 +6,7 @@ Checks, per page:
   2. every ISNCSCI key sensory point (28) carries its own dermatome, right side and the mirrored left side;
   3. continuity: no island (connected same-label patch, mesh edges + seam links) smaller than MIN_AREA mm2 in either layer;
   4. left / right symmetry: >= 97 % of right-side vertices carry the label of their mirrored left twin (both layers);
-  5. hand and foot cutaneous rules at points located on the bones (median 3 1/2 palmar, ulnar 1 1/2, dorsum split on the middle-finger axis,
+  5. hand and foot cutaneous rules at points located on the bones (median 3 1/2 palmar, ulnar 1 1/2, dorsum split on the middle-finger axis (Sulaiman 2015),
      median dorsal finger tips, sole: medial calcaneal / medial plantar / lateral plantar, dorsum: superficial / deep fibular, sural, saphenous).
 
     python3 scripts/anatomy/q516/verify_skin_q516.py [--src /abs/build/q309]   -> Q516_SKIN_OK / Q516_SKIN_FAIL n
@@ -26,6 +26,8 @@ sys.path.insert(0, str(HERE))
 import build_q516 as Q  # noqa: E402
 
 MIN_AREA = 150.0
+PLANTAR_SURF = ("sole", "medial_part_of_longitudinal_arch_of_foot", "lateral_part_of_longitudinal_arch_of_foot", "proximal_transverse_arch_of_foot",
+                "distal_transverse_arch_of_foot", "plantar_surfaces_of_digits_of_foot")
 bad = 0
 
 
@@ -123,7 +125,7 @@ def main():
         lo, li = B.lo, B.lo_idx
         def foot(cond):
             return li[cond & lo["foot"]]
-        down = B.Nm[li, 1] < -0.7                                    # skin facing the ground (not the heel's sides, which are the border band)
+        down = np.isin(B.reg[li], ["heel_region", "sole", "proximal_transverse_arch_of_foot"]) & (lo["side"] < 0)   # Q533: not the normal (double-sided foot skin)
         rules += [("heel, plantar", foot((lo["side"] < 0) & (lo["f"] < 0.18) & down), "medial_calcaneal"),
                   ("sole under the 1st-2nd metatarsal heads", foot((lo["side"] < 0) & (lo["f"] > 0.7) & (lo["f"] < 1.0) & (lo["r"] > 1.2) & (lo["r"] < 2.5)), "medial_plantar"),
                   ("sole under the 5th metatarsal head", foot((lo["side"] < 0) & (lo["f"] > 0.7) & (lo["f"] < 1.0) & (lo["r"] > 4.7) & (lo["r"] < 5.3)), "lateral_plantar"),
@@ -137,6 +139,22 @@ def main():
         for nm, ii, k in rules:
             s = share(ii, k)
             ok(len(ii) >= 3 and s >= 0.8, f"cut rule: {nm} -> {k} ({s * 100:.0f} % of {len(ii)} vertices)")
+        # Q533: independent of the builder's own side test -- the atlas's named skin surfaces never carry these nerves (<= 1 % of vertices)
+        never = [(PLANTAR_SURF, ("superficial_fibular", "deep_fibular", "saphenous")),
+                 (("dorsum_of_foot", "metatarsal_region", "anterior_region_of_ankle"), ("medial_plantar", "lateral_plantar", "medial_calcaneal")),
+                 (("popliteal_fossa",), ("lfcn", "infrapatellar")),
+                 (("lateral_malleolus", "lateral_retromalleolar_region", "lateral_border_of_foot"), ("saphenous", "medial_calcaneal", "medial_plantar")),
+                 (("medial_malleolus", "medial_retromalleolar_region", "medial_border_of_foot"), ("sural", "lateral_plantar")),
+                 (("deltopectoral_triangle", "presternal_region", "infraclavicular_fossa"), ("intercostobrachial",)),
+                 (("palm", "palmar_surfaces_of_digits_of_hand"), ("superficial_radial", "dorsal_ulnar")),
+                 (("nail_plate", "perionyx", "dorsum_of_hand"), ("palmar_median", "palmar_ulnar"))]
+        for regs, ks in never:
+            for rg in regs:
+                ii = np.where(B.reg == rg)[0]
+                if not len(ii):
+                    continue
+                w = float(np.isin(np.array(names_c)[cut[ii]], ks).mean())
+                ok(w <= 0.01, f"never: {rg} carries none of {', '.join(ks)} ({w * 100:.1f} % of {len(ii)} vertices)")
     print("Q516_SKIN_OK" if not bad else f"Q516_SKIN_FAIL {bad}", flush=True)
     return 0 if not bad else 1
 

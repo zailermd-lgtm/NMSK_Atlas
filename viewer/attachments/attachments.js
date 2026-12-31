@@ -45,20 +45,21 @@ var NMSKAttach = (function(){
   /* ---------------- index over the sidecar and the page ---------------- */
   function index(){
     if (IX) return IX;
-    var recs = api.list() || [], byId = {}, bones = [], byMesh = {}, byKey = {}, mk = [], bnames = {}, rgs = {};
-    recs.forEach(function(r){ byId[r.id] = r; if (r.cat === "bone") bones.push(r); });
+    var recs = api.list() || [], byId = {}, byI = {}, bones = [], byMesh = {}, byKey = {}, mk = [], bnames = {}, rgs = {};
+    recs.forEach(function(r){ byId[r.id] = r; byI[r.i] = r; if (r.cat === "bone") bones.push(r); });
     D.items.forEach(function(it){
       byKey[it.k] = it; rgs[it.rg] = 1;
       Object.keys(it.m || {}).forEach(function(s){ (it.m[s] || []).forEach(function(id){ if (byId[id] && !byMesh[id]) byMesh[id] = {it:it, s:s}; }); });
       it.ends.forEach(function(e){
         if (e.bone) bnames[e.bone] = 1;
+        if (e.sub) return;   /* Q535: a detail row of a curated structure is listed in the card, not drawn */
         Object.keys(e.pts || {}).forEach(function(s){
           var p = e.pts[s];
-          mk.push({n:mk.length, it:it, end:e, s:s, role:e.r, g:it.g, xyz:p.xyz, e:p.e, c:p.c, rule:p.rule, eb:p.eb, conv:!(p.e > 0)});
+          mk.push({n:mk.length, it:it, end:e, s:s, role:e.r, g:it.g, xyz:p.xyz, e:p.e, c:p.c, rule:p.rule, eb:p.eb, conv:!(p.e > 0), tm:p.tm || null});
         });
       });
     });
-    IX = {byId:byId, bones:bones, byMesh:byMesh, byKey:byKey, mk:mk, bnames:Object.keys(bnames).sort(), rgs:Object.keys(rgs).sort()};
+    IX = {byId:byId, byI:byI, bones:bones, byMesh:byMesh, byKey:byKey, mk:mk, bnames:Object.keys(bnames).sort(), rgs:Object.keys(rgs).sort()};
     return IX;
   }
   /* ---------------- the page's bone geometry (rest), closest point on a triangle ---------------- */
@@ -88,11 +89,13 @@ var NMSKAttach = (function(){
   function bary(P, tri, bc){ var a = 3 * tri[0], b = 3 * tri[1], c = 3 * tri[2];
     return [bc[0] * P[a] + bc[1] * P[b] + bc[2] * P[c], bc[0] * P[a + 1] + bc[1] * P[b + 1] + bc[2] * P[c + 1], bc[0] * P[a + 2] + bc[1] * P[b + 2] + bc[2] * P[c + 2]]; }
   function d3(a, b){ return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
-  /* the stored point onto the nearest bone surface of this page (bones whose box is within 30 mm; the marker keeps its triangle) */
+  /* the stored point onto the nearest bone surface of this page (bones whose box is within 30 mm; the marker keeps its triangle);
+     Q535: a point whose target is a fascia, ligament, tendon ... (m.tm) goes onto that target's mesh instead */
   function project(m){
     if (m.bi !== undefined) return m.bi >= 0;
-    var p = m.xyz, best = null, PAD = 30;
-    IX.bones.forEach(function(r){
+    var p = m.xyz, best = null, PAD = 30, cand = m.tm ? m.tm.map(function(id){ return IX.byId[id]; }).filter(Boolean) : IX.bones;
+    if (m.tm && !cand.length){ m.bi = -1; m.why = "רקמת היעד אינה בעמוד"; return false; }
+    cand.forEach(function(r){
       if (p[0] < r.bmin[0] - PAD || p[0] > r.bmax[0] + PAD || p[1] < r.bmin[1] - PAD || p[1] > r.bmax[1] + PAD || p[2] < r.bmin[2] - PAD || p[2] > r.bmax[2] + PAD) return;
       var G = geo(r.i); if (G.bad) return;
       var P = G.pos, bv = -1, bd = 1e18;
@@ -103,7 +106,7 @@ var NMSKAttach = (function(){
         if (!best || dd2 < best.d) best = {d:dd2, bi:r.i, tri:tri, bc:bc, x:x};
       }
     });
-    if (!best){ m.bi = -1; m.why = "אין עצם בטווח 30 מ\"מ מהנקודה השמורה"; return false; }
+    if (!best){ m.bi = -1; m.why = m.tm ? "רקמת היעד רחוקה מהנקודה השמורה" : "אין עצם בטווח 30 מ\"מ מהנקודה השמורה"; return false; }
     m.bi = best.bi; m.tri = best.tri; m.bc = best.bc; m.rest = best.x; m.shift = best.d; m.R = m.e > 0 ? m.e : CONV_MM;
     return true;
   }
@@ -172,7 +175,7 @@ var NMSKAttach = (function(){
     return GL;
   }
   function fill(G, list){
-    var sig = (window.__poseRev || 0) + "|" + list.map(function(m){ return m.n; }).join(",") + "|" + (st.pk ? st.pk.k + st.pk.s : "") + "|" + (line ? 1 : 0);
+    var sig = (window.__poseRev || 0) + "|" + list.map(function(m){ return m.n; }).join(",") + "|" + (st.pk ? st.pk.k + st.pk.s + (st.pk.ix ? st.pk.ix.o + "." + st.pk.ix.i : "") : "") + "|" + (line ? 1 : 0);
     if (sig === G.sig) return;
     var P = [], C = [], R = [], runs = [], M = [], mruns = [], gl = G.gl;
     ["mus", "ten", "lig", "fas"].forEach(function(g){
@@ -259,15 +262,19 @@ var NMSKAttach = (function(){
       var m = list[k], p = m && api.toScreen ? api.toScreen(posOf(m)) : null;
       if (!m || !p){ t.hidden = true; return; }
       t.hidden = false; t.style.left = Math.round(p[0] + 10) + "px"; t.style.top = Math.round(p[1] - 10) + "px";
-      t.style.borderColor = grp(m.g).col; t.textContent = RO[m.role] + " · " + pretty(m.end.bone || "");
+      t.style.borderColor = grp(m.g).col; t.textContent = RO[m.role] + numTxt(m.end) + " · " + tgtName(m);
     });
   }
 
+  /* Q535: "insertion 3/7" when a structure has several; the name of what the point sits on (a bone, or a fascia / ligament mesh) */
+  function numTxt(e){ return e && e.of > 1 ? " " + e.n + "/" + e.of : ""; }
+  function tgtName(m){ var r = project(m) && m.tm ? IX.byI[m.bi] : null; return r ? String(r.name || r.id) : pretty(m.end.bone || (m.end.tg || "")); }
   /* ---------------- picking a structure: highlight (marks + fade), card ---------------- */
+  function roleList(pk, ro){ return IX.mk.filter(function(m){ return m.it.k === pk.k && m.s === pk.s && m.role === ro && project(m); }); }
+  /* the current pair: the origin and insertion the user is on (st.pk.ix; the first of each by default) */
   function ends(pk){
-    var o = null, i = null;
-    IX.mk.forEach(function(m){ if (m.it.k === pk.k && m.s === pk.s && project(m)){ if (m.role === "o" && !o) o = m; if (m.role === "i" && !i) i = m; } });
-    return {o:o, i:i};
+    var o = roleList(pk, "o"), i = roleList(pk, "i"), ix = pk.ix || {};
+    return {o:o.length ? o[Math.max(0, ix.o || 0) % o.length] : null, i:i.length ? i[Math.max(0, ix.i || 0) % i.length] : null, no:o.length, ni:i.length};
   }
   function meshIds(it, s){
     var ids = (it.m && it.m[s]) || [];
@@ -290,10 +297,11 @@ var NMSKAttach = (function(){
     if (n && C.setGroup) C.setGroup("oth", "fade", true);
     ownMarks = n ? ids.slice().sort().join(",") : null;
   }
-  function pick(k, s, end, quiet){
+  function pick(k, s, end, quiet, mn){
     var it = IX.byKey[k]; if (!it) return false;
     if (!s){ s = sidesOf(it)[0]; }
-    st.pk = {k:k, s:s, end:end || null}; line = false; bone = null;
+    st.pk = {k:k, s:s, end:end || null, ix:{o:-1, i:-1}}; line = false; bone = null;
+    if (mn != null && end){ var L0 = roleList(st.pk, end); for (var q = 0; q < L0.length; q++) if (L0[q].n === mn) st.pk.ix[end] = q; }
     if (!quiet) highlight(it, s);
     render(); redraw();
     return true;
@@ -318,7 +326,9 @@ var NMSKAttach = (function(){
   /* "show the other end": the end opposite to the one clicked (or the insertion when the structure was picked as a whole) */
   function otherEnd(){
     if (!st.pk) return {ok:false, why:"לא נבחר מבנה"};
-    var it = IX.byKey[st.pk.k], ab = ends(st.pk), from = st.pk.end || "o", to = from === "o" ? "i" : "o", m = ab[to];
+    var it = IX.byKey[st.pk.k], from = st.pk.end || "o", to = from === "o" ? "i" : "o", Lt = roleList(st.pk, to), ix = st.pk.ix || (st.pk.ix = {o:-1, i:-1});
+    if (Lt.length) ix[to] = (ix[to] + 1) % Lt.length;   /* Q535: each visit to the other role goes on to its next point (insertion 1/5, 2/5 ...) */
+    var ab = ends(st.pk), m = ab[to];
     if (it.bony && to === "o"){   /* a tendon: its other end is the muscle */
       var me = it.muscle_end || {}, pt = me.pts && me.pts[st.pk.s];
       var c = pt ? pt.xyz : centreOf(meshIds({m:it.pm || {}}, st.pk.s));
@@ -332,26 +342,43 @@ var NMSKAttach = (function(){
       render(); return {ok:false, why:msg};
     }
     var x = posOf(m);
-    flyTo(x, 300); pulse = {m:m, t0:performance.now()}; line = !!(ab.o && ab.i); st.pk.end = to; msg = "";
+    flyTo(x, 300); pulse = {m:m, t0:performance.now()}; line = !!(ab.o && ab.i); st.pk.end = to;
+    msg = Lt.length > 1 ? RO[to] + " " + (ix[to] + 1) + "/" + Lt.length + " מהנקודות הממוקמות: " + (m.end.lab || m.end.lm || "") + " — לחיצה נוספת (דרך הקצה השני) עוברת לבאה" : "";
     render(); redraw();
     return {ok:true, to:to, at:x};
   }
 
   /* ---------------- the card ---------------- */
   function srcTxt(keys){ return (keys || []).map(function(k){ var r = D.refs[k]; return r ? r.t : k; }).join(" · "); }
+  function srcHtml(keys){ return (keys || []).map(function(k){ var r = D.refs[k]; if (!r) return esc(k);
+    return r.doi ? '<a href="https://doi.org/' + esc(r.doi) + '" target="_blank" rel="noopener">' + esc(r.t) + "</a>" : esc(r.t); }).join(" · "); }
+  var STB = {"verified":["att-ok", "מאומת", "נבדק מול המקור המצוטט (עמוד בספר או תקציר המאמר)"], "recalled-unverified":["att-unv", "לא מאומת", "ספר לימוד מהזיכרון; לא נבדק מול עמוד"],
+             "contested":["att-ctd", "שנוי במחלוקת", "המקורות חלוקים; שני הצדדים מצוטטים"]};
+  var TKH = {fascia:"פאסיה", ligament:"רצועה", tendon:"גיד", retinaculum:"רטינקולום", aponeurosis:"אפונאורוזיס", capsule:"קופסית המפרק", meniscus:"מניסקוס", membrane:"קרום"};
   function endRows(it, s, role){
     var L = it.ends.filter(function(e){ return e.r === role; });
-    L.sort(function(a, b){ return (b.pts && b.pts[s] ? 1 : 0) - (a.pts && a.pts[s] ? 1 : 0); });
+    if (it.q535) L.sort(function(a, b){ return (a.sub ? 1 : 0) - (b.sub ? 1 : 0) || (a.n || 0) - (b.n || 0); });
+    else L.sort(function(a, b){ return (b.pts && b.pts[s] ? 1 : 0) - (a.pts && a.pts[s] ? 1 : 0); });
     if (!L.length) return '<li class="att-grey">אין רישום בנתוני העמוד</li>';
     return L.map(function(e){
       var p = e.pts && e.pts[s], m = p ? IX.mk.filter(function(x){ return x.end === e && x.s === s; })[0] : null, ok = m && project(m);
-      var bm = ok ? IX.bones.filter(function(r){ return r.i === m.bi; })[0] : null;
+      var bm = ok ? IX.byI[m.bi] : null;
       var meta = ok ? "נקודה ממוקמת (" + esc(pretty(m.rule)) + ") · גבול שגיאה " + (m.conv ? CONV_MM + " מ\"מ — המוסכמה שלנו (אין נתון)" : (+m.e).toFixed(1) + " מ\"מ") +
                  " · הוטלה על " + esc(bm ? bm.name : "העצם") + " (הזזה " + m.shift.toFixed(1) + " מ\"מ)" : esc((p ? m && m.why : e.why) || "אין נקודה ממוקמת");
-      return '<li class="' + (ok ? "" : "att-grey") + '"' + (ok ? ' data-end="' + role + '"' : "") + '><b>' + esc(pretty(e.bone || "—")) + "</b> · " + esc(e.lm || e.t || "") +
+      if (e.q535 || e.sub){
+        var sb = STB[e.st] || null, tk = e.tk && e.tk !== "bone" ? TKH[e.tk] || e.tk : "";
+        return '<li class="' + (ok ? "" : "att-grey") + (e.sub ? " att-detail" : "") + '"' + (ok ? ' data-end="' + role + '" data-mn="' + m.n + '"' : "") + ">" +
+          (e.of > 1 ? '<span class="att-num">' + e.n + "/" + e.of + "</span> " : "") + (e.sub ? '<span class="att-sub">פירוט: </span>' : "") +
+          "<b>" + esc(e.lab || e.lm || e.t || "") + "</b>" + (tk ? ' <span class="att-tk">' + esc(tk) + "</span>" : "") +
+          (sb ? ' <span class="' + sb[0] + '" title="' + esc(sb[2]) + '">' + sb[1] + "</span>" : (e.u ? ' <span class="att-unv">לא מאומת</span>' : "")) +
+          (e.var ? ' <span class="att-sub" title="לא בכל גוף">וריאנט</span>' : "") +
+          '<div class="att-sub">' + meta + "</div>" + (e.note ? '<div class="att-sub">' + esc(e.note) + "</div>" : "") +
+          (e.src && e.src.length ? '<div class="att-cite">' + srcHtml(e.src) + "</div>" : "") + "</li>";
+      }
+      return '<li class="' + (ok ? "" : "att-grey") + '"' + (ok ? ' data-end="' + role + '" data-mn="' + m.n + '"' : "") + '><b>' + esc(pretty(e.bone || "—")) + "</b> · " + esc(e.lm || e.t || "") +
         (e.via ? ' <span class="att-sub">(דרך ' + esc(pretty(e.via)) + ")</span>" : "") + (e.u ? ' <span class="att-unv" title="ספר לימוד בלבד; לא נבדק מול מקור ראשוני">לא מאומת</span>' : "") +
         (e.conv ? ' <span class="att-sub" title="לרצועה ולפאסיה יש שתי אחיזות; &quot;מוצא&quot; ו&quot;אחיזה&quot; כאן הם לפי מוסכמת הנתונים">לפי מוסכמה</span>' : "") +
-        '<div class="att-sub">' + meta + "</div>" + (e.src && e.src.length ? '<div class="att-cite">' + esc(srcTxt(e.src)) + "</div>" : "") + "</li>";
+        '<div class="att-sub">' + meta + "</div>" + (e.src && e.src.length ? '<div class="att-cite">' + srcHtml(e.src) + "</div>" : "") + "</li>";
     }).join("");
   }
   function cardHtml(){
@@ -367,12 +394,13 @@ var NMSKAttach = (function(){
              '<div class="att-sub">' + esc(me.pts && me.pts[pk.s] ? "צומת שריר-גיד ממוקם" : (me.why || "")) + "</div></li></ul>");
       h.push('<h4>קצה גרמי</h4><ul class="att-ends" data-att="ins">' + endRows(it, pk.s, "i") + endRows(it, pk.s, "o").replace('<li class="att-grey">אין רישום בנתוני העמוד</li>', "") + "</ul>");
     } else {
+      if (it.q535 && it.q535.note) h.push('<p class="att-sub" data-att="q535">' + esc(it.q535.note) + "</p>");
       h.push('<h4><span class="att-k o"></span>' + RO.o + ' <small>origin</small></h4><ul class="att-ends" data-att="org">' + endRows(it, pk.s, "o") + "</ul>");
       h.push('<h4><span class="att-k i"></span>' + RO.i + ' <small>insertion</small></h4><ul class="att-ends" data-att="ins">' + endRows(it, pk.s, "i") + "</ul>");
     }
     if (ab.o && ab.i){
       var now = d3(posOf(ab.o), posOf(ab.i)), rest = d3(ab.o.rest, ab.i.rest), posed = window.__poseAtRest === false;
-      h.push('<p class="att-span" data-att="span" data-mm="' + now.toFixed(1) + '"><b>מרחק בין הקצוות:</b> ' + now.toFixed(0) + " מ\"מ" + (posed ? " בתנוחה הנוכחית (" + rest.toFixed(0) + " מ\"מ בתנוחת המודל)" : "") +
+      h.push('<p class="att-span" data-att="span" data-mm="' + now.toFixed(1) + '"><b>מרחק בין הקצוות' + (ab.no > 1 || ab.ni > 1 ? " (" + RO.o + numTxt(ab.o.end) + " ↔ " + RO.i + numTxt(ab.i.end) + ")" : "") + ":</b> " + now.toFixed(0) + " מ\"מ" + (posed ? " בתנוחה הנוכחית (" + rest.toFixed(0) + " מ\"מ בתנוחת המודל)" : "") +
              '<br><span class="att-sub">נמדד בעמוד: קו ישר בין שתי הנקודות שעל העצם — לא אורך המבנה לאורך מסלולו.</span></p>');
     } else h.push('<p class="att-span att-grey" data-att="span">אין מרחק: לא לשני הקצוות יש נקודה ממוקמת בצד הזה.</p>');
     if (it.act && (it.act.a.length || it.act.j.length)){
@@ -476,7 +504,10 @@ var NMSKAttach = (function(){
     });
     ui.card.addEventListener("click", function(e){
       var li = e.target.closest("li[data-end]"); if (!li || e.target.closest("button")) return;
-      var ab = ends(st.pk), m = ab[li.getAttribute("data-end")]; if (m){ st.pk.end = m.role; flyTo(posOf(m), 300); pulse = {m:m, t0:performance.now()}; redraw(); }
+      var ro = li.getAttribute("data-end"), mn = +li.getAttribute("data-mn"), L = roleList(st.pk, ro), q = -1;
+      for (var k = 0; k < L.length; k++) if (L[k].n === mn) q = k;
+      if (q < 0 && L.length) q = 0;
+      if (q >= 0){ var m = L[q]; st.pk.ix = st.pk.ix || {o:-1, i:-1}; st.pk.ix[ro] = q; st.pk.end = ro; flyTo(posOf(m), 300); pulse = {m:m, t0:performance.now()}; line = true; render(); redraw(); }
     });
     ui.q.addEventListener("input", function(){ st.q = ui.q.value.trim(); changed(true); });
     ui.b.addEventListener("change", function(){ st.b = ui.b.value; changed(); flyBone(); });
@@ -635,7 +666,7 @@ var NMSKAttach = (function(){
       var d = Math.hypot(p[0] - ev.clientX, p[1] - ev.clientY), mine = st.pk && st.pk.k === m.it.k && st.pk.s === m.s;
       if (d <= R && (!best || d - (mine ? 4 : 0) < best.d)) best = {m:m, d:d - (mine ? 4 : 0)};
     });
-    if (best){ pick(best.m.it.k, best.m.s, best.m.role); lastSel = (function(){ try { return E.selectedId(); } catch (e){ return null; } })(); return true; }
+    if (best){ pick(best.m.it.k, best.m.s, best.m.role, false, best.m.n); lastSel = (function(){ try { return E.selectedId(); } catch (e){ return null; } })(); return true; }
     lastClick = null;
     try {
       var h = api.pick(ev), ry = api.ray(ev);
@@ -726,10 +757,11 @@ var NMSKAttach = (function(){
     data:function(){ return D; },
     markers:function(){
       if (!on) return [];
-      return shown().map(function(m){ var x = posOf(m), p = api.toScreen(x); return {n:m.n, k:m.it.k, name:m.it.n, g:m.g, role:m.role, s:m.s, xyz:x, rest:m.rest, shift:m.shift, R:m.R, bi:m.bi, bone:m.end.bone, screen:p}; });
+      return shown().map(function(m){ var x = posOf(m), p = api.toScreen(x); return {n:m.n, k:m.it.k, name:m.it.n, g:m.g, role:m.role, s:m.s, xyz:x, rest:m.rest, shift:m.shift, R:m.R, bi:m.bi, bone:m.end.bone, screen:p,
+                                         num:m.end.n || null, of:m.end.of || null, lab:m.end.lab || null, tk:m.end.tk || null, tm:m.tm, st:m.end.st || null}; });
     },
     state:function(){
-      return {loaded:!!D, started:started, open:on, st:getState(), pick:st.pk ? {k:st.pk.k, s:st.pk.s, end:st.pk.end} : null, bone:bone ? {id:bone.id, p:bone.p} : null, drawn:drawn, line:line,
+      return {loaded:!!D, started:started, open:on, st:getState(), pick:st.pk ? {k:st.pk.k, s:st.pk.s, end:st.pk.end, ix:st.pk.ix || null} : null, bone:bone ? {id:bone.id, p:bone.p} : null, drawn:drawn, line:line,
               pulse:!!pulse, fly:fly ? {to:fly.to, done:!!fly.done, n:flyN} : null, msg:msg, coverage:D ? D.coverage : null,
               colours:D ? D.groups.map(function(G){ return G.col; }) : null, tags:tags.filter(function(t){ return !t.hidden; }).map(function(t){ return t.textContent; }),
               bone_now:st.b ? {b:st.b, k:IX.bnames.indexOf(st.b), of:IX.bnames.length, counts:boneCounts(st.b, false)} : null};
