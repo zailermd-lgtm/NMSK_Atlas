@@ -75,6 +75,8 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 **New nerves (Q529), live Base·M v152 / Base·F v150:** lumbar plexus roots L1, L2 and L4 (and L3 where it was missing) now exist on both pages, running from the intervertebral foramen into psoas to their branch (route rule-based, ±10 mm). The forearm piece wrongly labelled posterior femoral cutaneous nerve is now its own structure, the posterior cutaneous nerve of the forearm (radial, C5–C8). Base geometry in build/q309 replaced again with a backup (build/q309_pre_q529).
 
+**Tissue names corrected (Q532), live Base·M v153 / Base·F v151:** an audit of every forearm and leg muscle found no swapped muscle, but six meshes carried another structure's name. The radial head of flexor digitorum superficialis was shown as the whole muscle; the right medial and lateral thigh septa carried the arm septum's name; the right transverse crural septum and the superior fibular retinaculum carried merged names. Names now follow each mesh's Z-Anatomy source label and its left mirror (data/anatomy/relabels_q532.json). Still open: the levator ani band that is really its tendinous arch (needs the innervation rows moved), and two merged septum meshes that should be split.
+
 ## 2026-12-30
 
 **Owner asked:** (12-29 late) start both fixes (stiff tendons, knee/elbow axes); a phone UI for ultrasound and injection planning "already tomorrow".

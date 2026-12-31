@@ -14810,3 +14810,5 @@ the Q378 agent's `q378/v/`, the Q377 agent's `q377/v/`.
 
 ## Moved from PROJECT_STATE 2026-12-31 (Q529 live)
   - **Q401 (2026-11-29): no change** — a skin re-weighting rule fixes abduction but worsens flexion (one weight set per vertex cannot serve both); led to Q402/Q403. `docs/Q401_skin_shoulder.md`.
+
+- (replaced 2026-12-31 Q532) - **LIVE 2026-12-31 08:46 UTC: Base·M v152 (1798706749-e080), Base·F v150 (1798706774-c2ca)**, build `$S/q530/b` (index.html, geo_00..03, groups_q342, innervation_q322, plexus_groups, symmetry_q237) = Q514 knee + Q524 skin borders + Q527 plexus course + Q529 new nerves. build/q309 base_m/base_f geo+index replaced by Q527 then Q529 (owner OK); originals build/q309_pre_q527/, build/q309_pre_q529/.

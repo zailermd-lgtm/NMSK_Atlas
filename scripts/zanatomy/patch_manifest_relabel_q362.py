@@ -17,6 +17,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 DATA = REPO / "data/anatomy/relabels_q362.json"
+DATAS = [DATA, REPO / "data/anatomy/relabels_q532.json"]   # Q532: forearm / leg soft-tissue names (same schema; optional `set` = extra record fields)
 LIT = re.compile(r"^window\.__ANATOMY_MANIFEST__=(.*);$", re.M)
 KEY = {"viewer_zan_atlas": "base_m", "viewer_base_female": "base_f"}
 
@@ -33,7 +34,7 @@ def patch_manifest(man, key, entries):
             continue
         rec = dict(m.get("rec") or {})
         notes = e["reason"][key] + " " + e["facts"]
-        new = dict(rec, name=e["name"], latin=e["latin"], source_label=e["source_label"], notes=notes, source=e["source"])
+        new = dict(rec, **e.get("set", {}), name=e["name"], latin=e["latin"], source_label=e["source_label"], notes=notes, source=e["source"])
         if m["name"] != e["name"] or rec != new:
             m["name"] = e["name"]; m["rec"] = new; n += 1
     return n
@@ -44,7 +45,7 @@ def main(argv=None):
     ap.add_argument("dirs", nargs="+")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
-    entries = {e["id"]: e for e in json.loads(DATA.read_text(encoding="utf-8"))["entries"]}
+    entries = {e["id"]: e for f in DATAS if f.exists() for e in json.loads(f.read_text(encoding="utf-8"))["entries"]}
     bad = 0
     for d in map(Path, a.dirs):
         key = KEY.get(d.name)

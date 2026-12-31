@@ -1,0 +1,85 @@
+{
+ "schema": "nmsk.relabels.v1",
+ "round": "Q532",
+ "doc": "Display-name corrections of Base-page meshes whose shown name is not the structure the mesh is (owner 2026-12-31: forearm / leg soft tissue). Each name follows the mesh's own Z-Anatomy source label (data/derived/Q196_zan_female_native_report.json, provenance) and its mirror partner (symmetry_q237.json pairs). Applied by scripts/zanatomy/patch_manifest_relabel_q362.py at regen. Id, geometry, side and system unchanged, so the pose rig, innervation, attachment, group and symmetry keys stay valid.",
+ "entries": [
+  {
+   "id": "flexor_digitorum_superficialis_r",
+   "name": "Radial head of flexor digitorum superficialis",
+   "latin": "Caput radiale musculi flexoris digitorum superficialis",
+   "source_label": "Radial head of flexor digitorum superficialis",
+   "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell), forearm (anterior compartment, superficial layer); Terminologia Anatomica (FICAT 1998)",
+   "facts": "Flexor digitorum superficialis has a humero-ulnar head (medial epicondyle, coronoid process) and a radial head (anterior oblique line of the radius); the two heads join and give the four tendons to the middle phalanges of digits 2-5.",
+   "reason": {
+    "base_m": "Z-Anatomy source label: Radial head of flexor digitorum superficialis. The mesh starts on the anterior radius (2-3 mm from the bone, at 0.24 of the forearm length below the elbow), stays anterior to flexor pollicis longus and ends at the wrist; it carries no tendon to the fingers. The humero-ulnar head, with the four tendons, is its own mesh.",
+    "base_f": "Z-Anatomy source label: Radial head of flexor digitorum superficialis. The mesh starts on the anterior radius (2-3 mm from the bone, at 0.24 of the forearm length below the elbow), stays anterior to flexor pollicis longus and ends at the wrist; it carries no tendon to the fingers. The humero-ulnar head, with the four tendons, is its own mesh."
+   }
+  },
+  {
+   "id": "flexor_digitorum_superficialis_l",
+   "name": "Radial head of flexor digitorum superficialis",
+   "latin": "Caput radiale musculi flexoris digitorum superficialis",
+   "source_label": "Radial head of flexor digitorum superficialis",
+   "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell), forearm (anterior compartment, superficial layer); Terminologia Anatomica (FICAT 1998)",
+   "facts": "Flexor digitorum superficialis has a humero-ulnar head (medial epicondyle, coronoid process) and a radial head (anterior oblique line of the radius); the two heads join and give the four tendons to the middle phalanges of digits 2-5.",
+   "reason": {
+    "base_m": "Z-Anatomy source label: Radial head of flexor digitorum superficialis. The mesh starts on the anterior radius (2-3 mm from the bone, at 0.24 of the forearm length below the elbow), stays anterior to flexor pollicis longus and ends at the wrist; it carries no tendon to the fingers. The humero-ulnar head, with the four tendons, is its own mesh.",
+    "base_f": "Z-Anatomy source label: Radial head of flexor digitorum superficialis. The mesh starts on the anterior radius (2-3 mm from the bone, at 0.24 of the forearm length below the elbow), stays anterior to flexor pollicis longus and ends at the wrist; it carries no tendon to the fingers. The humero-ulnar head, with the four tendons, is its own mesh."
+   }
+  },
+  {
+   "id": "medial_intermuscular_septum_r",
+   "name": "Medial femoral intermuscular septum",
+   "latin": "Septum intermusculare femoris mediale",
+   "source_label": "Medial femoral intermuscular septum",
+   "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell), thigh (fascia lata and its septa)",
+   "facts": "The fascia lata sends septa to the linea aspera; the medial septum separates the anterior (extensor) from the medial (adductor) compartment of the thigh.",
+   "set": {
+    "region": "thigh"
+   },
+   "reason": {
+    "base_m": "Z-Anatomy source label: Medial femoral intermuscular septum. The mesh runs on the medial side of the femur from the hip (y +36 mm) to the knee (y -370 mm) and is the mirror of the left thigh septum; it was shown with the record of the arm septum, which is a different mesh (Medial intermuscular septum of arm).",
+    "base_f": "Z-Anatomy source label: Medial femoral intermuscular septum. The mesh runs on the medial side of the femur from the hip (y +36 mm) to the knee (y -370 mm) and is the mirror of the left thigh septum; it was shown with the record of the arm septum, which is a different mesh (Medial intermuscular septum of arm)."
+   }
+  },
+  {
+   "id": "lateral_intermuscular_septum_r",
+   "name": "Lateral femoral intermuscular septum",
+   "latin": "Septum intermusculare femoris laterale",
+   "source_label": "Lateral femoral intermuscular septum; Lateral intermuscular septum of arm",
+   "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell), thigh (fascia lata and its septa)",
+   "facts": "The lateral septum of the thigh runs from the fascia lata (iliotibial tract) to the lateral lip of the linea aspera and separates the anterior from the posterior compartment.",
+   "set": {
+    "region": "thigh"
+   },
+   "reason": {
+    "base_m": "Z-Anatomy source labels: Lateral femoral intermuscular septum + Lateral intermuscular septum of arm (merged in one mesh). 350 of its 452 vertices are the thigh septum (lateral side of the femur, mirror of the left thigh septum); the other 102 duplicate the arm septum, which has its own mesh. Shown by its main part.",
+    "base_f": "Z-Anatomy source labels: Lateral femoral intermuscular septum + Lateral intermuscular septum of arm (merged in one mesh). 350 of its 452 vertices are the thigh septum (lateral side of the femur, mirror of the left thigh septum); the other 102 duplicate the arm septum, which has its own mesh. Shown by its main part."
+   }
+  },
+  {
+   "id": "posterior_intermuscular_septum_leg_r",
+   "name": "Transverse intermuscular septum of leg",
+   "latin": "Septum intermusculare cruris transversum",
+   "source_label": "Transverse intermuscular septum of leg; Posterior intermuscular septum of leg",
+   "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell), leg (crural fascia and its septa)",
+   "facts": "The transverse intermuscular septum (deep transverse fascia of the leg) separates the superficial posterior compartment (gastrocnemius, soleus, plantaris) from the deep one (popliteus, flexor digitorum longus, flexor hallucis longus, tibialis posterior); the posterior septum separates the lateral from the posterior compartment.",
+   "reason": {
+    "base_m": "Z-Anatomy source labels: Transverse intermuscular septum of leg + Posterior intermuscular septum of leg (merged in one mesh). About 300 of its 479 vertices are the transverse septum (from the tibia to the fibula, between the superficial and the deep posterior compartments; mirror of the left transverse septum); the other 179 duplicate the posterior septum, which has its own mesh. Shown by its main part.",
+    "base_f": "Z-Anatomy source labels: Transverse intermuscular septum of leg + Posterior intermuscular septum of leg (merged in one mesh). About 300 of its 479 vertices are the transverse septum (from the tibia to the fibula, between the superficial and the deep posterior compartments; mirror of the left transverse septum); the other 179 duplicate the posterior septum, which has its own mesh. Shown by its main part."
+   }
+  },
+  {
+   "id": "peroneal_retinaculum_r",
+   "name": "Superior fibular (peroneal) retinaculum",
+   "latin": "Retinaculum musculorum fibularium superius",
+   "source_label": "Superior fibular retinaculum",
+   "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell), ankle (lateral side)",
+   "facts": "The superior fibular retinaculum holds the fibularis longus and brevis tendons behind the lateral malleolus, from the malleolus to the lateral surface of the calcaneus; the inferior retinaculum holds them on the calcaneus.",
+   "reason": {
+    "base_m": "Z-Anatomy source label: Superior fibular retinaculum (mirror of the left superior fibular retinaculum). The inferior fibular retinaculum is its own mesh, so this one is not 'superior + inferior'.",
+    "base_f": "Z-Anatomy source label: Superior fibular retinaculum (mirror of the left superior fibular retinaculum). The inferior fibular retinaculum is its own mesh, so this one is not 'superior + inferior'."
+   }
+  }
+ ]
+}

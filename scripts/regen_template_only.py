@@ -124,6 +124,7 @@ def build(p: str, src_root: Path, out: Path):
     run(["python3", "scripts/set_titles_q231.py", str(dst)])
     if p in ("base_m", "base_f"):   # Q354: card rules (exact part-of links, layer, names) before the label / search / sidecar steps read the names
         run(["python3", "scripts/zanatomy/patch_manifest_cards_q354.py", str(dst)])
+        run(["python3", "scripts/zanatomy/patch_manifest_relabel_q362.py", str(dst)])  # Q532: relabels before the label / search steps read the names
     run(["python3", "scripts/anatomy/q236/make_abbrevs.py", "--inject", str(dst)])
     run(["python3", "scripts/anatomy/q240/make_calibre.py", "--inject", str(dst)])
     run(["python3", "scripts/anatomy/q241/make_pose_rig.py", "--inject", str(dst)])
