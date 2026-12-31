@@ -293,7 +293,17 @@ def test_engines_use_the_display_states(tpl):
     # "selCtl.fadeAlpha(...)" now; what this pins is that the engine asks the controller for the opacity.
     for needle in ("selCtl.look(", "selCtl.tinted(", "selCtl.hlHex()", "selCtl.fadeAlpha(", "eligible:function", "categories:function", "idsOfCategory:function"):
         assert needle in t, (tpl.name, needle)
-    assert 'selCtl.isMarked(' not in t.split("/* SELECTION js end */")[1]
+    # The engine paints a mark through look() only. Q488 (2026-12-25) added ONE reader outside the drawing code: the
+    # `marked` adaptor of the named heads (viewer/heads). That exact text may stand, once, inside NMSKHeads.start({...}); any other
+    # isMarked() after the block -- in the scene pass or anywhere else -- still fails.
+    rest = t.split("/* SELECTION js end */")[1]
+    reader = "marked:function(id){ return !!(selCtl && selCtl.isMarked(id)); }"
+    if tpl is ZAN:
+        assert rest.count(reader) == 1
+        i = rest.index("NMSKHeads.start({")
+        assert reader in rest[i:rest.index("});", i)]
+        rest = rest.replace(reader, "")
+    assert 'selCtl.isMarked(' not in rest
 
 
 def test_own_engine_fade_hide_highlight_and_cap():

@@ -19,7 +19,10 @@ C  GENTLY. A real tap on "Hide next": the muscle is still drawn while it fades; 
 D  THE LIST. Three hidden -> three chips; a chip brings back its own muscle only; "Show all" brings back every one.
 E  ONE UNDO STEP. A step is one history entry; Ctrl+Z restores the exact prior snapshot; Ctrl+Y re-applies it.
 F  A REGION. Choosing "Sole of the foot" in the select walks only the sole, layers 1 -> 4 in order.
-G  THE CARD. A muscle opened in the quick card shows its region and layer and fades out from "Fade out".
+G  THE CARD. A muscle opened in the quick card shows its region and layer and fades out from "Fade out". Since Q409 the short
+   card holds only its first row, so "Fade out" is one press away, under "More...": the button is not on the short card, More... is
+   pressed for real, the card stays open (Q542: on a phone it folded itself to a tab), the button's text has a contrast of at
+   least 4.5 : 1 and a height of 28 px (40 for a finger), and a real press on it fades the muscle.
 H  POSED, CUT, LABELLED. With a joint moved, the cut on and the labels on, a step still fades out and ends hidden,
    and the pose, the cut and the labels are still on afterwards.
 I  Q301 IS UNTOUCHED. The whole-body peel still steps on NMSKPeel and leaves the muscle list as it was.
@@ -38,6 +41,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "q309"))
 import verify_q309 as Q  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "q542"))
+from verify_tablet_q542 import CONTRAST  # noqa: E402  (the text contrast of an element against what is painted behind it)
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 V = Q.V
@@ -237,7 +242,15 @@ def run_view(pg, tag, phone, R):
     pg.wait_for_timeout(300)
     ok_card = g["row"] is not None
     check("%s G the quick card shows the muscle's region and layer (%r)" % (tag, g["row"]), ok_card and "layer 2 of 3" in (g["row"] or ""))
-    if ok_card and tap(pg, "#mh-card-hide", phone, tag, "G Fade out on the card"):
+    check("%s G the short card keeps Fade out under More... (Q409)" % tag, ev(pg, "() => { const b = document.getElementById('mh-card-hide'); return !!b && !b.getClientRects().length; }"))
+    more = ok_card and tap(pg, ".qc .qc-more", phone, tag, "G More... on the card")
+    pg.wait_for_timeout(1500)
+    gb = ev(pg, """() => { const q = document.querySelector('.qc'), b = document.getElementById('mh-card-hide'); if (!q || !b) return {fold:null, h:0, w:0};
+        const r = b.getBoundingClientRect(); return {fold:q.classList.contains('q406-fold'), h:Math.round(r.height), w:Math.round(r.width)}; }""")
+    gc = ev(pg, CONTRAST, "#mh-card-hide")
+    check("%s G after More... the card is still open and Fade out can be read and hit (%s, contrast %s)" % (tag, gb, gc),
+          bool(more) and gb["fold"] is False and gb["h"] >= (40 if phone else 28) and bool(gc) and min(gc) >= 4.5)
+    if more and tap(pg, "#mh-card-hide", phone, tag, "G Fade out on the card"):
         pg.wait_for_timeout(60)
         gm = ev(pg, "() => NMSKMusHide.state().fading")
         wait_fade(pg)

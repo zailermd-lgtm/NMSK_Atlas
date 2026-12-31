@@ -176,3 +176,29 @@ html.q461-kb .q406-grow{display:none !important}
   html body .qg-sbody div:has(> #list) > #q8-bar{order:1}
   html body .qg-sbody div:has(> #list) > #list{flex:0 0 auto}
 }
+/* Q542: a touch tablet (held upright or sideways). The 40 px targets of the phone rules above stopped at 560 px, so a tablet kept the mouse sizes:
+   18-36 px buttons, handles and list rows. The same floor (40 px, our convention; 44 is the Apple / Material figure) inside every window; sizes only,
+   nothing moves to another place. The 30 levels on the dermatome axis stay as they are: 30 of them share one 320 px row, and a tap on the skin
+   or the search picks a level too. */
+@media (pointer:coarse) and (min-width:561px) and (min-height:501px){
+  html body :is(#q301-bar,#topright,#q301-sheet,#ss-panel,.qc,#q8-float,#pose-panel,#nm-att,#nm-mxa,#nm-lib,#q382-panel,#q301-info,#cut-panel,#lab-panel,#mode-shell) :is(button,summary,select,input:not([type=checkbox]):not([type=radio]):not([type=color])):not(.inn-axc,.mx-ch,.qc-ab){min-height:40px !important;box-sizing:border-box}
+  html body :is(#q301-bar,#topright,#q301-sheet,#ss-panel,.qc,#q8-float,#pose-panel,#nm-att,#nm-mxa,#nm-lib,#q382-panel,#q301-info,#cut-panel,#lab-panel,#mode-shell) :is(button,summary):not(.inn-axc){min-width:40px !important}
+  html body :is(#q301-sheet,#ss-panel,#pose-panel,#nm-att,#nm-lib,#mode-shell) summary{align-content:center}
+  html body :is(#q301-sheet,#ss-panel,#pose-panel,#nm-att,#mode-shell) label:not([hidden]):has(> input[type=checkbox]){min-height:40px;display:flex;align-items:center;gap:6px}
+  html body :is(.nm-grip,.nm-dots,.nm-wb){min-width:40px !important;min-height:40px !important;box-sizing:border-box}
+  html body :is(.q406-tab,.q406-grow){min-height:40px;padding:4px 14px}
+  html body #qi-corner{min-height:40px;min-width:40px;border-radius:20px}
+  /* the marked chip: the x and the count side by side (they were 22 + 18 px, one above the other) */
+  html body #sel-clear-bar:not([hidden]){display:inline-flex !important;flex-direction:row !important;align-items:center;gap:2px}
+  /* the pose sliders: the drawn track, its normal band and its marks stay centred in the taller row */
+  html body #pose-panel :is(.pz-sl,.pz-sl input[type=range]){height:40px}
+  html body #pose-panel .pz-sl::before,html body #pose-panel .pz-band{top:17px}
+  html body #pose-panel .pz-q0{top:12px}html body #pose-panel .pz-zero{top:14px}
+  html body #pose-panel .pz-sl input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-8px}
+  html body #pose-panel .pz-num{flex-basis:4em;width:4em;font-size:13px}
+  /* the strip of related structures: room for its two larger handles; out of the way of an open window (layout.js stripAside) and of a module */
+  html body #q8-float{padding-left:92px}
+  html body :is(#q8-float,#nmsk-hint).q542-aside,html body.mode-on #q8-float{display:none !important}
+}
+/* Q542: upright, the card sits below the figure with the whole width free; at 360 px its x wrapped onto a row of its own */
+@media (pointer:coarse) and (min-width:561px) and (max-width:900px) and (max-aspect-ratio:10/11) and (min-height:501px){body .qc{max-width:440px !important}}

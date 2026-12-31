@@ -26,6 +26,10 @@
 .mh-note { width:100%; }
 .mh-card { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:11.5px; }
 .mh-card-l { opacity:.8; }
+/* Q542: the button had no look of its own: the browser's light grey under the card's near-white text, 20 px high */
+.mh-card-b { min-height:32px; padding:4px 12px; border:1px solid rgba(255,255,255,.3); border-radius:8px; background:rgba(255,255,255,.07); color:inherit; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
+.mh-card-b:hover, .mh-card-b:focus-visible { background:rgba(255,255,255,.16); }
+@media (pointer:coarse){ .mh-card-b { min-height:44px; min-width:44px; } }
 @media (max-width:430px){
   .sy-b, .sp-b, .sp-s { font-size:11px; padding:4px 6px; }
   .sy-b .sy-st { display:none; }      /* the strike-through and aria-pressed already say it; the phone needs the room */

@@ -31,6 +31,17 @@ def test_templates_carry_the_fragment_verbatim_and_sync_is_a_no_op():
         assert between(t, "/* SYMVIEW glue begin */", "/* SYMVIEW glue end */") == (REPO / "viewer/symview" / g).read_text().rstrip("\n")
 
 
+def test_the_engine_hooks_can_be_taken_out_and_put_back():
+    """Q542: the anchors had gone stale (Q390, Q452, Q480, Q516, Q520). Removing every hook and syncing again must give the template back."""
+    import sync_symview_q237 as S
+    for t, eng in ((OWN, "own"), (ZAN, "zan")):
+        bare = t
+        for old, new in S.EDITS[eng]:
+            assert bare.count(new) == 1, (eng, new[:80])
+            bare = bare.replace(new, old, 1)
+        assert bare != t and S.render(bare, eng) == t, eng
+
+
 def test_control_and_banner_wording():
     js = (REPO / "viewer/symview/symview.js").read_text(); html = (REPO / "viewer/symview/symview.html").read_text()
     for w in ("Symmetric view: off", "Mirror right onto left", "Mirror left onto right"):

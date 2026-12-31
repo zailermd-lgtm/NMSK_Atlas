@@ -710,9 +710,13 @@ var NMSKQuickCard = (function(){
       /* Q354: the whole open window takes at most ~60% of the view (a phone showed 81%); the details scroll inside it, and if what
          sits above them is already that tall the window itself scrolls */
       var room = cap - (t - top) - 10;
-      detEl.style.maxHeight = Math.max(96, Math.round(Math.min(vh - t - 12, room))) + "px";
+      /* Q542: on touch the larger buttons leave less room; a details box of two lines scrolling inside a scrolling card cannot be used. Under
+         160 px (touch only) the details take their full height and the card is the one thing that scrolls */
+      var one = room < 160 && !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches);
+      detEl.style.maxHeight = one ? "none" : Math.max(96, Math.round(Math.min(vh - t - 12, room))) + "px";
+      detEl.style.flex = one ? "0 0 auto" : "";
       card.style.maxHeight = cap + "px";
-      card.style.overflowY = room < 96 ? "auto" : "";
+      card.style.overflowY = one || room < 96 ? "auto" : "";
     }
     /* Q354: the triangle count is not anatomy; the engine's full card prints it first ("1,200 tris \u00b7 left"). Inside this
        window the count goes, and the line with it when the side is all that is left (the head already says the side). */

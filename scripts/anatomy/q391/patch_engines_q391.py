@@ -26,6 +26,9 @@ REPO = Path(__file__).resolve().parents[3]
 ZAN = REPO / "viewer" / "zan_atlas.template.html"
 
 NOT_FADING = " && (!q391Fade.size || q391F(e) === undefined)"
+# Q463 (2026-12-15) put Learn's structures and its dimmed rest in passes of their own: every scene predicate, the fade's
+# included, leaves them out. The anchors carry that text since Q542 (they were stale from Q463 on; the fade itself was intact).
+LEARN = " && !lrnOn(e) && !lrnDim(e)"
 EDITS = [
     (
         "    var q309Off = new Set();\n",
@@ -36,16 +39,16 @@ EDITS = [
         "    function q391F(e){ return q391Fade.get(e.id || e.name); }\n",
     ),
     (
-        '      function solid0(e){ return vis(e) && !faded.has(e) && selLook(e) === ""; }',
-        '      function solid0(e){ return vis(e) && !faded.has(e) && selLook(e) === ""' + NOT_FADING + "; }",
+        "      function solid0(e){ return vis(e)" + LEARN + ' && !faded.has(e) && selLook(e) === ""; }',
+        "      function solid0(e){ return vis(e)" + LEARN + ' && !faded.has(e) && selLook(e) === ""' + NOT_FADING + "; }",
     ),
     (
-        "      function isFaded(e){ return vis(e) && faded.has(e); }",
-        "      function isFaded(e){ return vis(e) && faded.has(e)" + NOT_FADING + "; }",
+        "      function isFaded(e){ return vis(e)" + LEARN + " && faded.has(e); }",
+        "      function isFaded(e){ return vis(e)" + LEARN + " && faded.has(e)" + NOT_FADING + "; }",
     ),
     (
-        "      function selIs(k){ return function(e){ return vis(e) && !faded.has(e) && selLook(e) === k; }; }",
-        "      function selIs(k){ return function(e){ return vis(e) && !faded.has(e) && selLook(e) === k" + NOT_FADING + "; }; }",
+        "      function selIs(k){ return function(e){ return vis(e)" + LEARN + " && !faded.has(e) && selLook(e) === k; }; }",
+        "      function selIs(k){ return function(e){ return vis(e)" + LEARN + " && !faded.has(e) && selLook(e) === k" + NOT_FADING + "; }; }",
     ),
     (
         "      /* Q300: the bone once more, over the soft tissue.",
@@ -53,7 +56,7 @@ EDITS = [
         "        var q391V = []; q391Fade.forEach(function(v){ if (q391V.indexOf(v) < 0) q391V.push(v); });\n"
         "        BATCHES.forEach(function(B){\n"
         "          if (!on[B.layer] || (soloLayer && B.layer !== soloLayer)) return;\n"
-        "          q391V.forEach(function(v){ paint(B, Math.max(0.004, v * layerAlpha(B.layer)), function(e){ return vis(e) && q391F(e) === v; }); });\n"
+        "          q391V.forEach(function(v){ paint(B, Math.max(0.004, v * layerAlpha(B.layer)), function(e){ return vis(e)" + LEARN + " && q391F(e) === v; }); });\n"
         "        });\n"
         "      }\n"
         "      /* Q300: the bone once more, over the soft tissue.",

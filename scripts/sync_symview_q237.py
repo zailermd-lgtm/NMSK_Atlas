@@ -36,14 +36,15 @@ EDITS = {
          "    symCap(out);          // Q237: mirrored copies of the Symmetric view\n    return out;\n  },\n  upload:capUpload, redraw:function(){ draw(); },"),
     ],
     "zan": [
-        ('"attribute vec3 aPos;attribute vec3 aNrm;uniform mat4 uMVP;uniform mat3 uN;" +\n             "varying vec3 vN;varying vec3 vP;" +\n             "void main(){vN=uN*aNrm;vP=aPos;gl_Position=uMVP*vec4(aPos,1.0);}";',
-         '"attribute vec3 aPos;attribute vec3 aNrm;uniform mat4 uMVP;uniform mat3 uN;uniform float uSymOn;uniform vec4 uSym;" +      // Q237: uSym = (n, d) of the midsagittal plane, reflected when uSymOn is set\n'
-         '             "varying vec3 vN;varying vec3 vP;" +\n'
-         '             "void main(){vec3 p=aPos;vec3 q=aNrm;if(uSymOn>0.5){float s=dot(p,uSym.xyz)-uSym.w;p=p-2.0*s*uSym.xyz;q=q-2.0*dot(q,uSym.xyz)*uSym.xyz;}vN=uN*q;vP=p;gl_Position=uMVP*vec4(p,1.0);}";'),
-        ('["uMVP","uN","uColor","uAlpha","uHL","uClip","uClip2","uClipOn","uBoxMin","uBoxMax","uBoxOn"].forEach(function (n) {\n      U[n] =',
-         '["uMVP","uN","uColor","uAlpha","uHL","uClip","uClip2","uClipOn","uBoxMin","uBoxMax","uBoxOn","uSymOn","uSym"].forEach(function (n) {\n      U[n] ='),
-        ("      if (!on[o.layer] || alphaFor[o.layer] <= 0.01) return false;\n      if (hidden.has(o)) return false;\n",
-         "      if (!on[o.layer] || alphaFor[o.layer] <= 0.01) return false;\n      if (symPass ? !symIsSrc(o) : symHide(o)) return false;      // Q237 Symmetric view: the mirrored pass paints only the source side; the other side's originals are hidden while it is on\n      if (hidden.has(o)) return false;\n"),
+        # The first four are kept as SHORT anchors on purpose: later rounds put their own attributes, uniforms and vetoes beside them
+        # (Q390 uHLc, Q452 peek, Q480 / Q516 / Q520 shader attributes) and a whole-line anchor went stale each time (repaired in Q542).
+        ('attribute vec3 aPos;attribute vec3 aNrm;uniform mat4 uMVP;uniform mat3 uN;" +',
+         'attribute vec3 aPos;attribute vec3 aNrm;uniform mat4 uMVP;uniform mat3 uN;uniform float uSymOn;uniform vec4 uSym;" +      // Q237: uSym = (n, d) of the midsagittal plane, reflected when uSymOn is set'),
+        ('vN=uN*aNrm;vP=aPos;gl_Position=uMVP*vec4(aPos,1.0);}";',
+         'vec3 p=aPos;vec3 q=aNrm;if(uSymOn>0.5){float s=dot(p,uSym.xyz)-uSym.w;p=p-2.0*s*uSym.xyz;q=q-2.0*dot(q,uSym.xyz)*uSym.xyz;}vN=uN*q;vP=p;gl_Position=uMVP*vec4(p,1.0);}";'),
+        ('"uBoxMin","uBoxMax","uBoxOn"].forEach(function (n) {\n      U[n] =', '"uBoxMin","uBoxMax","uBoxOn","uSymOn","uSym"].forEach(function (n) {\n      U[n] ='),
+        ("      if (q452Peek && q452Peek(o)) return ",
+         "      if (symPass ? !symIsSrc(o) : symHide(o)) return false;      // Q237 Symmetric view: the mirrored pass paints only the source side; the other side's originals are hidden while it is on\n      if (q452Peek && q452Peek(o)) return "),
         ("      if (!passClip(o) || !passBox(o)) return false;\n      return sideOK(o);\n",
          "      if (!passClip(o) || !passBox(o)) return false;\n      return symPass ? symSideOK(o) : sideOK(o);\n"),
         ("      for (var k = 0; k < 3; k++){ m += P[k] * (P[k] > 0 ? o.bmin[k] : o.bmax[k]); m2 += P2[k] * (P2[k] > 0 ? o.bmin[k] : o.bmax[k]); }\n",

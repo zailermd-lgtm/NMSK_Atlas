@@ -632,6 +632,7 @@ var NMSKLayout = (function(){
         }
         var r2 = e.getBoundingClientRect(); if (hits(r2, hw, 6) && !e.getAttribute("data-q410-room")) over.push(id);
       });
+      try { if (fw) underBar(list, fw); stripAside(list, fw); topRow(); } catch (e542){}
       lastGuard = {fw:fw, moved:moved, room:roomed, over:over, sheet:sheet};
       /* a guarded box that its own code re-places later (a resize, a new open) is checked again at once, not at the next poll */
       if (window.MutationObserver){
@@ -645,6 +646,43 @@ var NMSKLayout = (function(){
     } finally { guarding = false; }
     if (fitAfter){ fitAfter = false; if (!inRefit){ inRefit = true; try { fitNow(); } catch (eF){} inRefit = false; } else fitSoon(); }
     return lastGuard;
+  }
+  function cross(a, b, m){ m = m || 2; return Math.min(a.right, b.right) - Math.max(a.left, b.left) > m && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > m; }
+  /* Q542: a side box never lies on (or under) the control bar. The boxes start at a fixed top, the bar has two rows or, with something
+     marked, three: on a 1180 px tablet the selection box's handle was under it and the Muscles & nerves window covered Settings */
+  function underBar(list, fw){
+    if (sheetMode() || lowPhone()) return;
+    var bar = document.querySelector("#q301-bar"), vh = window.innerHeight; if (!shownEl(bar)) return;
+    var b = bar.getBoundingClientRect(); if (b.top > 60 || b.height > vh * 0.3) return;
+    list.forEach(function(e){
+      if (!visibleBox(e) || dragged(e) || userSized(e) || e.id === "nm-menu") return;
+      var r = e.getBoundingClientRect(); if (r.height < vh * 0.3 || !cross(r, b)) return;
+      var t = parseFloat(getComputedStyle(e).top); if (!isFinite(t)) t = r.top;
+      setI(e, "top", Math.round(t + b.bottom + 6 - r.top) + "px"); setI(e, "bottom", "auto"); setI(e, "max-height", Math.round(vh - b.bottom - 14) + "px");
+    });
+  }
+  /* Q542: on a touch tablet the strip of related structures (shown once the name card is closed) lay ON the panel opened after it: over the pose
+     sliders, the choices of Muscles & nerves, the selection box. It steps aside while such a box is there; the name card carries the same buttons */
+  function stripAside(list, fw){
+    ["q8-float", "nmsk-hint"].forEach(function(k){      /* the hint lay on the Muscles & nerves window the same way */
+      var s = document.getElementById(k); if (!s) return;
+      s.classList.remove("q542-aside"); if (!coarse() || window.innerWidth <= 560 || lowPhone() || !visibleBox(s)) return;
+      var r = s.getBoundingClientRect();
+      if (!fw || list.concat([document.getElementById("nm-mxa")]).some(function(e){ return e && e !== s && !/^(nmsk-tour|nmsk-hint|q8-float)$/.test(e.id) && !e.contains(s) && visibleBox(e) && cross(r, e.getBoundingClientRect()); })) s.classList.add("q542-aside");
+    });
+  }
+  /* Q542: the top-right row (Variants) lies under the two-row control bar on every window about 561-1150 px wide: it could be neither seen nor
+     pressed there. It stands beside the "i" button then, in the corner of the free canvas, and follows it */
+  function topRow(){
+    var t = document.getElementById("topright"), bar = document.getElementById("q301-bar"), cv = document.getElementById("view"), vw = window.innerWidth; if (!t || !bar || !cv) return;
+    ["top", "right"].forEach(function(p){ if (t.style.getPropertyPriority(p) === "important") t.style.removeProperty(p); });
+    if (vw <= 560 || lowPhone() || !shownEl(bar) || !shownEl(t)) return;
+    /* offsetLeft / offsetTop: its own place, without the offset of a drag */
+    var b = bar.getBoundingClientRect(), o = {left:t.offsetLeft, top:t.offsetTop, right:t.offsetLeft + t.offsetWidth, bottom:t.offsetTop + t.offsetHeight};
+    if (!cross(o, b)) return;
+    var c = cv.getBoundingClientRect(), i = document.getElementById("qi-corner"), w = shownEl(i) ? i.offsetWidth + 14 : 8;
+    t.style.setProperty("top", Math.round(Math.max(c.top, b.bottom) + 8) + "px", "important");
+    t.style.setProperty("right", Math.round(vw - Math.min(vw, c.right) + w) + "px", "important");
   }
   /* for NMSKMove: where a box the user dragged may go -- the offset is changed only as much as keeps it out of the figure window */
   function keepOut(e, r, dx, dy){
@@ -770,11 +808,18 @@ var NMSKLayout = (function(){
     qcLast = qcNow;
     FOLD.forEach(function(f){
       var e = document.querySelector(f[0]);
+      /* Q542: More... takes the structure box INTO the name card. Counted as a box of its own it was the newest one, so on a phone and an
+         upright tablet it folded the card that holds it: More... made the card, its details and Fade out vanish into a tab */
+      if (f[0] === "#info" && e && e.closest(".qc")) e = null;
       if (f[3] === "sheet" && !phone && !(vw <= 900 && vh <= 500)){     /* the card folds on narrow screens only (upright, or a phone held sideways) */ if (folded[f[0]] && e) e.classList.remove("q406-fold"); delete opened[f[0]]; delete folded[f[0]]; return; }
       if (!openEl(e)){ if (folded[f[0]] && e) e.classList.remove("q406-fold"); delete opened[f[0]]; delete folded[f[0]]; delete asked[f[0]]; delete byHand[f[0]]; return; }
       if (!opened[f[0]]){ opened[f[0]] = (pressed[f[0]] && now - pressed[f[0]] < 5000) ? pressed[f[0]] : now; asked = {}; }   /* opened when its button was pressed */      /* a box opening now is the newest request: a box asked for before gives way */
       live.push({f:f, e:e});
     });
+    /* Q542: the attachments panel marks the structure it opens on, and the selection box that comes up by itself for that mark folded the
+       panel the user had just asked for (upright tablet, phone). While that panel is open the selection box counts as the older of the two,
+       unless the user asks for it (its tab, the marked chip) */
+    if (opened["#nm-att"] && opened["#ss-panel"] > opened["#nm-att"] && !asked["#ss-panel"]) opened["#ss-panel"] = opened["#nm-att"] - 1;
     /* Q410: a box its own code rebuilt or re-styled while folded (the name card re-renders) is folded again */
     live.forEach(function(x){ if (folded[x.f[0]] && !x.e.classList.contains("q406-fold")) x.e.classList.add("q406-fold"); });
     /* who stays: the boxes asked for, then (no split pane) the newest one; the others are candidates, oldest first */

@@ -498,6 +498,8 @@ body.cut-armed canvas{cursor:crosshair!important}
 }
 
 html.pose-on #pm-layer{display:none!important}
+/* Q542: a module (innervation, scan, planning) hides the pose panel; its rings stayed, dots over the module's own screen */
+body.mode-on #pz-rings{display:none!important}
 
 /* Q318: the rings on the model. An SVG over the canvas -- nothing enters either engine's 3D scene -- so it must
    not swallow the pointer anywhere except on the part of a ring that can actually be dragged. */
@@ -9237,6 +9239,32 @@ html.q461-kb .q406-grow{display:none !important}
   html body .qg-sbody div:has(> #list) > #q8-bar{order:1}
   html body .qg-sbody div:has(> #list) > #list{flex:0 0 auto}
 }
+/* Q542: a touch tablet (held upright or sideways). The 40 px targets of the phone rules above stopped at 560 px, so a tablet kept the mouse sizes:
+   18-36 px buttons, handles and list rows. The same floor (40 px, our convention; 44 is the Apple / Material figure) inside every window; sizes only,
+   nothing moves to another place. The 30 levels on the dermatome axis stay as they are: 30 of them share one 320 px row, and a tap on the skin
+   or the search picks a level too. */
+@media (pointer:coarse) and (min-width:561px) and (min-height:501px){
+  html body :is(#q301-bar,#topright,#q301-sheet,#ss-panel,.qc,#q8-float,#pose-panel,#nm-att,#nm-mxa,#nm-lib,#q382-panel,#q301-info,#cut-panel,#lab-panel,#mode-shell) :is(button,summary,select,input:not([type=checkbox]):not([type=radio]):not([type=color])):not(.inn-axc,.mx-ch,.qc-ab){min-height:40px !important;box-sizing:border-box}
+  html body :is(#q301-bar,#topright,#q301-sheet,#ss-panel,.qc,#q8-float,#pose-panel,#nm-att,#nm-mxa,#nm-lib,#q382-panel,#q301-info,#cut-panel,#lab-panel,#mode-shell) :is(button,summary):not(.inn-axc){min-width:40px !important}
+  html body :is(#q301-sheet,#ss-panel,#pose-panel,#nm-att,#nm-lib,#mode-shell) summary{align-content:center}
+  html body :is(#q301-sheet,#ss-panel,#pose-panel,#nm-att,#mode-shell) label:not([hidden]):has(> input[type=checkbox]){min-height:40px;display:flex;align-items:center;gap:6px}
+  html body :is(.nm-grip,.nm-dots,.nm-wb){min-width:40px !important;min-height:40px !important;box-sizing:border-box}
+  html body :is(.q406-tab,.q406-grow){min-height:40px;padding:4px 14px}
+  html body #qi-corner{min-height:40px;min-width:40px;border-radius:20px}
+  /* the marked chip: the x and the count side by side (they were 22 + 18 px, one above the other) */
+  html body #sel-clear-bar:not([hidden]){display:inline-flex !important;flex-direction:row !important;align-items:center;gap:2px}
+  /* the pose sliders: the drawn track, its normal band and its marks stay centred in the taller row */
+  html body #pose-panel :is(.pz-sl,.pz-sl input[type=range]){height:40px}
+  html body #pose-panel .pz-sl::before,html body #pose-panel .pz-band{top:17px}
+  html body #pose-panel .pz-q0{top:12px}html body #pose-panel .pz-zero{top:14px}
+  html body #pose-panel .pz-sl input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-8px}
+  html body #pose-panel .pz-num{flex-basis:4em;width:4em;font-size:13px}
+  /* the strip of related structures: room for its two larger handles; out of the way of an open window (layout.js stripAside) and of a module */
+  html body #q8-float{padding-left:92px}
+  html body :is(#q8-float,#nmsk-hint).q542-aside,html body.mode-on #q8-float{display:none !important}
+}
+/* Q542: upright, the card sits below the figure with the whole width free; at 360 px its x wrapped onto a row of its own */
+@media (pointer:coarse) and (min-width:561px) and (max-width:900px) and (max-aspect-ratio:10/11) and (min-height:501px){body .qc{max-width:440px !important}}
 /* Q421: minimize / restore button, a minimized window (title row only), the keep-or-discard question on close (see windows.js) */
 html body .nm-mx{display:none !important}
 html body .nm-min{height:auto !important;min-height:0 !important;max-height:none !important;overflow:hidden !important}
@@ -9920,6 +9948,7 @@ var NMSKLayout = (function(){
         }
         var r2 = e.getBoundingClientRect(); if (hits(r2, hw, 6) && !e.getAttribute("data-q410-room")) over.push(id);
       });
+      try { if (fw) underBar(list, fw); stripAside(list, fw); topRow(); } catch (e542){}
       lastGuard = {fw:fw, moved:moved, room:roomed, over:over, sheet:sheet};
       /* a guarded box that its own code re-places later (a resize, a new open) is checked again at once, not at the next poll */
       if (window.MutationObserver){
@@ -9933,6 +9962,43 @@ var NMSKLayout = (function(){
     } finally { guarding = false; }
     if (fitAfter){ fitAfter = false; if (!inRefit){ inRefit = true; try { fitNow(); } catch (eF){} inRefit = false; } else fitSoon(); }
     return lastGuard;
+  }
+  function cross(a, b, m){ m = m || 2; return Math.min(a.right, b.right) - Math.max(a.left, b.left) > m && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > m; }
+  /* Q542: a side box never lies on (or under) the control bar. The boxes start at a fixed top, the bar has two rows or, with something
+     marked, three: on a 1180 px tablet the selection box's handle was under it and the Muscles & nerves window covered Settings */
+  function underBar(list, fw){
+    if (sheetMode() || lowPhone()) return;
+    var bar = document.querySelector("#q301-bar"), vh = window.innerHeight; if (!shownEl(bar)) return;
+    var b = bar.getBoundingClientRect(); if (b.top > 60 || b.height > vh * 0.3) return;
+    list.forEach(function(e){
+      if (!visibleBox(e) || dragged(e) || userSized(e) || e.id === "nm-menu") return;
+      var r = e.getBoundingClientRect(); if (r.height < vh * 0.3 || !cross(r, b)) return;
+      var t = parseFloat(getComputedStyle(e).top); if (!isFinite(t)) t = r.top;
+      setI(e, "top", Math.round(t + b.bottom + 6 - r.top) + "px"); setI(e, "bottom", "auto"); setI(e, "max-height", Math.round(vh - b.bottom - 14) + "px");
+    });
+  }
+  /* Q542: on a touch tablet the strip of related structures (shown once the name card is closed) lay ON the panel opened after it: over the pose
+     sliders, the choices of Muscles & nerves, the selection box. It steps aside while such a box is there; the name card carries the same buttons */
+  function stripAside(list, fw){
+    ["q8-float", "nmsk-hint"].forEach(function(k){      /* the hint lay on the Muscles & nerves window the same way */
+      var s = document.getElementById(k); if (!s) return;
+      s.classList.remove("q542-aside"); if (!coarse() || window.innerWidth <= 560 || lowPhone() || !visibleBox(s)) return;
+      var r = s.getBoundingClientRect();
+      if (!fw || list.concat([document.getElementById("nm-mxa")]).some(function(e){ return e && e !== s && !/^(nmsk-tour|nmsk-hint|q8-float)$/.test(e.id) && !e.contains(s) && visibleBox(e) && cross(r, e.getBoundingClientRect()); })) s.classList.add("q542-aside");
+    });
+  }
+  /* Q542: the top-right row (Variants) lies under the two-row control bar on every window about 561-1150 px wide: it could be neither seen nor
+     pressed there. It stands beside the "i" button then, in the corner of the free canvas, and follows it */
+  function topRow(){
+    var t = document.getElementById("topright"), bar = document.getElementById("q301-bar"), cv = document.getElementById("view"), vw = window.innerWidth; if (!t || !bar || !cv) return;
+    ["top", "right"].forEach(function(p){ if (t.style.getPropertyPriority(p) === "important") t.style.removeProperty(p); });
+    if (vw <= 560 || lowPhone() || !shownEl(bar) || !shownEl(t)) return;
+    /* offsetLeft / offsetTop: its own place, without the offset of a drag */
+    var b = bar.getBoundingClientRect(), o = {left:t.offsetLeft, top:t.offsetTop, right:t.offsetLeft + t.offsetWidth, bottom:t.offsetTop + t.offsetHeight};
+    if (!cross(o, b)) return;
+    var c = cv.getBoundingClientRect(), i = document.getElementById("qi-corner"), w = shownEl(i) ? i.offsetWidth + 14 : 8;
+    t.style.setProperty("top", Math.round(Math.max(c.top, b.bottom) + 8) + "px", "important");
+    t.style.setProperty("right", Math.round(vw - Math.min(vw, c.right) + w) + "px", "important");
   }
   /* for NMSKMove: where a box the user dragged may go -- the offset is changed only as much as keeps it out of the figure window */
   function keepOut(e, r, dx, dy){
@@ -10058,11 +10124,18 @@ var NMSKLayout = (function(){
     qcLast = qcNow;
     FOLD.forEach(function(f){
       var e = document.querySelector(f[0]);
+      /* Q542: More... takes the structure box INTO the name card. Counted as a box of its own it was the newest one, so on a phone and an
+         upright tablet it folded the card that holds it: More... made the card, its details and Fade out vanish into a tab */
+      if (f[0] === "#info" && e && e.closest(".qc")) e = null;
       if (f[3] === "sheet" && !phone && !(vw <= 900 && vh <= 500)){     /* the card folds on narrow screens only (upright, or a phone held sideways) */ if (folded[f[0]] && e) e.classList.remove("q406-fold"); delete opened[f[0]]; delete folded[f[0]]; return; }
       if (!openEl(e)){ if (folded[f[0]] && e) e.classList.remove("q406-fold"); delete opened[f[0]]; delete folded[f[0]]; delete asked[f[0]]; delete byHand[f[0]]; return; }
       if (!opened[f[0]]){ opened[f[0]] = (pressed[f[0]] && now - pressed[f[0]] < 5000) ? pressed[f[0]] : now; asked = {}; }   /* opened when its button was pressed */      /* a box opening now is the newest request: a box asked for before gives way */
       live.push({f:f, e:e});
     });
+    /* Q542: the attachments panel marks the structure it opens on, and the selection box that comes up by itself for that mark folded the
+       panel the user had just asked for (upright tablet, phone). While that panel is open the selection box counts as the older of the two,
+       unless the user asks for it (its tab, the marked chip) */
+    if (opened["#nm-att"] && opened["#ss-panel"] > opened["#nm-att"] && !asked["#ss-panel"]) opened["#ss-panel"] = opened["#nm-att"] - 1;
     /* Q410: a box its own code rebuilt or re-styled while folded (the name card re-renders) is folded again */
     live.forEach(function(x){ if (folded[x.f[0]] && !x.e.classList.contains("q406-fold")) x.e.classList.add("q406-fold"); });
     /* who stays: the boxes asked for, then (no split pane) the newest one; the others are candidates, oldest first */
@@ -13880,6 +13953,10 @@ var NMSKQ306 = (function(){
 .mh-note { width:100%; }
 .mh-card { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:11.5px; }
 .mh-card-l { opacity:.8; }
+/* Q542: the button had no look of its own: the browser's light grey under the card's near-white text, 20 px high */
+.mh-card-b { min-height:32px; padding:4px 12px; border:1px solid rgba(255,255,255,.3); border-radius:8px; background:rgba(255,255,255,.07); color:inherit; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
+.mh-card-b:hover, .mh-card-b:focus-visible { background:rgba(255,255,255,.16); }
+@media (pointer:coarse){ .mh-card-b { min-height:44px; min-width:44px; } }
 @media (max-width:430px){
   .sy-b, .sp-b, .sp-s { font-size:11px; padding:4px 6px; }
   .sy-b .sy-st { display:none; }      /* the strike-through and aria-pressed already say it; the phone needs the room */
@@ -14912,8 +14989,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = NMSKQ309;
 .qc.qc-open .qc-det{display:block}
 .qc-det #info{position:static !important;inset:auto !important;width:auto !important;max-width:none !important;max-height:none !important;
   overflow:visible !important;translate:none !important;transform:none !important;margin:0 !important;box-shadow:none !important;
-  backdrop-filter:none !important;border-radius:8px !important;z-index:auto !important}
-.qc-det #info .info-drag,.qc-det #info .info-close,.qc-det #info > h2,.qc-det #info > .kind,.qc-det #info > .nm-grip,.qc-det #info > .nm-dots{display:none !important}
+  backdrop-filter:none !important;border-radius:8px !important;z-index:auto !important;
+  color:var(--ink,#16202a)}      /* Q542: it took the card's near-white text on its own light ground (light theme): the origin, insertion and nerve were unreadable */
+.qc-det #info .info-drag,.qc-det #info .info-close,.qc-det #info > h2,.qc-det #info > .kind,.qc-det #info > .nm-grip,.qc-det #info > .nm-dots,.qc-det #info > .nm-wb{display:none !important}
 .qc-lead{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:63;pointer-events:none;overflow:visible}
 .qc-lead line{stroke:rgba(230,237,243,.9);stroke-width:1.6;stroke-linecap:round}
 .qc-lead circle{fill:#D9A227;stroke:#14181c;stroke-width:1.5}
@@ -15703,9 +15781,13 @@ var NMSKQuickCard = (function(){
       /* Q354: the whole open window takes at most ~60% of the view (a phone showed 81%); the details scroll inside it, and if what
          sits above them is already that tall the window itself scrolls */
       var room = cap - (t - top) - 10;
-      detEl.style.maxHeight = Math.max(96, Math.round(Math.min(vh - t - 12, room))) + "px";
+      /* Q542: on touch the larger buttons leave less room; a details box of two lines scrolling inside a scrolling card cannot be used. Under
+         160 px (touch only) the details take their full height and the card is the one thing that scrolls */
+      var one = room < 160 && !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches);
+      detEl.style.maxHeight = one ? "none" : Math.max(96, Math.round(Math.min(vh - t - 12, room))) + "px";
+      detEl.style.flex = one ? "0 0 auto" : "";
       card.style.maxHeight = cap + "px";
-      card.style.overflowY = room < 96 ? "auto" : "";
+      card.style.overflowY = one || room < 96 ? "auto" : "";
     }
     /* Q354: the triangle count is not anatomy; the engine's full card prints it first ("1,200 tris \u00b7 left"). Inside this
        window the count goes, and the line with it when the side is all that is left (the head already says the side). */

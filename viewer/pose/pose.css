@@ -59,6 +59,8 @@
 }
 
 html.pose-on #pm-layer{display:none!important}
+/* Q542: a module (innervation, scan, planning) hides the pose panel; its rings stayed, dots over the module's own screen */
+body.mode-on #pz-rings{display:none!important}
 
 /* Q318: the rings on the model. An SVG over the canvas -- nothing enters either engine's 3D scene -- so it must
    not swallow the pointer anywhere except on the part of a ring that can actually be dragged. */

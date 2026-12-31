@@ -50,8 +50,9 @@
 .qc.qc-open .qc-det{display:block}
 .qc-det #info{position:static !important;inset:auto !important;width:auto !important;max-width:none !important;max-height:none !important;
   overflow:visible !important;translate:none !important;transform:none !important;margin:0 !important;box-shadow:none !important;
-  backdrop-filter:none !important;border-radius:8px !important;z-index:auto !important}
-.qc-det #info .info-drag,.qc-det #info .info-close,.qc-det #info > h2,.qc-det #info > .kind,.qc-det #info > .nm-grip,.qc-det #info > .nm-dots{display:none !important}
+  backdrop-filter:none !important;border-radius:8px !important;z-index:auto !important;
+  color:var(--ink,#16202a)}      /* Q542: it took the card's near-white text on its own light ground (light theme): the origin, insertion and nerve were unreadable */
+.qc-det #info .info-drag,.qc-det #info .info-close,.qc-det #info > h2,.qc-det #info > .kind,.qc-det #info > .nm-grip,.qc-det #info > .nm-dots,.qc-det #info > .nm-wb{display:none !important}
 .qc-lead{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:63;pointer-events:none;overflow:visible}
 .qc-lead line{stroke:rgba(230,237,243,.9);stroke-width:1.6;stroke-linecap:round}
 .qc-lead circle{fill:#D9A227;stroke:#14181c;stroke-width:1.5}

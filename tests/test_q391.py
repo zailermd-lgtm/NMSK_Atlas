@@ -173,6 +173,24 @@ def test_the_fade_is_short_smooth_and_through_the_engine():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
+def test_the_engine_patch_still_applies_and_still_notices_a_missing_hook():
+    """Q542: the anchors were stale from Q463 on. Taking every edit out and putting it back must give the template again,
+    so an anchor that a later round moves is seen at once, and a hook that is gone is never reported as up to date."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("patch_engines_q391", REPO / "scripts/anatomy/q391/patch_engines_q391.py")
+    P = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(P)
+    z = bare = ZAN.read_text(encoding="utf-8")
+    for old, new in reversed(P.EDITS):
+        assert bare.count(new) == 1, new[:80]
+        bare = bare.replace(new, old)
+    assert "q391Fade.size" not in bare
+    for old, new in P.EDITS:
+        assert bare.count(old) == 1 and new not in bare, old[:80]
+        bare = bare.replace(old, new)
+    assert bare == z
+
+
 def test_the_card_offers_a_gentle_hide():
     m = (Q309 / "mushide.js").read_text(encoding="utf-8")
     assert 'Q.addon({key:"q391"' in m and 'id = "mh-card-hide"' in m.replace("b.id = ", 'id = ')

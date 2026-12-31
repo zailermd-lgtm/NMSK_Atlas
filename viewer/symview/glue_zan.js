@@ -21,7 +21,7 @@ function symCap(out){          /* the filled cut face also takes the mirrored co
   try {
     OBJ.forEach(function(o, i){
       if (!symIsSrc(o) || !vis(o)) return;
-      var lk = selLook(o), a = faded.has(o) ? Math.min(0.18, alphaFor[o.layer]) : (lk === "ghost" || lk === "fade" || lk === "xray" ? selAlpha(lk, o.layer, lk === "ghost" ? alphaFor[o.layer] : layerAlpha(o.layer)) : (lk === "hl" ? 1 : layerAlpha(o.layer))), c = colOf(o);
+      var lk = selLook(o), a = faded.has(o) ? fadedA(o.layer) : (lk === "ghost" || lk === "fade" || lk === "xray" ? selAlpha(lk, o.layer, lk === "ghost" ? alphaFor[o.layer] : layerAlpha(o.layer)) : (lk === "hl" ? 1 : layerAlpha(o.layer))), c = colOf(o);
       out.push({key:o.id, name:o.name + " (mirror image)", cat:o.layer, rgb:c, alpha:a, geom:function(){
         var g = capGeom(i, o), p = g.pos, q = new Float32Array(p.length), k, j, b = symBox(o);
         for (j = 0; j < p.length; j += 3){

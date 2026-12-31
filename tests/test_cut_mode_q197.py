@@ -89,11 +89,20 @@ def test_slice_thickness_in_both_engines():
     assert "apply:function(kn, c, on, th)" in o and "apply:function(kn, c, on, th)" in z
     assert "cutSlab:function(){ return cut.on ? cutCtl.state().th : 0; }" in o
     assert "cutSlab:function(){ return clip.on ? cutCtl.state().th : 0; }" in z
-    assert z.count("uniform vec4 uClip2;") == 3
-    assert z.count("dot(vP,uClip2.xyz)+uClip2.w>0.0") == 3
+    # the engine's own part: everything from its first shader on. Before it stand the shared modules, two of which draw overlays with
+    # shaders of their own (Q322 innervation bands, Q451 attachment areas); they are checked separately below (Q542).
+    k = z.index('var VS = "attribute vec3 aPos')
+    e, mods = z[k:], z[:k]
+    assert e.count("uniform vec4 uClip2;") == 3
+    assert e.count("dot(vP,uClip2.xyz)+uClip2.w>0.0") == 3
     for lst in ('"uClip","uClip2","uClipOn"',):
         assert z.count(lst) == 3, lst                                          # U, PUid, DU uniform tables
-    assert z.count("uniform4f(U.uClip2") == 1 and z.count("uniform4f(PU.uClip2") == 1       # screen pass + ID/depth pass (PU = ID or depth table)
+    assert e.count("uniform4f(U.uClip2") == 1 and e.count("uniform4f(PU.uClip2") == 1       # screen pass + ID/depth pass (PU = ID or depth table)
+    shaders = re.findall(r'var FS\w* = "precision[^;]*;(?:.*\n)+?.*?\}";', mods)
+    slab = [x for x in shaders if "uniform vec4 uClip2;" in x]
+    assert len(slab) == mods.count("uniform vec4 uClip2;") >= 3                # every overlay shader that takes the slab ...
+    for x in slab:
+        assert "uClip2.xyz" in x and "discard" in x, x[:120]                   # ... also cuts by it
     assert "clip.P2=th>0 ? [kn[0], kn[1], kn[2], c-th] : [0,0,0,-1]" in z
     assert "m <= 0 && m2 <= 0" in z                                            # AABB cull tests both planes
     n = (REPO / "clinical" / "needle_tool.js").read_text(encoding="utf-8")
