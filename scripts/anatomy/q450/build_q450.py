@@ -276,7 +276,14 @@ ROWS = [
     ("quadratus_femoris", "Quadratus femoris", "השריר המרובע של הירך", "posterior_pelvis", ["quadratus_femoris"], "quadratus_femoris", {}),
     # ---- internal pelvis / pelvic floor / perineum
     ("levator_ani", "Levator ani (iliococcygeus, pubococcygeus, puboanalis)", "מרים פי הטבעת", "internal_pelvis",
-     ["levator_ani", "zan_iliococcygeus_muscle", "zan_pubococcygeus_muscle", "zan_pubo_analis_muscle"], "levator_ani", dict(nerve=["sacral_root_S3", "sacral_root_S4", "pudendal_n", "nerve_to_levator_ani"])),   # Q517: + the plexus node
+     # Q539: without the meshes levator_ani_l / _r, which are the tendinous arch; roots S3-S5 (was S2-S4), the nerve first, the pudendal n. as contested
+     ["zan_iliococcygeus_muscle", "zan_pubococcygeus_muscle", "zan_pubo_analis_muscle"], "levator_ani",
+     dict(nerve=["nerve_to_levator_ani", "sacral_root_S3", "sacral_root_S4", "pudendal_n"], roots="S3-S5 (nerve to levator ani)",
+          src=["barber2002", "loukas2016"],
+          note="The nerve to levator ani (S3-S5) usually runs on the upper surface (on the lower one in 42 % of 200 sides, Loukas 2016). It supplied iliococcygeus, pubococcygeus and puborectalis in 12 female cadavers, from S4 alone in 30 %, S3-S4 in 40 %, S4-S5 in 30 %"
+               " (Barber 2002); in 200 sides it came from S4-S5 in 50 %, S5 in 19 %, S4 in 16 %, S3-S4 in 11 %, S3-S5 in 4 % (Loukas 2016). The pudendal supply from below is contested: found in none of 12 cadavers (Barber 2002);"
+               " the main supply of pubococcygeus and puborectalis in 13 of 17, while iliococcygeus had direct S3 / S4 branches as its main supply in 11 of 17 (Grigorescu 2008, doi 10.1007/s00192-007-0395-8); a part of the supply in 10 of 18 fetal"
+               " half-pelves (Wallner 2008, doi 10.1016/j.eururo.2007.11.015). Abstracts opened, not the full papers. The puboanal part is read with pubococcygeus (our reading). The pages have no puborectalis mesh.")),
     ("coccygeus", "Coccygeus (ischiococcygeus)", "שריר העוקץ", "internal_pelvis", ["coccygeus"], "coccygeus", dict(nerve=["sacral_root_S3", "sacral_root_S4", "nerve_to_levator_ani"],
      roots="S3-S5 (ventral rami S3-S4 and S4-S5; the sources differ)", src=["repo_textbook", X],   # Q533: roots S4-S5 under nerves S3 / S4 were inconsistent
      note="Q533: Gray's gives the ventral rami of S3-S4, Moore (the repo record) S4-S5 (both recalled / unverified). Dissection: branches of S3 and/or S4 enter coccygeus in 94 % of 14 female cadavers (Florian-Rodriguez et al. 2016, doi 10.1016/j.ajog.2016.06.025); nerves from S3, S4, S5 cross it in 21 (Roshanravan et al. 2007, doi 10.1016/j.ajog.2007.08.061). Adopted = S3-S5.")),
@@ -329,7 +336,8 @@ ROWS = [
 ]
 NOT_MUSCLE = {"zan_common_tendinous_ring": "tendinous ring of the extraocular muscles (no muscle fibres)",
               "zan_cruciform_part_of_fibrous_sheath_of_digit_of_hand": "fibrous digital sheath (no muscle fibres)",
-              "zan_iliopectineal_arch": "fascial arch (no muscle fibres)"}
+              "zan_iliopectineal_arch": "fascial arch (no muscle fibres)",
+              "levator_ani": "tendinous arch of levator ani (no muscle fibres; the muscle is iliococcygeus, pubococcygeus and pubo-analis)"}
 
 # ------------------------------------------------------------------------------------------------ plexus hierarchy (textbook)
 # tier: root | trunk | division | cord | branch (leaves the plexus) | distal (a named continuation of a branch). Order = the
@@ -471,7 +479,7 @@ PLEX_NOTE = {
     "obturator_n": ("Leaves the medial border of psoas at the pelvic brim; through the obturator canal.", ["textbook_recalled"]),
     "lumbar_root_L1": ("Psoas major: twigs from L1-L4, L2-L3 the most robust and always present, L1 the least constant (24 specimens).", ["mahan2017"]),
     "lumbosacral_trunk": ("Part of the L4 ventral ramus with all of L5; crosses the ala of the sacrum to join S1.", ["textbook_recalled"]),
-    "nerve_to_levator_ani": ("Origin S4-S5 in 50 %, S5 19 %, S4 16 %, S3-S4 11 %, S3-S5 4 % (200 female hemipelves). The pudendal n. also supplies part of levator ani.", ["loukas2016"]),
+    "nerve_to_levator_ani": ("Origin S4-S5 in 50 %, S5 19 %, S4 16 %, S3-S4 11 %, S3-S5 4 % (200 female hemipelves). A pudendal supply of levator ani from below is contested (see the muscle's card).", ["loukas2016"]),
     "coccygeal_plexus": ("S4, S5 and Co1; anococcygeal nn. to the skin over the coccyx (textbook).", ["textbook_recalled"]),
     "medial_plantar_n": ("Roots as the repository registry (L4-S3); textbooks differ (L4-L5 for the nerve, S2-S3 for its muscles).", ["textbook_recalled"]),
 }
@@ -562,6 +570,11 @@ SOURCES = {
                   "label": "Levin et al. 1996", "doi": "10.1212/wnl.46.4.1022", "pmid": "8780083"},
     "phillips1991": {"citation": "Phillips LH, Park TS. Electrophysiologic mapping of the segmental anatomy of the muscles of the lower extremity. Muscle Nerve 1991;14(12):1213-8.",
                      "label": "Phillips & Park 1991", "doi": "10.1002/mus.880141213", "pmid": "1766452"},
+    # Q539: levator ani (PubMed, abstracts opened)
+    "barber2002": {"citation": "Barber MD, Bremer RE, Thor KB, Dolber PC, Kuehl TJ, Coates KW. Innervation of the female levator ani muscles. Am J Obstet Gynecol 2002;187(1):64-71.",
+                   "label": "Barber et al. 2002", "doi": "10.1067/mob.2002.124844", "pmid": "12114890"},
+    "loukas2016": {"citation": "Loukas M, Joseph S, Etienne D, et al. Topography and landmarks for the nerve supply to the levator ani. Clin Anat 2016;29:516-23.",
+                    "label": "Loukas et al. 2016", "doi": "10.1002/ca.22668", "pmid": "26579995"},
     "bogduk1982": {"citation": "Bogduk N, Wilson AS, Tynan W. The human lumbar dorsal rami. J Anat 1982;134(Pt 2):383-97.",
                    "label": "Bogduk et al. 1982", "doi": None, "pmid": "7076562"},
 }
@@ -626,7 +639,7 @@ def main() -> int:
             "roots": {"adopted": motor, "adopted_text": text or None, "proprioceptive": prop,
                       "per_source": [{"src": s_, "levels": motor + [c for c in cn], "note": (f'repo record data/muscles ({rid}): "{inn.get("root_levels", "")}"' if r and "roots" not in ov else "entered for this page structure")} for s_ in srcs] +
                                     ([{"src": R, "levels": levels_of(inn["root_levels"])[0], "note": f'repo record data/muscles ({rid}): "{inn["root_levels"]}" -- not adopted (Q521, see the note)'}]
-                                     if r and "roots" in ov and inn.get("root_levels") else []) + MAIN.get(key, []),
+                                     if r and "roots" in ov and inn.get("root_levels") and levels_of(inn["root_levels"])[0] != motor else []) + MAIN.get(key, []),
                       "rule": ("No segmental level: " + ("autonomic smooth muscle" if kind == "autonomic" else "cranial nerve" if kind == "cranial" else "the source gives none") + ".") if not motor else
                               ("Segmental: each part takes its own level; the colour shows the middle of the range." if segmental else "Adopted = textbook range.")},
             "src": srcs, "recalled": X in srcs, **({"rule_based": True} if ov.get("rule") else {}),

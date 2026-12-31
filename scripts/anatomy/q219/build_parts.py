@@ -19,6 +19,7 @@ for _m in sorted(m.name for m in pkgutil.iter_modules([str(HERE)]) if m.name.sta
     importlib.import_module(_m)  # Q222 row modules fill rows_common.ROWS / SETS
 import rows_q323_muscle_attachments  # noqa: F401,E402  (Q323: muscle-level origin/insertion from data/muscles; LAST: it skips structures already placed)
 from refs import REFS
+from geomlib import Z_STRUCTURE  # noqa: E402
 
 BODIES = ["vhm", "vhf", "zan_m", "zan_f"]
 OUT = REPO / "data/anatomy/structure_parts.json"
@@ -96,7 +97,7 @@ def main():
         for b in BODIES:
             have = set(ids[b]["ids"])
             w = []
-            for c in (sid, "zan_" + sid):
+            for c in (Z_STRUCTURE.get(sid) if b.startswith("zan") and sid in Z_STRUCTURE else (sid, "zan_" + sid)):      # Q539
                 for s in ("r", "l"):
                     if f"{c}_{s}" in have:
                         w.append(f"{c}_{s}")

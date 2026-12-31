@@ -12,12 +12,12 @@
   "measured": "never used: no part boundary is measured from the person's own labelled evidence"
  },
  "counts": {
-  "placed": 705,
-  "parts_with_a_placement": 357,
-  "text_only": 807,
+  "placed": 709,
+  "parts_with_a_placement": 359,
+  "text_only": 814,
   "placed_by_rule": {
-   "z_part_mesh": 71,
-   "end_snap_bone": 606,
+   "z_part_mesh": 73,
+   "end_snap_bone": 608,
    "cc_ligament_ratio": 4,
    "mtj_by_distance_from_origin": 4,
    "collateral_layer_split": 6,
@@ -25,8 +25,8 @@
    "mtj_interface": 2
   },
   "placed_by_class": {
-   "z_fill": 83,
-   "rule_based": 622
+   "z_fill": 85,
+   "rule_based": 624
   }
  },
  "placed": [
@@ -3246,6 +3246,192 @@
    "rule": "z_part_mesh",
    "part_type": "head_belly",
    "verification": "verified"
+  },
+  {
+   "position_mm": [
+    38.69,
+    -15.11,
+    -5.07
+   ],
+   "method": "z_part_mesh: position of the dedicated Z-Anatomy part mesh as fitted to this body (inside-mesh centroid, else nearest vertex to the centroid)",
+   "source_class": "z_fill",
+   "parent_source_class": "z_fill",
+   "mesh_ids": [
+    "zan_iliococcygeus_muscle_r"
+   ],
+   "bbox_mm": [
+    [
+     -0.01,
+     -35.45,
+     -45.91
+    ],
+    [
+     63.88,
+     1.64,
+     48.11
+    ]
+   ],
+   "n_vertices": 979,
+   "error_bound_mm": null,
+   "error_median_mm": null,
+   "error_basis": "no error figure in the badge",
+   "part_id": "levator_ani.iliococcygeal",
+   "structure_id": "levator_ani",
+   "side": "r",
+   "rule": "z_part_mesh",
+   "part_type": "head_belly",
+   "verification": "verified"
+  },
+  {
+   "position_mm": [
+    -37.15,
+    -16.52,
+    -7.18
+   ],
+   "method": "z_part_mesh: position of the dedicated Z-Anatomy part mesh as fitted to this body (inside-mesh centroid, else nearest vertex to the centroid)",
+   "source_class": "z_fill",
+   "parent_source_class": "z_fill",
+   "mesh_ids": [
+    "zan_iliococcygeus_muscle_l"
+   ],
+   "bbox_mm": [
+    [
+     -62.5,
+     -35.48,
+     -46.06
+    ],
+    [
+     -0.1,
+     1.39,
+     48.1
+    ]
+   ],
+   "n_vertices": 979,
+   "error_bound_mm": null,
+   "error_median_mm": null,
+   "error_basis": "no error figure in the badge",
+   "part_id": "levator_ani.iliococcygeal",
+   "structure_id": "levator_ani",
+   "side": "l",
+   "rule": "z_part_mesh",
+   "part_type": "head_belly",
+   "verification": "verified"
+  },
+  {
+   "position_mm": [
+    14.96,
+    -38.37,
+    54.26
+   ],
+   "method": "end_snap_bone: the end of the structure's own mesh (axis PCA, 12 % cap) assigned to the hip_bone (two-bone assignment against the coccyx attachment (total gaps 0.4 vs 152.3 mm)) touches it within 8 mm; point = nearest bone-surface point to the centroid of the contact patch (footprint centre)",
+   "source_class": "rule_based",
+   "parent_source_class": "z_fill",
+   "mesh_ids": [
+    "zan_iliococcygeus_muscle_r",
+    "zan_pubococcygeus_muscle_r",
+    "zan_pubo_analis_muscle_r",
+    "hip_bone_r"
+   ],
+   "bone_mesh": "hip_bone_r",
+   "n_patch_vertices": 408,
+   "gap_mm": 0.15,
+   "patch_radius_mm": 21.13,
+   "end_offset_mm": 1.22,
+   "error_bound_mm": 22.13,
+   "error_basis": "max(contact-patch radius, median gap) + 1 mm; footprints larger than the patch are not resolved",
+   "part_id": "levator_ani.origin_q323",
+   "structure_id": "levator_ani",
+   "side": "r",
+   "rule": "end_snap_bone",
+   "part_type": "origin_part",
+   "verification": "unverified"
+  },
+  {
+   "position_mm": [
+    -14.99,
+    -38.35,
+    54.26
+   ],
+   "method": "end_snap_bone: the end of the structure's own mesh (axis PCA, 12 % cap) assigned to the hip_bone (two-bone assignment against the coccyx attachment (total gaps 0.4 vs 153.1 mm)) touches it within 8 mm; point = nearest bone-surface point to the centroid of the contact patch (footprint centre)",
+   "source_class": "rule_based",
+   "parent_source_class": "z_fill",
+   "mesh_ids": [
+    "zan_iliococcygeus_muscle_l",
+    "zan_pubococcygeus_muscle_l",
+    "zan_pubo_analis_muscle_l",
+    "hip_bone_l"
+   ],
+   "bone_mesh": "hip_bone_l",
+   "n_patch_vertices": 407,
+   "gap_mm": 0.2,
+   "patch_radius_mm": 18.33,
+   "end_offset_mm": 0.99,
+   "error_bound_mm": 19.33,
+   "error_basis": "max(contact-patch radius, median gap) + 1 mm; footprints larger than the patch are not resolved",
+   "part_id": "levator_ani.origin_q323",
+   "structure_id": "levator_ani",
+   "side": "l",
+   "rule": "end_snap_bone",
+   "part_type": "origin_part",
+   "verification": "unverified"
+  },
+  {
+   "position_mm": [
+    6.65,
+    7.56,
+    -57.81
+   ],
+   "method": "end_snap_bone: the end of the structure's own mesh (axis PCA, 12 % cap) assigned to the coccyx (two-bone assignment against the hip_bone attachment (total gaps 0.4 vs 152.3 mm)) touches it within 8 mm; point = nearest bone-surface point to the centroid of the contact patch (footprint centre)",
+   "source_class": "rule_based",
+   "parent_source_class": "z_fill",
+   "mesh_ids": [
+    "zan_iliococcygeus_muscle_r",
+    "zan_pubococcygeus_muscle_r",
+    "zan_pubo_analis_muscle_r",
+    "coccyx"
+   ],
+   "bone_mesh": "coccyx",
+   "n_patch_vertices": 114,
+   "gap_mm": 0.24,
+   "patch_radius_mm": 10.74,
+   "end_offset_mm": 0.54,
+   "error_bound_mm": 11.74,
+   "error_basis": "max(contact-patch radius, median gap) + 1 mm; footprints larger than the patch are not resolved",
+   "part_id": "levator_ani.insertion_q323",
+   "structure_id": "levator_ani",
+   "side": "r",
+   "rule": "end_snap_bone",
+   "part_type": "insertion_point",
+   "verification": "unverified"
+  },
+  {
+   "position_mm": [
+    -6.75,
+    7.41,
+    -57.77
+   ],
+   "method": "end_snap_bone: the end of the structure's own mesh (axis PCA, 12 % cap) assigned to the coccyx (two-bone assignment against the hip_bone attachment (total gaps 0.4 vs 153.1 mm)) touches it within 8 mm; point = nearest bone-surface point to the centroid of the contact patch (footprint centre)",
+   "source_class": "rule_based",
+   "parent_source_class": "z_fill",
+   "mesh_ids": [
+    "zan_iliococcygeus_muscle_l",
+    "zan_pubococcygeus_muscle_l",
+    "zan_pubo_analis_muscle_l",
+    "coccyx"
+   ],
+   "bone_mesh": "coccyx",
+   "n_patch_vertices": 115,
+   "gap_mm": 0.25,
+   "patch_radius_mm": 10.78,
+   "end_offset_mm": 0.63,
+   "error_bound_mm": 11.78,
+   "error_basis": "max(contact-patch radius, median gap) + 1 mm; footprints larger than the patch are not resolved",
+   "part_id": "levator_ani.insertion_q323",
+   "structure_id": "levator_ani",
+   "side": "l",
+   "rule": "end_snap_bone",
+   "part_type": "insertion_point",
+   "verification": "unverified"
   },
   {
    "position_mm": [
@@ -12944,60 +13130,6 @@
   },
   {
    "position_mm": [
-    22.72,
-    -34.07,
-    55.89
-   ],
-   "method": "end_snap_bone: the end of the structure's own mesh (axis PCA, 12 % cap) assigned to the hip_bone (two-bone assignment against the coccyx attachment (total gaps 67.5 vs 95.5 mm)) touches it within 8 mm; point = nearest bone-surface point to the centroid of the contact patch (footprint centre)",
-   "source_class": "rule_based",
-   "parent_source_class": "z_fill",
-   "mesh_ids": [
-    "levator_ani_r",
-    "hip_bone_r"
-   ],
-   "bone_mesh": "hip_bone_r",
-   "n_patch_vertices": 81,
-   "gap_mm": 0.12,
-   "patch_radius_mm": 5.98,
-   "end_offset_mm": 0.79,
-   "error_bound_mm": 6.98,
-   "error_basis": "max(contact-patch radius, median gap) + 1 mm; footprints larger than the patch are not resolved",
-   "part_id": "levator_ani.origin_q323",
-   "structure_id": "levator_ani",
-   "side": "r",
-   "rule": "end_snap_bone",
-   "part_type": "origin_part",
-   "verification": "unverified"
-  },
-  {
-   "position_mm": [
-    -22.72,
-    -34.07,
-    55.89
-   ],
-   "method": "end_snap_bone: the end of the structure's own mesh (axis PCA, 12 % cap) assigned to the hip_bone (two-bone assignment against the coccyx attachment (total gaps 67.6 vs 95.5 mm)) touches it within 8 mm; point = nearest bone-surface point to the centroid of the contact patch (footprint centre)",
-   "source_class": "rule_based",
-   "parent_source_class": "z_fill",
-   "mesh_ids": [
-    "levator_ani_l",
-    "hip_bone_l"
-   ],
-   "bone_mesh": "hip_bone_l",
-   "n_patch_vertices": 81,
-   "gap_mm": 0.12,
-   "patch_radius_mm": 5.98,
-   "end_offset_mm": 0.79,
-   "error_bound_mm": 6.98,
-   "error_basis": "max(contact-patch radius, median gap) + 1 mm; footprints larger than the patch are not resolved",
-   "part_id": "levator_ani.origin_q323",
-   "structure_id": "levator_ani",
-   "side": "l",
-   "rule": "end_snap_bone",
-   "part_type": "origin_part",
-   "verification": "unverified"
-  },
-  {
-   "position_mm": [
     25.52,
     652.47,
     -1.23
@@ -20529,22 +20661,6 @@
    "reason": "no geometry rule defined for this part (text-only part)"
   },
   {
-   "part_id": "levator_ani.puboperineal",
-   "reason": "no geometry rule defined for this part (text-only part)"
-  },
-  {
-   "part_id": "levator_ani.pubovaginal",
-   "reason": "no geometry rule defined for this part (text-only part)"
-  },
-  {
-   "part_id": "levator_ani.puborectal",
-   "reason": "no geometry rule defined for this part (text-only part)"
-  },
-  {
-   "part_id": "levator_ani.iliococcygeal",
-   "reason": "no geometry rule defined for this part (text-only part)"
-  },
-  {
    "part_id": "external_anal_sphincter.classic_tripartite_subdivision",
    "reason": "no geometry rule defined for this part (text-only part)"
   },
@@ -22820,11 +22936,6 @@
    "reason": "the record's bone is a placeholder: its landmark says the true attachment is cartilage / skin, not the named bone"
   },
   {
-   "part_id": "levator_ani.insertion_q323",
-   "reason": "r: the structure's mesh end assigned to the coccyx is 67.4 mm from it (> tolerance 8 mm); tendon/continuation not modelled; l: the structure's mesh end assigned to the coccyx is 67.4 mm from it (> tolerance 8 mm); tendon/continuation not modelled",
-   "rule_tried": "end_snap_bone"
-  },
-  {
    "part_id": "levator_labii_superioris.origin_q323",
    "reason": "r: both attachments name the maxilla (or overlapping bone groups): the two mesh ends cannot be told apart by bone; l: both attachments name the maxilla (or overlapping bone groups): the two mesh ends cannot be told apart by bone",
    "rule_tried": "end_snap_bone"
@@ -23343,6 +23454,19 @@
    "part_id": "zygomaticus_major.insertion_q323",
    "reason": "r: the structure's mesh end assigned to the maxilla is 9.5 mm from it (> tolerance 8 mm); tendon/continuation not modelled; l: the structure's mesh end assigned to the maxilla is 9.5 mm from it (> tolerance 8 mm); tendon/continuation not modelled",
    "rule_tried": "end_snap_bone"
+  },
+  {
+   "part_id": "levator_ani.puboperineal",
+   "reason": "no geometry rule defined for this part (text-only part)"
+  },
+  {
+   "part_id": "levator_ani.pubovaginal",
+   "reason": "no geometry rule defined for this part (text-only part)"
+  },
+  {
+   "part_id": "levator_ani.puborectal",
+   "reason": "no geometry rule defined for this part (text-only part)"
   }
- ]
+ ],
+ "levator_ani_q539": "placements of levator_ani recomputed on the muscle's own meshes (scripts/anatomy/q539/parts_levator_q539.py)"
 }

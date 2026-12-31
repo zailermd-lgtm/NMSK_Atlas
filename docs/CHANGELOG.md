@@ -82,6 +82,8 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 - Innervation: clicking a plexus nerve on the model (trunk, division, root, lumbosacral trunk, tibial, common fibular) marked the wrong muscles on 19 nerves; it now marks the same muscles as the nerve's chip. Coccygeus is now S3–S5 and the foot lumbrical is the medial plantar nerve's. On the sensory skin map, sole, arch, dorsum, popliteal fossa, ankle, chest, palm and gluteal areas carried nerves that never supply them; skin areas with more than 1 % wrong dropped from 18 to 1 (M) and 17 to 1 (F).
 - Origins and insertions: 27 structures (168 attachment rows) now show each origin and insertion separately, numbered (e.g. semimembranosus insertion 3/7), including attachments to fascia, ligaments and tendons (ITB, gluteus maximus and TFL into the ITB, bicipital aponeurosis into the forearm fascia). Each row carries its source and a status: verified, not verified, or contested. The gluteus maximus insertion into the ITB is marked contested.
 
+**Levator ani and two thigh/leg septa corrected (Q539), live Base·M v156 / Base·F v154:** the pelvic band shown as the levator ani muscle is its tendinous arch and is now named so; the muscle's facts sit on iliococcygeus, pubococcygeus and pubo-analis, with roots S3–S5 and the pudendal share marked contested (four cadaver studies, abstracts read). Base·M's rule-based copy of the arch is hidden. The right lateral thigh septum and the right posterior leg septum lost a piece that duplicated another mesh.
+
 ## 2026-12-30
 
 **Owner asked:** (12-29 late) start both fixes (stiff tendons, knee/elbow axes); a phone UI for ultrasound and injection planning "already tomorrow".

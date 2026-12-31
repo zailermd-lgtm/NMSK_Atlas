@@ -184,7 +184,7 @@ L.append(line('deep_front_line', 'Deep Front Line', 'myers', ['vertical'], ['mye
        note='Q348: Myers 2015 (PDF p. 109) places the Deep Front Line tissues on the inside of the knee, from the pes anserinus to the medial collateral ligament. Not a station in the earlier recorded route; the pes anserinus tendons are not added (the chapter does not assign them to a line).'),
     st('posterior intermuscular septum; adductor magnus and minimus', 'fascia+muscle', ['adductor_magnus', 'zan_adductor_minimus']),
     st('ischial ramus', 'bone', ['hip_bone']),
-    st('pelvic floor fascia, levator ani, obturator internus fascia', 'fascia+muscle', ['levator_ani', 'zan_pubococcygeus_muscle', 'zan_iliococcygeus_muscle', 'zan_pubo_analis_muscle', 'obturator_internus']),
+    st('pelvic floor fascia, levator ani, obturator internus fascia', 'fascia+muscle', ['zan_pubococcygeus_muscle', 'zan_iliococcygeus_muscle', 'zan_pubo_analis_muscle', 'obturator_internus']),
     st('coccyx', 'bone', ['coccyx'], side='mid'),
     st('anterior sacral fascia, anterior longitudinal ligament', 'ligament', ['anterior_longitudinal_ligament'], side='mid'),
     st('lumbar vertebral bodies', 'bone', ['zan_vertebra_l1', 'zan_vertebra_l2', 'zan_vertebra_l3', 'zan_vertebra_l4', 'zan_vertebra_l5'], side='mid'),

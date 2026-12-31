@@ -27,11 +27,12 @@ S("linea_alba.regions", "linea_alba", "ligament_component", "Linea alba: cranioc
 S("levator_ani.parts", "levator_ani", "head_belly", "Levator ani: number of parts", [
     (5, "kearney2004", "5 origin-insertion pairs: puboperineal, pubovaginal, puboanal, puborectal, iliococcygeal (16 terms in use)"),
     (3, "stoker2009", "traditional division puborectalis / pubococcygeus / iliococcygeus (as in this project's muscle record)")])
+Z_PART = {"puboanal": "zan_pubo_analis_muscle_{s}", "iliococcygeal": "zan_iliococcygeus_muscle_{s}"}      # Q539: + iliococcygeal
 for slug, nm, ds in [("puboperineal", "Puboperineal part", "One of the five origin-insertion pairs of the levator ani named by Kearney 2004."), ("pubovaginal", "Pubovaginal part (female)", "One of the five origin-insertion pairs named by Kearney 2004."),
                      ("puboanal", "Puboanal part", "One of the five pairs named by Kearney 2004. Z-Anatomy carries the 'pubo-analis muscle' as a separate mesh."),
                      ("puborectal", "Puborectal part (puborectalis)", "One of the five pairs named by Kearney 2004; in Stoker's account puborectalis is the upper outer half of the striated outer sphincter layer."), ("iliococcygeal", "Iliococcygeal part", "One of the five pairs named by Kearney 2004.")]:
     P("levator_ani", slug, "head_belly", nm, ds, ["kearney2004"] + (["stoker2009"] if slug == "puborectal" else []), ev="literature review (265 studies, 9 qualifying) of origin-insertion pairs",
-      setid="levator_ani.parts", z=(["zan_pubo_analis_muscle_{s}"] if slug == "puboanal" else []), geom=(dict(rule="z_part_mesh") if slug == "puboanal" else None))
+      setid="levator_ani.parts", z=[Z_PART[slug]] if slug in Z_PART else [], geom=dict(rule="z_part_mesh") if slug in Z_PART else None)
 P("external_anal_sphincter", "classic_tripartite_subdivision", "head_belly", "Classic subcutaneous / superficial / deep subdivision (NOT confirmed)", "Histology-guided dissection (fetal, newborn, adult pelves) did not confirm the classical tripartite subdivision; the external sphincter turns into the internal sphincter and encloses the longitudinal muscle bundles; it is not a complete circle in some planes.",
   ["fritsch2002"], ev="serial sections + MRI correlation", var="subdivision disputed", setid="external_anal_sphincter.parts")
 P("external_anal_sphincter", "outer_sphincter_vs_puborectalis", "head_belly", "Outer striated layer: external sphincter (lower outer half) + puborectalis (upper outer half)", "The anal sphincter is multilayered: smooth-muscle internal sphincter inside, outer striated layer made of the external sphincter below and puborectalis above; the external sphincter is continuous with the rectum at the anorectal junction.",

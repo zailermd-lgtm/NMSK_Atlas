@@ -66,6 +66,18 @@
    "doi": "10.1002/mus.880141213",
    "pmid": "1766452"
   },
+  "barber2002": {
+   "citation": "Barber MD, Bremer RE, Thor KB, Dolber PC, Kuehl TJ, Coates KW. Innervation of the female levator ani muscles. Am J Obstet Gynecol 2002;187(1):64-71.",
+   "label": "Barber et al. 2002",
+   "doi": "10.1067/mob.2002.124844",
+   "pmid": "12114890"
+  },
+  "loukas2016": {
+   "citation": "Loukas M, Joseph S, Etienne D, et al. Topography and landmarks for the nerve supply to the levator ani. Clin Anat 2016;29:516-23.",
+   "label": "Loukas et al. 2016",
+   "doi": "10.1002/ca.22668",
+   "pmid": "26579995"
+  },
   "bogduk1982": {
    "citation": "Bogduk N, Wilson AS, Tynan W. The human lumbar dorsal rami. J Anat 1982;134(Pt 2):383-97.",
    "label": "Bogduk et al. 1982",
@@ -8260,8 +8272,6 @@
    "repo_record": "levator_ani",
    "structures": {
     "base_m": [
-     "levator_ani_l",
-     "levator_ani_r",
      "zan_iliococcygeus_muscle_l",
      "zan_iliococcygeus_muscle_r",
      "zan_pubo_analis_muscle_l",
@@ -8270,8 +8280,6 @@
      "zan_pubococcygeus_muscle_r"
     ],
     "base_f": [
-     "levator_ani_l",
-     "levator_ani_r",
      "zan_iliococcygeus_muscle_l",
      "zan_iliococcygeus_muscle_r",
      "zan_pubo_analis_muscle_l",
@@ -8281,6 +8289,13 @@
     ]
    },
    "nerve": [
+    {
+     "id": "nerve_to_levator_ani",
+     "label": "Nerve to levator ani and coccygeus (S3-S5)",
+     "parent": null,
+     "registry_roots": null,
+     "in_registry": false
+    },
     {
      "id": "sacral_root_S3",
      "label": "Ventral ramus S3",
@@ -8301,13 +8316,6 @@
      "parent": "sacral_root_S2",
      "registry_roots": "S2-S4",
      "in_registry": true
-    },
-    {
-     "id": "nerve_to_levator_ani",
-     "label": "Nerve to levator ani and coccygeus (S3-S5)",
-     "parent": null,
-     "registry_roots": null,
-     "in_registry": false
     }
    ],
    "kind": "spinal",
@@ -8315,27 +8323,37 @@
    "segmental": false,
    "roots": {
     "adopted": [
-     "S2",
      "S3",
-     "S4"
+     "S4",
+     "S5"
     ],
-    "adopted_text": "S2-S4 (pudendal nerve + direct sacral branches, 'nerve to levator ani')",
+    "adopted_text": "S3-S5 (nerve to levator ani)",
     "proprioceptive": [],
     "per_source": [
      {
-      "src": "repo_textbook",
+      "src": "barber2002",
       "levels": [
-       "S2",
        "S3",
-       "S4"
+       "S4",
+       "S5"
       ],
-      "note": "repo record data/muscles (levator_ani): \"S2-S4 (pudendal nerve + direct sacral branches, 'nerve to levator ani')\""
+      "note": "entered for this page structure"
+     },
+     {
+      "src": "loukas2016",
+      "levels": [
+       "S3",
+       "S4",
+       "S5"
+      ],
+      "note": "entered for this page structure"
      }
     ],
     "rule": "Adopted = textbook range."
    },
    "src": [
-    "repo_textbook"
+    "barber2002",
+    "loukas2016"
    ],
    "recalled": false,
    "nerve_structures_on_page": {
@@ -8351,7 +8369,8 @@
      "pudendal_n_l",
      "pudendal_n_r"
     ]
-   }
+   },
+   "note": "The nerve to levator ani (S3-S5) usually runs on the upper surface (on the lower one in 42 % of 200 sides, Loukas 2016). It supplied iliococcygeus, pubococcygeus and puborectalis in 12 female cadavers, from S4 alone in 30 %, S3-S4 in 40 %, S4-S5 in 30 % (Barber 2002); in 200 sides it came from S4-S5 in 50 %, S5 in 19 %, S4 in 16 %, S3-S4 in 11 %, S3-S5 in 4 % (Loukas 2016). The pudendal supply from below is contested: found in none of 12 cadavers (Barber 2002); the main supply of pubococcygeus and puborectalis in 13 of 17, while iliococcygeus had direct S3 / S4 branches as its main supply in 11 of 17 (Grigorescu 2008, doi 10.1007/s00192-007-0395-8); a part of the supply in 10 of 18 fetal half-pelves (Wallner 2008, doi 10.1016/j.eururo.2007.11.015). Abstracts opened, not the full papers. The puboanal part is read with pubococcygeus (our reading). The pages have no puborectalis mesh."
   },
   "coccygeus": {
    "name": "Coccygeus (ischiococcygeus)",
@@ -10230,7 +10249,8 @@
  "not_muscle": {
   "zan_common_tendinous_ring": "tendinous ring of the extraocular muscles (no muscle fibres)",
   "zan_cruciform_part_of_fibrous_sheath_of_digit_of_hand": "fibrous digital sheath (no muscle fibres)",
-  "zan_iliopectineal_arch": "fascial arch (no muscle fibres)"
+  "zan_iliopectineal_arch": "fascial arch (no muscle fibres)",
+  "levator_ani": "tendinous arch of levator ani (no muscle fibres; the muscle is iliococcygeus, pubococcygeus and pubo-analis)"
  },
  "root_order": [
   "C1",
@@ -11590,7 +11610,7 @@
      ],
      "order": 17,
      "in_registry": false,
-     "note": "Origin S4-S5 in 50 %, S5 19 %, S4 16 %, S3-S4 11 %, S3-S5 4 % (200 female hemipelves). The pudendal n. also supplies part of levator ani.",
+     "note": "Origin S4-S5 in 50 %, S5 19 %, S4 16 %, S3-S4 11 %, S3-S5 4 % (200 female hemipelves). A pudendal supply of levator ani from below is contested (see the muscle's card).",
      "src": [
       "loukas2016"
      ]
@@ -12850,6 +12870,7 @@
    "base_f": []
   },
   "not_muscle": [
+   "levator_ani",
    "zan_common_tendinous_ring",
    "zan_cruciform_part_of_fibrous_sheath_of_digit_of_hand",
    "zan_iliopectineal_arch"

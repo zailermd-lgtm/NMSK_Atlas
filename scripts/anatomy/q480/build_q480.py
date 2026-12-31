@@ -35,6 +35,9 @@ SOURCES = {
     "xie2013": {"label": "Xie et al. 2012 (PLoS One 7:e51538)", "doi": "10.1371/journal.pone.0051538", "pmid": "23251569"},
     "belbl2023": {"label": "Belbl et al. 2023", "doi": "10.1016/j.aanat.2023.152065", "pmid": "36754240"},
     "takizawa2014": {"label": "Takizawa et al. 2014", "doi": "10.1002/ca.22274", "pmid": "23813615"},
+    "barber2002": {"label": "Barber et al. 2002", "doi": "10.1067/mob.2002.124844", "pmid": "12114890"},
+    "grigorescu2008": {"label": "Grigorescu et al. 2008", "doi": "10.1007/s00192-007-0395-8", "pmid": "17565421"},
+    "wallner2008": {"label": "Wallner et al. 2008 (fetuses)", "doi": "10.1016/j.eururo.2007.11.015", "pmid": "18036724"},
     "mahakkanukrauh2002": {"label": "Mahakkanukrauh & Somsarp 2002", "doi": "10.1002/ca.10014", "pmid": "11948956"},
 }
 # nerves that share a trunk colour in the legend but are two different nerves of one muscle: a colour of their own
@@ -68,6 +71,9 @@ def nv(key, node, label, **k):       # key = a trunk key of the legend, or a SUB
 
 UL, MED = nv("ulnar", "ulnar_n", "Ulnar n."), nv("median", "median_n", "Median n.")
 LPN, MPN = nv("lateral_pectoral_n", "lateral_pectoral_n", "Lateral pectoral n."), nv("medial_pectoral_n", "medial_pectoral_n", "Medial pectoral n.")
+LAN = nv("sacral_direct", "nerve_to_levator_ani", "Nerve to levator ani (S3-S5)")
+PUDC = {**nv("pudendal", "pudendal_n", "Pudendal n. (contested)"), "text": "a supply from below: none in 12 cadavers (Barber 2002), the main supply in 13 of 17 (Grigorescu 2008), a part of it in 10 of 18 fetal half-pelves (Wallner 2008)",
+        "src": ["barber2002", "grigorescu2008", "wallner2008"]}
 CLAV, STERN, ABD = ("zan_clavicular_head_of_pectoralis_major_muscle", "zan_sternocostal_head_of_pectoralis_major_muscle", "zan_abdominal_part_of_pectoralis_major_muscle")
 # kind: fixed = parts drawn as solid regions; shared = two nerves, no fixed part (equal stripes); variant / sensory = thin stripes over the usual nerve
 MUSCLES = {
@@ -127,8 +133,13 @@ MUSCLES = {
                                                                      nv("cervical", "brachial_roots_to_scalenes_and_longus_colli", "Brachial-plexus roots, direct branches (C5-C8)")]}],
            "rule": "two nerves, no fixed part in the source: equal stripes.", "err": "the stripes show only that both nerves supply it, not where.", "src": ["repo"]}
        for k in ("scalenus_anterior", "scalenus_medius", "longus_colli")},
-    "levator_ani": {"parts": [{"id": "all", "label": "Whole muscle", "nerves": [nv("sacral_direct", "nerve_to_levator_ani", "Nerve to levator ani (S3-S4)"), nv("pudendal", "pudendal_n", "Pudendal n.")]}],
-        "rule": "two nerves, no part of this page's meshes that the source ties to one of them: equal stripes.", "err": "the stripes show only that both nerves supply it, not where.", "src": ["repo"]},
+    # Q539: was equal stripes of both nerves on the whole muscle (and on the tendinous arch). The nerve to levator ani supplies every part; a pudendal share is contested
+    "levator_ani": {"split": "mesh", "parts": [
+        {"id": "iliococcygeus", "label": "Iliococcygeus", "structures": ["zan_iliococcygeus_muscle"], "nerves": [LAN]},
+        {"id": "pubococcygeus", "label": "Pubococcygeus", "structures": ["zan_pubococcygeus_muscle"], "nerves": [LAN], "variant": PUDC},
+        {"id": "puboanalis", "label": "Puboanal part", "structures": ["zan_pubo_analis_muscle"], "nerves": [LAN], "variant": PUDC}],
+        "rule": "nerve to levator ani = the solid colour; the contested pudendal supply = thin stripes on pubococcygeus and on the puboanal part (read with pubococcygeus: our reading). Iliococcygeus has no stripes: its main supply was direct S3 / S4 branches in 11 of 17 cadavers (Grigorescu 2008).",
+        "err": "the stripes show only that some dissections found a pudendal supply, not where or how much.", "src": ["barber2002", "grigorescu2008", "wallner2008"]},
     "quadratus_lumborum": {"parts": [{"id": "all", "label": "Whole muscle", "nerves": [nv("intercostal", "outside:thoracic", "Subcostal n. (T12)"), nv("lumbar", "@lumbar", "Lumbar plexus, direct branches (L1-L3)")]}],
         "rule": "two nerves, no fixed part in the source: equal stripes.", "err": "the stripes show only that both nerves supply it, not where.", "src": ["repo"]},
     "trapezius": {"parts": [{"id": "all", "label": "Whole muscle", "nerves": [nv("accessory", None, "Accessory n. (CN XI), motor")],

@@ -29,6 +29,11 @@ var NMSKSuperseded = (function(){
     "mammary_gland_l":         {by:["breast_fgt_ct_l"], round:"Q292", why:"the HRA mammary gland lobes (sculpted from scratch); her own fibroglandular tissue from her CT replaces it"},
     "mammary_gland_r":         {by:["breast_fgt_ct_r"], round:"Q292", why:"the HRA mammary gland lobes (sculpted from scratch); her own fibroglandular tissue from her CT replaces it"}
   };
+  /* Q539: Z-Anatomy's own arch (ids levator_ani_*, shown until Q539 as the levator ani muscle) replaces the Q248 band built from the bones, which
+     lay 8.5 mm (median) from it. Base * Male only; Base * Female never had the band. The Q248 generator and its data stay. */
+  ["l", "r"].forEach(function(s){
+    SUP["tendinous_arch_levator_ani_" + s] = {by:["levator_ani_" + s], round:"Q539", why:"a band built by rule from the bones; the Z-Anatomy tendinous arch of levator ani replaces it"};
+  });
   /* Q506, owner (2026-12-29, translated): structures hidden at load because they are not current can simply be deleted. Removed exactly like
      a superseded shape (no replacement needed), only where the page itself flags them hidden at load. */
   var DEL = {

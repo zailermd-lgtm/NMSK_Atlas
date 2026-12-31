@@ -3197,7 +3197,8 @@
   {
    "canon": "Rectum and anal canal",
    "targets": [
-    "sigmoid colon"
+    "sigmoid colon",
+    "rectum and anal canal"
    ],
    "abbr": [],
    "syn": [
@@ -3213,6 +3214,46 @@
    ],
    "src": "mannan2017",
    "note": "Q362: the Z-Anatomy mesh labelled 'Sigmoid colon' lies wholly below the third sacral vertebra (where the rectum begins, Mannan 14th ed. pp. 385, 563) and ends inside the external anal sphincter: the card shows it as the rectum and anal canal, with its source label."
+  },
+  {
+   "canon": "Levator ani",
+   "targets": [
+    "iliococcygeus",
+    "pubococcygeus",
+    "pubo-analis muscle"
+   ],
+   "abbr": [
+    "LAM"
+   ],
+   "syn": [
+    "levator ani",
+    "levator ani muscle",
+    "musculus levator ani"
+   ],
+   "he": [
+    "מרים פי הטבעת"
+   ],
+   "src": "gray,ta",
+   "multi_part": 1,
+   "note": "The pages carry levator ani as its parts (iliococcygeus, pubococcygeus, pubo-analis); there is no separate puborectalis mesh. The tendinous arch it arises from is a structure of its own."
+  },
+  {
+   "canon": "Tendinous arch of levator ani",
+   "targets": [
+    "tendinous arch of levator ani"
+   ],
+   "abbr": [
+    "ATLA"
+   ],
+   "syn": [
+    "arcus tendineus levator ani",
+    "arcus tendineus musculi levatoris ani",
+    "tendinous arch of levator ani"
+   ],
+   "he": [
+    "הקשת הגידית של מרים פי הטבעת"
+   ],
+   "src": "ta,gray1918"
   }
  ],
  "families": [
@@ -3613,7 +3654,9 @@
    "src": "project,q302,q297,gray,wu2015,q336",
    "why": "SHIPS (Q336) on Base · Female as 'Vulva and perineal skin (CVH, registered)' -- the real vulvar / perineal skin surface of the Chinese Visible Human female (Wu et al. 2015, CC BY 4.0; the 'Skin' mesh of the same CVH set as the perineal muscles), registered onto the opening Q297 left (method and numbers on its card). Q297 / Q302 recorded that no source held it; the CVH skin block does. Absent on the other pages.",
    "offer": [
-    "levator ani",
+    "iliococcygeus",
+    "pubococcygeus",
+    "pubo-analis muscle",
     "external anal sphincter",
     "ischiocavernosus",
     "bulbospongiosus"
@@ -3802,7 +3845,9 @@
    "offer": [
     "deep transverse perineal muscle",
     "transverse perineal ligament",
-    "levator ani"
+    "iliococcygeus",
+    "pubococcygeus",
+    "pubo-analis muscle"
    ]
   },
   {
@@ -3823,7 +3868,9 @@
    "offer": [
     "prostate",
     "urethra",
-    "levator ani"
+    "iliococcygeus",
+    "pubococcygeus",
+    "pubo-analis muscle"
    ],
    "shipped_as": [
     "External urethral sphincter proper (CVH)"
@@ -3935,7 +3982,9 @@
    "corrected_by": "Q336",
    "why": "SHIPS as part of 'Deep pelvic fat (ischioanal fossa, pelvic visceral, gluteal)' (each body's own imaging, Q295, layer off by default); there is no separate ischioanal-fossa object.",
    "offer": [
-    "levator ani",
+    "iliococcygeus",
+    "pubococcygeus",
+    "pubo-analis muscle",
     "external anal sphincter"
    ],
    "shipped_as": [

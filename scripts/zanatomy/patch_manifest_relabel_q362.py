@@ -17,13 +17,37 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 DATA = REPO / "data/anatomy/relabels_q362.json"
-DATAS = [DATA, REPO / "data/anatomy/relabels_q532.json"]   # Q532: forearm / leg soft-tissue names (same schema; optional `set` = extra record fields)
+DATAS = [DATA, REPO / "data/anatomy/relabels_q532.json",   # Q532: forearm / leg soft-tissue names (same schema; optional `set` = extra record fields)
+         REPO / "data/anatomy/relabels_q539.json"]        # Q539: same schema plus the optional keys handled in extras_q539()
 LIT = re.compile(r"^window\.__ANATOMY_MANIFEST__=(.*);$", re.M)
 KEY = {"viewer_zan_atlas": "base_m", "viewer_base_female": "base_f"}
 
 
 def ser(man):
     return json.dumps(man, separators=(",", ":")).replace("</", "<\\/")
+
+
+CAT_OF = {"joint": "ligament"}   # layer -> totals.by_category key, where the two differ
+
+
+def extras_q539(m, rec, e, key, totals):
+    """Q539 keys: sys (move the mesh to this layer; the page totals follow), drop (record fields to remove), keep_compartments / set_compartments
+    (the muscle record's parts this mesh really is), hd (pages where the shape is hidden at load, so that viewer/q300/superseded.js can remove it),
+    badge_append (a sentence added once to the build badge)."""
+    for k in e.get("drop", []):
+        rec.pop(k, None)
+    if "keep_compartments" in e and rec.get("compartments"):
+        rec["compartments"] = [dict(c, **e.get("set_compartments", {})) for c in rec["compartments"] if c["id"] in e["keep_compartments"]]
+    if e.get("badge_append") and e["badge_append"] not in (rec.get("procedural_badge") or ""):
+        rec["procedural_badge"] = (rec.get("procedural_badge") or "") + e["badge_append"]
+    if key in e.get("hd", []):
+        m["hd"] = 1
+    if e.get("sys") and m.get("sys") != e["sys"]:
+        for tab, a, b in (("by_layer", m["sys"], e["sys"]), ("by_category", CAT_OF.get(m["sys"], m["sys"]), CAT_OF.get(e["sys"], e["sys"]))):
+            t = (totals or {}).get(tab)
+            if t and t.get(a):
+                t[a] -= 1; t[b] = t.get(b, 0) + 1
+        m["sys"] = e["sys"]
 
 
 def patch_manifest(man, key, entries):
@@ -33,10 +57,18 @@ def patch_manifest(man, key, entries):
         if not e or key not in e["reason"]:
             continue
         rec = dict(m.get("rec") or {})
+        was = json.dumps(m, sort_keys=True)
+        if e.get("partial"):       # Q539: name and record facts stay as they are
+            extras_q539(m, rec, e, key, man.get("totals"))
+            if rec:
+                m["rec"] = rec
+            n += json.dumps(m, sort_keys=True) != was
+            continue
         notes = e["reason"][key] + " " + e["facts"]
         new = dict(rec, **e.get("set", {}), name=e["name"], latin=e["latin"], source_label=e["source_label"], notes=notes, source=e["source"])
-        if m["name"] != e["name"] or rec != new:
-            m["name"] = e["name"]; m["rec"] = new; n += 1
+        extras_q539(m, new, e, key, man.get("totals"))
+        m["name"] = e["name"]; m["rec"] = new
+        n += json.dumps(m, sort_keys=True) != was
     return n
 
 

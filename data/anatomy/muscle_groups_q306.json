@@ -17,7 +17,9 @@
    "name": "Pelvic floor (pelvic diaphragm)",
    "he_name": "רצפת האגן",
    "members": [
-    "levator ani",
+    "iliococcygeus",
+    "pubococcygeus",
+    "pubo-analis muscle",
     "coccygeus",
     "obturator internus",
     "piriformis"
@@ -37,7 +39,7 @@
     "שרירי רצפת האגן",
     "הדיאפרגמה של האגן"
    ],
-   "note": "Gray's names the pelvic diaphragm as levator ani plus coccygeus; obturator internus and piriformis form the pelvic WALLS, not the floor, and are listed because they bound the same space and the pages ship them -- the card says which is floor and which is wall. The pages ship levator ani as one mesh whose own name lists its parts ('Levator ani (pubococcygeus, puborectalis, iliococcygeus)'), so the parts are reachable through it rather than as separate members.",
+   "note": "Gray's names the pelvic diaphragm as levator ani plus coccygeus; obturator internus and piriformis form the pelvic WALLS, not the floor, and are listed because they bound the same space and the pages ship them -- the card says which is floor and which is wall. Levator ani ships as its parts (iliococcygeus, pubococcygeus, pubo-analis). The meshes with the ids levator_ani_l / _r are its tendinous arch.",
    "contested": 0,
    "contested_why": ""
   },
@@ -46,9 +48,9 @@
    "name": "Levator ani",
    "he_name": "לבאטור אני",
    "members": [
-    "levator ani",
+    "iliococcygeus",
     "pubococcygeus",
-    "iliococcygeus"
+    "pubo-analis muscle"
    ],
    "not_on_any_page": [
     "puborectalis"
@@ -66,7 +68,7 @@
     "לבאטור אני",
     "מרים הטבעת"
    ],
-   "note": "Gray's gives levator ani three parts: pubococcygeus, puborectalis and iliococcygeus. Members that resolve nowhere are recorded rather than dropped: on these pages levator ani ships as ONE mesh whose page name itself lists the three parts.",
+   "note": "Gray's gives levator ani three parts: pubococcygeus, puborectalis and iliococcygeus. The pages carry iliococcygeus, pubococcygeus and the puboanal part as meshes and no separate puborectalis. The band the pages showed as 'Levator ani' before is its tendinous arch, not the muscle.",
    "contested": 0,
    "contested_why": ""
   },

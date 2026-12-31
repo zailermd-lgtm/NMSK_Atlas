@@ -21,6 +21,9 @@ BODIES = {
     "zbase_f": dict(kind="zan", label="Z-Anatomy generic body, female variant, unfitted (base female page)", path=REPO / "build/q292/viewer_base_female/atlas_viewer_base_female.html"),
 }
 
+# Q539: structures a Z body carries only under other mesh ids. The Z meshes levator_ani_l / _r are the TENDINOUS ARCH of levator ani; the muscle is these.
+Z_STRUCTURE = {"levator_ani": ["zan_iliococcygeus_muscle", "zan_pubococcygeus_muscle", "zan_pubo_analis_muscle"]}
+
 
 def _concat(out):
     for d in out.values():

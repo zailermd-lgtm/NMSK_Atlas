@@ -28,6 +28,7 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "scripts"))
 sys.path.insert(0, str(HERE.parent / "q219"))
+from geomlib import Z_STRUCTURE  # noqa: E402
 
 TABLE = REPO / "data/anatomy/structure_parts.json"
 TYPE_ORDER = ["head_belly", "origin_part", "insertion_point", "ligament_component", "muscle_tendon_junction", "fascial_passage"]
@@ -144,7 +145,7 @@ def build(html: Path, body: str, geo_dir: Path | None = None, check: bool = True
         if cat in ("bone", "skin", "vessel", "nerve", "cns", "lymph", "viscera", "organ", "bursa"):
             continue                      # parts are rows about muscles / ligaments / tendons / fascia / joint structures
         for v in base_variants(mid):
-            if v in struct_ids:
+            if v in struct_ids and not (kind == "zan" and v in Z_STRUCTURE and not mid.startswith("zan_")):      # Q539: levator_ani_l / _r are its tendinous arch
                 add(mid, v)
                 break
     # a part whose structure is not itself a mesh of the page (a nerve passage, a junction) is shown on the meshes it was placed from

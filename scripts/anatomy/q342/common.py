@@ -2,7 +2,7 @@
 import json, re, glob
 from pathlib import Path
 
-REPO = Path('/home/user/NMSK_Atlas')
+REPO = Path(__file__).resolve().parents[3]   # Q539: was the absolute path of the main checkout, so a run in a worktree wrote there
 SP = Path(__file__).parent
 TODAY = '2026-11-15'
 BODIES = {'base_m': 'm', 'base_f': 'f'}

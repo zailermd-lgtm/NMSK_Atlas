@@ -432,9 +432,7 @@ muscle('levator_ani', 'Levator ani', 'trunk', [
     dict(part('pubococcygeus', 'Pubococcygeus', ['kearney2004'], ta='Musculus pubococcygeus'), body=mapping('separate_mesh', ['zan_pubococcygeus_muscle'])),
     dict(part('puboanal', 'Puboanal part (pubo-analis)', ['kearney2004'], ta='Musculus puboanalis'), body=mapping('separate_mesh', ['zan_pubo_analis_muscle'])),
     dict(part('iliococcygeus', 'Iliococcygeus', ['kearney2004'], ta='Musculus iliococcygeus'), body=mapping('separate_mesh', ['zan_iliococcygeus_muscle'])),
-    dict(part('levator_ani_remainder', 'Levator ani (remaining mesh)', ['kearney2004'], note='The page also ships a mesh named "Levator ani"; which parts it holds is not stated.'),
-         body=mapping('separate_mesh', ['levator_ani'])),
-], note='Kearney 2004 names five origin-insertion pairs (puboperineal, pubovaginal, puboanal, puborectal, iliococcygeal); the page carries Z-Anatomy\'s pubococcygeus / pubo-analis / iliococcygeus objects.')
+], note='Kearney 2004 names five origin-insertion pairs (puboperineal, pubovaginal, puboanal, puborectal, iliococcygeal); the page carries Z-Anatomy\'s pubococcygeus / pubo-analis / iliococcygeus objects. The meshes levator_ani_l / _r are the tendinous arch, not a part of the muscle.')
 
 # ---------------- counts ----------------
 def count():

@@ -36,6 +36,8 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / "scripts/anatomy/q219"))
+from geomlib import Z_STRUCTURE  # noqa: E402
 SCHEMA = "nmsk.attachments.v1"
 GROUPS = [  # colours: four hues far apart, none of them the selection's light blue (Q441) or the parts markers' amber / blue
     {"k": "mus", "he": "שרירים", "en": "Muscles", "col": "#D7263D"},
@@ -151,6 +153,8 @@ def build(page: str, d: Path) -> dict:
         return out
 
     def name_of(st, mids, fallback):
+        if st in Z_STRUCTURE:      # Q539: a muscle shipped only as its parts keeps its own name, not that of its first part
+            return (learn.get("m", {}).get(st) or {}).get("n") or fallback.capitalize()
         for mid in sorted(mids):
             r = meshes[mid].get("rec") or {}
             if r.get("name"):

@@ -34,6 +34,8 @@ class Body:
 
     def ids_for(self, base, s):
         """Mesh ids of one structure on side s (own: base_s + its zfill pieces; Z: base_s / zan_base_s / midline base)."""
+        if self.kind == "zan" and base in G.Z_STRUCTURE:      # Q539
+            return [f"{c}_{s}" for c in G.Z_STRUCTURE[base] if f"{c}_{s}" in self.m]
         out = []
         for c in (f"{base}_{s}", f"zan_{base}_{s}", base, f"zan_{base}"):
             if c in self.m:

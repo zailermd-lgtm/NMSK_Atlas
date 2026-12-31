@@ -18,8 +18,9 @@
    "sacral_root_S4",
    "pudendal_n"
   ],
-  "root_levels": "S2-S4 (pudendal nerve + direct sacral branches, 'nerve to levator ani')",
-  "was_packed_as": "pudendal_n_and_direct_sacral_branches"
+  "root_levels": "S3-S5 (nerve to levator ani; pudendal contribution contested)",
+  "was_packed_as": "pudendal_n_and_direct_sacral_branches",
+  "note": "Q539: roots S3-S5 (was S2-S4) and the nerve per part, from opened abstracts: Barber et al. 2002 (doi 10.1067/mob.2002.124844: one nerve from S3-S5 to iliococcygeus, pubococcygeus and puborectalis in 12 female cadavers, no pudendal branch found); Grigorescu et al. 2008 (doi 10.1007/s00192-007-0395-8: 17 cadavers, pubococcygeus and puborectalis mainly pudendal in 13, iliococcygeus mainly direct S3 / S4 in 11); Wallner et al. 2008 (doi 10.1016/j.eururo.2007.11.015: fetuses, nerve to levator ani constant, pudendal share in 10 of 18 half-pelves); Loukas et al. 2016 (doi 10.1002/ca.22668: 200 sides, S4-S5 in 50 %). The pudendal contribution is contested. S5 has no node in the nerve registry, so the list names S3 and S4."
  },
  "actions": [
   "supports pelvic viscera",
@@ -30,7 +31,7 @@
   {
    "id": "levator_ani_l_puborectalis",
    "name": "Puborectalis",
-   "innervation_branch": "direct sacral branches S3-S4",
+   "innervation_branch": "nerve to levator ani (S3-S5); pudendal n. contested",
    "fiber_architecture": {
     "architecture_type": "convergent_triangular",
     "pennation_deg": 0,
@@ -65,13 +66,14 @@
    "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell) -- standard traditional 3-part division (puborectalis/pubococcygeus/iliococcygeus); Kearney R, Sawhney R, DeLancey JOL (2004) Obstet Gynecol 104(1):168-173 -- origin-insertion analysis of levator ani (note: that paper's own conclusion favors a finer 5-way subdivision -- puboperineal/pubovaginal/puboanal/puborectal/iliococcygeal -- rather than this traditional 3-part scheme; the 3-part model is used here as the standard simplified teaching division per Gray's/Kenhub/TeachMeAnatomy, corrected from an earlier draft's over-attribution to Kearney/DeLancey specifically, caught by adversarial fact-check, see docs/VERIFICATION.md)",
    "innervation_branch_ids": [
     "sacral_root_S3",
-    "sacral_root_S4"
+    "sacral_root_S4",
+    "pudendal_n"
    ]
   },
   {
    "id": "levator_ani_l_pubococcygeus",
    "name": "Pubococcygeus",
-   "innervation_branch": "pudendal n., perineal branch",
+   "innervation_branch": "nerve to levator ani (S3-S5); pudendal n. contested",
    "fiber_architecture": {
     "architecture_type": "parallel_strap",
     "pennation_deg": 0,
@@ -100,13 +102,15 @@
    "function_note": "Main sheet-like part, pubis to coccyx/anococcygeal raphe; the part most often assessed clinically for pelvic floor strength.",
    "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell) -- standard traditional 3-part division (puborectalis/pubococcygeus/iliococcygeus); Kearney R, Sawhney R, DeLancey JOL (2004) Obstet Gynecol 104(1):168-173 -- origin-insertion analysis of levator ani (note: that paper's own conclusion favors a finer 5-way subdivision -- puboperineal/pubovaginal/puboanal/puborectal/iliococcygeal -- rather than this traditional 3-part scheme; the 3-part model is used here as the standard simplified teaching division per Gray's/Kenhub/TeachMeAnatomy, corrected from an earlier draft's over-attribution to Kearney/DeLancey specifically, caught by adversarial fact-check, see docs/VERIFICATION.md)",
    "innervation_branch_ids": [
+    "sacral_root_S3",
+    "sacral_root_S4",
     "pudendal_n"
    ]
   },
   {
    "id": "levator_ani_l_iliococcygeus",
    "name": "Iliococcygeus",
-   "innervation_branch": "pudendal n., perineal branch",
+   "innervation_branch": "nerve to levator ani (S3-S5)",
    "fiber_architecture": {
     "architecture_type": "parallel_strap",
     "pennation_deg": 0,
@@ -135,7 +139,8 @@
    "function_note": "Thinnest, most posterolateral part, arising from the tendinous arch (rather than the pubis directly) and often largely aponeurotic.",
    "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell) -- standard traditional 3-part division (puborectalis/pubococcygeus/iliococcygeus); Kearney R, Sawhney R, DeLancey JOL (2004) Obstet Gynecol 104(1):168-173 -- origin-insertion analysis of levator ani (note: that paper's own conclusion favors a finer 5-way subdivision -- puboperineal/pubovaginal/puboanal/puborectal/iliococcygeal -- rather than this traditional 3-part scheme; the 3-part model is used here as the standard simplified teaching division per Gray's/Kenhub/TeachMeAnatomy, corrected from an earlier draft's over-attribution to Kearney/DeLancey specifically, caught by adversarial fact-check, see docs/VERIFICATION.md)",
    "innervation_branch_ids": [
-    "pudendal_n"
+    "sacral_root_S3",
+    "sacral_root_S4"
    ]
   }
  ],

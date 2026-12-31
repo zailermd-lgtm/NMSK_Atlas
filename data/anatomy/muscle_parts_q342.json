@@ -4291,46 +4291,10 @@
        }
       }
      }
-    },
-    {
-     "id": "levator_ani_remainder",
-     "name": "Levator ani (remaining mesh)",
-     "ta_latin": null,
-     "origin": null,
-     "nerve_supply": null,
-     "nerve_source": null,
-     "refs": [
-      "kearney2004"
-     ],
-     "verification": "verified",
-     "note": "The page also ships a mesh named \"Levator ani\"; which parts it holds is not stated.",
-     "body": {
-      "status": "separate_mesh",
-      "structures": {
-       "base_m": {
-        "r": [
-         "levator_ani_r"
-        ],
-        "l": [
-         "levator_ani_l"
-        ],
-        "mid": []
-       },
-       "base_f": {
-        "r": [
-         "levator_ani_r"
-        ],
-        "l": [
-         "levator_ani_l"
-        ],
-        "mid": []
-       }
-      }
-     }
     }
    ],
    "contested": null,
-   "note": "Kearney 2004 names five origin-insertion pairs (puboperineal, pubovaginal, puboanal, puborectal, iliococcygeal); the page carries Z-Anatomy's pubococcygeus / pubo-analis / iliococcygeus objects."
+   "note": "Kearney 2004 names five origin-insertion pairs (puboperineal, pubovaginal, puboanal, puborectal, iliococcygeal); the page carries Z-Anatomy's pubococcygeus / pubo-analis / iliococcygeus objects. The meshes levator_ani_l / _r are the tendinous arch, not a part of the muscle."
   }
  ],
  "references": {
@@ -4631,23 +4595,23 @@
  "counts": {
   "muscles": 32,
   "muscles_with_parts": 31,
-  "parts": 81,
+  "parts": 80,
   "by_status": {
-   "separate_mesh": 22,
+   "separate_mesh": 21,
    "rule": 19,
    "not_delimitable": 38,
    "separate_mesh_rule_based": 2
   },
   "per_body": {
    "base_m": {
-    "separate_mesh": 22,
+    "separate_mesh": 21,
     "separate_mesh_rule_based": 2,
     "needs_rule": 19,
     "not_delimitable": 38,
     "missing_on_page": 0
    },
    "base_f": {
-    "separate_mesh": 22,
+    "separate_mesh": 21,
     "separate_mesh_rule_based": 2,
     "needs_rule": 19,
     "not_delimitable": 38,

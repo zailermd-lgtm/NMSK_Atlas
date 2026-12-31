@@ -22,6 +22,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import pagedata as P  # noqa: E402
+sys.path.insert(0, str(HERE.parent / "q219"))
+from geomlib import Z_STRUCTURE  # noqa: E402
 
 REPO = P.REPO
 RULES = REPO / "data/anatomy/relations_q298.json"
@@ -74,8 +76,8 @@ def build(key, src=None):
             for i in byname.get(P.fold(t), []) + byname.get(P.fold(t) + " muscle", []):
                 if i not in hits:
                     hits.append(i)
-        for i in byid.get(b, []):
-            if i not in hits:
+        for i in byid.get(b, []) + [j for z in Z_STRUCTURE.get(b, []) for j in byid.get(z, [])]:
+            if i not in hits and not (b in Z_STRUCTURE and cat[i] != "muscle"):      # Q539: the ids levator_ani_l / _r are a tendinous arch on the Z pages
                 hits.append(i)
         rx = re.compile(r"\b(head|part) of " + re.escape(P.fold(m.get("n") or b.replace("_", " "))) + r"( muscle)?$")
         for i in range(n):

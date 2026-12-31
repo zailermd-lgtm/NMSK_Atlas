@@ -23,6 +23,21 @@
    "doi": "10.1002/ca.22274",
    "pmid": "23813615"
   },
+  "barber2002": {
+   "label": "Barber et al. 2002",
+   "doi": "10.1067/mob.2002.124844",
+   "pmid": "12114890"
+  },
+  "grigorescu2008": {
+   "label": "Grigorescu et al. 2008",
+   "doi": "10.1007/s00192-007-0395-8",
+   "pmid": "17565421"
+  },
+  "wallner2008": {
+   "label": "Wallner et al. 2008 (fetuses)",
+   "doi": "10.1016/j.eururo.2007.11.015",
+   "pmid": "18036724"
+  },
   "mahakkanukrauh2002": {
    "label": "Mahakkanukrauh & Somsarp 2002",
    "doi": "10.1002/ca.10014",
@@ -679,28 +694,79 @@
    ]
   },
   "levator_ani": {
+   "split": "mesh",
    "parts": [
     {
-     "id": "all",
-     "label": "Whole muscle",
+     "id": "iliococcygeus",
+     "label": "Iliococcygeus",
+     "structures": [
+      "zan_iliococcygeus_muscle"
+     ],
      "nerves": [
       {
        "key": "sacral_direct",
        "node": "nerve_to_levator_ani",
-       "label": "Nerve to levator ani (S3-S4)"
-      },
-      {
-       "key": "pudendal",
-       "node": "pudendal_n",
-       "label": "Pudendal n."
+       "label": "Nerve to levator ani (S3-S5)"
       }
      ]
+    },
+    {
+     "id": "pubococcygeus",
+     "label": "Pubococcygeus",
+     "structures": [
+      "zan_pubococcygeus_muscle"
+     ],
+     "nerves": [
+      {
+       "key": "sacral_direct",
+       "node": "nerve_to_levator_ani",
+       "label": "Nerve to levator ani (S3-S5)"
+      }
+     ],
+     "variant": {
+      "key": "pudendal",
+      "node": "pudendal_n",
+      "label": "Pudendal n. (contested)",
+      "text": "a supply from below: none in 12 cadavers (Barber 2002), the main supply in 13 of 17 (Grigorescu 2008), a part of it in 10 of 18 fetal half-pelves (Wallner 2008)",
+      "src": [
+       "barber2002",
+       "grigorescu2008",
+       "wallner2008"
+      ]
+     }
+    },
+    {
+     "id": "puboanalis",
+     "label": "Puboanal part",
+     "structures": [
+      "zan_pubo_analis_muscle"
+     ],
+     "nerves": [
+      {
+       "key": "sacral_direct",
+       "node": "nerve_to_levator_ani",
+       "label": "Nerve to levator ani (S3-S5)"
+      }
+     ],
+     "variant": {
+      "key": "pudendal",
+      "node": "pudendal_n",
+      "label": "Pudendal n. (contested)",
+      "text": "a supply from below: none in 12 cadavers (Barber 2002), the main supply in 13 of 17 (Grigorescu 2008), a part of it in 10 of 18 fetal half-pelves (Wallner 2008)",
+      "src": [
+       "barber2002",
+       "grigorescu2008",
+       "wallner2008"
+      ]
+     }
     }
    ],
-   "rule": "two nerves, no part of this page's meshes that the source ties to one of them: equal stripes.",
-   "err": "the stripes show only that both nerves supply it, not where.",
+   "rule": "nerve to levator ani = the solid colour; the contested pudendal supply = thin stripes on pubococcygeus and on the puboanal part (read with pubococcygeus: our reading). Iliococcygeus has no stripes: its main supply was direct S3 / S4 branches in 11 of 17 cadavers (Grigorescu 2008).",
+   "err": "the stripes show only that some dissections found a pudendal supply, not where or how much.",
    "src": [
-    "repo"
+    "barber2002",
+    "grigorescu2008",
+    "wallner2008"
    ]
   },
   "quadratus_lumborum": {

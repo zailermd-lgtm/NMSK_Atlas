@@ -1,7 +1,7 @@
 {
  "schema": "nmsk.structure_parts.v1",
  "schema_doc": "data/anatomy/parts_schema.md",
- "generated": "2026-11-14",
+ "generated": "2026-12-31",
  "license": "Anatomy layer: CC BY-SA 4.0 compatible (facts with citations; no clinical content, no geometry).",
  "ambiguity_recorded": "Owner wrote 'ברקטום' (rectum or rectus). Both are covered: rectus abdominis tendinous intersections + rectus sheath + linea alba (abdominal wall) and rectum / anorectal passages (lateral ligament, Denonvilliers and rectosacral fascia, puborectalis sling, pudendal canal).",
  "part_types": [
@@ -16771,12 +16771,20 @@
       "levator_ani_r"
      ],
      "zan_m": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ],
      "zan_f": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ]
     },
     "part_ids": {
@@ -16829,12 +16837,20 @@
       "levator_ani_r"
      ],
      "zan_m": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ],
      "zan_f": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ]
     },
     "part_ids": {
@@ -16889,12 +16905,20 @@
       "levator_ani_r"
      ],
      "zan_m": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ],
      "zan_f": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ]
     },
     "part_ids": {
@@ -16954,12 +16978,20 @@
       "levator_ani_r"
      ],
      "zan_m": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ],
      "zan_f": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ]
     },
     "part_ids": {
@@ -16994,7 +17026,9 @@
    "verification": "verified",
    "variability": null,
    "anchor": null,
-   "geometry": null,
+   "geometry": {
+    "rule": "z_part_mesh"
+   },
    "set_id": "levator_ani.parts",
    "passes": null,
    "related_structure_ids": [],
@@ -17012,19 +17046,33 @@
       "levator_ani_r"
      ],
      "zan_m": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ],
      "zan_f": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ]
     },
     "part_ids": {
      "vhm": [],
      "vhf": [],
-     "zan_m": [],
-     "zan_f": []
+     "zan_m": [
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r"
+     ],
+     "zan_f": [
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r"
+     ]
     }
    },
    "resolved_in": [
@@ -17035,8 +17083,8 @@
     "zan_f"
    ],
    "has_own_part_mesh": false,
-   "has_z_part_mesh": false,
-   "geometry_rule": null
+   "has_z_part_mesh": true,
+   "geometry_rule": "z_part_mesh"
   },
   {
    "id": "external_anal_sphincter.classic_tripartite_subdivision",
@@ -48314,7 +48362,7 @@
    "set_id": null,
    "passes": null,
    "related_structure_ids": [],
-   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Ward SR, Eng CM, Smallwood LH, Lieber RL (2009) Clin Orthop Relat Res 467:1074-1082 -- lower-extremity muscle architecture (fascicle length, PCSA, sarcomere length) cadaver dataset",
+   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Ward SR, Eng CM, Smallwood LH, Lieber RL (2009) Clin Orthop Relat Res 467:1074-1082 -- lower-extremity muscle architecture (fascicle length, PCSA, sarcomere length) cadaver dataset; Noor MA (2017) Mannan's Regional Dissection and Surface Anatomy, 14th ed., Jaypee Brothers Medical Publishers, New Delhi, ISBN 978-93-86322-11-1, p. 295 -- nerve supply (deep branch of the lateral plantar nerve; the 4th dorsal interosseous by its superficial branch)",
    "added_in": "Q323",
    "citation": "Drake RL, Vogl AW, Mitchell AWM. Gray's Anatomy for Students, 4th ed. Elsevier, 2020 (section locator in the row; page not verified); Federative Committee on Anatomical Terminology (FCAT). Terminologia Anatomica. Thieme, 1998 (nomenclature; page not verified)",
    "maps_to": {
@@ -48382,7 +48430,7 @@
    "set_id": null,
    "passes": null,
    "related_structure_ids": [],
-   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Ward SR, Eng CM, Smallwood LH, Lieber RL (2009) Clin Orthop Relat Res 467:1074-1082 -- lower-extremity muscle architecture (fascicle length, PCSA, sarcomere length) cadaver dataset",
+   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Ward SR, Eng CM, Smallwood LH, Lieber RL (2009) Clin Orthop Relat Res 467:1074-1082 -- lower-extremity muscle architecture (fascicle length, PCSA, sarcomere length) cadaver dataset; Noor MA (2017) Mannan's Regional Dissection and Surface Anatomy, 14th ed., Jaypee Brothers Medical Publishers, New Delhi, ISBN 978-93-86322-11-1, p. 295 -- nerve supply (deep branch of the lateral plantar nerve; the 4th dorsal interosseous by its superficial branch)",
    "added_in": "Q323",
    "citation": "Drake RL, Vogl AW, Mitchell AWM. Gray's Anatomy for Students, 4th ed. Elsevier, 2020 (section locator in the row; page not verified); Federative Committee on Anatomical Terminology (FCAT). Terminologia Anatomica. Thieme, 1998 (nomenclature; page not verified)",
    "maps_to": {
@@ -56200,12 +56248,20 @@
       "levator_ani_r"
      ],
      "zan_m": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ],
      "zan_f": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ]
     },
     "part_ids": {
@@ -56268,12 +56324,20 @@
       "levator_ani_r"
      ],
      "zan_m": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ],
      "zan_f": [
-      "levator_ani_l",
-      "levator_ani_r"
+      "zan_iliococcygeus_muscle_l",
+      "zan_iliococcygeus_muscle_r",
+      "zan_pubo_analis_muscle_l",
+      "zan_pubo_analis_muscle_r",
+      "zan_pubococcygeus_muscle_l",
+      "zan_pubococcygeus_muscle_r"
      ]
     },
     "part_ids": {
@@ -61025,7 +61089,7 @@
    "set_id": null,
    "passes": null,
    "related_structure_ids": [],
-   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Holzbaur KR, Murray WM, Delp SL (2005) Ann Biomed Eng 33(6):829-840 -- upper-extremity muscle architecture model (fascicle length, pennation, PCSA)",
+   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Holzbaur KR, Murray WM, Delp SL (2005) Ann Biomed Eng 33(6):829-840 -- upper-extremity muscle architecture model (fascicle length, pennation, PCSA); Noor MA (2017) Mannan's Regional Dissection and Surface Anatomy, 14th ed., Jaypee Brothers Medical Publishers, New Delhi, ISBN 978-93-86322-11-1, p. 106 -- nerve supply (lateral and medial pectoral nerves; book root values C6-C8, not adopted)",
    "added_in": "Q323",
    "citation": "Drake RL, Vogl AW, Mitchell AWM. Gray's Anatomy for Students, 4th ed. Elsevier, 2020 (section locator in the row; page not verified); Federative Committee on Anatomical Terminology (FCAT). Terminologia Anatomica. Thieme, 1998 (nomenclature; page not verified)",
    "maps_to": {
@@ -61229,7 +61293,7 @@
    "set_id": null,
    "passes": null,
    "related_structure_ids": [],
-   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Ward SR, Eng CM, Smallwood LH, Lieber RL (2009) Clin Orthop Relat Res 467:1074-1082 -- lower-extremity muscle architecture (fascicle length, PCSA, sarcomere length) cadaver dataset",
+   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Ward SR, Eng CM, Smallwood LH, Lieber RL (2009) Clin Orthop Relat Res 467:1074-1082 -- lower-extremity muscle architecture (fascicle length, PCSA, sarcomere length) cadaver dataset; Noor MA (2017) Mannan's Regional Dissection and Surface Anatomy, 14th ed., Jaypee Brothers Medical Publishers, New Delhi, ISBN 978-93-86322-11-1, p. 291 -- nerve supply (deep branch of the lateral plantar nerve; the 3rd plantar interosseous by its superficial branch)",
    "added_in": "Q323",
    "citation": "Drake RL, Vogl AW, Mitchell AWM. Gray's Anatomy for Students, 4th ed. Elsevier, 2020 (section locator in the row; page not verified); Federative Committee on Anatomical Terminology (FCAT). Terminologia Anatomica. Thieme, 1998 (nomenclature; page not verified)",
    "maps_to": {
@@ -61297,7 +61361,7 @@
    "set_id": null,
    "passes": null,
    "related_structure_ids": [],
-   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Ward SR, Eng CM, Smallwood LH, Lieber RL (2009) Clin Orthop Relat Res 467:1074-1082 -- lower-extremity muscle architecture (fascicle length, PCSA, sarcomere length) cadaver dataset",
+   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Ward SR, Eng CM, Smallwood LH, Lieber RL (2009) Clin Orthop Relat Res 467:1074-1082 -- lower-extremity muscle architecture (fascicle length, PCSA, sarcomere length) cadaver dataset; Noor MA (2017) Mannan's Regional Dissection and Surface Anatomy, 14th ed., Jaypee Brothers Medical Publishers, New Delhi, ISBN 978-93-86322-11-1, p. 291 -- nerve supply (deep branch of the lateral plantar nerve; the 3rd plantar interosseous by its superficial branch)",
    "added_in": "Q323",
    "citation": "Drake RL, Vogl AW, Mitchell AWM. Gray's Anatomy for Students, 4th ed. Elsevier, 2020 (section locator in the row; page not verified); Federative Committee on Anatomical Terminology (FCAT). Terminologia Anatomica. Thieme, 1998 (nomenclature; page not verified)",
    "maps_to": {
@@ -65353,7 +65417,7 @@
    "set_id": null,
    "passes": null,
    "related_structure_ids": [],
-   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Holzbaur KR, Murray WM, Delp SL (2005) Ann Biomed Eng 33(6):829-840 -- upper-extremity muscle architecture model (fascicle length, pennation, PCSA)",
+   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Holzbaur KR, Murray WM, Delp SL (2005) Ann Biomed Eng 33(6):829-840 -- upper-extremity muscle architecture model (fascicle length, pennation, PCSA); Noor MA (2017) Mannan's Regional Dissection and Surface Anatomy, 14th ed., Jaypee Brothers Medical Publishers, New Delhi, ISBN 978-93-86322-11-1, p. 408 -- nerve supply (ventral rami of T9-T12)",
    "added_in": "Q323",
    "citation": "Drake RL, Vogl AW, Mitchell AWM. Gray's Anatomy for Students, 4th ed. Elsevier, 2020 (section locator in the row; page not verified); Federative Committee on Anatomical Terminology (FCAT). Terminologia Anatomica. Thieme, 1998 (nomenclature; page not verified)",
    "maps_to": {
@@ -65413,7 +65477,7 @@
    "set_id": null,
    "passes": null,
    "related_structure_ids": [],
-   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Holzbaur KR, Murray WM, Delp SL (2005) Ann Biomed Eng 33(6):829-840 -- upper-extremity muscle architecture model (fascicle length, pennation, PCSA)",
+   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Holzbaur KR, Murray WM, Delp SL (2005) Ann Biomed Eng 33(6):829-840 -- upper-extremity muscle architecture model (fascicle length, pennation, PCSA); Noor MA (2017) Mannan's Regional Dissection and Surface Anatomy, 14th ed., Jaypee Brothers Medical Publishers, New Delhi, ISBN 978-93-86322-11-1, p. 408 -- nerve supply (ventral rami of T9-T12)",
    "added_in": "Q323",
    "citation": "Drake RL, Vogl AW, Mitchell AWM. Gray's Anatomy for Students, 4th ed. Elsevier, 2020 (section locator in the row; page not verified); Federative Committee on Anatomical Terminology (FCAT). Terminologia Anatomica. Thieme, 1998 (nomenclature; page not verified)",
    "maps_to": {
@@ -65473,7 +65537,7 @@
    "set_id": null,
    "passes": null,
    "related_structure_ids": [],
-   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Holzbaur KR, Murray WM, Delp SL (2005) Ann Biomed Eng 33(6):829-840 -- upper-extremity muscle architecture model (fascicle length, pennation, PCSA)",
+   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Holzbaur KR, Murray WM, Delp SL (2005) Ann Biomed Eng 33(6):829-840 -- upper-extremity muscle architecture model (fascicle length, pennation, PCSA); Noor MA (2017) Mannan's Regional Dissection and Surface Anatomy, 14th ed., Jaypee Brothers Medical Publishers, New Delhi, ISBN 978-93-86322-11-1, p. 407 -- nerve supply (2nd-5th intercostal nerves, T2-T5)",
    "added_in": "Q323",
    "citation": "Drake RL, Vogl AW, Mitchell AWM. Gray's Anatomy for Students, 4th ed. Elsevier, 2020 (section locator in the row; page not verified); Federative Committee on Anatomical Terminology (FCAT). Terminologia Anatomica. Thieme, 1998 (nomenclature; page not verified)",
    "maps_to": {
@@ -65533,7 +65597,7 @@
    "set_id": null,
    "passes": null,
    "related_structure_ids": [],
-   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Holzbaur KR, Murray WM, Delp SL (2005) Ann Biomed Eng 33(6):829-840 -- upper-extremity muscle architecture model (fascicle length, pennation, PCSA)",
+   "note": "Muscle-level attachment from this project's own record (data/muscles), generated in Q323; the bone is the record's origin_bone / insertion_bone, the text its landmark. Source (verbatim): Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell); Terminologia Anatomica (FICAT 1998); Holzbaur KR, Murray WM, Delp SL (2005) Ann Biomed Eng 33(6):829-840 -- upper-extremity muscle architecture model (fascicle length, pennation, PCSA); Noor MA (2017) Mannan's Regional Dissection and Surface Anatomy, 14th ed., Jaypee Brothers Medical Publishers, New Delhi, ISBN 978-93-86322-11-1, p. 407 -- nerve supply (2nd-5th intercostal nerves, T2-T5)",
    "added_in": "Q323",
    "citation": "Drake RL, Vogl AW, Mitchell AWM. Gray's Anatomy for Students, 4th ed. Elsevier, 2020 (section locator in the row; page not verified); Federative Committee on Anatomical Terminology (FCAT). Terminologia Anatomica. Thieme, 1998 (nomenclature; page not verified)",
    "maps_to": {
