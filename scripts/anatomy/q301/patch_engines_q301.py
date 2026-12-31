@@ -22,25 +22,31 @@ Z_EDITS = [
     # 1. the fragment shader: the DRR branch. alpha = 1 - exp(-mu * d0) per structure, flat white, no shading --
     #    ordinary SRC_ALPHA blending over black then accumulates 1 - PRODUCT(1 - a_i) = 1 - exp(-SUM mu_i d0),
     #    which is Beer-Lambert, and is order independent so nothing has to be depth sorted.
+    # Q549: the anchors below were stale from Q390 on (Q405, Q463, Q480, Q520 and Q531 put their own text beside this round's; every
+    #       Q301 hook itself was intact). They now carry that text, and are kept as short as they can be so the next round moves fewer.
     (
-        '      "uniform vec3 uColor;uniform float uAlpha;uniform float uHL;" +',
-        '      "uniform vec3 uColor;uniform float uAlpha;uniform float uHL;" +\n'
+        'uniform float uAlpha;uniform float uHL;uniform vec3 uHLc;uniform float uTd;uniform vec3 uTdC;" +\n',
+        'uniform float uAlpha;uniform float uHL;uniform vec3 uHLc;uniform float uTd;uniform vec3 uTdC;" +\n'
         '      "uniform float uXr;uniform float uMu;uniform float uD0;uniform float uFlat;" +      // Q301: the radiographic style\n',
     ),
     (
+        '      " vec3 c=bc*(0.34+d*0.74+f)+rim*bc;" +\n',
+        '      " vec3 c=bc*(0.34+d*0.74+f)+rim*bc;" +\n'
+        '      " if(uFlat>0.0) c=bc*mix(0.34+d*0.74+f,1.0,uFlat)+rim*bc*(1.0-uFlat);" +   // Q301: in CT / MRI the grey IS the datum, so the shading must not swamp it\n',
+    ),
+    (
         '      " gl_FragColor=vec4(c,uAlpha);}";',
-        '      " if(uFlat>0.0) c=uColor*mix(0.34+d*0.74+f,1.0,uFlat)+rim*uColor*(1.0-uFlat);" +   // Q301: in CT / MRI the grey IS the datum, so the shading must not swamp it\n'
-        '      " if(uXr>0.5){gl_FragColor=vec4(1.0,1.0,1.0,clamp(1.0-exp(-uMu*uD0),0.004,0.995));}" +   // Q301: a DRR\n'
+        '      " if(uXr>0.5){gl_FragColor=vec4(mix(vec3(1.0),uHLc,uHL*0.6),max(clamp(1.0-exp(-uMu*uD0),0.004,0.995),uHL*0.35));}" +   // Q301: a DRR; Q405: the picked structure keeps its tint, at least faintly opaque (a soft-tissue shell alone is nearly clear)\n'
         '      " else gl_FragColor=vec4(c,uAlpha);}";',
     ),
     # The Q301 uniforms go in an array of their OWN rather than being appended to that literal: sync_symview_q237.py
     # anchors on the exact text of the existing list, and extending it in place broke that script's "already applied"
     # probe. A separate call leaves every earlier round's anchor byte-identical.
     (
-        '    ["uMVP","uN","uColor","uAlpha","uHL","uClip","uClip2","uClipOn","uBoxMin","uBoxMax","uBoxOn","uSymOn","uSym"].forEach(function (n) {\n'
+        '    ["uMVP","uN","uColor","uAlpha","uHL","uHLc","uClip","uClip2","uClipOn","uBoxMin","uBoxMax","uBoxOn","uSymOn","uSym"].forEach(function (n) {\n'
         '      U[n] = gl.getUniformLocation(prog, n);\n'
         '    });',
-        '    ["uMVP","uN","uColor","uAlpha","uHL","uClip","uClip2","uClipOn","uBoxMin","uBoxMax","uBoxOn","uSymOn","uSym"].forEach(function (n) {\n'
+        '    ["uMVP","uN","uColor","uAlpha","uHL","uHLc","uClip","uClip2","uClipOn","uBoxMin","uBoxMax","uBoxOn","uSymOn","uSym"].forEach(function (n) {\n'
         '      U[n] = gl.getUniformLocation(prog, n);\n'
         '    });\n'
         '    ["uXr","uMu","uD0","uFlat"].forEach(function (n) {      // Q301: the radiographic styles, kept apart so no earlier round\'s anchor moves\n'
@@ -57,14 +63,13 @@ Z_EDITS = [
     ),
     # 3. the grey replaces the colour; one stable array per quantised grey so the draw runs still merge by reference
     (
-        '    function colOf(o) {\n      var c = (o.vt === "v" && COL.vein) ? COL.vein : (COL[o.layer] || [0.6,0.6,0.6]);',
-        '    function colOf(o) {\n'
+        '      if (learnT && learnT.has(o)) return learnT.c;\n',
+        '      if (learnT && learnT.has(o)) return learnT.c;\n'
         '      if (q301.grey){                                   // Q301: a radiographic style paints greys, not tissue colours\n'
         '        var g = Math.round(Math.max(0, Math.min(1, q301.grey(o))) * 64) / 64, a = q301Grey.get(g);\n'
         '        if (!a){ a = [g, g, g]; q301Grey.set(g, a); }\n'
         '        return a;\n'
-        '      }\n'
-        '      var c = (o.vt === "v" && COL.vein) ? COL.vein : (COL[o.layer] || [0.6,0.6,0.6]);',
+        '      }\n',
     ),
     # 4. in X-ray every layer must land in the TRANSLUCENT pass, where the shader owns the alpha
     (
@@ -76,27 +81,21 @@ Z_EDITS = [
     # 5. mu is part of the run key, so a run is flushed when the attenuation changes as well as the colour
     (
         '        var s=-1,c=0,cc=null;\n'
-        '        function fl(){ if(s>=0){ gl.uniform3f(U.uColor,cc[0],cc[1],cc[2]); gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_SHORT,s*2); } s=-1;c=0;cc=null; }\n'
-        '        for (var i=0;i<B.objs.length;i++) {\n'
-        '          var e=B.objs[i];\n'
-        '          if (!test(e)) { fl(); continue; }\n'
-        '          var col=colOf(e);\n'
-        '          if (s>=0 && col!==cc) fl();\n'
-        '          if (s<0) { s=e.iStart; cc=col; }\n'
-        '          c+=e.iCount;\n'
-        '        }\n'
-        '        fl();',
+        '        function fl(){ if(s>=0){ gl.uniform3f(U.uColor,cc[0],cc[1],cc[2]); q531Use(cc); gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_SHORT,s*2); } s=-1;c=0;cc=null; }\n',
         '        var s=-1,c=0,cc=null,mm=-1;\n'
-        '        function fl(){ if(s>=0){ gl.uniform3f(U.uColor,cc[0],cc[1],cc[2]); if(q301.mu) gl.uniform1f(U.uMu,mm); gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_SHORT,s*2); } s=-1;c=0;cc=null;mm=-1; }\n'
-        '        for (var i=0;i<B.objs.length;i++) {\n'
-        '          var e=B.objs[i];\n'
-        '          if (!test(e)) { fl(); continue; }\n'
-        '          var col=colOf(e), mu=q301.mu ? q301.mu(e) : -1;      // Q301: the attenuation is part of the run key\n'
-        '          if (s>=0 && (col!==cc || mu!==mm)) fl();\n'
-        '          if (s<0) { s=e.iStart; cc=col; mm=mu; }\n'
-        '          c+=e.iCount;\n'
-        '        }\n'
-        '        fl();',
+        '        function fl(){ if(s>=0){ gl.uniform3f(U.uColor,cc[0],cc[1],cc[2]); q531Use(cc); if(q301.mu) gl.uniform1f(U.uMu,mm); gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_SHORT,s*2); } s=-1;c=0;cc=null;mm=-1; }\n',
+    ),
+    (
+        '          var col=colOf(e);\n          var sp=q480Of(e);',
+        '          var col=colOf(e), mu=q301.mu ? q301.mu(e) : -1;      // Q301: the attenuation is part of the run key\n          var sp=q480Of(e);',
+    ),
+    (
+        '          if(hd){ fl(); var hb=q488Base(e);',
+        '          if(hd){ fl(); if(q301.mu) gl.uniform1f(U.uMu,mu); var hb=q488Base(e);',
+    ),
+    (
+        '          if (s>=0 && col!==cc) fl();\n          if (s<0) { s=e.iStart; cc=col; }\n',
+        '          if (s>=0 && (col!==cc || mu!==mm)) fl();\n          if (s<0) { s=e.iStart; cc=col; mm=mu; }\n',
     ),
     # 6. uXr / uD0 are set once per frame, next to the other per-frame uniforms
     (

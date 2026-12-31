@@ -1,8 +1,8 @@
     /* Q334: a piece's wall toward a neighbour is drawn only while that neighbour is not drawn (hidden, switched off, cut
        away, other side): then it is the piece's real boundary. Drawn with the piece's own colour and opacity, after the scene. */
     function q334Look(o){
-      if (o === selected || o === hovered) return {a:1, hl:selected === o ? 1 : 0.6};
-      if (faded.has(o)) return {a:Math.min(0.18, alphaFor[o.layer]), hl:0};
+      if (o === selected || o === hovered) return {a:1, hl:selected === o ? PICK_HL : PICK_HOV};
+      if (faded.has(o)) return {a:fadedA(o.layer), hl:0};
       var lk = selLook(o);
       if (lk === "") return {a:layerAlpha(o.layer), hl:0};
       if (lk === "hl") return {a:1, hl:0};
@@ -24,11 +24,12 @@
               gl.useProgram(prog); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
               gl.bindBuffer(gl.ARRAY_BUFFER, B.pb); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
               gl.bindBuffer(gl.ARRAY_BUFFER, B.nb); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+              q531Bind(null); gl.uniform1f(U.uTd, 0);
               gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, B.q334ib); bound = true;
             }
             if (!lk){
               lk = q334Look(o); var c = colOf(o);
-              gl.uniform3f(U.uColor, c[0], c[1], c[2]); gl.uniform1f(U.uAlpha, lk.a); gl.uniform1f(U.uHL, lk.hl);
+              gl.uniform3f(U.uColor, c[0], c[1], c[2]); gl.uniform1f(U.uAlpha, lk.a); gl.uniform1f(U.uHL, lk.hl); gl.uniform3fv(U.uHLc, pickRGB());
               gl.uniform1f(U.uMu, q301.mu ? q301.mu(o) : 1);
               if (lk.a >= 0.999){ gl.disable(gl.BLEND); gl.depthMask(true); }
               else { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
@@ -63,10 +64,12 @@
         if (bound !== it.b){ bound = it.b;
           gl.bindBuffer(gl.ARRAY_BUFFER, bound.pb); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
           gl.bindBuffer(gl.ARRAY_BUFFER, bound.nb); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+          q531Bind(null); gl.uniform1f(U.uTd, 0);
           gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bound.ib); }
         var c2 = colOf(o), mu = q301.mu ? q301.mu(o) : -1;
         if (c2 !== lc){ gl.uniform3f(U.uColor, c2[0], c2[1], c2[2]); lc = c2; }
         if (mu !== lm && q301.mu){ gl.uniform1f(U.uMu, mu); lm = mu; }
+        var sp = q480Of(o); if (sp) q480Draw(o, sp); else      // Q480
         gl.drawElements(gl.TRIANGLES, o.iCount, gl.UNSIGNED_SHORT, o.iStart * 2);
       }
       return true;

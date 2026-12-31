@@ -43,7 +43,16 @@ def test_structure_coverage_and_weight_blob(key):
     # Q384: the Base rigs carry per-vertex weights for the skin pieces that used to be rigid and exact (control) weights on every
     # welded skin border around hip, knee, shoulder and elbow, and the muscles with a pinned origin / insertion (E3) are skinned
     # per vertex: 525 -> 838 KB (Base Male), 609 -> 935 KB (Base Female, which was already over the old 560 before that round)
-    assert kb < (520 if key.startswith("own") else 1000 if key.startswith("base") else 560), kb      # embedded size stays modest (KB per page, before base64)
+    # Q549: Q394, Q398, Q400, Q402 and Q403-Q529 gave more vertices a weight of their own (skin borders, fat, fasciae, axillary
+    # helpers), each time to close a tear or a clash that was measured: 1238 KB (Base Male), 1423 KB (Base Female). The limit
+    # protects the page's download and start-up time against weights falling back to one row per vertex, so it is one number per
+    # page close above the size now, and the share of weighted vertices (0.47 / 0.51; 1.0 = one row per vertex) is limited too.
+    assert kb < {"base_m": 1350, "base_f": 1550}.get(key, 520 if key.startswith("own") else 560), kb      # KB per page, before base64
+    share = sum(s[5] for s in rig["skin"]) / sum(s[1] for s in rig["skin"])
+    assert share < (0.6 if key in BASIC else 0.15), share
+    # the pose correctives (Q403, Q404, Q514) are the larger part of the rig and had no limit at all: 4084 / 6609 KB
+    cor = len(base64.b64decode(d.get("corrective_zlib_b64") or "")) / 1024
+    assert cor < {"base_m": 4500, "base_f": 7300}.get(key, 1), cor
 
 
 @pytest.mark.parametrize("key", KEYS)

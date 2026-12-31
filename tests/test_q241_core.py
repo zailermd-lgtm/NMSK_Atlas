@@ -11,6 +11,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from tests import pages_on_disk as PD
+
 REPO = Path(__file__).resolve().parent.parent
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node not installed")
@@ -100,6 +102,8 @@ def test_forward_kinematics_matches_python_and_rest_is_identity(key):
 
 
 def test_skin_decoder_and_kernels_match_python():
+    if not (PD.build_root() / PD.DIRS["base_m"]).is_dir():
+        pytest.skip("the Base male page is not on disk (build/ is not in git)")
     sys.path.insert(0, str(REPO / "scripts/anatomy/q241"))
     import make_pose_rig as MR
     d = rig_of("base_m")

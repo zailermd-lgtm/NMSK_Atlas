@@ -72,10 +72,19 @@ def test_source_plexus_data_is_a_real_single_parent_tree():
 
 
 @pytest.fixture(scope="module")
-def groups():
-    r = subprocess.run([sys.executable, "scripts/anatomy/q256/plexus_groups.py"], cwd=REPO, capture_output=True, text=True)
+def groups(tmp_path_factory):
+    # Q549: into a temporary folder -- the test used to rewrite the committed file, which hid that it was behind its source
+    out = tmp_path_factory.mktemp("q256") / "groups.json"
+    r = subprocess.run([sys.executable, "scripts/anatomy/q256/plexus_groups.py", "--out", str(out)], cwd=REPO, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
-    return json.loads((REPO / "data/derived/Q256_plexus_groups.json").read_text())
+    return json.loads(out.read_text())
+
+
+def test_the_committed_groups_file_is_what_the_generator_writes(groups):
+    """A change in data/nerves that was not carried on: run scripts/anatomy/q256/plexus_groups.py."""
+    got = json.loads((REPO / "data/derived/Q256_plexus_groups.json").read_text())
+    behind = [k for k in groups["nodes"] if got["nodes"].get(k) != groups["nodes"][k]]
+    assert behind == [] and got == groups, behind
 
 
 def test_plexus_groups_schema_and_tree(groups):

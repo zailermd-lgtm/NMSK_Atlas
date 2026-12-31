@@ -36,7 +36,7 @@ global.localStorage = {getItem:k => (k in store ? store[k] : null), setItem:(k,v
 if (sc.noStorage) global.localStorage = {getItem(){ throw new Error('blocked'); }, setItem(){ throw new Error('blocked'); }};
 if (sc.preset) store['nmsk.parts.v1'] = JSON.stringify(sc.preset);
 global.document = {getElementById(i){ return (this._e = this._e||{})[i] = (this._e[i]||el()); }, createElement(){ return el(); }, addEventListener(){}, documentElement:{clientWidth:1400, clientHeight:900}};
-global.window = {fetch:true, matchMedia:()=>({matches:true})}; global.matchMedia = window.matchMedia;
+global.window = {fetch:true, addEventListener(){}, matchMedia:()=>({matches:true})}; global.matchMedia = window.matchMedia;
 const data = sc.data;
 global.fetch = () => Promise.resolve({ok:true, json:()=>Promise.resolve(data)});
 eval(src + '; global.NMSKParts = NMSKParts;');

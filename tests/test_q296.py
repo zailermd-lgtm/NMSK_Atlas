@@ -9,6 +9,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from tests import rig_growth
+
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts/anatomy/q296"))
 
@@ -221,7 +223,7 @@ def test_pose_rig_covers_the_new_structures(key):
     # comb_m 8, comb_f 6 -- its own page report is the source, so this does not have to be restated as a literal)
     q308f = REPO / "data/derived/Q308_page_report.json"
     q308 = len(json.loads(q308f.read_text(encoding="utf-8"))[key]["added"]) if q308f.exists() else 0
-    assert rig["count"] == rep["new_indices"][-1] + 1 - dropped + q308
+    assert rig["count"] == rep["new_indices"][-1] + 1 - dropped + q308 + rig_growth.later(key)
     assert len(rig["nv"]) == rig["count"]
     covered = {i for e in rig["skin"] for i in [e[0]]} | {i for _, lst in rig["rigid"] for i in lst}
     # the Q297 removal sat at a LOWER index than every Q296 import (the perineal closure is index 2939, the imports

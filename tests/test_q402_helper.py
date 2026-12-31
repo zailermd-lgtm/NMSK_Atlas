@@ -140,6 +140,8 @@ def test_rig_without_helpers_is_unchanged_bit_for_bit(tmp_path):
         rig = rig_of(key)
         assert not rig.get("helpers") or key.startswith("base")
         rig = without_helpers(rig)
+        # Q549: Q514 (8ea88aad) gave the Base knees a table of glide and turn (`kin`); like the helpers it is absent in an older rig
+        rig["joints"] = [{k: v for k, v in j.items() if k != "kin"} for j in rig["joints"]]
         _, poses = poses_for(rig, n=4, seed=7)
         assert js_fk(REPO / "viewer/pose/pose.js", rig, poses) == js_fk(f, rig, poses)
 

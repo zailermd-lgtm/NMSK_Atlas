@@ -82,7 +82,7 @@ def test_providers_live_in_the_private_files_and_use_public_apis():
     assert 'NMSKModes.register("inj"' in nd and 'NMSKModes.register("us"' in us and 'NMSKModes.register("cmp"' in im
     for copy in ("הצע נקודות כניסה", "סמן ידנית על העור", "מדידה בלבד · ספי צבע", "תנוחה ספסטית", "אחיזות (O/I)"):
         assert copy in nd, copy
-    for copy in ("סימולציה מהמשים – לא אולטרסאונד", "הקש על העור כדי להזיז את המתמר", "השווה לצד הנגדי (A/B)", "הגדרות מתקדמות"):
+    for copy in ("סימולציה מהמשים – לא אולטרסאונד", "גרור את המתמר על העור · הקשה מציבה אותו", "השווה לצד הנגדי (A/B)", "הגדרות מתקדמות"):
         assert copy in us, copy
     for copy in ("דימות המטופל", "האטלס — חתך תואם", "נטען מקומית · לא נשלח", "סימון פגיעה", "לא אבחנה"):
         assert copy in im, copy

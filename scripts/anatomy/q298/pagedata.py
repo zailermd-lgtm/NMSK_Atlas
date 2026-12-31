@@ -93,6 +93,22 @@ def keys_of(name: str) -> list:
     return out
 
 
+# ---------------------------------------------------------------- hand and foot muscles that share one Latin name
+_FOOT_ID, _HAND_ID = re.compile(r"(^|_)(foot|ankle|plantar)(_|$)"), re.compile(r"(^|_)(hand|wrist|palmar|manus)(_|$)")
+_HAND_GROUPS = {"thenar", "hypothenar", "carpal_tunnel_contents", "intrinsic_hand"}
+_FOOT_GROUPS = {"intrinsic_foot", "leg_anterior", "leg_lateral", "leg_posterior_superficial", "leg_posterior_deep"}
+
+
+def wrong_end(name: str, sid: str) -> bool:
+    """Q549: 'Opponens digiti minimi (foot)' answers to the hand muscle's name once its parentheses are taken off, so foot
+    muscles got into the hypothenar group. `name`: a group id or a muscle's base id; `sid`: the structure's own id."""
+    if name in _HAND_GROUPS or _HAND_ID.search(name) or name in ("opponens_digiti_minimi", "flexor_digitorum_superficialis"):
+        return bool(_FOOT_ID.search(sid))
+    if name in _FOOT_GROUPS or _FOOT_ID.search(name):
+        return bool(_HAND_ID.search(sid))
+    return False
+
+
 # ---------------------------------------------------------------- page reading
 def html(key: str, src=None) -> str:
     src = src or _baseline()     # Q310: the current baseline, not a stale literal

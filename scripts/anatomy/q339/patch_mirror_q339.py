@@ -57,8 +57,8 @@ EDITS = [
      "try { scenePass(); } finally { symPass = false; gl.frontFace(gl.CCW);",
      "try { scenePass(); } finally { symPass = false; gl.frontFace(gl.CW);"),
     ("orbit drag follows the pointer",
-     "else { cam.az-=dx*0.0065; cam.el=",
-     "else { cam.az+=dx*0.0065; /* Q339: re-signed for the true (non-mirrored) view, so a drag to the right still carries the surface right */ cam.el="),
+     "else { cam.az-=orbSg*dx*0.0065; cam.el+=",      # Q387 (unlimited orbit) put its up-side-down sign beside this one
+     "else { cam.az+=orbSg*dx*0.0065; /* Q339: re-signed for the true (non-mirrored) view, so a drag to the right still carries the surface right; Q387: also upside-down (orbSg) */ cam.el+="),
     ("auto spin keeps its on-screen direction",
      "if(spinning){cam.az+=0.0022;need=true;}",
      "if(spinning){cam.az-=0.0022;need=true;}   // Q339: same on-screen spin as before the handedness fix"),

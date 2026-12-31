@@ -49,6 +49,14 @@ TRUNKS_N = re.compile(r"^(sciatic_n|tibial_n|common_fibular_n|common_peroneal_n|
                       r"trochlear_n|abducens_n|vestibulocochlear_n|olfactory_n|recurrent_laryngeal_n|superficial_fibular_n|deep_fibular_n|saphenous_n)$")
 
 
+def retally(pg: dict) -> dict:
+    """after rows of a page's table were added or changed: its row count and its count per kind and level (Q549: Q365 and Q529 left them behind)"""
+    from collections import Counter
+    cnt = Counter((v[0], v[2]) for v in pg["c"].values())
+    pg["count"] = len(pg["c"]); pg["by_kind_level"] = {f"{k}{l}": n for (k, l), n in sorted(cnt.items())}
+    return pg
+
+
 def norm(sid: str) -> str:
     s = re.sub(r"^zan_", "", sid)
     return re.sub(r"_(l|r)$", "", s)

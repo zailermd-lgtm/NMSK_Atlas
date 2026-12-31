@@ -117,7 +117,7 @@
           has:function(id){ return !!q303byId[id]; }
         },
         autofocus:{
-          cam:{get:function(){ return {az:cam.az, el:cam.el, dist:cam.dist, tgt:cam.tgt.slice()}; },
+          cam:{get:function(){ return camStore(); },      /* Q387: saved views, the four panes and their undo store az / el in (-pi, pi] */
                set:function(c){ cam.az = c.az; cam.el = c.el; cam.dist = c.dist; cam.tgt = c.tgt.slice(); stopSpin(); need = true; },
                fit:q303fit, redraw:function(){ need = true; }},
           view:function(){ var e = q303eye(), t = cam.tgt; return {eye:e, dir:[t[0] - e[0], t[1] - e[1], t[2] - e[2]]}; },
@@ -132,7 +132,7 @@
           redraw:function(){ need = true; }
         },
         views:{
-          cam:{get:function(){ return {az:cam.az, el:cam.el, dist:cam.dist, tgt:cam.tgt.slice()}; },
+          cam:{get:function(){ return camStore(); },      /* Q387: saved views, the four panes and their undo store az / el in (-pi, pi] */
                set:function(c){ cam.az = c.az; cam.el = c.el; cam.dist = c.dist; cam.tgt = c.tgt.slice(); stopSpin(); need = true; },
                fit:q303fit, redraw:function(){ need = true; }},
           axesOf:function(ids){
@@ -143,7 +143,7 @@
           modelId:function(){ return (MAN.totals && MAN.totals.fit_to_vhf) ? "zan_f" : "zan_m"; }
         },
         nerves:{
-          list:function(){ return OBJ.map(function(o){ return {id:o.id || o.name, cat:o.layer, name:o.name}; }); },
+          list:function(){ return OBJ.filter(function(o){ return !o.gone; }).map(function(o){ return {id:o.id || o.name, cat:o.layer, name:o.name}; }); },
           apply:function(s){ q303nv.apply(s); },
           mmPerPx:q303mmPerPx,
           /* emphasis composes with the nerve system toggle rather than fighting it: it switches the nerve layers on,
@@ -170,7 +170,7 @@
       window.__q303dbg = {
         cam:function(){ return {az:cam.az, el:cam.el, dist:cam.dist, tgt:cam.tgt.slice()}; },
         view:function(){ var e = q303eye(), t = cam.tgt; return {eye:e, dir:[t[0] - e[0], t[1] - e[1], t[2] - e[2]]}; },
-        list:function(){ return OBJ.map(function(o){ return {id:o.id || o.name, cat:o.layer, name:o.name}; }); },
+        list:function(){ return OBJ.filter(function(o){ return !o.gone; }).map(function(o){ return {id:o.id || o.name, cat:o.layer, name:o.name}; }); },
         selectedId:function(){ return selected ? (selected.id || selected.name || null) : null; },
         deselect:function(){ select(null); return selected; },
         nudge:function(k){ k = k || 1; cam.az += 0.37 * k; cam.el += 0.11 * k; cam.dist *= (1 + 0.07 * k); stopSpin(); need = true; draw(); },

@@ -36,7 +36,15 @@ THIRD_PARTY = [
 ]
 MEASURED = r"(MEASURED FROM IMAGING|measured on this body|segmented (on|from) (her|his) own|HER OWN|HIS OWN|TotalSegmentator|cryosection|Traced in (his|her) own|re-segmented from (his|her))"
 RULE = r"(RULE-BASED|PROCEDURAL/RULE-BASED|rule-based|Rule-based|SURFACE CLOSURE|gap closure|hole fill|minimal surface|shape interpolation|bone carve|Rule-based bridge)"
-CITED = r"(Gray's|Moore|doi:|PMID|et al\.|Atlas of Anatomy|Terminologia|Standring|Netter|Drake|Clinically Oriented Anatomy|cadaveric)"
+CITED = r"(Gray's|Moore|doi:|PMID|et al\.|Atlas of Anatomy|Terminologia|Standring|Netter|Drake|Clinically Oriented Anatomy|cadaveric|Mannan's Regional Dissection)"   # Q549: Mannan's, cited by Q365
+# Q549: a REAL Z-Anatomy mesh (`zan_*`) that a later round only MOVED -- under the skin, out of bone, off a digit's axis --
+# and says so in its badge. Its shape has a source, the page's own; the rule names the move, not the origin. The openings are
+# listed one by one on purpose: a new wording is reported until somebody has read it.
+MOVED_ONLY = (r"\s*Q\d+: (rule-based (tuck under the skin|local skin offset OUTWARD)|the stretch that lay outside the skin was moved inward"
+              r"|moved (inward under the skin|out of bone)|\d+ of its \d+ vertices lay outside the skin surface"
+              r"|the layer of this structure that lay outside|in each digit its layer between the phalanx and the skin was scaled"
+              r"|in the fingers \([^)]*\) moved palmarward|the cartilage vertices lying outside the nasal skin"
+              r"|Q\d+'s refit of this structure was undone)")
 # geometry this project GENERATED outright -- not a real mesh adjusted by a rule (that is "Q162 gap closure", which keeps
 # the Z mesh's own shape to within ~1 mm), but a surface invented to span a hole. Checked before anything else, because
 # such a badge usually also NAMES a real source while explaining what is missing from it.
@@ -96,6 +104,8 @@ def classify(st, page_kind, L=None):
                 return "b_real_third_party", name, "the card names a real third-party source"
         if re.search(MEASURED, t):
             return "a_measured", "this subject's own imaging", "the card says segmented from this body's own imaging"
+        if st["id"].startswith("zan_") and re.match(MOVED_ONLY, badge):
+            return "b_real_third_party", "Z-Anatomy / BodyParts3D (CC BY-SA), moved by a stated rule", "real Z mesh, only its position was corrected"
         if re.search(RULE, t):
             return rule("documented rule (stated later in the record)")
         return "b_real_third_party", "Z-Anatomy / BodyParts3D (CC BY-SA), page-level attribution", \
@@ -126,11 +136,12 @@ def _baseline():
     return _m.build_root()
 
 
-def run(src=None):
+def run(src=None, keys=None):
+    """keys: the pages to read (default all six)"""
     src = src or _baseline()   # Q308: the current baseline, not a stale literal
     rep = {"src": src, "pages": {}, "class_totals": collections.Counter(),
            "mislabelled": [], "rule_without_visible_badge": [], "unaccounted": []}
-    for key in P.KEYS:
+    for key in keys or P.KEYS:
         h, d, kind = P.page_html(key, src)
         L = P.subject_labels(h) if kind == "own" else {}
         S = P.structures(key, src)

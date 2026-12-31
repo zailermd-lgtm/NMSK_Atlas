@@ -102,6 +102,9 @@ def test_applied_page(key):
             r = by[f"{n}_{s}"]["rec"]
             assert r["procedural_badge"].startswith("RULE-BASED") and "Mannan" in r["source"], (key, n, s)
     if "skin_vulva_cvh" in ids:
-        assert ids[-2:] == ["skin_vulva_cvh", "skin_perineum_rule_q358"]
+        # the nerves went in front of the two skin patches, which stay together (Q549: Q529 appended its own nerves after them)
+        at = ids.index("skin_vulva_cvh")
+        assert ids[at + 1] == "skin_perineum_rule_q358"
+        assert max(ids.index(f"{n}_{s}") for n in NEW for s in "lr") < at
     rig = json.loads((REPO / f"data/anatomy/pose_rig_{key}.json").read_text(encoding="utf-8"))["rig"]
     assert rig["count"] == len(ids) and rig["nv"] == [int(m["vc"]) for m in man["meshes"]]

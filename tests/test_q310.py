@@ -34,6 +34,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import pages_on_disk as PD
+
 REPO = Path(__file__).resolve().parents[1]
 BUILD = REPO / "build"
 FLOOR = 295                       # see "Scope" above
@@ -90,11 +92,22 @@ def refs():
     return rows
 
 
+# Q549: a test that repeats a past round's measurement on that round's own pages, and skips by name when they are gone
+PAST_MEASUREMENT = {("tests/test_q299.py", "q299")}
+
+
+def _need_build():
+    """build/ is not in git: a plain checkout has none, and then nothing here can be checked"""
+    if not PD.build_root().is_dir():
+        pytest.skip(f"no {PD.build_root().relative_to(REPO)} on disk (build/ is not in git)")
+
+
 def test_every_build_baseline_named_in_code_is_on_disk():
     """The assertion the owner asked for: a hard-coded baseline that is gone is a broken script, and a
     hard-coded baseline that is still there is the next round's broken script."""
-    rows = refs()
+    rows = [r for r in refs() if (str(r[0]), r[2]) not in PAST_MEASUREMENT]
     assert rows, "the scan found nothing at all -- the file globs or the regex have stopped working"
+    _need_build()
     missing = [f"{p}:{ln} -> build/{d}" for p, ln, d in rows if not (BUILD / d).is_dir()]
     assert missing == [], (
         f"{len(missing)} of {len(rows)} references name a build directory that is not on disk. A script's or a "
@@ -109,9 +122,10 @@ def test_the_current_baseline_has_exactly_one_home():
     import model
     root = model.build_root()
     assert re.fullmatch(r"build/q\d+[A-Za-z0-9_]*", root), f"build_root() returned {root!r}"
-    assert (REPO / root).is_dir(), f"model.py SRC points at {root}, which is not on disk"
+    _need_build()
+    here = PD.present(REPO / root)           # Q549: both Base pages always; a frozen page only when it was restored
     for key, d in model.SRC.items():
-        assert (REPO / d).is_dir(), f"model.py SRC[{key}] = {d} is not on disk"
+        assert (REPO / d).is_dir() or key not in here, f"model.py SRC[{key}] = {d} is not on disk"
         assert d.startswith(root + "/"), f"model.py SRC[{key}] = {d} is not under {root}"
 
 

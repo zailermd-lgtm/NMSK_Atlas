@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 SRC="${1:-$(python3 -c 'import sys; sys.path.insert(0, "scripts/anatomy/q241"); import model; print(model.build_root())')}"
-OUT="${2:-build/q299}"
+OUT="${2:?name the output directory}"          # Q549: its own round used a build directory that is no longer on disk
 # REF: the dir whose pages equal what is LIVE right now. Q298 published from /dev/shm/q298/final without creating a
 # build dir, so that is the reference while it survives; otherwise $SRC and Q298's own additions have to be
 # declared in --expect-changed as well.

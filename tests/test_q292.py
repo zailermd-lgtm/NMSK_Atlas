@@ -89,4 +89,4 @@ def test_page_flags_and_cards():
 
 def test_template_card_names_the_geometry_source():
     t = (REPO / "viewer/zan_atlas.template.html").read_text(encoding="utf-8")
-    assert "a.geom_src?'Geometry: '+esc(a.geom_src)" in t
+    assert "a.geom_src?'Geometry: '+esc(NMSKHuman.text(a.geom_src))+'; '" in t

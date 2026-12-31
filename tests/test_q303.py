@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import pages_on_disk as PD
+
 REPO = Path(__file__).resolve().parents[1]
 VIEWER = REPO / "viewer"
 Q303 = VIEWER / "q303"
@@ -399,9 +401,9 @@ def test_every_inline_script_of_every_built_page_parses():
     """nothing short of parsing catches a comment that swallowed the rest of a line (Q301's own finding)."""
     import glob
     import tempfile
-    pages = sorted(glob.glob(str(REPO / "build" / "q303" / "viewer_*" / "index.html")))
+    pages = sorted(glob.glob(str(PD.build_root() / "viewer_*" / "index.html")))      # Q549: the current pages, not Q303's own build
     if not pages:
-        pytest.skip("no build/q303 on disk")
+        pytest.skip("no page in the current build directory")
     inline = re.compile(r'<script(?![^>]*\bsrc=)(?![^>]*application/json)[^>]*>(.*?)</script>', re.S)
     for f in pages:
         blocks = inline.findall(Path(f).read_text(encoding="utf-8"))
@@ -446,8 +448,11 @@ def test_the_sub_pixel_diagnosis_this_round_reports(cal):
     # meshes each page received (own_m 2, own_f 2, base_m 4, base_f 4, comb_m 2, comb_f 0 -- Combined F gained no
     # nerve because this round's own gates refused both its branches). The diagnosis is unchanged again: 228 of 331
     # and 241 of 370 on the Imaging pages are still drawn under one pixel wide at this scale.
+    # Q365 (greater / third occipital, suboccipital and the V2 infraorbital branch, on Base F three facial branches too: base_m 8,
+    # base_f 11) and Q529 (lumbar roots L1-L4 and the posterior cutaneous nerve of the forearm: base_m 9, base_f 10) added
+    # nerves to the two Base pages only: 443 -> 460 and 439 -> 460.
     exp = {"viewer_m_hr": (331, 228, 317), "viewer_f_hr": (370, 241, 330),
-           "viewer_zan_atlas": (443, 357, 430), "viewer_base_female": (439, 350, 417),
+           "viewer_zan_atlas": (460, 367, 447), "viewer_base_female": (460, 363, 438),
            "viewer_zan_vhm": (442, 358, 430), "viewer_zan_female": (443, 373, 428)}
     for page, (n, sub, under) in exp.items():
         d = [v[1] for v in cal["pages"][page]["c"].values() if v[0] == "n"]

@@ -142,7 +142,7 @@ def compile_page(key: str, src=None) -> dict:
     for ng in newg["groups"]:
         if ng["id"] in have:
             continue
-        hits = Q8._hit_targets(ix, ng["members"])
+        hits = [i for i in Q8._hit_targets(ix, ng["members"]) if not P.wrong_end(ng["id"], ss[i]["id"])]
         if not hits:
             unresolved.append({"canon": ng["id"], "reason": "no member of this new group is on this page"})
             continue

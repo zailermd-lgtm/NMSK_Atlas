@@ -98,10 +98,12 @@ def test_applied_page_rig_and_cards_agree():
     assert rig["count"] == len(ids), "the shared pose rig must describe the build page as it is now"
     if "skin_vulva_cvh" not in ids:
         pytest.skip("Q336 not applied to the build page yet")
-    assert ids[-1] == "skin_vulva_cvh"
+    # Q549: found by its id -- Q358, Q365 and Q529 appended structures after it
+    at = ids.index("skin_vulva_cvh")
     pelvis = next(i for i, s in enumerate(rig["segs"]) if s[0] == "pelvis")
-    assert len(ids) - 1 in dict((g[0], g[1]) for g in rig["rigid"])[pelvis]
-    m = man["meshes"][-1]
+    assert at in dict((g[0], g[1]) for g in rig["rigid"])[pelvis]
+    m = man["meshes"][at]
+    assert rig["nv"][at] == m["vc"]
     assert m["sys"] == "skin" and "REAL SURFACE OF ANOTHER PERSON" in m["rec"]["procedural_badge"]
     for x in man["meshes"]:
         assert "perineum of this page is deliberately shown OPEN" not in json.dumps(x.get("rec", {})), x["id"]

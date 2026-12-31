@@ -10,11 +10,13 @@ from pathlib import Path
 
 import pytest
 
+from tests import pages_on_disk as PD
+
 REPO = Path(__file__).resolve().parents[1]
 VIEWER = REPO / "viewer"
 Q300 = VIEWER / "q300"
 TEMPLATES = [VIEWER / "atlas_viewer.template.html", VIEWER / "zan_atlas.template.html"]
-BUILD = REPO / "build/q300"        # the baseline Q300 shipped on; the build/q297 fallback went with that directory (Q310)
+BUILD = PD.build_root()            # Q549: the current pages; Q300's own build is long gone and these tests had stopped running
 PAGES = sorted(p for p in BUILD.glob("*/index.html")) if BUILD.is_dir() else []
 OWN = ("viewer_m_hr", "viewer_f_hr")
 
@@ -192,6 +194,11 @@ def test_every_record_with_a_method_is_on_a_page_that_renders_it():
     for own in OWN:
         if own in seen:
             assert seen[own] == (34, 34), f"{own}: expected 34 method / 34 error_band records, got {seen[own]}"
+    # Q549: this test had not run since build/q300 was deleted. The Base pages' four generated brachial cords carry a method too
+    # (Q297), and the total only makes sense while the Imaging-based pages are on disk
+    for base in ("viewer_zan_atlas", "viewer_base_female"):
+        assert seen[base][0] >= 4 and seen[base][1] >= 4, (base, seen[base])
+    PD.need(PD.build_root(), "own_m", "own_f")
     total = sum(a for a, _ in seen.values())
     assert total >= 68, f"only {total} records carry a method across the build"
 

@@ -2,7 +2,7 @@
 import json, re, base64
 from pathlib import Path
 import numpy as np
-REPO = Path('/home/user/NMSK_Atlas')
+REPO = Path(__file__).resolve().parents[3]
 DIRS = {"own_m": ("viewer_m_hr","atlas_viewer_male.html","own"),
         "own_f": ("viewer_f_hr","atlas_viewer_female.html","own"),
         "base_m": ("viewer_zan_atlas","atlas_viewer_zan_atlas.html","zan"),

@@ -24,7 +24,7 @@ EDITS = [
      '      sync(); need=true;\n    }\n'),
     ('      setDots:function(list){ partDotList=list; },\n',
      '      setDots:function(list){ partDotList=list; },\n'
-     '      structs:function(){ return OBJ.map(function(o){ var a=o.atlas; return {n:o.name, l:o.layer, t:!!(a&&(a.origin||a.insertion))}; }); },      // Q323: per-class counts of the attachments view\n'),
+     '      structs:function(){ return OBJ.filter(function(o){ return !o.gone; }).map(function(o){ var a=o.atlas; return {n:o.name, l:o.layer, t:!!(a&&(a.origin||a.insertion))}; }); },      // Q323: per-class counts of the attachments view\n'),
 ]
 
 

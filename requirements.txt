@@ -12,3 +12,5 @@ shapely>=2.0
 rtree>=1.0
 fast-simplification>=0.1   # quadric decimation of thin sheets for the viewer bundle (scripts/export_viewer_bundle.py)
 embreex>=4.4          # optional: fast ray casting for the Q162 muscle gap closure (falls back to trimesh/rtree)
+mapbox_earcut>=1.0         # triangulation of cut ends (scripts/transfer/q200_continue.py)
+pydicom>=2.4               # reading CT series (scripts/cryo)

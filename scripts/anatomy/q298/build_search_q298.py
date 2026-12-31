@@ -166,7 +166,7 @@ def compile_page(key, src=None):
         mt = g.get("member_targets") or {}
         for base in src_g["members"]:
             tg = mt.get(base) or [base.replace("_", " ")]
-            hits += [i for i in _hit_targets(ix, tg) if i not in hits]
+            hits += [i for i in _hit_targets(ix, tg) if i not in hits and not P.wrong_end(g["group"], ss[i]["id"])]
         forms = [(P.fold(src_g["name"]), src_g["name"], "name")]
         if src_g.get("ta"):
             forms.append((P.fold(src_g["ta"]), src_g["ta"], "syn"))

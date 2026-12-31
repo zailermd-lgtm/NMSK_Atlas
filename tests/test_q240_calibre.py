@@ -114,6 +114,11 @@ def test_table_shape_and_levels(doc):
             if not pr and d is not None:
                 lad = mc.LEVEL_N if k == "n" else mc.LEVEL_A
                 assert lv == next(i + 1 for i, (_, lo) in enumerate(lad) if d >= lo), (pg, sid, d, lv)
+        tally = {}
+        for v in e["c"].values():
+            tally[f"{v[0]}{v[2]}"] = tally.get(f"{v[0]}{v[2]}", 0) + 1
+        if pg in ("viewer_zan_atlas", "viewer_base_female"):
+            assert e["by_kind_level"] == tally, pg           # Q549: the per-level counts follow the rows as well (the frozen pages' counts stay as frozen)
         kinds = {v[0] for v in e["c"].values()}
         assert kinds == {"a", "v", "n"}, pg
         n1 = sum(1 for v in e["c"].values() if v[2] == 1)

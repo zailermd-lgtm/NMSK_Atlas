@@ -103,7 +103,12 @@ def test_page_carries_the_conform_with_unchanged_counts(stem):
         pytest.skip("Q349 not applied to this page yet")
     rep = json.loads(REPORT.read_text(encoding="utf-8"))["pages"][stem]
     assert tagged == rep["geometry_changed"]
+    # Q549: the counts against the rig that poses the page (it was made before the conform); this needs no copy of the old page
+    rig = json.loads((REPO / f"data/anatomy/pose_rig_{'base_f' if 'female' in stem else 'base_m'}.json").read_text(encoding="utf-8"))["rig"]
+    nv = {m["id"]: (rig["nv"][i], m["vc"]) for i, m in enumerate(man["meshes"])}
+    assert tagged and all(nv[t][0] == nv[t][1] for t in tagged), [t for t in tagged if nv[t][0] != nv[t][1]]
     bk = sorted(d.glob("atlas_viewer_*.html.q349"))
-    assert bk, "original page not kept as *.q349"
+    if not bk:
+        pytest.skip("counts checked against the pose rig; the page as it was before Q349 (*.q349) is no longer kept in build/q309")
     old = {m["id"]: (m["vc"], m["ic"]) for m in json.loads(re.search(r"^window\.__ANATOMY_MANIFEST__=(.*);$", bk[0].read_text(encoding="utf-8"), re.M).group(1))["meshes"]}
     assert {m["id"]: (m["vc"], m["ic"]) for m in man["meshes"]} == old                  # vertex / triangle counts: the pose rig contract

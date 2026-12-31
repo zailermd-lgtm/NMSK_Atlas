@@ -70,9 +70,11 @@ def present(term: str, idx: dict) -> list:
     return sorted(set(out))
 
 
-def audit(src=DEFAULT_SRC) -> dict:
+def audit(src=DEFAULT_SRC, keys=None) -> dict:
+    """keys: the pages to read (default all six)"""
+    keys = keys or pd.KEYS
     syn = json.loads((REPO / "data/anatomy/synonyms_q306.json").read_text(encoding="utf-8"))
-    idxs = {k: page_name_index(k, src) for k in pd.KEYS}
+    idxs = {k: page_name_index(k, src) for k in keys}
     rows = []
     for e in syn["cited_but_not_shipped"]:
         terms = [e["name"]] + list(e.get("syn") or [])
@@ -82,7 +84,7 @@ def audit(src=DEFAULT_SRC) -> dict:
                 extra = equivs
                 break
         hits = {}
-        for k in pd.KEYS:
+        for k in keys:
             h = []
             for t in terms + extra:
                 h.extend(present(t, idxs[k]))

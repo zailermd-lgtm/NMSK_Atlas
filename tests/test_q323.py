@@ -38,7 +38,7 @@ def test_panel_markup_and_style():
 
 def test_engine_glue_z_template():
     assert 'partsCtl.attach(name==="insert")' in ZAN
-    assert "structs:function(){ return OBJ.map(" in ZAN
+    assert "structs:function(){ return OBJ.filter(function(o){ return !o.gone; }).map(" in ZAN
     r = subprocess.run([sys.executable, str(REPO / "scripts/anatomy/q323/patch_q323.py"), "--check"], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
 

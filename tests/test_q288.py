@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO)); sys.path.insert(0, str(REPO / "scripts/anatomy/q288"))
@@ -65,7 +66,10 @@ def test_shipped_uterus_report_and_item():
     assert r["components"] == 1 and abs(r["mesh_vs_voxels"] - 1) < 0.03
     assert -10 < r["ct_hu"]["median"] < 80 and r["ct_hu"]["fat_frac"] < 0.15
     assert r["vs_hra_uterus_on_combined_f"]["centroid_distance_mm"] < 25
-    items = json.loads((REPO / "build/vh/ct_vhf_uterus/items.json").read_text())
+    f = REPO / "build/vh/ct_vhf_uterus/items.json"
+    if not f.exists():
+        pytest.skip("report checked; the item itself needs build/vh/ct_vhf_uterus (her converted scan, not in git)")
+    items = json.loads(f.read_text())
     assert [i["id"] for i in items] == ["uterus_cryo_vhf"]
     b = items[0]["badge"]
     assert "random walker" in b and "Q288_seeds.json" in b and "Jirapinyo" in b and "PMID 9676090" in b

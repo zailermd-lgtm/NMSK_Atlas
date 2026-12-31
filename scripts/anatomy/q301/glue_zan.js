@@ -65,6 +65,15 @@
         shot:function(){ draw(); },
         gl:function(){ return gl; }
       });
+      /* Q460: the keyboard, behind the circled i as its own section -- read from the one copy in the Controls list (#q460-keys), cleaned of the
+         folded "i" the tips module put there, so the drawer folds its own */
+      if (window.NMSKInfo && NMSKInfo.add) NMSKInfo.add({key:"keys", title:"מקלדת · Keyboard (Delete / Insert)", order:12, build:function(){
+        var e = document.getElementById("q460-keys"); if (!e) return "";
+        var c = e.cloneNode(true); c.removeAttribute("id");
+        Array.prototype.forEach.call(c.querySelectorAll(".tip-i"), function(b){ b.parentNode.removeChild(b); });
+        Array.prototype.forEach.call(c.querySelectorAll("[data-tip]"), function(p){ p.removeAttribute("data-tip"); p.classList.remove("tip-txt", "tip-open"); });
+        return '<div dir="rtl" lang="he" class="q460-keys">' + c.innerHTML + "</div>";
+      }});
       /* the cut face keeps its fat whatever the 3-D state is; this reports exactly the predicate the patched builder uses */
       window.__q301capFat = function(){
         var total = 0, filled = 0;

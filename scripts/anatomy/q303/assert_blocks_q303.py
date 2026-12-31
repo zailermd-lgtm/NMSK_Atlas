@@ -95,8 +95,8 @@ R = Path(__file__).resolve().parents[3]
 PAGES = ["viewer_m_hr", "viewer_f_hr", "viewer_zan_atlas", "viewer_base_female", "viewer_zan_vhm", "viewer_zan_female"]
 DATA = ["nmsk-q298", "nmsk-abbrev", "nmsk-calibre", "nmsk-pose-rig", "nmsk-learn", "nmsk-moments"]
 AP = argparse.ArgumentParser()
-AP.add_argument("--old", default="build/q301")
-AP.add_argument("--new", default="build/q303")
+AP.add_argument("--old", required=True)   # Q549: the two builds that were the defaults are no longer on disk
+AP.add_argument("--new", required=True)
 AP.add_argument("--round", dest="rnd", default="q303",
                 choices=["q303", "q304", "q305", "q306", "q307", "q308", "q309"])
 ARG = AP.parse_args()

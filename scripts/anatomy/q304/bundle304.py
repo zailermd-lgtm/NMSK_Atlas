@@ -78,7 +78,7 @@ def verify(key, src, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("keys", nargs="*")
-    ap.add_argument("--src", default="build/q303")
+    ap.add_argument("--src", required=True)   # Q549: the build of Q303, no longer on disk
     ap.add_argument("--out", default="/dev/shm/q304/bundle")
     a = ap.parse_args()
     ok = True

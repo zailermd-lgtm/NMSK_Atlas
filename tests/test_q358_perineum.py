@@ -111,13 +111,14 @@ def test_no_forbidden_words_and_no_model_identifiers():
 
 @pytest.mark.skipif(not (PAGE / "index.html").exists(), reason="build page not present")
 def test_build_page_state_is_consistent():
-    """before the apply the page has no rule surface and the vulva is the last mesh; after it the rule surface is the last mesh
-    and the vulva card carries the cleaning note"""
+    """before the apply the page has no rule surface; after it the rule surface follows the vulva directly and the vulva card
+    carries the cleaning note (Q549: other rounds append after them -- Q529 put nerves there)"""
     man, blob, _ = Q.read(PAGE)
     ids = [m["id"] for m in man["meshes"]]
     if Q.NEW_ID in ids:
-        assert ids[-1] == Q.NEW_ID and ids[-2] == Q.CVH_ID
+        at = ids.index(Q.NEW_ID)
+        assert ids[at - 1] == Q.CVH_ID and ids.count(Q.NEW_ID) == 1
         cv = next(m for m in man["meshes"] if m["id"] == Q.CVH_ID)
         assert "Q358 cleaning" in cv["rec"]["procedural_badge"]
     else:
-        assert ids[-1] == Q.CVH_ID
+        assert Q.CVH_ID in ids

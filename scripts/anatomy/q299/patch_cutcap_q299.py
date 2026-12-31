@@ -138,10 +138,7 @@ EDITS = [
   "use strict";""",
   """function NMSKCap(E){
   "use strict";
-  /* Q299: a thin section gets a minimum DRAWN width so a 1 mm nerve or a 0.9 mm fascial sheet is visible at all. The
-     minimum is 1/500 of the section's own extent (about 2 screen px on a 900 px canvas, so it scales with what is on
-     screen) capped at 2.5 mm; the structure's own measured section width stays on record (res.items[].width_mm). */
-  var BAND_FRAC = 1 / 500, BAND_MAX = 2.5;"""),
+  var BAND_FRAC = NMSK_BAND.frac, BAND_MAX = NMSK_BAND.max;"""),      # Q318 moved the numbers (1/500, 2.5 mm) to NMSK_BAND, shared with the slice builder
  # 11-13. the four build call sites of the controller
  ("""      var res = NMSKCapCore.build(items, s.pl[f], {gap:1.0});""",
   """      var res = NMSKCapCore.build(items, s.pl[f], {gap:1.0, bandFrac:BAND_FRAC, bandMax:BAND_MAX});"""),

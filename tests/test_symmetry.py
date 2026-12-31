@@ -505,3 +505,19 @@ def test_a_side_agnostic_nerve_names_both_motor_points():
                 bad.append(f"{filename}: {rec['id']} motor point names {one!r} "
                            f"but not {_mirror(one)!r}")
     assert not bad, "\n".join(bad[:20])
+
+
+def test_the_cross_reference_check_reads_the_parts_table_and_the_search_layer(tmp_path, monkeypatch):
+    """Q549: a side-less bone of the parts table must exist on both sides; a search target is a name, but any other
+    reference inside the same file is still an id."""
+    from engine import validators
+    monkeypatch.setattr(validators, "DATA_DIR", tmp_path)
+    for d in ("skeleton", "anatomy"):
+        (tmp_path / d).mkdir()
+    put = lambda rel, v: (tmp_path / rel).write_text(json.dumps(v), encoding="utf-8")
+    put("skeleton/bones.json", [{"id": "tibia_r"}, {"id": "tibia_l"}, {"id": "fibula_r"}])
+    put("anatomy/structure_parts.json", {"parts": [{"id": "a", "origin_bone": "tibia"}, {"id": "b", "origin_bone": "fibula"}]})
+    put("anatomy/synonyms_q298.json", {"entries": [{"targets": ["shin"], "origin_bone": "nowhere"}]})
+    put("anatomy/other.json", {"rows": [{"targets": ["tibia"]}]})
+    got = validators.validate_cross_references()
+    assert sorted(g.split("'")[1] for g in got) == ["fibula", "nowhere", "tibia"], got

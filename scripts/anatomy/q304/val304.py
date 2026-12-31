@@ -206,7 +206,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("keys", nargs="*")
     ap.add_argument("--nerves", default="/dev/shm/q304/nerves")
-    ap.add_argument("--src", default="build/q303")
+    ap.add_argument("--src", required=True)   # Q549: the build of Q303, no longer on disk
     ap.add_argument("--out", default=str(OUT))
     a = ap.parse_args()
     rep = json.loads(Path(a.out).read_text()) if Path(a.out).exists() else {}

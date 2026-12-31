@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import pages_on_disk as PD
+
 REPO = Path(__file__).resolve().parents[1]
 VIEWER = REPO / "viewer"
 Q301 = VIEWER / "q301"
@@ -651,9 +653,9 @@ def test_every_inline_script_of_a_built_page_actually_parses():
     import glob
     import subprocess
     import tempfile
-    pages = sorted(glob.glob(str(REPO / "build" / "q301" / "viewer_*" / "index.html")))
+    pages = sorted(glob.glob(str(PD.build_root() / "viewer_*" / "index.html")))      # Q549: the current pages, not Q301's own build
     if not pages:
-        pytest.skip("no build/q301 on disk")
+        pytest.skip("no page in the current build directory")
     inline = re.compile(r'<script(?![^>]*\bsrc=)(?![^>]*application/json)[^>]*>(.*?)</script>', re.S)
     for f in pages:
         src = Path(f).read_text(encoding="utf-8")
@@ -680,7 +682,7 @@ def test_no_q301_edit_appends_a_line_comment_mid_line():
                 vals = [v for v in el.elts if isinstance(v, ast.Constant) and isinstance(v.value, str)]
                 if len(vals) >= 2:
                     news.append((vals[0].value, vals[1].value))
-    assert len(news) == 17, len(news)
+    assert len(news) == 21, len(news)          # 17 until Q549 split the shader and the draw-run edits into shorter anchors
     for old, new in news:
         last = new.rstrip("\n").splitlines()[-1]
         if "//" in last and not last.rstrip().endswith("*/"):

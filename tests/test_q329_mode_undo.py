@@ -34,7 +34,7 @@ def test_selection_snapshot_never_carries_mode_colours():
     snap = s[s.index("function snapshot(){"):s.index("\n", s.index("function snapshot(){"))]
     assert "mcol" not in snap
     assert "mcol" not in _fn(s, "restore") and "mcol" not in _fn(s, "pack")
-    assert "function userHex(id){ var c = colOf(id);" in s and "!colOf(id); }" in s
+    assert "function userHex(id){ var c = colOf(id);" in s and "!colOf(id)" in s[s.index("function tinted(id)"):].split("\n")[0]
 
 
 def test_innervation_uses_mode_colours():
@@ -63,7 +63,7 @@ def test_synced_into_both_templates():
 NODE = r"""
 const fs = require("fs");
 const stub = () => ({style:{}, setAttribute(){}, appendChild(){}, addEventListener(){}, insertBefore(){}});
-global.window = global; global.document = {getElementById(){ return null; }, addEventListener(){}, createElement:stub, body:stub()};
+global.window = global; global.addEventListener = () => {}; global.document = {getElementById(){ return null; }, addEventListener(){}, createElement:stub, body:stub()};
 global.setInterval = () => 0;
 eval(fs.readFileSync(process.argv[2], "utf8").replace("var NMSKHistory =", "global.NMSKHistory ="));
 const H = NMSKHistory;

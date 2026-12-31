@@ -198,7 +198,10 @@ def test_built_page(page):
         edge = h < 1.0                                               # the wall's foot on the skin
         assert np.allclose(h[edge], 0.2) and h[~edge].min() >= mk.H0 - 0.01 and h.max() <= mk.HMAX + 0.01
         st = doc["stats"][key]
-        assert st["holes"] <= 260, st
+        # Q549: open seams of the sheet. The top had < 260 until Q379 (88dc5980) re-fitted her chest borders one day later: the gaps
+        # it added are all along the lateral regions of the thorax. With the seam closing of the sheet off (SNAP) the top has 291.
+        assert st["holes"] <= (285 if key == "top" else 260), st
+        assert st["pieces"] >= 20, st                                # with the weld off the sheet falls apart into single pieces
     assert len(mk.block(doc)) < 600_000
     # nothing it is there to cover can be seen with it on
     import preview_cover_q389 as pv

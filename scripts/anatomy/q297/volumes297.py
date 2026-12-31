@@ -8,7 +8,8 @@ is the same information in a different form but is not the number the brief asks
 this script measures the enclosed volume of each of them straight off the shipped page geometry and records it here, so
 every rule-based structure has a volume on file and `tests/test_q297.py` can assert 100 % coverage.
 
-    python3 scripts/anatomy/q297/volumes297.py [--src BUILD_DIR] [--json data/derived/Q297_rule_based_volumes.json]"""
+    python3 scripts/anatomy/q297/volumes297.py [--src BUILD_DIR] [--json data/derived/Q297_rule_based_volumes.json]
+                                                 [--keys base_m,base_f]   only these pages; the others keep their rows"""
 from __future__ import annotations
 import json, sys
 from pathlib import Path
@@ -44,12 +45,12 @@ def _baseline():
     return _m.build_root()
 
 
-def run(src=None):
+def run(src=None, keys=None):
     src = src or _baseline()   # Q308: the current baseline, not a stale literal
     out = {"src": src, "note": ("signed enclosed volume of the shipped mesh, cm3; abs() because a few generated "
                                 "connectors are wound inside-out, which does not change the solid they occupy"),
            "pages": {}}
-    for key in P.KEYS:
+    for key in keys or P.KEYS:
         h, d, kind = P.page_html(key, src)
         L = P.subject_labels(h) if kind == "own" else {}
         rows = {}
@@ -85,7 +86,12 @@ def run(src=None):
 def main(argv):
     src = argv[argv.index("--src") + 1] if "--src" in argv else _baseline()
     out = Path(argv[argv.index("--json") + 1]) if "--json" in argv else OUT
-    rep = run(src)
+    keys = argv[argv.index("--keys") + 1].split(",") if "--keys" in argv else None
+    rep = run(src, keys)
+    if keys:
+        old = json.loads(OUT.read_text(encoding="utf-8"))
+        rep = {**old, "src_by_page": {**old.get("src_by_page", {}), **{k: src for k in keys}},
+               "pages": {**old["pages"], **rep["pages"]}}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(rep, indent=1), encoding="utf-8")
     print("written", out)

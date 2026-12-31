@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import pages_on_disk as PD  # noqa: E402  (Q549: runs on the pages that are there)
+
 REPO = Path(__file__).resolve().parents[1]
 Q298 = REPO / "scripts/anatomy/q298"
 sys.path.insert(0, str(Q298))
@@ -34,13 +36,7 @@ def _baseline_src():
     if _p not in _s.path:
         _s.path.insert(0, _p)
     import model as _m
-    r = _m.build_root()
-    if (REPO / r).is_dir():
-        return r
-    for _alt in ("build/q308", "build/q307", "build/q305"):   # Q310: the older entries went with their directories
-        if (REPO / _alt).is_dir():
-            return _alt
-    return r
+    return _m.build_root()      # Q549: the older builds that used to follow here are gone
 
 
 SRC = _baseline_src()
@@ -79,7 +75,7 @@ def compiled():
 @pytest.fixture(scope="module")
 def pages():
     import pagedata as P
-    return {k: P.structures(k, SRC) for k in KEYS}
+    return {k: P.structures(k, SRC) for k in PD.present(BUILD, KEYS)}
 
 
 # ---------------------------------------------------------------- the headline assertion
@@ -99,7 +95,7 @@ def test_every_abbreviation_reaches_a_real_structure_on_at_least_one_page(syn, c
             for a in c["alias"]:
                 if a["k"] == "abbr" and a["d"] == ab and a["i"]:
                     ids = [c["ids"][i] for i in a["i"]]
-                    bad = [x for x in ids if x not in real[k]]
+                    bad = [x for x in ids if k in real and x not in real[k]]
                     if bad:
                         dangling.append((ab, k, bad[:3]))
                     if ids:
@@ -123,7 +119,7 @@ def test_the_abbreviations_the_round_asked_for_are_all_covered(syn):
 
 
 def test_itb_resolves_to_the_iliotibial_tract_on_every_z_page(compiled, pages):
-    for k in ("base_m", "base_f", "comb_m", "comb_f"):
+    for k in PD.present(BUILD, ("base_m", "base_f", "comb_m", "comb_f")):
         c = compiled[k]
         hits = [a for a in c["alias"] if a["q"] in ("itb", "it band", "iliotibial band")]
         assert len(hits) >= 3, f"{k}: ITB / IT band / iliotibial band are not all aliases ({len(hits)})"
@@ -192,7 +188,8 @@ def test_the_ambiguous_abbreviations_are_marked_ambiguous(syn):
 
 
 def test_the_compiled_tables_are_big_enough_and_index_real_ids(compiled, pages):
-    for k, c in compiled.items():
+    for k in pages:
+        c = compiled[k]
         real = {s["id"] for s in pages[k]}
         assert c["counts"]["alias_forms"] > 300, (k, c["counts"])
         assert c["counts"]["abbr_forms"] >= 60, (k, c["counts"])
@@ -301,6 +298,7 @@ def test_adjacency_is_within_the_stated_threshold_on_a_real_sample(adj):
     from scipy.spatial import cKDTree
     import pagedata as P
     import adjacency_q298 as A
+    PD.need(BUILD, "own_m")          # the sampled page of the measured figures above
     k = "own_m"
     a = adj[k]
     cell = a["cell_mm"]
@@ -349,7 +347,8 @@ def rel():
 
 def test_relations_exist_for_every_page_and_index_real_structures(rel, pages):
     assert sorted(rel) == sorted(KEYS), f"missing relation files: {sorted(set(KEYS) - set(rel))}"
-    for k, r in rel.items():
+    for k in pages:
+        r = rel[k]
         real = [s["id"] for s in pages[k]]
         assert r["ids"] == real, k
         n = len(real)
@@ -482,7 +481,7 @@ def test_the_js_and_the_python_fold_the_same_way():
     assert json.loads(r.stdout) == [P.fold(c) for c in cases], (r.stdout, [P.fold(c) for c in cases])
 
 
-def test_the_js_matcher_finds_the_structure_by_every_name_the_owner_used(compiled, pages):
+def test_the_js_matcher_finds_the_structure_by_every_name_the_owner_used(compiled, pages, tmp_path):
     """Drive the real browser matcher under node: the same module the page runs."""
     node = subprocess.run(["node", "--version"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     if node.returncode != 0:
@@ -495,7 +494,7 @@ def test_the_js_matcher_finds_the_structure_by_every_name_the_owner_used(compile
                                         "groups": c["groups"], "ns": c["not_shipped"]},
                "queries": ["ITB", "IT band", "iliotibial band", "הרצועה האיליוטיביאלית",
                            "iliotibal band", "hamstrings", "Hoffa", "Gerdy", "kneecap"]}
-    tmp = REPO / "data/derived/.q298_js_probe.json"
+    tmp = tmp_path / "q298_js_probe.json"
     tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     prog = ("const fs=require('fs');eval(fs.readFileSync(process.argv[1],'utf8'));"
             "const p=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));"

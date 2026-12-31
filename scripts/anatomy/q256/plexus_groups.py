@@ -14,9 +14,10 @@ the medial cord) is only a child of ONE of them in this data (median_n's parent 
 does anatomically contribute to the median nerve via its medial root -- flagged in docs/OPEN_ITEMS_FOR_OWNER.md, not silently fixed by
 adding an un-cited second parent.
 
-    python3 scripts/anatomy/q256/plexus_groups.py
-writes data/derived/Q256_plexus_groups.json (schema nmsk.plexus_groups.v1)."""
+    python3 scripts/anatomy/q256/plexus_groups.py [--out FILE]
+writes data/derived/Q256_plexus_groups.json (schema nmsk.plexus_groups.v1), or FILE."""
 from __future__ import annotations
+import argparse
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -44,6 +45,9 @@ def disp_name(rec: dict) -> str:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, default=OUT)
+    dst = ap.parse_args().out
     recs = {}
     for f in SOURCES:
         for r in json.loads(f.read_text()):
@@ -80,7 +84,7 @@ def main() -> int:
                      "every node at or below this one in the real, cited parent_id tree of data/nerves/{brachial,lumbosacral}_plexus.json "
                      "(single-parent: see this script's own docstring for the one known gap, the median nerve's dual cord origin)."),
                plexuses=plexuses, by_plexus=by_plexus, nodes=nodes)
-    OUT.write_text(json.dumps(out, indent=1, sort_keys=False) + "\n")
+    dst.write_text(json.dumps(out, indent=1, sort_keys=False) + "\n")
     print("nodes:", len(nodes), "plexuses:", plexuses)
     return 0
 

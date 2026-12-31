@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import pages_on_disk as PD  # noqa: E402  (Q549: runs on the pages that are there)
+
 REPO = Path(__file__).resolve().parents[1]
 Q297 = REPO / "scripts/anatomy/q297"
 sys.path.insert(0, str(Q297))
@@ -39,7 +41,7 @@ pytestmark = pytest.mark.skipif(not BUILD.is_dir(), reason=f"{_BASELINE} not on 
 
 def audit():
     import audit297
-    return audit297.run(_BASELINE)
+    return audit297.run(_BASELINE, PD.present(BUILD))
 
 
 @pytest.fixture(scope="module")
@@ -72,7 +74,7 @@ def test_every_rule_based_structure_records_a_volume(prov):
     import audit297
     rec = json.loads((REPO / "data/derived/Q297_rule_based_volumes.json").read_text())["pages"]
     missing = []
-    for key in prov.KEYS:
+    for key in PD.present(BUILD, prov.KEYS):
         h, d, kind = prov.page_html(key, _BASELINE)
         L = prov.subject_labels(h) if kind == "own" else {}
         have = rec.get(key, {})
@@ -88,7 +90,7 @@ def test_every_rule_based_structure_records_a_volume(prov):
 def test_the_recorded_volumes_cover_exactly_the_rule_based_set(prov):
     import audit297
     rec = json.loads((REPO / "data/derived/Q297_rule_based_volumes.json").read_text())["pages"]
-    for key in prov.KEYS:
+    for key in PD.present(BUILD, prov.KEYS):
         h, d, kind = prov.page_html(key, _BASELINE)
         L = prov.subject_labels(h) if kind == "own" else {}
         want = {st["id"] for st in prov.structures(key, _BASELINE)
@@ -99,7 +101,7 @@ def test_the_recorded_volumes_cover_exactly_the_rule_based_set(prov):
 
 # ---------------------------------------------------------------- the perineum
 def test_generated_perineal_closure_is_gone_from_both_female_pages(prov):
-    for key in ("base_f", "comb_f"):
+    for key in PD.present(BUILD, ("base_f", "comb_f")):
         ids = {s["id"] for s in prov.structures(key, _BASELINE)}
         assert "zan_skin_perineal_closure" not in ids, f"{key} still ships the generated perineal surface closure"
 
@@ -108,14 +110,14 @@ def test_the_real_perineal_structures_are_still_shipped(prov):
     real = ["perineal_body", "deep_perineal_muscle_cvh", "superficial_transverse_perineal_cvh",
             "bulbospongiosus_cvh", "ischiocavernosus_cvh_l", "ischiocavernosus_cvh_r",
             "urethrovaginal_sphincter_cvh", "vagina", "clitoris_cavernous_body"]
-    for key in ("own_f", "base_f", "comb_f"):
+    for key in PD.present(BUILD, ("own_f", "base_f", "comb_f")):
         ids = {s["id"] for s in prov.structures(key, _BASELINE)}
         miss = [r for r in real if r not in ids]
         assert miss == [], f"{key} lost real perineal structures: {miss}"
 
 
 def test_the_real_perineal_structures_still_name_their_source(prov):
-    for key in ("base_f", "comb_f"):
+    for key in PD.present(BUILD, ("base_f", "comb_f")):
         by = {s["id"]: s for s in prov.structures(key, _BASELINE)}
         for sid in ("perineal_body", "deep_perineal_muscle_cvh", "bulbospongiosus_cvh"):
             b = by[sid]["rec"].get("procedural_badge") or ""
@@ -123,16 +125,28 @@ def test_the_real_perineal_structures_still_name_their_source(prov):
             assert "Wu" in b and "0132226" in b, f"{key}/{sid} lost its citation"
 
 
+def _open_notes(prov, key):
+    return [s["id"] for s in prov.structures(key, _BASELINE)
+            if "Q297: the perineum of this page is deliberately shown OPEN" in (s["rec"].get("procedural_badge") or "")]
+
+
+def test_no_card_calls_the_closed_perineum_of_base_f_open(prov):
+    # Q549: Q336 (vulva skin) and Q358 (cited rule patch) closed the perineum of Base F and took the note off its cards
+    ids = {s["id"] for s in prov.structures("base_f", _BASELINE)}
+    closed = {"skin_vulva_cvh", "skin_perineum_rule_q358"} <= ids
+    notes = _open_notes(prov, "base_f")
+    assert closed and notes == [], (closed, notes)
+
+
 def test_the_neighbouring_skin_says_the_perineum_is_shown_open(prov):
-    for key in ("base_f", "comb_f"):
-        notes = [s for s in prov.structures(key, _BASELINE)
-                 if "Q297: the perineum of this page is deliberately shown OPEN" in (s["rec"].get("procedural_badge") or "")]
-        assert len(notes) >= 8, f"{key}: only {len(notes)} neighbouring skin patches carry the open-perineum note"
+    PD.need(BUILD, "comb_f")                        # the one page whose perineum is still open
+    notes = _open_notes(prov, "comb_f")
+    assert len(notes) >= 8, f"comb_f: only {len(notes)} neighbouring skin patches carry the open-perineum note"
 
 
 # ---------------------------------------------------------------- the rule-based cords
 def test_brachial_cords_are_badged_rule_based_with_a_volume(prov):
-    for key in ("base_m", "base_f", "comb_m", "comb_f"):
+    for key in PD.present(BUILD, ("base_m", "base_f", "comb_m", "comb_f")):
         by = {s["id"]: s for s in prov.structures(key, _BASELINE)}
         for w in ("lateral", "medial"):
             for s in "lr":
@@ -146,7 +160,8 @@ def test_brachial_cords_are_badged_rule_based_with_a_volume(prov):
 
 
 def test_the_rule_built_brachial_plexus_is_no_longer_called_measured(prov):
-    for key in ("own_m", "own_f"):
+    PD.need(BUILD, "own_m", "own_f")
+    for key in PD.present(BUILD, ("own_m", "own_f")):
         h, d, kind = prov.page_html(key, _BASELINE)
         L = prov.subject_labels(h)
         shown = set()
@@ -165,7 +180,7 @@ def test_the_two_missing_subject_labels_are_in_the_template():
 
 # ---------------------------------------------------------------- the breasts and the fingertips
 def test_the_breast_cards_carry_this_pages_own_numbers(prov):
-    for key in ("base_f", "comb_f"):
+    for key in PD.present(BUILD, ("base_f", "comb_f")):
         by = {s["id"]: s for s in prov.structures(key, _BASELINE)}
         for sid in ("breast_ct_l", "breast_ct_r"):
             b = by[sid]["rec"].get("procedural_badge") or ""
@@ -185,7 +200,7 @@ def test_base_f_breast_asymmetry_is_recorded_as_worse_than_her_ct(prov):
 
 
 def test_every_hand_distal_phalanx_carries_the_fingertip_measurement(prov):
-    for key in ("base_m", "base_f", "comb_m", "comb_f"):
+    for key in PD.present(BUILD, ("base_m", "base_f", "comb_m", "comb_f")):
         by = {s["id"]: s for s in prov.structures(key, _BASELINE)}
         got = [sid for sid in by if re.match(r"zan_distal_phalanx_of_\w+_finger_of_hand_[lr]$", sid)]
         assert len(got) == 10, f"{key} has {len(got)} hand distal phalanges"
@@ -205,7 +220,7 @@ def test_the_page_report_records_what_was_removed():
 
 
 def test_the_pose_rigs_match_the_page_mesh_counts(prov):
-    for key in prov.KEYS:
+    for key in PD.present(BUILD, prov.KEYS):
         rig = json.loads((REPO / f"data/anatomy/pose_rig_{key}.json").read_text())["rig"]
         # Q308: the rig must match the CURRENT baseline's own mesh count, full stop. This assertion used to
         # read the Q297-era page and then ADD what Q304 and Q307 spliced on -- a correction that was only

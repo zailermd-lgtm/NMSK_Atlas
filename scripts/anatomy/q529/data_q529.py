@@ -40,6 +40,7 @@ def main() -> int:
                 old = tab.get(k)
                 tab[k] = ["n", dm, lv, pr]
                 print(d, k, old, "->", tab[k])
+        MC.retally(doc["pages"][d])
     MC.OUT.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
     return 0
 

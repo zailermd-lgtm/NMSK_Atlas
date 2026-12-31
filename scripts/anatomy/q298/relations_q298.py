@@ -59,6 +59,13 @@ def build(key, src=None):
     L = P.learn(key, src) or {"m": {}}
     M = L.get("m") or {}
 
+    def named(t):
+        """the structures called t; if this page only has the muscle's heads, those (Q549: superficial finger flexor)"""
+        k = P.fold(t)
+        whole = byname.get(k, []) + byname.get(k + " muscle", [])
+        rx = re.compile(r"\bhead of " + re.escape(k) + r"( muscle)?$")
+        return whole or [i for i in range(n) if cat[i] == "muscle" and rx.search(bare[i])]
+
     rel = {}
 
     def link(a, b, kind):
@@ -84,6 +91,7 @@ def build(key, src=None):
             if rx.search(nm[i]) or rx.search(bare[i]):
                 if i not in hits:
                     hits.append(i)
+        hits = [i for i in hits if not P.wrong_end(b, ids[i])]
         if hits:
             mindex[b] = hits
 
@@ -215,10 +223,10 @@ def build(key, src=None):
     for ex in R.get("related_extra") or []:
         srcs = []
         for t in ex["for"]:
-            srcs += [i for i in byname.get(P.fold(t), []) + byname.get(P.fold(t) + " muscle", []) if i not in srcs]
+            srcs += [i for i in named(t) if i not in srcs and not (P.fold(t).startswith("flexor retinaculum") and P.wrong_end("carpal_tunnel_contents", ids[i]))]
         tgts = []
         for t in ex["targets"]:
-            tgts += [i for i in byname.get(P.fold(t), []) + byname.get(P.fold(t) + " muscle", []) if i not in tgts]
+            tgts += [i for i in named(t) if i not in tgts]
         for i in srcs:
             for j in tgts:
                 link(i, j, ex["kind"]); link(j, i, ex["kind"])
@@ -227,7 +235,7 @@ def build(key, src=None):
     fgroups, fg = [], {}
 
     def addgroup(gid, name, srck, inferred, why, hits):
-        hits = sorted(set(hits))
+        hits = sorted({i for i in hits if not P.wrong_end(gid, ids[i])})
         if len(hits) < 2:
             return None
         gi = len(fgroups)
@@ -264,12 +272,12 @@ def build(key, src=None):
     for fe in R["functional_extra"]:
         hits = []
         for t in fe["members"]:
-            hits += [i for i in byname.get(P.fold(t), []) + byname.get(P.fold(t) + " muscle", []) if i not in hits]
+            hits += [i for i in named(t) if i not in hits]
         gi = addgroup(fe["id"], fe["name"], fe["src"], fe["inferred"], fe["why"], hits)
         if gi is not None:
             for t in fe["for"]:
                 for i in byname.get(P.fold(t), []):
-                    if gi not in fg.setdefault(i, []):
+                    if not P.wrong_end(fe["id"], ids[i]) and gi not in fg.setdefault(i, []):
                         fg[i].append(gi)
 
     out_rel = {}

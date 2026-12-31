@@ -856,7 +856,9 @@
    "canon": "Iliopsoas (heads)",
    "targets": [
     "iliopsoas",
-    "iliopsoas iliacus psoas major"
+    "iliopsoas iliacus psoas major",
+    "psoas major",
+    "iliacus"
    ],
    "abbr": [],
    "syn": [
@@ -870,7 +872,7 @@
    ],
    "src": "project,gray,moore",
    "kind_hint": "part",
-   "note": "The pages ship ONE mesh for this muscle; its heads / parts / bellies are compartments of the cited action data (data/anatomy/muscle_actions_q283.json) and rows of data/anatomy/muscle_heads_q293.json, and are listed on the Learn card. Searching a head reaches the whole muscle, and the card names the head."
+   "note": "Q549: a page that has one iliopsoas mesh answers with it; the Base pages have the psoas major and the iliacus as separate meshes and answer with those. On a page with ONE mesh for this muscle, its heads / parts / bellies are compartments of the cited action data (data/anatomy/muscle_actions_q283.json) and rows of data/anatomy/muscle_heads_q293.json, and are listed on the Learn card. Searching a head reaches the whole muscle, and the card names the head."
   },
   {
    "canon": "Adductor pollicis heads (heads)",
@@ -2563,7 +2565,31 @@
     "vertebral column",
     "lumbar vertebrae",
     "thoracic vertebrae",
-    "cervical vertebrae"
+    "cervical vertebrae",
+    "atlas",
+    "axis",
+    "vertebra c3",
+    "vertebra c4",
+    "vertebra c5",
+    "vertebra c6",
+    "vertebra c7",
+    "vertebra t1",
+    "vertebra t2",
+    "vertebra t3",
+    "vertebra t4",
+    "vertebra t5",
+    "vertebra t6",
+    "vertebra t7",
+    "vertebra t8",
+    "vertebra t9",
+    "vertebra t10",
+    "vertebra t11",
+    "vertebra t12",
+    "vertebra l1",
+    "vertebra l2",
+    "vertebra l3",
+    "vertebra l4",
+    "vertebra l5"
    ],
    "abbr": [],
    "syn": [
@@ -2579,6 +2605,53 @@
    ],
    "src": "gray,ta",
    "kind_hint": "lay"
+  },
+  {
+   "canon": "Skull (cranium and facial skeleton)",
+   "targets": [
+    "frontal bone",
+    "parietal bone",
+    "occipital bone",
+    "temporal bone",
+    "sphenoid bone",
+    "ethmoid bone",
+    "maxilla",
+    "zygomatic bone",
+    "nasal bone",
+    "mandible"
+   ],
+   "abbr": [],
+   "syn": [
+    "skull",
+    "cranium"
+   ],
+   "he": [
+    "גולגולת"
+   ],
+   "src": "gray,ta",
+   "kind_hint": "lay",
+   "multi_part": 1,
+   "note": "Q549: the pages have the bones of the skull, not one mesh called skull."
+  },
+  {
+   "canon": "Coracoclavicular ligament",
+   "targets": [
+    "coracoclavicular ligament",
+    "conoid ligament",
+    "trapezoid ligament"
+   ],
+   "abbr": [],
+   "syn": [
+    "coracoclavicular ligament",
+    "ligamentum coracoclaviculare"
+   ],
+   "he": [
+    "הרצועה העורבית-בריחית"
+   ],
+   "src": "gray,ta",
+   "kind_hint": "syn",
+   "multi_part": 1,
+   "note": "Q549: its two parts, the conoid and the trapezoid ligament, are separate meshes."
   },
   {
    "canon": "Rib cage",

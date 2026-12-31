@@ -3,7 +3,7 @@
 structures at risk). Written to clinical/data/ (owner's private licence). Keys = data/anatomy/innervation_q322.json."""
 import json
 from pathlib import Path
-REPO = Path('/home/user/NMSK_Atlas')
+REPO = Path(__file__).resolve().parents[2]
 pub = json.load(open(REPO/'data/anatomy/innervation_q322.json'))
 G = 'guv2026'
 # key: (injection points, per-site counts as in Table I/II, scan start (paraphrase), dynamic/positioning aid, at risk, page cite)

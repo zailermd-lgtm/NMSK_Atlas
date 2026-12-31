@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -44,7 +45,10 @@ def test_rotate_slider_lives_in_the_mode_independent_probe_tab():
     src = TOOL.read_text(encoding="utf-8")
     # the Rotate slider (r5) is built once in buildControls and placed in sec("probe", ...), NOT inside
     # ui.starBox / ui.sweepBox (the star/sweep "Mode" tab boxes that Q253 found hiding the cine controls)
-    assert 'sec("probe", [r1, r2, r3, r4, r5])' in src
+    # (Q267 added the preset, exam and A/B rows to the same tab: r5 must be in the probe list and in no other section)
+    lists = dict(re.findall(r'sec\("(\w+)", \[([^\]]*)\]\)', src))
+    assert "r5" in lists["probe"].split(", "), lists["probe"]
+    assert all("r5" not in v.split(", ") for k, v in lists.items() if k != "probe"), lists
     assert 'var r5 = slider("Rotate", 0, 359, 1, "rot"' in src
     # confirm it is genuinely mode-independent: poseOf()/refFrame() use S.rot (not something mode-gated) whenever
     # there is no sweep rotOverride, and star-mode frameSpecs() never sets rotOverride at all

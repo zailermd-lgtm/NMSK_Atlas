@@ -101,12 +101,45 @@ def validate_schemas() -> List[str]:
     return problems
 
 
+# data/anatomy and data/literature hold curated TABLES (one JSON object with its own
+# schema, its citations inside its rows), not lists of entities. Such a table must
+# carry a citation somewhere; the few that hold no anatomical claim of their own are
+# named here, each with the reason.
+_TABLE_DIRS = ("anatomy", "literature")
+_CITATION_KEYS = {"source", "sources", "src", "refs", "references", "citation", "citations",
+                  "cite", "cites", "pmid", "doi"}
+_TABLES_WITHOUT_CITATION = {
+    "groups_q306.json": "searchable names of groups whose members are cited in muscle_actions_q283.json",
+    "structure_colours_q364.json": "display colours, not anatomy",
+    "tendon_mask_q531.json": "per-vertex mask computed by scripts/anatomy/q531; the mesh it was read from is named in its doc",
+    "muscle_heads_q488.json": "triangle runs found by scripts/anatomy/q488; the origin sites' book is named in its doc",
+}
+
+
+def _cites(node) -> bool:
+    """True if a non-empty citation key occurs anywhere inside `node`."""
+    if isinstance(node, dict):
+        return any((k in _CITATION_KEYS and bool(v)) or _cites(v) for k, v in node.items())
+    if isinstance(node, list):
+        return any(_cites(v) for v in node)
+    return False
+
+
 def validate_source_coverage() -> List[str]:
     """Every entity must carry a non-empty 'source' citation somewhere on
     it (top-level, or on each functional_compartment / dof for
-    fine-grained data)."""
+    fine-grained data). A curated table (_TABLE_DIRS) must carry at least one
+    citation. data/derived is written by scripts from those two and is not
+    checked: its citations are the ones of its inputs."""
     problems = []
     for path in _all_data_files():
+        top = path.relative_to(DATA_DIR).parts[0]
+        if top == "derived":
+            continue
+        if top in _TABLE_DIRS:
+            if path.name not in _TABLES_WITHOUT_CITATION and not _cites(_load_json(path)):
+                problems.append(f"{path}: the table carries no citation")
+            continue
         # Generated artifacts carry no citation of their own -- the citation
         # lives on the entities they were derived from.
         #   anchors.json                  <- scripts/generate_anchors.py
@@ -510,6 +543,8 @@ _KNOWN_ABSENT = {
     "acromion": "a region of the scapula, not an entity",
 }
 
+_SEARCH_NAME_FILE = re.compile(r"^(synonyms|relations)_q\d+\.json$|^Q\d+_search_\w+\.json$")
+_PARTS_FILE = re.compile(r"^structure_parts\.json$|^Q(219|220)_parts_\w+\.json$")
 _BARE_ID = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
@@ -523,6 +558,14 @@ def validate_cross_references() -> List[str]:
     the vocal folds" is a legitimate nerve target -- so only values shaped
     like a bare id are checked, and a bare id that resolves to nothing is
     reported unless it is in _KNOWN_ABSENT with a reason.
+
+    Two kinds of table use the same field names in another sense:
+    * the search layer (synonyms / relations of Q298 and Q306 and the
+      per-page files built from them) keeps display NAMES in `targets`
+      ("iliotibial tract"); tests/test_q298.py and test_q306.py resolve those
+      against the pages, so they are not read as ids here;
+    * the parts table (Q219) is written once for both sides, so a bone there
+      is a side-less id and must exist on BOTH sides.
     """
     known = set()
 
@@ -548,13 +591,15 @@ def validate_cross_references() -> List[str]:
             return
         if value in known or value in _KNOWN_ABSENT:
             return
+        if sideless and value + "_r" in known and value + "_l" in known:
+            return
         problems.append(f"{where}: references unknown id '{value}'")
 
     def scan(node, where):
         if isinstance(node, dict):
             label = node.get("id", where) if isinstance(node.get("id"), str) else where
             for k, v in node.items():
-                if k in _CROSS_REFERENCE_FIELDS:
+                if k in _CROSS_REFERENCE_FIELDS and not (names and k == "targets"):
                     if isinstance(v, list):
                         for x in v:
                             check(x, f"{label}.{k}")
@@ -566,6 +611,8 @@ def validate_cross_references() -> List[str]:
                 scan(v, where)
 
     for path, payload in payloads.items():
+        names = bool(_SEARCH_NAME_FILE.search(path.name))
+        sideless = bool(_PARTS_FILE.search(path.name))
         scan(payload, str(path.relative_to(DATA_DIR)))
     return problems
 

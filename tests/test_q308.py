@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import pages_on_disk as PD  # noqa: E402  (Q549: runs on the pages that are there)
+
 REPO = Path(__file__).resolve().parents[1]
 for p in (REPO / "scripts/anatomy/q308", REPO / "scripts/anatomy/q298", REPO / "scripts/anatomy/q241"):
     if str(p) not in sys.path:
@@ -23,6 +25,7 @@ import model as _M  # noqa: E402
 # Asked for, not hardcoded: a literal baseline in a test goes stale the moment a round lands, and the test
 # then keeps asserting about an old build while reporting success.
 SRC = _M.build_root()
+needs_build = pytest.mark.skipif(not (REPO / SRC).is_dir(), reason=f"no {SRC} on disk (build/ is not in git)")
 REPORT = REPO / "data/derived/Q308_built_structures.json"
 PAGES = ["own_m", "own_f", "base_m", "base_f", "comb_m", "comb_f"]
 
@@ -201,12 +204,13 @@ def test_what_was_not_built_says_why_and_names_its_evidence(lit):
 
 
 # --------------------------------- (2) THE GUARD: presence on the page, not searchability through the aliases
+@needs_build
 def test_no_absence_entry_denies_a_structure_that_is_on_the_page():
     """THE guard. Q306's version asked the alias table whether the query resolved; this one reads the page's own
     structure list -- name, Latin and id. It is what found the pubic symphysis, the retrocalcaneal bursa and the
     TFCC being denied on three cards while their meshes were on screen. It must never be weakened back."""
     import absence308 as A
-    a = A.audit(SRC)
+    a = A.audit(SRC, PD.present(REPO / SRC))
     offenders = {r["name"]: r["present_on"] for r in a["rows"] if not r["really_absent"]}
     syn0 = json.loads((REPO / "data/anatomy/synonyms_q306.json").read_text(encoding="utf-8"))
     # The allowance is DERIVED from the data, not listed here: an entry may be present on a page only if it
@@ -227,6 +231,7 @@ def test_no_absence_entry_denies_a_structure_that_is_on_the_page():
             assert ("CORRECTED" in e["why"]) or ("BUILT IT" in e["why"]) or (e.get("corrected_by") == "Q336" and "SHIPS" in e["why"]), e["name"]
 
 
+@needs_build
 def test_the_three_corrected_names_now_reach_their_shipping_meshes():
     """The clinical name a clinician types must land on the mesh that really ships."""
     import absence308 as A
@@ -246,11 +251,12 @@ def test_the_three_corrected_names_now_reach_their_shipping_meshes():
         assert sid in hits, (term, sid, hits[:4])
 
 
+@needs_build
 def test_the_other_absence_entries_are_still_genuinely_absent():
     """16 of the 19 are real. If one of them ever starts shipping, this fails loudly instead of the page
     quietly lying the other way."""
     import absence308 as A
-    a = A.audit(SRC)
+    a = A.audit(SRC, PD.present(REPO / SRC))
     real = [r["name"] for r in a["rows"] if r["really_absent"]]
     # Psoas minor, the coracoacromial ligament and the knee's anterolateral ligament were on this list until
     # THIS ROUND BUILT THEM, so they are not on it any more -- that is the round working, not the test being

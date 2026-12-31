@@ -818,7 +818,7 @@ def update_calibre(d: Path, stem, ids):
     for i in ids:
         if i in tab:
             pg["c"][i] = tab[i]; n += 1
-    pg["c"] = dict(sorted(pg["c"].items())); pg["count"] = len(pg["c"])
+    pg["c"] = dict(sorted(pg["c"].items())); MC.retally(pg)
     MC.OUT.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
     return n
 
