@@ -185,4 +185,8 @@ body.mode-on .qg-bar,body.mode-on .qg-sheet,body.mode-on .qi-wrap,body.mode-on .
   .qg-bar{scroll-padding-right:62px}      /* Q492: a button brought into view (keyboard, scrollIntoView) stops left of the pinned Undo, not under it */
   .qg-bar #q301-undo{position:sticky;right:0;order:99;z-index:3;min-width:48px;background:#1d242c;border-color:rgba(255,255,255,.3);box-shadow:6px 0 0 #1d242c,-10px 0 10px -2px rgba(14,18,22,.96)}
   .qg-bar #q301-undo[disabled]{opacity:1;color:rgba(230,237,243,.42)}
+  /* Q553: after an Undo, Redo stands beside it (it was 650 px to the right, off the screen). Only while there is something to redo, so the row
+     keeps its width the rest of the time; Undo itself does not move. */
+  .qg-bar #q301-redo:not([disabled]){position:sticky;right:54px;order:98;z-index:3;min-width:48px;background:#1d242c;border-color:rgba(255,255,255,.3);box-shadow:6px 0 0 #1d242c,-10px 0 10px -2px rgba(14,18,22,.96)}
+  .qg-bar:has(#q301-redo:not([disabled])){scroll-padding-right:118px}
 }

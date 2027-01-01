@@ -8,9 +8,12 @@ Desktop 1400x900 with real clicks, phone 390x844 with real touch, one page of ea
 is `#q` on the own pages and `#search` on the Z pages -- the difference that bit Q297.
 
 A  THE OWNER'S THREE, END TO END.
-   A1 `psoas minor` -> the cited EXPLANATION leads (`note_first`), the page says in words that it is not a
-      structure here, and the near-miss `Psoas major` is labelled approximate. Before Q306 the four Z
-      pages returned Psoas major at rank 1 with no note at all.
+   A1 `psoas minor` -> its own two meshes lead, as real matches (since Q308 the pages ship it, rule-based and
+      hidden by default), named "rule-based, not demonstrated on this body"; `Psoas major` is not first. Before
+      Q306 the four Z pages returned Psoas major at rank 1 with no note at all.
+      A term that is cited but still not shipped (NOT_SHIPPED) -> the cited EXPLANATION leads (`note_first`),
+      the page says in words that it is not a structure here, and any near-miss is labelled approximate.
+      (Until Q553 these rows asked that of psoas minor and failed from Q308 on.)
    A2 `pelvic tilt` and its three directions -> a concept card with its cited sources, offering the
       structures and the groups this page really carries, and one press marks them in ONE undo step.
    A3 a functional group NAME -> `hip flexors`, `knee extensors`, `pelvic floor muscles` each return the
@@ -21,10 +24,12 @@ C  A SAMPLE OF THE AUDIT. 30+ terms from data/anatomy/search_reference_q306.json
    own box, each reaching a structure, a group, a concept or an honest explanation.
 D  APPROXIMATE IS LABELLED, EXACT IS NOT. A typo is found and marked approximate; a real match is not
    marked; a query that matches nothing stays nothing and is not called approximate.
-E  THE LAST SEARCH ROW IS TAPPABLE AT 390 px. `document.elementFromPoint` at the last row's centre must
-   return that row -- the defect Q304 found, measured as still present on build/q307 after Q305, and fixed
-   here by viewer/q306/q306.css. Undo, Redo, every button of an open Q301 group sheet and Q300's chip bar
-   must still return themselves, and at 1400x900 the padding must not apply at all.
+E  THE LAST SEARCH ROW IS TAPPABLE AT 390 px -- the defect Q304 found, measured as still present on
+   build/q307 after Q305. Since Q319 the box and the rows live in the bar's Search sheet, so Q553 presses
+   Search there and moves the rows with a finger; `document.elementFromPoint` at the last row's centre must
+   then return that row. Undo, the chip bar and the bar must still return themselves, and so must Redo right
+   after an Undo (it is pinned beside Undo then; with nothing to redo it is greyed out further along the row).
+   The whole walk (three screen sizes) is scripts/anatomy/q553/verify_search_walk_q553.py.
 F  THE NEW NERVES HAVE THEIR EXPANSIONS. Q307 found that Q298's adjacency and relation tables were never
    re-run after the nerve transfers, so a new nerve had no Adjacent / Related. Re-run here: pick one and
    both expansions must offer something.
@@ -40,12 +45,15 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "q283"))
 sys.path.insert(0, str(HERE.parent / "q305"))
 sys.path.insert(0, str(HERE.parent / "q303"))
+sys.path.insert(0, str(HERE.parent / "q553"))
 import verify_q283 as V            # noqa: E402
 import verify_q305 as Q5           # noqa: E402
 import verify_q303 as Q3           # noqa: E402
+import search_hand_q553 as H       # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 OKN = [0]
+NOT_SHIPPED = "Perineal nerve"      # cited, no page ships it, and a fuzzy search offers the common peroneal nerve for it
 KEY = {"viewer_m_hr": "own_m", "viewer_f_hr": "own_f", "viewer_zan_atlas": "base_m",
        "viewer_base_female": "base_f", "viewer_zan_vhm": "comb_m", "viewer_zan_female": "comb_f"}
 REPORT: dict = {}
@@ -129,13 +137,22 @@ def run_page(pl, d: Path, phone: bool, errs):
         # ---- A1 psoas minor
         r = type_in(pg, sel, "psoas minor")
         rep["psoas_minor"] = r
-        check(f"{key}: psoas minor returns the cited explanation", "Psoas minor" in r["notes"], errs)
-        check(f"{key}: psoas minor leads with the explanation (note_first)", r["note_first"] == 1, errs)
-        check(f"{key}: psoas minor says on screen it is not a structure here",
-              "not a structure on this page" in r["line"], errs)
-        check(f"{key}: psoas minor's explanation quotes the prevalence", "40-50%" in r["noteTxt"], errs)
-        if r["n"]:
-            check(f"{key}: psoas minor's near-miss is labelled approximate", r["approx"] == 1, errs)
+        rows = pg.evaluate("() => [...document.querySelectorAll('#list button.item')].slice(0, 3).map(b => b.innerText.replace(/\\s+/g, ' '))")
+        rep["psoas_minor_rows"] = rows
+        check(f"{key}: psoas minor leads with its own two meshes ({rows[:2]})",
+              len(rows) >= 2 and all("psoas minor" in x.lower() for x in rows[:2]), errs)
+        check(f"{key}: psoas minor is a real match, not an approximate one or a note", r["approx"] == 0 and r["note_first"] == 0, errs)
+        check(f"{key}: the psoas minor rows say it was not demonstrated on this body",
+              len(rows) >= 2 and all("not demonstrated on this body" in x.lower() for x in rows[:2]), errs)
+
+        # ---- a term that is cited and not shipped
+        term = NOT_SHIPPED
+        r = type_in(pg, sel, term)
+        rep["not_shipped"] = r
+        check(f"{key}: '{term}' returns the cited explanation", term in r["notes"], errs)
+        check(f"{key}: '{term}' leads with the explanation (note_first)", r["note_first"] == 1, errs)
+        check(f"{key}: '{term}' says on screen it is not a structure here", "not a structure on this page" in r["line"], errs)
+        check(f"{key}: '{term}': its {r['n']} near-miss rows ({r['top'][:1]}) are labelled approximate", r["n"] >= 1 and r["approx"] == 1, errs)
 
         # ---- A2 pelvic tilt
         for q, want in (("pelvic tilt", "pelvic_tilt"), ("anterior pelvic tilt", "anterior_pelvic_tilt"),
@@ -336,33 +353,17 @@ def run_page(pl, d: Path, phone: bool, errs):
                 return out; }""")
             rep["overlays_closed_for_the_probe"] = closed
             pg.wait_for_timeout(400)
-            probe = pg.evaluate("""() => {
-                const list = document.getElementById('list');
-                let sc = list.parentElement;
-                while (sc && sc !== document.body){
-                  const st = getComputedStyle(sc);
-                  if (/auto|scroll/.test(st.overflowY)) break;
-                  sc = sc.parentElement; }
-                if (!sc || sc === document.body) sc = list.parentElement;
-                sc.scrollTop = sc.scrollHeight;
-                const rows = [].slice.call(list.children).filter(e => e.offsetParent !== null);
-                if (!rows.length) return {err: 'no rows'};
-                const last = rows[rows.length - 1], r = last.getBoundingClientRect();
-                const cx = Math.round(r.left + r.width / 2), cy = Math.round(r.top + r.height / 2);
-                const hit = document.elementFromPoint(cx, cy);
-                return {rows: rows.length, scroller: sc.id || sc.tagName + '.' + sc.className,
-                        padBottom: getComputedStyle(sc).paddingBottom,
-                        barVar: getComputedStyle(document.documentElement)
-                                  .getPropertyValue('--q301-bar-h').trim(),
-                        hit: hit ? hit.tagName + (hit.id ? '#' + hit.id : '') : null,
-                        hitIsRow: !!(hit && (hit === last || last.contains(hit) ||
-                                     (hit.closest && hit.closest('#list') === list))),
-                        reserved: Math.round(sc.scrollHeight - sc.clientHeight)}; }""")
-            rep["lastrow"] = probe
-            check(f"{key} phone: the last search row is the element at its own centre",
-                  probe.get("hitIsRow") is True, errs)
-            check(f"{key} phone: the band Q301's bar occupies is reserved inside the scroller",
-                  probe.get("padBottom", "0px") != "0px", errs)
+            hand = H.Hand(pg, ctx, True)
+            check(f"{key} phone: one press on Search brings the search box to the screen", hand.open(), errs)
+            hand.type("soleus")
+            strokes, rows = hand.to_last_row()
+            rep["lastrow"] = {"strokes": strokes, **rows}
+            check(f"{key} phone: the last of {rows['n']} search rows is the element at its own centre after {strokes} finger strokes "
+                  f"(hit {(rows.get('last') or {}).get('hit')})", rows["n"] > 1 and rows["last"]["ok"], errs)
+            # an Undo, so that there is something to redo: the row is pressed, then Undo
+            if rows["n"] and rows["last"]["ok"]:
+                hand.at(rows["last"]["x"], rows["last"]["y"]); pg.wait_for_timeout(1800)
+            hand.press("#q301-undo"); pg.wait_for_timeout(1800)
             # the collisions this must not re-introduce (Q301's and Q303's own instrument)
             cov = pg.evaluate("""(ids) => { const out = {};
                 ids.forEach(function(i){

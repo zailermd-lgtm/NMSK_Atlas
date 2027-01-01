@@ -40,6 +40,21 @@ var NMSKQ306 = (function(){
     return out;
   }
 
+  /* Q553: true when the structures answer the query and the concept rows are only an extra: real (not approximate) matches, and no concept is
+     called exactly what was typed. bar.js then puts the concept rows after the list on a narrow screen. */
+  function second(res){
+    if (!res || !res.ids || !res.ids.length || res.approx || res.note_first || !CUR || !CUR.length) return false;
+    return !CUR.some(function(c){ return (c.al || []).indexOf(res.q) >= 0; });
+  }
+  /* Q553: on a phone and a tablet every new query puts the search box at the top of the sheet, with the first rows right under it. Before, the
+     Selection button, a caption and the count row stayed above the rows, and on a 390x844 screen none or one row of the answer was visible.
+     The box itself is sticky (q306.css), so after the last row the next search is typed without scrolling back. */
+  function toTop(){
+    var s = document.getElementById("search"), b = s && s.closest ? s.closest("#q301-sheet .qg-sbody") : null, c = s && s.previousElementSibling;
+    if (!b || window.innerWidth > 900 || !s.value.trim()) return;
+    b.scrollTop += (c ? c.getBoundingClientRect().bottom : s.parentNode.getBoundingClientRect().top) - b.getBoundingClientRect().top;      /* the caption's end: the box itself is sticky and has no fixed place */
+  }
+
   function kindWord(k){
     return k === "region" ? "a named space, not a structure"
          : k === "diagnosis" ? "a diagnosis, not a structure"
@@ -170,9 +185,10 @@ var NMSKQ306 = (function(){
   if (typeof window !== "undefined" && window.addEventListener){
     window.addEventListener("resize", function(){ band(); });
     setInterval(band, 700);            /* the strip is shown and hidden by Q298's own reparent() */
+    document.addEventListener("input", function(ev){ if (ev.target && ev.target.id === "search") toTop(); });      /* after the engine has drawn the rows */
   }
 
-  return {render:render, concepts:conceptsFor, band:band,
+  return {render:render, concepts:conceptsFor, band:band, second:second,
           state:function(){
             var d = API ? API.data() : null;
             return {on:!!(d && d.q306), concepts:d && d.concepts ? d.concepts.length : 0,

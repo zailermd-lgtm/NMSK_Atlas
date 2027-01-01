@@ -2445,7 +2445,8 @@ var NMSKHistory = (function(){
     var m = document.getElementById("hist-msg"); if (!m) return;
     var bar = document.getElementById("q301-bar"), u = document.getElementById("q301-undo"), ok = false;
     if (!m.hidden && bar && u && !bar.hidden && !document.body.classList.contains("mode-on") && getComputedStyle(bar).flexDirection === "row" && getComputedStyle(bar).position === "fixed"){
-      var r = bar.getBoundingClientRect(), ru = u.getBoundingClientRect();
+      var r = bar.getBoundingClientRect(), ru = u.getBoundingClientRect(), rd = document.getElementById("q301-redo"), q = rd && !rd.disabled ? rd.getBoundingClientRect() : null;
+      if (q && q.width > 0 && Math.abs(q.right - ru.left) < 14) ru = {left:q.left, right:ru.right, width:ru.right - q.left};      /* Q553: the line stops before Redo where it stands beside Undo */
       if (r.width > 120 && r.height >= 30 && r.top < window.innerHeight * 0.3 && ru.width > 0){
         var right = ru.left + ru.width / 2 > r.left + r.width / 2, L = right ? r.left + 3 : ru.right + 4, R = right ? ru.left - 4 : r.right - 3;
         var cx = window.innerWidth / 2, half = Math.min(cx - L, R - cx);
@@ -4426,6 +4427,10 @@ body.mode-on .qg-bar,body.mode-on .qg-sheet,body.mode-on .qi-wrap,body.mode-on .
   .qg-bar{scroll-padding-right:62px}      /* Q492: a button brought into view (keyboard, scrollIntoView) stops left of the pinned Undo, not under it */
   .qg-bar #q301-undo{position:sticky;right:0;order:99;z-index:3;min-width:48px;background:#1d242c;border-color:rgba(255,255,255,.3);box-shadow:6px 0 0 #1d242c,-10px 0 10px -2px rgba(14,18,22,.96)}
   .qg-bar #q301-undo[disabled]{opacity:1;color:rgba(230,237,243,.42)}
+  /* Q553: after an Undo, Redo stands beside it (it was 650 px to the right, off the screen). Only while there is something to redo, so the row
+     keeps its width the rest of the time; Undo itself does not move. */
+  .qg-bar #q301-redo:not([disabled]){position:sticky;right:54px;order:98;z-index:3;min-width:48px;background:#1d242c;border-color:rgba(255,255,255,.3);box-shadow:6px 0 0 #1d242c,-10px 0 10px -2px rgba(14,18,22,.96)}
+  .qg-bar:has(#q301-redo:not([disabled])){scroll-padding-right:118px}
 }
 </style>
 <script>
@@ -10168,6 +10173,9 @@ var NMSKLayout = (function(){
        panel the user had just asked for (upright tablet, phone). While that panel is open the selection box counts as the older of the two,
        unless the user asks for it (its tab, the marked chip) */
     if (opened["#nm-att"] && opened["#ss-panel"] > opened["#nm-att"] && !asked["#ss-panel"]) opened["#ss-panel"] = opened["#nm-att"] - 1;
+    /* Q553: the same for the Search sheet where both are bottom sheets. "Select all 14" in the sheet brought the selection box up ON it: the search
+       box and the next search's "Select all" were under it, and a tap meant for them took a structure out of the selection. It waits as its tab. */
+    if (phone && sheetAt && opened["#ss-panel"] >= sheetAt && !asked["#ss-panel"] && window.NMSKGroups && NMSKGroups.isOpen && NMSKGroups.isOpen() === "mark") opened["#ss-panel"] = sheetAt - 1;
     /* Q410: a box its own code rebuilt or re-styled while folded (the name card re-renders) is folded again */
     live.forEach(function(x){ if (folded[x.f[0]] && !x.e.classList.contains("q406-fold")) x.e.classList.add("q406-fold"); });
     /* who stays: the boxes asked for, then (no split pane) the newest one; the others are candidates, oldest first */
@@ -10175,7 +10183,8 @@ var NMSKLayout = (function(){
     var newest = null; live.forEach(function(x){ if (!newest || opened[x.f[0]] > opened[newest.f[0]]) newest = x; });
     /* Q409: the selection box gives way to a group sheet opened after it (the sheet is the newer request; on a phone both are bottom sheets) */
     var shE = document.querySelector("#q301-sheet"); if (openEl(shE)){ if (!sheetAt) sheetAt = now; } else sheetAt = 0;
-    var keep = function(x){ if (x.f[0] === "#ss-panel" && sheetAt && sheetAt > opened[x.f[0]] && !asked[x.f[0]]) return false;
+    /* Q553: so does the name card where both are bottom sheets: Search pressed with a card open came up under it, the box out of reach */
+    var keep = function(x){ if ((x.f[0] === "#ss-panel" || (phone && x.f[0] === ".qc")) && sheetAt && sheetAt > opened[x.f[0]] && !asked[x.f[0]]) return false;
       return asked[x.f[0]] || (x === newest && (!split.length || byHand[x.f[0]])); };
     /* a folded box comes back by itself when there is room for it again */
     /* Q441: "room" counts the open group sheet, as the folding below does (others()), and on a phone only a box that would be kept comes
@@ -13793,6 +13802,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = NMSKCover;
 .q6-act{display:flex;flex-wrap:wrap;gap:4px;margin:0}
 .q6-btn{font:inherit;font-size:11.5px;padding:4px 8px;border-radius:7px;cursor:pointer;
   border:1px solid var(--line,rgba(0,0,0,.2));background:var(--panel,#fff);color:inherit}
+/* Q553: on the Base pages the card stands in the dark Search sheet or the dark strip, where --panel is white and the inherited text is nearly
+   white too (1.2 : 1): "Mark the 11 structures" could not be read. In both places the button takes the sheet's own button colours. */
+.qg-sbody .q6-btn,.q8-float .q6-btn{background:#262d36;border-color:#5a6675;color:#e8edf4}
+.qg-sbody .q6-btn:hover,.q8-float .q6-btn:hover{background:#333c47;filter:none}
 .q6-btn:hover{filter:brightness(.96)}
 .q6-btn.q6-g{border-style:dashed}
 /* Q298's own rule, kept: every control is at least 38 px tall where there is no hover */
@@ -13856,6 +13869,19 @@ body.q301-on #app.phone #inspector{
 /* and the list keeps a scroll end-stop, so the last row clears the sheet's rounded corner */
 body.q301-on #app.phone #list,
 body.q301-on #rail #list{ scroll-padding-bottom:var(--q6-band-h, var(--q301-bar-h, 96px)); }
+
+/* Q553: the Search sheet on a phone and a tablet (up to 900 px wide). The rows had a scroller of their own (30 % of the height) inside the
+   sheet's scroller; on a 390x844 screen about 35 px of it showed, so a finger moved the rows through a slit and the last row could not be
+   reached. There is one scroller now, the sheet's, and the search box stays at its top while the rows pass under it. */
+@media (max-width:900px){
+  html body #q301-sheet .qg-sbody #list{max-height:none;overflow:visible}
+  html body #q301-sheet .qg-sbody #search{position:sticky;top:0;z-index:2;box-shadow:0 0 0 6px #171b21}
+  /* what stands between the box and the first row: no empty status line, and the group chips on one line that scrolls sideways */
+  html body #q301-sheet .qg-sbody #q8-bar{margin:5px 0 2px}
+  html body #q301-sheet .qg-sbody .q8-bar .q8-status:empty{display:none}
+  html body #q301-sheet .qg-sbody #q8-groups{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  html body #q301-sheet .qg-sbody #q8-groups > *{flex:0 0 auto}
+}
 </style>
 <script>
 /* Q306: the three things the search still could not say.
@@ -13898,6 +13924,21 @@ var NMSKQ306 = (function(){
       if (hit) out.push(rows[i]);
     }
     return out;
+  }
+
+  /* Q553: true when the structures answer the query and the concept rows are only an extra: real (not approximate) matches, and no concept is
+     called exactly what was typed. bar.js then puts the concept rows after the list on a narrow screen. */
+  function second(res){
+    if (!res || !res.ids || !res.ids.length || res.approx || res.note_first || !CUR || !CUR.length) return false;
+    return !CUR.some(function(c){ return (c.al || []).indexOf(res.q) >= 0; });
+  }
+  /* Q553: on a phone and a tablet every new query puts the search box at the top of the sheet, with the first rows right under it. Before, the
+     Selection button, a caption and the count row stayed above the rows, and on a 390x844 screen none or one row of the answer was visible.
+     The box itself is sticky (q306.css), so after the last row the next search is typed without scrolling back. */
+  function toTop(){
+    var s = document.getElementById("search"), b = s && s.closest ? s.closest("#q301-sheet .qg-sbody") : null, c = s && s.previousElementSibling;
+    if (!b || window.innerWidth > 900 || !s.value.trim()) return;
+    b.scrollTop += (c ? c.getBoundingClientRect().bottom : s.parentNode.getBoundingClientRect().top) - b.getBoundingClientRect().top;      /* the caption's end: the box itself is sticky and has no fixed place */
   }
 
   function kindWord(k){
@@ -14030,9 +14071,10 @@ var NMSKQ306 = (function(){
   if (typeof window !== "undefined" && window.addEventListener){
     window.addEventListener("resize", function(){ band(); });
     setInterval(band, 700);            /* the strip is shown and hidden by Q298's own reparent() */
+    document.addEventListener("input", function(ev){ if (ev.target && ev.target.id === "search") toTop(); });      /* after the engine has drawn the rows */
   }
 
-  return {render:render, concepts:conceptsFor, band:band,
+  return {render:render, concepts:conceptsFor, band:band, second:second,
           state:function(){
             var d = API ? API.data() : null;
             return {on:!!(d && d.q306), concepts:d && d.concepts ? d.concepts.length : 0,
@@ -18691,14 +18733,26 @@ function NMSKQ298Bar(E, D, H){
   function reparent(){
     var dock = hidden() ? floatBox : root, h = host();
     if (h === "bottom") dock = floatBox;
-    var eb = $("q8-exp"), mn = $("q8-menu"), st = $("q8-status"), to = (h && h.appendChild) ? h : dock;
+    /* Q553: on a phone and a tablet the Search sheet is one scrolling column, and what stood between the box and the rows filled it: "tibial" had
+       the card of medial tibial stress syndrome above its 47 structures, and after a pick the picked structure's Adjacent / Related lines stood
+       above the next search's rows. No row was on the screen. While a query has rows, both stand after them, in `late`; a concept named in full,
+       or a query without a real match, keeps the concept rows on top. */
+    var rowsEl = $("list"), home = !!(root.closest && root.closest("#q301-sheet,#q301-park")), answers = null;
+    if (home && rowsEl && rowsEl.parentNode === root.parentNode && window.innerWidth <= 900 && lastRes && lastRes.q && lastRes.ids && lastRes.ids.length){
+      answers = $("q8-late");
+      if (!answers){ answers = document.createElement("div"); answers.id = "q8-late"; answers.className = "q8-bar"; }
+      if (answers.previousSibling !== rowsEl) rowsEl.parentNode.insertBefore(answers, rowsEl.nextSibling);
+    }
+    var eb = $("q8-exp"), mn = $("q8-menu"), st = $("q8-status"), to = (h && h.appendChild) ? h : (dock === root && answers) || dock;
     if (eb && mn && st && eb.parentNode !== to){ to.appendChild(eb); to.appendChild(mn); to.appendChild(st); }
     /* Q306's lines go with them, and for the same reason: on a phone both engines close the panel that
        holds the search box, so a concept card left in `root` would sit inside a hidden panel exactly when
        the user wants it -- which is the trap Q298 recorded for its own expansion row, and which Q306's
-       first browser run fell into (the card's button was never visible and the press timed out). */
-    var q6 = $("q8-q306");
-    if (q6 && !q6.hidden && q6.parentNode !== dock) dock.insertBefore(q6, eb && eb.parentNode === dock ? eb : null);
+       first browser run fell into (the card's button was never visible and the press timed out).
+       Q553: not where the box lives in the Search sheet. There the concept rows stay with the box: they answer what was typed in it, Search
+       brings them back, and a pick, which closes the sheet on a narrow screen, must not lay them over the model as a strip. */
+    var q6 = $("q8-q306"), dock6 = !home ? dock : answers && window.NMSKQ306 && NMSKQ306.second && NMSKQ306.second(lastRes) ? answers : root;
+    if (q6 && !q6.hidden && q6.parentNode !== dock6) dock6.insertBefore(q6, eb && eb.parentNode === dock6 ? eb : null);
     floatBox.hidden = dock !== floatBox || ((!eb || eb.hidden || eb.parentNode !== floatBox) && (!q6 || q6.hidden || q6.parentNode !== floatBox));
     /* Q306 reserves the strip's height in the scrolling panel, and the height is only knowable once the
        strip holds what it is going to hold -- so it is measured here, after the move, not in render(). */
@@ -18827,6 +18881,16 @@ function NMSKMulti(E, BAR, H){
     markIds(ids, "the range of " + ids.length + " rows", null, 0, null);
   }
 
+  /* Q553: a finger that scrolls the list ends in pointercancel, not in pointerup, and nothing listened for it: every scroll that began on a row
+     armed Range half a second later, and the next tap marked everything from that row on (47 structures for one tap). On a slow phone the
+     half second can pass before the page is told that the finger moves, so the same touch also takes back a Range it has armed by then. */
+  function lpScroll(){
+    if (!lp) return;
+    clearTimeout(lp.t);
+    if (lp.fired && rangeArmed){ rangeArmed = false; anchor = lp.was; BAR.pressed("q8-range", false); say(""); }
+    lp = null;
+  }
+
   /* called after every list render with the ids of the rows now in the DOM, in order */
   function wire(shownIds){
     rows = shownIds.slice();
@@ -18857,20 +18921,27 @@ function NMSKMulti(E, BAR, H){
       w.addEventListener("click", function(ev){
         var b = ev.target && ev.target.closest ? ev.target.closest("button") : null;
         if (rangeArmed || (b && /(^| )(ss-mk|ss-q4b)( |$)/.test(b.className))) return;
+        /* Q553: where the Search sheet is a bottom sheet (phone, upright tablet) it gives its place to the card. The card opened ON it: it lay
+           over the search box, the sheet's x and the rows, so the next search could not be typed. Search in the bar brings the sheet back
+           with the same words and the same rows. */
+        var Lq = window.NMSKLayout, Gq = window.NMSKGroups, sq = document.getElementById("q301-sheet");
+        if (Lq && Lq.sheetMode && Lq.sheetMode() && Gq && Gq.close && sq && sq.contains(E.list())) setTimeout(function(){ Gq.close(); }, 0);
         setTimeout(function(){ var Q = window.NMSKQuick; if (!Q || !Q.open) return;
           if (!Q.current() || (Q.current() !== id && Q.scope().indexOf(id) < 0)) Q.open(id, null, null); }, 60);
       });
       w.addEventListener("pointerdown", function(ev){
         if (ev.pointerType === "mouse") return;
-        if (lp){ clearTimeout(lp.t); lp = null; return; }
-        lp = {x:ev.clientX, y:ev.clientY, t:setTimeout(function(){
-          lp = null; rangeArmed = true; anchor = id; BAR.pressed("q8-range", true);
+        if (lp && !lp.fired){ clearTimeout(lp.t); lp = null; return; }
+        lp = {x:ev.clientX, y:ev.clientY, was:anchor, t:setTimeout(function(){
+          if (!lp) return;
+          lp.fired = true; rangeArmed = true; anchor = id; BAR.pressed("q8-range", true);
           say("Range armed on this row — tap another row to select everything between them.");
           try { if (navigator.vibrate) navigator.vibrate(18); } catch (err){}
         }, LP_MS)};
       });
-      w.addEventListener("pointermove", function(ev){ if (lp && Math.abs(ev.clientX - lp.x) + Math.abs(ev.clientY - lp.y) > 9){ clearTimeout(lp.t); lp = null; } });
+      w.addEventListener("pointermove", function(ev){ if (lp && Math.abs(ev.clientX - lp.x) + Math.abs(ev.clientY - lp.y) > 9) lpScroll(); });
       w.addEventListener("pointerup", function(){ if (lp){ clearTimeout(lp.t); lp = null; } });
+      w.addEventListener("pointercancel", lpScroll);
     });
   }
 

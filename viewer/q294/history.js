@@ -176,7 +176,8 @@ var NMSKHistory = (function(){
     var m = document.getElementById("hist-msg"); if (!m) return;
     var bar = document.getElementById("q301-bar"), u = document.getElementById("q301-undo"), ok = false;
     if (!m.hidden && bar && u && !bar.hidden && !document.body.classList.contains("mode-on") && getComputedStyle(bar).flexDirection === "row" && getComputedStyle(bar).position === "fixed"){
-      var r = bar.getBoundingClientRect(), ru = u.getBoundingClientRect();
+      var r = bar.getBoundingClientRect(), ru = u.getBoundingClientRect(), rd = document.getElementById("q301-redo"), q = rd && !rd.disabled ? rd.getBoundingClientRect() : null;
+      if (q && q.width > 0 && Math.abs(q.right - ru.left) < 14) ru = {left:q.left, right:ru.right, width:ru.right - q.left};      /* Q553: the line stops before Redo where it stands beside Undo */
       if (r.width > 120 && r.height >= 30 && r.top < window.innerHeight * 0.3 && ru.width > 0){
         var right = ru.left + ru.width / 2 > r.left + r.width / 2, L = right ? r.left + 3 : ru.right + 4, R = right ? ru.left - 4 : r.right - 3;
         var cx = window.innerWidth / 2, half = Math.min(cx - L, R - cx);

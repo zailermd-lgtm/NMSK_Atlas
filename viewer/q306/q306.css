@@ -30,6 +30,10 @@
 .q6-act{display:flex;flex-wrap:wrap;gap:4px;margin:0}
 .q6-btn{font:inherit;font-size:11.5px;padding:4px 8px;border-radius:7px;cursor:pointer;
   border:1px solid var(--line,rgba(0,0,0,.2));background:var(--panel,#fff);color:inherit}
+/* Q553: on the Base pages the card stands in the dark Search sheet or the dark strip, where --panel is white and the inherited text is nearly
+   white too (1.2 : 1): "Mark the 11 structures" could not be read. In both places the button takes the sheet's own button colours. */
+.qg-sbody .q6-btn,.q8-float .q6-btn{background:#262d36;border-color:#5a6675;color:#e8edf4}
+.qg-sbody .q6-btn:hover,.q8-float .q6-btn:hover{background:#333c47;filter:none}
 .q6-btn:hover{filter:brightness(.96)}
 .q6-btn.q6-g{border-style:dashed}
 /* Q298's own rule, kept: every control is at least 38 px tall where there is no hover */
@@ -93,3 +97,16 @@ body.q301-on #app.phone #inspector{
 /* and the list keeps a scroll end-stop, so the last row clears the sheet's rounded corner */
 body.q301-on #app.phone #list,
 body.q301-on #rail #list{ scroll-padding-bottom:var(--q6-band-h, var(--q301-bar-h, 96px)); }
+
+/* Q553: the Search sheet on a phone and a tablet (up to 900 px wide). The rows had a scroller of their own (30 % of the height) inside the
+   sheet's scroller; on a 390x844 screen about 35 px of it showed, so a finger moved the rows through a slit and the last row could not be
+   reached. There is one scroller now, the sheet's, and the search box stays at its top while the rows pass under it. */
+@media (max-width:900px){
+  html body #q301-sheet .qg-sbody #list{max-height:none;overflow:visible}
+  html body #q301-sheet .qg-sbody #search{position:sticky;top:0;z-index:2;box-shadow:0 0 0 6px #171b21}
+  /* what stands between the box and the first row: no empty status line, and the group chips on one line that scrolls sideways */
+  html body #q301-sheet .qg-sbody #q8-bar{margin:5px 0 2px}
+  html body #q301-sheet .qg-sbody .q8-bar .q8-status:empty{display:none}
+  html body #q301-sheet .qg-sbody #q8-groups{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  html body #q301-sheet .qg-sbody #q8-groups > *{flex:0 0 auto}
+}

@@ -56,12 +56,14 @@ def tap_stable(pg, sel, phone, tries=4):
 
 
 def box_of(pg):
-    """the engine's own search input: #q on the own pages, #search on the Z pages (the Q297 trap)."""
+    """the engine's own search input: #q on the own pages, #search on the Z pages (the Q297 trap). Since Q319 it lives in the sheet
+    the control bar's Search opens (#qg-mark), which is the first way in tried here; until Q553 this function did not know it,
+    found no box and skipped every check from A to F."""
     for _ in range(8):
         for sel in ("#search", "#q"):
             if pg.is_visible(sel):
                 return sel
-        for s in ("#btn-panel", "#m-list", "#t-lay3", "#insp-min"):
+        for s in ("#qg-mark", "#btn-panel", "#m-list", "#t-lay3", "#insp-min"):
             if pg.is_visible(s):
                 tap(pg, s, False); break
         pg.wait_for_timeout(400)
@@ -220,6 +222,10 @@ def run_page(d: Path, errs: list, shots: Path | None, only_phone=None, report=No
                     cnt = pg.evaluate("() => { const s = NMSKQ298.state(); return s.expand ? s.expand.counts : null; }")
                     check(f"{T}: E after picking {pick} all three expansions offer something ({cnt})",
                           bool(cnt) and cnt["adj"] > 0 and cnt["rel"] > 0 and cnt["grp"] > 0, errs)
+                    # Q335 put these three behind the name card's one button while a card is open, and since Q495 a pick in the
+                    # list opens the card: its x gives the row back (in the sheet, or as the strip where the sheet closed for the card)
+                    if pg.is_visible(".qc .qc-x"):
+                        tap(pg, ".qc .qc-x", phone); pg.wait_for_timeout(1200)
                     got = {}
                     for which, bid in EXPAND:
                         m0 = marked(pg)

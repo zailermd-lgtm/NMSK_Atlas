@@ -820,6 +820,9 @@ var NMSKLayout = (function(){
        panel the user had just asked for (upright tablet, phone). While that panel is open the selection box counts as the older of the two,
        unless the user asks for it (its tab, the marked chip) */
     if (opened["#nm-att"] && opened["#ss-panel"] > opened["#nm-att"] && !asked["#ss-panel"]) opened["#ss-panel"] = opened["#nm-att"] - 1;
+    /* Q553: the same for the Search sheet where both are bottom sheets. "Select all 14" in the sheet brought the selection box up ON it: the search
+       box and the next search's "Select all" were under it, and a tap meant for them took a structure out of the selection. It waits as its tab. */
+    if (phone && sheetAt && opened["#ss-panel"] >= sheetAt && !asked["#ss-panel"] && window.NMSKGroups && NMSKGroups.isOpen && NMSKGroups.isOpen() === "mark") opened["#ss-panel"] = sheetAt - 1;
     /* Q410: a box its own code rebuilt or re-styled while folded (the name card re-renders) is folded again */
     live.forEach(function(x){ if (folded[x.f[0]] && !x.e.classList.contains("q406-fold")) x.e.classList.add("q406-fold"); });
     /* who stays: the boxes asked for, then (no split pane) the newest one; the others are candidates, oldest first */
@@ -827,7 +830,8 @@ var NMSKLayout = (function(){
     var newest = null; live.forEach(function(x){ if (!newest || opened[x.f[0]] > opened[newest.f[0]]) newest = x; });
     /* Q409: the selection box gives way to a group sheet opened after it (the sheet is the newer request; on a phone both are bottom sheets) */
     var shE = document.querySelector("#q301-sheet"); if (openEl(shE)){ if (!sheetAt) sheetAt = now; } else sheetAt = 0;
-    var keep = function(x){ if (x.f[0] === "#ss-panel" && sheetAt && sheetAt > opened[x.f[0]] && !asked[x.f[0]]) return false;
+    /* Q553: so does the name card where both are bottom sheets: Search pressed with a card open came up under it, the box out of reach */
+    var keep = function(x){ if ((x.f[0] === "#ss-panel" || (phone && x.f[0] === ".qc")) && sheetAt && sheetAt > opened[x.f[0]] && !asked[x.f[0]]) return false;
       return asked[x.f[0]] || (x === newest && (!split.length || byHand[x.f[0]])); };
     /* a folded box comes back by itself when there is room for it again */
     /* Q441: "room" counts the open group sheet, as the folding below does (others()), and on a phone only a box that would be kept comes

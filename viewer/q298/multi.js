@@ -64,6 +64,16 @@ function NMSKMulti(E, BAR, H){
     markIds(ids, "the range of " + ids.length + " rows", null, 0, null);
   }
 
+  /* Q553: a finger that scrolls the list ends in pointercancel, not in pointerup, and nothing listened for it: every scroll that began on a row
+     armed Range half a second later, and the next tap marked everything from that row on (47 structures for one tap). On a slow phone the
+     half second can pass before the page is told that the finger moves, so the same touch also takes back a Range it has armed by then. */
+  function lpScroll(){
+    if (!lp) return;
+    clearTimeout(lp.t);
+    if (lp.fired && rangeArmed){ rangeArmed = false; anchor = lp.was; BAR.pressed("q8-range", false); say(""); }
+    lp = null;
+  }
+
   /* called after every list render with the ids of the rows now in the DOM, in order */
   function wire(shownIds){
     rows = shownIds.slice();
@@ -94,20 +104,27 @@ function NMSKMulti(E, BAR, H){
       w.addEventListener("click", function(ev){
         var b = ev.target && ev.target.closest ? ev.target.closest("button") : null;
         if (rangeArmed || (b && /(^| )(ss-mk|ss-q4b)( |$)/.test(b.className))) return;
+        /* Q553: where the Search sheet is a bottom sheet (phone, upright tablet) it gives its place to the card. The card opened ON it: it lay
+           over the search box, the sheet's x and the rows, so the next search could not be typed. Search in the bar brings the sheet back
+           with the same words and the same rows. */
+        var Lq = window.NMSKLayout, Gq = window.NMSKGroups, sq = document.getElementById("q301-sheet");
+        if (Lq && Lq.sheetMode && Lq.sheetMode() && Gq && Gq.close && sq && sq.contains(E.list())) setTimeout(function(){ Gq.close(); }, 0);
         setTimeout(function(){ var Q = window.NMSKQuick; if (!Q || !Q.open) return;
           if (!Q.current() || (Q.current() !== id && Q.scope().indexOf(id) < 0)) Q.open(id, null, null); }, 60);
       });
       w.addEventListener("pointerdown", function(ev){
         if (ev.pointerType === "mouse") return;
-        if (lp){ clearTimeout(lp.t); lp = null; return; }
-        lp = {x:ev.clientX, y:ev.clientY, t:setTimeout(function(){
-          lp = null; rangeArmed = true; anchor = id; BAR.pressed("q8-range", true);
+        if (lp && !lp.fired){ clearTimeout(lp.t); lp = null; return; }
+        lp = {x:ev.clientX, y:ev.clientY, was:anchor, t:setTimeout(function(){
+          if (!lp) return;
+          lp.fired = true; rangeArmed = true; anchor = id; BAR.pressed("q8-range", true);
           say("Range armed on this row — tap another row to select everything between them.");
           try { if (navigator.vibrate) navigator.vibrate(18); } catch (err){}
         }, LP_MS)};
       });
-      w.addEventListener("pointermove", function(ev){ if (lp && Math.abs(ev.clientX - lp.x) + Math.abs(ev.clientY - lp.y) > 9){ clearTimeout(lp.t); lp = null; } });
+      w.addEventListener("pointermove", function(ev){ if (lp && Math.abs(ev.clientX - lp.x) + Math.abs(ev.clientY - lp.y) > 9) lpScroll(); });
       w.addEventListener("pointerup", function(){ if (lp){ clearTimeout(lp.t); lp = null; } });
+      w.addEventListener("pointercancel", lpScroll);
     });
   }
 

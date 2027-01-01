@@ -130,14 +130,26 @@ function NMSKQ298Bar(E, D, H){
   function reparent(){
     var dock = hidden() ? floatBox : root, h = host();
     if (h === "bottom") dock = floatBox;
-    var eb = $("q8-exp"), mn = $("q8-menu"), st = $("q8-status"), to = (h && h.appendChild) ? h : dock;
+    /* Q553: on a phone and a tablet the Search sheet is one scrolling column, and what stood between the box and the rows filled it: "tibial" had
+       the card of medial tibial stress syndrome above its 47 structures, and after a pick the picked structure's Adjacent / Related lines stood
+       above the next search's rows. No row was on the screen. While a query has rows, both stand after them, in `late`; a concept named in full,
+       or a query without a real match, keeps the concept rows on top. */
+    var rowsEl = $("list"), home = !!(root.closest && root.closest("#q301-sheet,#q301-park")), answers = null;
+    if (home && rowsEl && rowsEl.parentNode === root.parentNode && window.innerWidth <= 900 && lastRes && lastRes.q && lastRes.ids && lastRes.ids.length){
+      answers = $("q8-late");
+      if (!answers){ answers = document.createElement("div"); answers.id = "q8-late"; answers.className = "q8-bar"; }
+      if (answers.previousSibling !== rowsEl) rowsEl.parentNode.insertBefore(answers, rowsEl.nextSibling);
+    }
+    var eb = $("q8-exp"), mn = $("q8-menu"), st = $("q8-status"), to = (h && h.appendChild) ? h : (dock === root && answers) || dock;
     if (eb && mn && st && eb.parentNode !== to){ to.appendChild(eb); to.appendChild(mn); to.appendChild(st); }
     /* Q306's lines go with them, and for the same reason: on a phone both engines close the panel that
        holds the search box, so a concept card left in `root` would sit inside a hidden panel exactly when
        the user wants it -- which is the trap Q298 recorded for its own expansion row, and which Q306's
-       first browser run fell into (the card's button was never visible and the press timed out). */
-    var q6 = $("q8-q306");
-    if (q6 && !q6.hidden && q6.parentNode !== dock) dock.insertBefore(q6, eb && eb.parentNode === dock ? eb : null);
+       first browser run fell into (the card's button was never visible and the press timed out).
+       Q553: not where the box lives in the Search sheet. There the concept rows stay with the box: they answer what was typed in it, Search
+       brings them back, and a pick, which closes the sheet on a narrow screen, must not lay them over the model as a strip. */
+    var q6 = $("q8-q306"), dock6 = !home ? dock : answers && window.NMSKQ306 && NMSKQ306.second && NMSKQ306.second(lastRes) ? answers : root;
+    if (q6 && !q6.hidden && q6.parentNode !== dock6) dock6.insertBefore(q6, eb && eb.parentNode === dock6 ? eb : null);
     floatBox.hidden = dock !== floatBox || ((!eb || eb.hidden || eb.parentNode !== floatBox) && (!q6 || q6.hidden || q6.parentNode !== floatBox));
     /* Q306 reserves the strip's height in the scrolling panel, and the height is only knowable once the
        strip holds what it is going to hold -- so it is measured here, after the move, not in render(). */
