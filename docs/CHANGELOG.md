@@ -77,7 +77,12 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 - **Search and tests (Q549).** Hand-muscle searches no longer return foot muscles; skull, vertebral column and coracoclavicular ligament are found; 2615 tests pass, none fail.
 - **Skin and cards (Q552).** The posterior femoral cutaneous field covers the whole back of the knee; the popliteal fossa is S2 (ISNCSCI chart), which replaces part of the earlier Lee 2008 layout: the S1 strip on the back of the thigh is gone and L5 takes the upper outer calf. The subcostal (T12) strip is unbroken. Volumes and lengths on the cards are measured on the mesh at every build.
 - **White tendons (Q545).** 42 (M) / 43 (F) more muscles have a white, opaque tendon or aponeurosis: the abdominal aponeuroses, rotator cuff, hip rotators, eye muscles and others. The extent comes from published measurements and is shown on the card with value and source. 86 / 89 muscles have no published extent and were left red, not guessed.
-- **Open:** the attachments panel still folds on tablet.
+- **Forearm and hand attachments (Q540).** 37 structures now show every origin and insertion the sources give, including on fascia,
+  retinacula and other tendons: 229 rows per page, 163 drawn, 66 listed with the reason they are not drawn. 214 rows verified
+  (Mannan's textbook, or a journal abstract on PubMed), 5 recalled and marked so, 10 where the sources disagree and both are shown.
+- **Attachment tags do not overlap (Q540).** Each tag has a line to its point and keeps its place while the model turns.
+- **The attachments panel stays open on tablet and phone (Q540)** after a pick or a tap on the model; the other window waits in its tab.
+- **Open:** attachments of the leg and foot (Q558, in work), then shoulder and arm, hip and thigh, trunk, neck and head.
 
 ## 2026-12-31
 
