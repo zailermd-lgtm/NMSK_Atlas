@@ -41,3 +41,6 @@ fi
 step "$W/5_q507.json" python3 scripts/anatomy/q507/ligament_anchor_q507.py "$KEY" --page-dir "$PAGE" --rig "$A4" --out "$W/5_q507.json"
 cp "$W/5_q507.json" "$OUT"
 echo "CHAIN_Q510_OK $KEY $OUT"
+# AFTER the chain, and after the nerve / septum bindings made on its result (Q527, Q529, Q539): the Q543 late pass
+#   python3 scripts/anatomy/q543/knee_late_q543.py base_m|base_f --page-dir PAGE --rig IN --out OUT
+# only appends knee correctives for semimembranosus, sartorius, popliteus and vastus lateralis; weights and earlier correctives stay.
