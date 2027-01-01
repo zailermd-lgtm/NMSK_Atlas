@@ -112,6 +112,7 @@ _TABLES_WITHOUT_CITATION = {
     "groups_q306.json": "searchable names of groups whose members are cited in muscle_actions_q283.json",
     "structure_colours_q364.json": "display colours, not anatomy",
     "tendon_mask_q531.json": "per-vertex mask computed by scripts/anatomy/q531; the mesh it was read from is named in its doc",
+    "tendon_mask_q545.json": "per-vertex mask computed by scripts/anatomy/q545; the published extents are cited in tendon_rules_q545.json",
     "muscle_heads_q488.json": "triangle runs found by scripts/anatomy/q488; the origin sites' book is named in its doc",
 }
 

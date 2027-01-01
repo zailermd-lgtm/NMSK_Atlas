@@ -25,6 +25,8 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[3]
 DATA = REPO / "data/anatomy/tendon_mask_q531.json"
+DATA545 = REPO / "data/anatomy/tendon_mask_q545.json"      # Q545: masks by rule, for muscles the source did not paint
+RULES545 = REPO / "data/anatomy/tendon_rules_q545.json"
 BEGIN, END = "<!-- NMSK-TENDONS begin -->", "<!-- NMSK-TENDONS end -->"
 MAN_RE = re.compile(r"^window\.__ANATOMY_MANIFEST__=(.*);$", re.M)
 FILES_RE = re.compile(r"^window\.__ANATOMY_BIN_FILES__=(.*);$", re.M)
@@ -305,8 +307,22 @@ def build(fbx, dirs):
     DATA.write_text(json.dumps(out, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 
+def notes():
+    """{name without side: [kind, value, citation]} of the Q545 masks, for the card"""
+    t = json.loads(RULES545.read_text(encoding="utf-8"))
+    out = {}
+    for kind, tab in (("rule", t["rules"]), ("whole", t["source_whole"])):
+        for k, r in tab.items():
+            refs = [t["refs"][x] for x in r["ref"]]
+            cite = "; ".join(x["cite"] + (", doi " + x["doi"] if "doi" in x else "") + (" (abstract only)" if x["read"].startswith("abstract") else "") for x in refs)
+            out[k] = [kind, r["value"], cite + (", p. " + r["page"] if "page" in r else "") + (". " + r["note"] if r.get("note") else "")]
+    return out
+
+
 def inject(d: Path):
     pages = json.loads(DATA.read_text(encoding="utf-8"))["pages"]
+    q545, note = json.loads(DATA545.read_text(encoding="utf-8")), notes()
+    rule = q545["pages"]
     n = 0
     for f in sorted(d.glob("*.html")):
         s = f.read_text(encoding="utf-8")
@@ -318,11 +334,13 @@ def inject(d: Path):
         man = json.loads(m.group(1))
         ids = {x["id"]: x["vc"] for x in man["meshes"]}
         key = "base_f" if "base_female" in d.name else "base_m"
-        tab = {i: v for i, v in pages[key].items() if ids.get(i) == v[0]}
-        block = f'{BEGIN}<script type="application/json" id="nmsk-tendons">{json.dumps({"v": 1, "m": tab}, separators=(",", ":"))}</script>{END}'
+        all_ = {**rule[key], **pages[key], **q545["mirrored"][key]}
+        tab = {i: v for i, v in all_.items() if ids.get(i) == v[0]}
+        p = {b: note[b] for b in sorted({re.sub("_[lr]$", "", i) for i in rule[key] if i in tab})}
+        block = f'{BEGIN}<script type="application/json" id="nmsk-tendons">{json.dumps({"v": 1, "m": tab, "p": p}, ensure_ascii=False, separators=(",", ":"))}</script>{END}'
         i, j = s.index(BEGIN), s.index(END) + len(END)
         f.write_text(s[:i] + block + s[j:], encoding="utf-8")
-        print(f"tendons: {f.name}: {len(tab)} of {len(pages[key])} muscle meshes")
+        print(f"tendons: {f.name}: {len(tab)} of {len(all_)} muscle meshes")
         n += 1
     if not n:
         raise SystemExit(f"no page with the NMSK-TENDONS markers and a manifest in {d}")

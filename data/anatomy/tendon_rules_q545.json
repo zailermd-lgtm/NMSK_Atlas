@@ -1,0 +1,1168 @@
+{
+ "schema": "nmsk.tendon_rules.v1",
+ "round": "Q545",
+ "doc": "Q545: what each muscle with no 'Tendon' painting in Z-Anatomy gets on the Base pages. rules: painted by a rule from a published extent (rule-based). source_whole: the whole mesh is ligament or tendon in the source. red: no visible tendon. unpainted: a tendon exists but no published extent was found, so nothing is painted. ins / org: direction (x lateral, y up, z forward) that finds the insertion / origin end of the mesh, several directions together, or the neighbour it meets.",
+ "refs": {
+  "gray1918": {
+   "cite": "Gray H, Lewis WH. Anatomy of the Human Body, 20th ed., 1918",
+   "read": "full text (scan at archive.org, anatomy-of-the-human-body-by-henry-gray-1918)"
+  },
+  "raja2026": {
+   "cite": "Raja 2026, Cureus 18(6):e111450",
+   "doi": "10.7759/cureus.111450",
+   "read": "full text"
+  },
+  "zhou2020": {
+   "cite": "Zhou 2020, BMC Musculoskelet Disord",
+   "doi": "10.1186/s12891-020-3088-9",
+   "read": "full text"
+  },
+  "lin2025": {
+   "cite": "Lin 2025, J Exp Orthop",
+   "doi": "10.1002/jeo2.70391",
+   "read": "full text"
+  },
+  "langenderfer2006": {
+   "cite": "Langenderfer 2006, Clin Biomech",
+   "doi": "10.1016/j.clinbiomech.2006.02.010",
+   "read": "author manuscript PMC1540460, Table 2, read through a web reader"
+  },
+  "ruggiero2016": {
+   "cite": "Ruggiero 2016, PLoS ONE",
+   "doi": "10.1371/journal.pone.0162963",
+   "read": "full text"
+  },
+  "bhat2018": {
+   "cite": "Bhat 2018, JKIMSU 7(3):21-26",
+   "read": "full text"
+  },
+  "haladaj2019": {
+   "cite": "Haladaj 2019, Biomed Res Int",
+   "doi": "10.1155/2019/8909162",
+   "read": "full text (review; it quotes the lengths)"
+  },
+  "haladaj2020": {
+   "cite": "Haladaj 2020, Ann Anat",
+   "doi": "10.1016/j.aanat.2020.151522",
+   "read": "abstract only"
+  },
+  "wong2026": {
+   "cite": "Wong 2026, Plast Reconstr Surg",
+   "doi": "10.1097/prs.0000000000013552",
+   "read": "abstract only"
+  },
+  "wojciechowski2020": {
+   "cite": "Wojciechowski 2020, Anat Sci Int",
+   "doi": "10.1007/s12565-019-00490-6",
+   "read": "full text"
+  },
+  "atzmon2020": {
+   "cite": "Atzmon 2020, Arch Orthop Trauma Surg 140(1):85-92",
+   "read": "as quoted in scripts/anatomy/q293/rf_reflected.py"
+  },
+  "zanatomy": {
+   "cite": "Z-Anatomy, MuscularSystem100.fbx, commit 6c7f9016 (CC BY-SA 4.0)",
+   "read": "the file itself"
+  }
+ },
+ "rules": {
+  "piriformis": {
+   "kind": "tendon_mm",
+   "mm": 22.8,
+   "lo": 21.5,
+   "hi": 24.1,
+   "value": "tendon 22.8 ± 1.3 mm",
+   "ref": [
+    "zhou2020"
+   ],
+   "ins": [
+    1,
+    0,
+    0
+   ],
+   "org": [
+    -1,
+    0,
+    0
+   ],
+   "note": "Ruggiero 2016 found no free tendon in one specimen"
+  },
+  "obturator_externus": {
+   "kind": "tendon_mm",
+   "mm": 46.7,
+   "lo": 43.2,
+   "hi": 50.2,
+   "value": "tendon 46.7 ± 3.5 mm",
+   "ref": [
+    "zhou2020"
+   ],
+   "ins": [
+    1,
+    0,
+    0
+   ],
+   "org": [
+    -1,
+    0,
+    0
+   ],
+   "note": "Ruggiero 2016: 19 mm in one specimen"
+  },
+  "teres_major": {
+   "kind": "tendon_mm",
+   "mm": 35,
+   "lo": 25,
+   "hi": 40,
+   "value": "tendon 35 mm (25–40)",
+   "ref": [
+    "lin2025"
+   ],
+   "ins": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "org": [
+    -0.6,
+    -0.6,
+    -0.6
+   ],
+   "note": "Gray 1918 p. 442: about 5 cm; Elhassan 2014 (abstract): 23 mm"
+  },
+  "pectoralis_minor": {
+   "kind": "tendon_mm",
+   "mm": 31,
+   "lo": 28,
+   "hi": 39,
+   "value": "tendon 31 mm (28–39)",
+   "ref": [
+    "lin2025"
+   ],
+   "ins": [
+    0,
+    1,
+    0
+   ],
+   "org": [
+    0,
+    -1,
+    0
+   ],
+   "note": "Ruggiero 2016: 10 mm in one specimen"
+  },
+  "supraspinatus": {
+   "kind": "tendon_mm",
+   "mm": 35,
+   "lo": 20.7,
+   "hi": 53,
+   "value": "tendon 35 mm (mean of the anterior 39.5 ± 13.5 and posterior 30.4 ± 9.7 mm regions)",
+   "ref": [
+    "langenderfer2006"
+   ],
+   "ins": [
+    1,
+    0,
+    0
+   ],
+   "org": [
+    -1,
+    0,
+    0
+   ],
+   "note": "Ruggiero 2016 found no free tendon in one specimen"
+  },
+  "teres_minor": {
+   "kind": "tendon_mm",
+   "mm": 22.7,
+   "lo": 10.5,
+   "hi": 34.9,
+   "value": "tendon 22.7 ± 12.2 mm",
+   "ref": [
+    "langenderfer2006"
+   ],
+   "ins": [
+    [
+     1,
+     0.5,
+     -0.3
+    ],
+    [
+     1,
+     0.5,
+     0.3
+    ]
+   ],
+   "org": [
+    -0.6,
+    -0.6,
+    -0.2
+   ],
+   "note": ""
+  },
+  "gluteus_minimus": {
+   "kind": "tendon_mm",
+   "mm": 13,
+   "lo": null,
+   "hi": null,
+   "value": "tendon 13 mm (one specimen, no error given)",
+   "ref": [
+    "ruggiero2016"
+   ],
+   "ins": [
+    0.6,
+    -1,
+    0
+   ],
+   "org": [
+    0,
+    1,
+    0
+   ],
+   "note": ""
+  },
+  "medial_rectus": {
+   "kind": "tendon_mm",
+   "mm": 4,
+   "lo": null,
+   "hi": null,
+   "value": "tendon about 4 mm (review, no error given)",
+   "ref": [
+    "haladaj2019"
+   ],
+   "ins": [
+    0,
+    0,
+    1
+   ],
+   "org": [
+    0,
+    0,
+    -1
+   ],
+   "note": ""
+  },
+  "lateral_rectus": {
+   "kind": "tendon_mm",
+   "mm": 8,
+   "lo": null,
+   "hi": null,
+   "value": "tendon about 8 mm (review, no error given)",
+   "ref": [
+    "haladaj2019"
+   ],
+   "ins": [
+    0,
+    0,
+    1
+   ],
+   "org": [
+    0,
+    0,
+    -1
+   ],
+   "note": ""
+  },
+  "inferior_rectus": {
+   "kind": "tendon_mm",
+   "mm": 6,
+   "lo": null,
+   "hi": null,
+   "value": "tendon about 6 mm (review, no error given)",
+   "ref": [
+    "haladaj2019"
+   ],
+   "ins": [
+    [
+     -0.2,
+     0,
+     1
+    ],
+    [
+     0.2,
+     0,
+     1
+    ],
+    [
+     0.6,
+     0,
+     1
+    ]
+   ],
+   "org": [
+    0,
+    0,
+    -1
+   ],
+   "note": ""
+  },
+  "superior_rectus": {
+   "kind": "tendon_mm",
+   "mm": 7,
+   "lo": null,
+   "hi": null,
+   "value": "tendon about 7 mm (review, no error given)",
+   "ref": [
+    "haladaj2019"
+   ],
+   "ins": [
+    0,
+    0,
+    1
+   ],
+   "org": [
+    0,
+    0,
+    -1
+   ],
+   "note": ""
+  },
+  "levator_palpebrae_superioris": {
+   "kind": "tendon_mm",
+   "mm": 17.6,
+   "lo": 14,
+   "hi": 21,
+   "value": "aponeurosis 17.6 mm (14–21)",
+   "ref": [
+    "wong2026"
+   ],
+   "ins": [
+    [
+     -0.5,
+     -0.3,
+     1
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0.5,
+     -0.6,
+     0.8
+    ]
+   ],
+   "org": [
+    0,
+    0,
+    -1
+   ],
+   "note": ""
+  },
+  "oa_stapedius": {
+   "kind": "tendon_mm",
+   "mm": 1.28,
+   "lo": 0.8,
+   "hi": 1.8,
+   "value": "tendon 1.28 ± 0.5 mm",
+   "ref": [
+    "wojciechowski2020"
+   ],
+   "ins": {
+    "near": "stapes"
+   },
+   "org": {
+    "far": "stapes"
+   },
+   "note": ""
+  },
+  "psoas_minor": {
+   "kind": "belly_mm",
+   "mm": 45.7,
+   "lo": 41.1,
+   "hi": 50.3,
+   "value": "belly 45.7 ± 4.6 mm, the rest is tendon",
+   "ref": [
+    "raja2026"
+   ],
+   "ins": [
+    0,
+    -1,
+    0
+   ],
+   "org": [
+    0,
+    1,
+    0
+   ],
+   "note": "the length this mesh was built with (Q308); Patra 2024 (abstract, doi 10.5603/fm.99128): belly 45.2 ± 13.5 mm"
+  },
+  "omohyoid": {
+   "kind": "between",
+   "a": 0.371,
+   "b": 0.536,
+   "tol": 0.09,
+   "value": "middle tendon 23.0 ± 2.7 mm between a lower belly of 51.5 ± 5.8 mm and an upper belly of 64.5 ± 12.9 mm, scaled to this muscle's length",
+   "ref": [
+    "bhat2018"
+   ],
+   "ins": [
+    0,
+    1,
+    0
+   ],
+   "org": [
+    0.7,
+    -0.3,
+    -0.7
+   ]
+  },
+  "superior_oblique": {
+   "kind": "landmark",
+   "rule": "trochlea",
+   "value": "from the trochlea to the eyeball; published 16.3–22.8 mm",
+   "ref": [
+    "haladaj2020",
+    "gray1918"
+   ],
+   "page": "1022-1023",
+   "ins": [
+    1,
+    0,
+    0
+   ],
+   "org": [
+    0,
+    0,
+    -1
+   ]
+  },
+  "external_oblique": {
+   "kind": "landmark",
+   "rule": "external_oblique",
+   "value": "in front of the line from the ninth costal cartilage to the anterior superior iliac spine; above the rib margin, in front of the rectus abdominis. No error is published; the drawn edge is good to one mesh spacing (typically 10 mm, up to 25 mm)",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "410, 416"
+  },
+  "internal_oblique": {
+   "kind": "landmark",
+   "rule": "internal_oblique",
+   "value": "medial to the outer border of the rectus abdominis, where the aponeurosis splits: the least extent, it starts further out. No error is published; the drawn edge is good to one mesh spacing (typically 10 mm, up to 25 mm)",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "413"
+  },
+  "rectus_femoris_reflected_head": {
+   "kind": "whole",
+   "value": "the whole structure: a free tendon",
+   "ref": [
+    "atzmon2020"
+   ]
+  },
+  "urethral_sphincter_raphe_cvh": {
+   "kind": "whole",
+   "value": "the whole structure: a fibrous raphe by its own name",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "429"
+  }
+ },
+ "source_whole": {
+  "zan_iliopectineal_arch": {
+   "kind": "whole",
+   "value": "the whole structure: 'Ligament' material in the source",
+   "ref": [
+    "zanatomy"
+   ]
+  },
+  "zan_cruciform_part_of_fibrous_sheath_of_digit_of_hand": {
+   "kind": "whole",
+   "value": "the whole structure: 'Ligament' material in the source",
+   "ref": [
+    "zanatomy"
+   ]
+  }
+ },
+ "red": {
+  "external_anal_sphincter": {
+   "why": "sphincter: a flat plane of muscle fibres",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "425-426"
+  },
+  "external_anal_sphincter_ct_vhf": {
+   "why": "sphincter: a flat plane of muscle fibres",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "425-426"
+  },
+  "urethral_sphincter_cvh": {
+   "why": "sphincter fibres round the urethra",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "429-430"
+  },
+  "urethral_compressor_cvh": {
+   "why": "sphincter fibres round the urethra",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "429-430"
+  },
+  "urethrovaginal_sphincter_cvh": {
+   "why": "sphincter fibres round the urethra",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "429-430"
+  },
+  "bulbospongiosus_cvh": {
+   "why": "fleshy fibres round the vaginal opening",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "430"
+  },
+  "deep_perineal_muscle_cvh": {
+   "why": "fleshy; meets its fellow in a midline raphe that is not a part of this mesh",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "429"
+  },
+  "inferior_pharyngeal_constrictor": {
+   "why": "fleshy from the cartilages to the midline raphe",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1142"
+  },
+  "middle_pharyngeal_constrictor": {
+   "why": "fleshy; ends in the pharyngeal wall or its raphe",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1143"
+  },
+  "superior_pharyngeal_constrictor": {
+   "why": "fleshy; ends in the pharyngeal wall or its raphe",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1143"
+  },
+  "stylopharyngeus": {
+   "why": "fleshy; ends in the pharyngeal wall or its raphe",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1143"
+  },
+  "palatopharyngeus": {
+   "why": "a long fleshy bundle",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1139-1140"
+  },
+  "cricothyroid": {
+   "why": "fleshy in both parts",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1081"
+  },
+  "zan_posterior_crico_arytenoid_muscle": {
+   "why": "small laryngeal muscle, fleshy to the cartilage",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1082"
+  },
+  "zan_lateral_crico_arytenoid_muscle": {
+   "why": "small laryngeal muscle, fleshy to the cartilage",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1082"
+  },
+  "transverse_arytenoid": {
+   "why": "small laryngeal muscle, fleshy to the cartilage",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1082"
+  },
+  "zan_external_part_of_thyro_arytenoid_muscle": {
+   "why": "small laryngeal muscle, fleshy to the cartilage",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1083"
+  },
+  "zan_thyro_epiglottic_part_of_thyro_arytenoid_muscle": {
+   "why": "small laryngeal muscle, fleshy to the cartilage",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1083"
+  },
+  "zan_ary_epiglottic_part_of_oblique_arytenoid_muscle": {
+   "why": "small laryngeal muscle, fleshy to the cartilage",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1083"
+  },
+  "orbicularis_oculi": {
+   "why": "eyelid sphincter; the short medial palpebral ligament is a separate structure",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "380"
+  },
+  "orbicularis_oris": {
+   "why": "lip muscle, fleshy to the skin and mucosa",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "384"
+  },
+  "zan_bucinator": {
+   "why": "fleshy; its raphe is a separate structure",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "384"
+  },
+  "zan_corrugator_supercilii": {
+   "why": "facial muscle that ends in the skin",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "381"
+  },
+  "depressor_septi_nasi": {
+   "why": "facial muscle that ends in the nasal septum and wing",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "382"
+  },
+  "levator_labii_superioris": {
+   "why": "facial muscle that ends in the lip",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "383"
+  },
+  "levator_anguli_oris": {
+   "why": "facial muscle that ends in the lip",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "383"
+  },
+  "quadratus_femoris": {
+   "why": "no tendon: 0.0 mm free tendon measured (Ruggiero 2016) and none listed (Zhou 2020)",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "477"
+  },
+  "serratus_anterior": {
+   "why": "fleshy digitations; 0.0 mm free tendon measured (Ruggiero 2016)",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "438-439"
+  },
+  "stylohyoid": {
+   "why": "fleshy to the hyoid; the digastric tendon only passes through it",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "392"
+  },
+  "mylohyoid": {
+   "why": "fleshy to the hyoid and to the midline raphe",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "393"
+  },
+  "geniohyoid": {
+   "why": "fleshy to the hyoid and to the midline raphe",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "393"
+  },
+  "sternothyroid": {
+   "why": "fleshy to the thyroid cartilage",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "393-394"
+  },
+  "thyrohyoid": {
+   "why": "fleshy between cartilage and hyoid",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "394"
+  },
+  "hyoglossus": {
+   "why": "fleshy to the side of the tongue",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1129"
+  },
+  "rectus_capitis_anterior": {
+   "why": "short flat muscle, described without a tendon",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "395"
+  },
+  "rectus_capitis_lateralis": {
+   "why": "short flat muscle, described without a tendon",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "395"
+  },
+  "obliquus_capitis_inferior": {
+   "why": "described without a tendon",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "402"
+  },
+  "inferior_oblique": {
+   "why": "described without a tendon",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1023"
+  },
+  "rotatores": {
+   "why": "short segmental muscle, described without a tendon",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "400-401"
+  },
+  "interspinales": {
+   "why": "short segmental muscle, described without a tendon",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "400-401"
+  },
+  "zan_iliococcygeus_muscle": {
+   "why": "pelvic floor sheet, fleshy; its tendinous arch is a separate mesh",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "422-424"
+  },
+  "zan_pubococcygeus_muscle": {
+   "why": "pelvic floor sheet, fleshy; its tendinous arch is a separate mesh",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "422-424"
+  },
+  "zan_pubo_analis_muscle": {
+   "why": "pelvic floor sheet, fleshy; its tendinous arch is a separate mesh",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "422-424"
+  },
+  "zan_external_intercostal_muscles": {
+   "why": "fleshy between the ribs; the intercostal membranes are not a part of these meshes",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "403"
+  },
+  "zan_internal_intercostal_muscles": {
+   "why": "fleshy between the ribs; the intercostal membranes are not a part of these meshes",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "403"
+  },
+  "zan_innermost_intercostal_muscles": {
+   "why": "fleshy between the ribs; the intercostal membranes are not a part of these meshes",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "403"
+  },
+  "zan_superior_tarsus": {
+   "why": "not a muscle or a tendon: an eyelid plate of dense tissue, drawn opaque in its own pale colour (Q364)",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1025-1026"
+  },
+  "zan_inferior_tarsus": {
+   "why": "not a muscle or a tendon: an eyelid plate of dense tissue, drawn opaque in its own pale colour (Q364)",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1025-1026"
+  },
+  "scalenus_medius": {
+   "why": "inserted by a broad attachment, described without a tendon",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "396"
+  },
+  "opponens_digiti_minimi_foot": {
+   "why": "deep fibres to the fifth metatarsal, described without a tendon",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "494"
+  },
+  "zan_iliocostalis_colli_muscle": {
+   "why": "described without a tendon",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "399"
+  },
+  "zan_spinalis_colli_muscle": {
+   "why": "small inconstant muscle, described without a tendon",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "400"
+  },
+  "lateral_pterygoid": {
+   "why": "described without a tendon, fibres straight to the mandibular neck and the joint disc",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "386-387"
+  }
+ },
+ "unpainted": {
+  "subscapularis": {
+   "why": "ends in a tendon on the lesser tubercle (Ruggiero 2016 found no free tendon in one specimen); no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "440"
+  },
+  "subclavius": {
+   "why": "arises by a short, thick tendon from the first rib; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "438"
+  },
+  "gluteus_maximus": {
+   "why": "ends partly in a thick tendinous lamina (Ruggiero 2016 found no free tendon in one specimen); no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "474"
+  },
+  "adductor_brevis": {
+   "why": "inserted by an aponeurosis (Ruggiero 2016 found no free tendon in one specimen); no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "473"
+  },
+  "zan_adductor_minimus": {
+   "why": "upper part of the adductor magnus; not described on its own in the sources read",
+   "ref": [
+    "gray1918"
+   ]
+  },
+  "supinator": {
+   "why": "superficial layer arises by tendinous fibres (Ruggiero 2016 found no free tendon in one specimen); no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "454"
+  },
+  "transversus_abdominis": {
+   "why": "ends in a broad aponeurosis; no source that was read says where along the muscle it begins",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "414"
+  },
+  "pyramidalis": {
+   "why": "arises by tendinous fibres; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "417"
+  },
+  "quadratus_lumborum": {
+   "why": "aponeurotic origin and four small tendons; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "420"
+  },
+  "coccygeus": {
+   "why": "mixed muscle and tendon fibres; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "424"
+  },
+  "superficial_transverse_perineal_cvh": {
+   "why": "arises by tendinous fibres; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "427"
+  },
+  "ischiocavernosus_cvh": {
+   "why": "ends in an aponeurosis; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "428"
+  },
+  "flexor_hallucis_brevis": {
+   "why": "tendinous origin or insertion; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "493-494"
+  },
+  "adductor_hallucis": {
+   "why": "tendinous origin or insertion; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "493-494"
+  },
+  "quadratus_plantae": {
+   "why": "tendinous origin or insertion; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "493-494"
+  },
+  "abductor_digiti_minimi_foot": {
+   "why": "ends in a tendon; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "492"
+  },
+  "flexor_digiti_minimi_brevis_foot": {
+   "why": "ends in a tendon; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "494"
+  },
+  "dorsal_interossei_foot": {
+   "why": "tendons to the toes; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "495"
+  },
+  "plantar_interossei": {
+   "why": "tendons to the toes; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "495"
+  },
+  "zan_lumbrical_muscles_of_foot": {
+   "why": "four tendons to the toes; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "493"
+  },
+  "palmar_interossei": {
+   "why": "inserted into the finger's extensor aponeurosis; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "465"
+  },
+  "scalenus_anterior": {
+   "why": "narrow, flat tendon on the first rib; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "396"
+  },
+  "scalenus_posterior": {
+   "why": "thin tendon on the second rib; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "396"
+  },
+  "longus_colli": {
+   "why": "narrow tendon to the atlas; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "394-395"
+  },
+  "longus_capitis": {
+   "why": "four tendinous slips of origin; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "395"
+  },
+  "zan_splenius_colli_muscle": {
+   "why": "tendinous band of origin and tendinous insertions; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "397"
+  },
+  "iliocostalis": {
+   "why": "flattened tendons to the ribs; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "399"
+  },
+  "longissimus": {
+   "why": "long thin tendons to the vertebrae; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "399"
+  },
+  "zan_longissimus_colli_muscle": {
+   "why": "long thin tendons to the vertebrae; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "399"
+  },
+  "zan_longissimus_capitis_muscle": {
+   "why": "long thin tendons to the vertebrae; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "399"
+  },
+  "semispinalis_thoracis": {
+   "why": "tendinous slips to the vertebrae; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "400"
+  },
+  "zan_semispinalis_colli_muscle": {
+   "why": "tendinous slips to the vertebrae; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "400"
+  },
+  "multifidus": {
+   "why": "tendinous slips to the vertebrae; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "400"
+  },
+  "rectus_capitis_posterior_major": {
+   "why": "arises by a pointed tendon; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "401"
+  },
+  "rectus_capitis_posterior_minor": {
+   "why": "arises by a pointed tendon; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "401"
+  },
+  "obliquus_capitis_superior": {
+   "why": "arises by tendinous fibres; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "402"
+  },
+  "levatores_costarum": {
+   "why": "small tendinous and fleshy bundles; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "403"
+  },
+  "zan_dorsal_parts_of_lateral_intertransversarii_lumborum_muscles": {
+   "why": "small segmental bundles, tendinous in part; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "401"
+  },
+  "zan_ventral_parts_of_lateral_intertransversarii_lumborum_muscles": {
+   "why": "small segmental bundles, tendinous in part; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "401"
+  },
+  "transversus_thoracis": {
+   "why": "a thin plane of mixed muscle and tendon fibres; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "403"
+  },
+  "zan_occipitalis_muscle": {
+   "why": "arises by tendinous fibres; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "379"
+  },
+  "medial_pterygoid": {
+   "why": "strong tendinous lamina on the mandible; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "387"
+  },
+  "sternohyoid": {
+   "why": "short tendinous fibres at the hyoid; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "393"
+  },
+  "genioglossus": {
+   "why": "short tendon at the mandible; no published length found",
+   "ref": [
+    "gray1918"
+   ],
+   "page": "1129"
+  },
+  "digastric": {
+   "why": "the tendon between the two bellies is a mesh of its own on these pages (digastric intermediate tendon), already white and opaque",
+   "ref": [
+    "zanatomy"
+   ]
+  }
+ }
+}

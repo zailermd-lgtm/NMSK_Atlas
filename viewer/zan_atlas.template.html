@@ -4205,6 +4205,38 @@ var NMSKVariants = (function(){
 })();
 </script>
 <!-- Q508 variants end -->
+<!-- Q545 tendon note begin -->
+<style>
+/* Q545: the "where the white part comes from" line on a muscle's card */
+.td-card{margin:4px 0 6px;font-size:11px;line-height:1.35}
+.td-badge{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:9px;font-size:10.5px;line-height:15px;font-weight:600;
+  background:rgba(236,230,214,.16);border:1px solid rgba(236,230,214,.6);color:inherit;white-space:nowrap}
+.td-src{opacity:.85}
+</style>
+<script>
+/* Q545: says on the card where the white (tendon) part of a muscle comes from. Data: the page's #nmsk-tendons block,
+   m = {id: mask} (Q531 source painting + Q545 rules), p = {name without side: [kind, value, citation]} for the Q545 ones
+   (kind "rule" = rule-based from a published extent, "whole" = the whole structure is tendon / ligament in the source). */
+var NMSKTendonNote = (function(){
+  var T = null;
+  function tab(){
+    if (T) return T;
+    T = {m:{}, p:{}};
+    try { var j = JSON.parse(document.getElementById("nmsk-tendons").textContent); T = {m:j.m || {}, p:j.p || {}}; } catch (e) {}
+    return T;
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); }
+  function cardHtml(id){
+    var t = tab(); if (!Object.prototype.hasOwnProperty.call(t.m, id)) return "";
+    var p = t.p[id.replace(/_[lr]$/, "")];
+    if (!p) return '<div class="td-card"><span class="td-badge" data-td="source">white part: Z-Anatomy</span><span class="td-src">tendon as painted in the Z-Anatomy source, carried to this body by alignment</span></div>';
+    return '<div class="td-card"><span class="td-badge" data-td="' + esc(p[0]) + '">white part: ' + (p[0] === "rule" ? "rule-based" : "source") + '</span><span class="td-src">' +
+      esc(p[1]) + ' \u2014 ' + esc(p[2]) + '</span></div>';
+  }
+  return {cardHtml:cardHtml};
+})();
+</script>
+<!-- Q545 tendon note end -->
 <!-- Q301 html begin -->
 <style>
 /* Q301: one control bar, groups that unfold, a small circled i. Sized for a 390 px phone first (358 px of usable width
@@ -19887,7 +19919,7 @@ window.__ANATOMY_MANIFEST__=__MANIFEST_JSON__;
     if (perLayer.vessel) perLayer.vessel.sort(function (a, b) { return (a.vt === "v") - (b.vt === "v"); });
     var CAP = 65000, BATCHES = [];
     /* Q531: the page's #nmsk-tendons table {v:1, m:{id:[vertex count, base64 bit per vertex]}} -- which vertices of a muscle mesh are tendon
-       (Z-Anatomy's own "Tendon" painting, scripts/anatomy/q531) */
+       (Z-Anatomy's own "Tendon" painting, scripts/anatomy/q531; published extents, scripts/anatomy/q545) */
     function q531Tab(){
       if (q531Tab.t) return q531Tab.t;
       var t = {};
@@ -29418,6 +29450,7 @@ var coverZ = null;
       h+='<span class="kind" style="color:var(--t-'+o.layer+')">'+o.layer+'</span>';
       h+='<h2>'+esc(o.name)+'</h2>';
       if(window.NMSKVariants) h+=NMSKVariants.cardHtml(o.id);      // Q508: "variant -- present in about N % of people (source)" + Variants of <structure>
+      if(window.NMSKTendonNote) h+=NMSKTendonNote.cardHtml(o.id);      // Q545: where the white part comes from
       h+='<p class="sub2">'+o.tris.toLocaleString()+' tris · '+(o.side==="r"?"right":o.side==="l"?"left":"midline")+
          (o.marker?' · '+o.marker+' footprint':'')+'</p>';
       h+='<div class="act">'+
