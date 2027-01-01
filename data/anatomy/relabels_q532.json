@@ -1,7 +1,7 @@
 {
  "schema": "nmsk.relabels.v1",
  "round": "Q532",
- "doc": "Display-name corrections of Base-page meshes whose shown name is not the structure the mesh is (owner 2026-12-31: forearm / leg soft tissue). Each name follows the mesh's own Z-Anatomy source label (data/derived/Q196_zan_female_native_report.json, provenance) and its mirror partner (symmetry_q237.json pairs). Applied by scripts/zanatomy/patch_manifest_relabel_q362.py at regen. Id, geometry, side and system unchanged, so the pose rig, innervation, attachment, group and symmetry keys stay valid.",
+ "doc": "Display-name corrections of Base-page meshes whose shown name is not the structure the mesh is (owner 2026-12-31: forearm / leg soft tissue). Each name follows the mesh's own Z-Anatomy source label (data/derived/Q196_zan_female_native_report.json, provenance) and its mirror partner (symmetry_q237.json pairs). Applied by scripts/zanatomy/patch_manifest_relabel_q362.py at regen. Id, geometry, side and system unchanged, so the pose rig, innervation, attachment, group and symmetry keys stay valid. Q566: the ankle retinaculum meshes are named by what they touch, not by the source label (measurements in `reason`, both pages).",
  "entries": [
   {
    "id": "flexor_digitorum_superficialis_r",
@@ -71,14 +71,82 @@
   },
   {
    "id": "peroneal_retinaculum_r",
-   "name": "Superior fibular (peroneal) retinaculum",
-   "latin": "Retinaculum musculorum fibularium superius",
+   "name": "Inferior extensor retinaculum of ankle",
+   "latin": "Retinaculum musculorum extensorum pedis inferius",
    "source_label": "Superior fibular retinaculum",
-   "source": "Gray's Anatomy for Students, 4th ed. (Drake, Vogl, Mitchell), ankle (lateral side)",
-   "facts": "The superior fibular retinaculum holds the fibularis longus and brevis tendons behind the lateral malleolus, from the malleolus to the lateral surface of the calcaneus; the inferior retinaculum holds them on the calcaneus.",
+   "source": "Noor MA, Mannan's Regional Dissection and Surface Anatomy, 14th ed., pp. 255, 262, 272; Zeng 2022 (doi 10.1186/s12891-021-04932-z); Dalmau-Pastor 2018 (doi 10.1007/s00167-017-4647-y); Abu-Hijleh & Harris 2007 (doi 10.1002/ca.20298); Terminologia Anatomica (FICAT 1998)",
+   "facts": "The inferior extensor retinaculum is a Y-shaped band that holds the extensor tendons in front of the ankle: a stem from the front part of the upper surface of the calcaneus, an upper limb to the medial malleolus and a lower limb to the medial side of the foot, where it joins the plantar aponeurosis. An X shape with an extra superolateral limb was found in 17 of 21 ankles (Dalmau-Pastor 2018). The stem of this mesh begins further back and to the side than the book says; over the fibularis tendons it lies where the inferior fibular retinaculum is described as continuous with it (Zeng 2022), and that retinaculum has no mesh of its own.",
    "reason": {
-    "base_m": "Z-Anatomy source label: Superior fibular retinaculum (mirror of the left superior fibular retinaculum). The inferior fibular retinaculum is its own mesh, so this one is not 'superior + inferior'.",
-    "base_f": "Z-Anatomy source label: Superior fibular retinaculum (mirror of the left superior fibular retinaculum). The inferior fibular retinaculum is its own mesh, so this one is not 'superior + inferior'."
+    "base_m": "The source (Z-Anatomy) labels this mesh 'Superior fibular retinaculum'; we renamed it, because its position is that of the inferior extensor retinaculum. Measured here: it starts on the lateral surface of the calcaneus (1.1 mm), crosses the fibularis tendons and the extensor tendons (0.4-1.6 mm) and splits into two limbs, one to the medial malleolus (1.9 mm) and one to the medial border of the foot at the navicular (1.3 mm) and medial cuneiform (2.1 mm). It never reaches the fibula (closest 6.5 mm), where a superior fibular retinaculum must attach. No mesh on this page shows the superior fibular retinaculum.",
+    "base_f": "The source (Z-Anatomy) labels this mesh 'Superior fibular retinaculum'; we renamed it, because its position is that of the inferior extensor retinaculum. Measured here: it starts on the lateral surface of the calcaneus (1.1 mm), crosses the fibularis tendons and the extensor tendons (0.4-1.6 mm) and splits into two limbs, one to the medial malleolus (1.8 mm) and one to the medial border of the foot at the navicular (1.3 mm) and medial cuneiform (2.1 mm). It never reaches the fibula (closest 6.5 mm), where a superior fibular retinaculum must attach. No mesh on this page shows the superior fibular retinaculum."
+   }
+  },
+  {
+   "id": "zan_superior_fibular_retinaculum_l",
+   "name": "Inferior extensor retinaculum of ankle",
+   "latin": "Retinaculum musculorum extensorum pedis inferius",
+   "source_label": "Superior fibular retinaculum",
+   "source": "Noor MA, Mannan's Regional Dissection and Surface Anatomy, 14th ed., pp. 255, 262, 272; Zeng 2022 (doi 10.1186/s12891-021-04932-z); Dalmau-Pastor 2018 (doi 10.1007/s00167-017-4647-y); Abu-Hijleh & Harris 2007 (doi 10.1002/ca.20298); Terminologia Anatomica (FICAT 1998)",
+   "facts": "The inferior extensor retinaculum is a Y-shaped band that holds the extensor tendons in front of the ankle: a stem from the front part of the upper surface of the calcaneus, an upper limb to the medial malleolus and a lower limb to the medial side of the foot, where it joins the plantar aponeurosis. An X shape with an extra superolateral limb was found in 17 of 21 ankles (Dalmau-Pastor 2018). The stem of this mesh begins further back and to the side than the book says; over the fibularis tendons it lies where the inferior fibular retinaculum is described as continuous with it (Zeng 2022), and that retinaculum has no mesh of its own.",
+   "reason": {
+    "base_m": "The source (Z-Anatomy) labels this mesh 'Superior fibular retinaculum'; we renamed it, because its position is that of the inferior extensor retinaculum. Measured here: it starts on the lateral surface of the calcaneus (1.1 mm), crosses the fibularis tendons and the extensor tendons (0.4-1.6 mm) and splits into two limbs, one to the medial malleolus (1.9 mm) and one to the medial border of the foot at the navicular (1.3 mm) and medial cuneiform (2.1 mm). It never reaches the fibula (closest 6.5 mm), where a superior fibular retinaculum must attach. No mesh on this page shows the superior fibular retinaculum.",
+    "base_f": "The source (Z-Anatomy) labels this mesh 'Superior fibular retinaculum'; we renamed it, because its position is that of the inferior extensor retinaculum. Measured here: it starts on the lateral surface of the calcaneus (1.1 mm), crosses the fibularis tendons and the extensor tendons (0.4-1.6 mm) and splits into two limbs, one to the medial malleolus (1.8 mm) and one to the medial border of the foot at the navicular (1.3 mm) and medial cuneiform (2.1 mm). It never reaches the fibula (closest 6.5 mm), where a superior fibular retinaculum must attach. No mesh on this page shows the superior fibular retinaculum."
+   }
+  },
+  {
+   "id": "zan_inferior_extensor_retinaculum_of_ankle_r",
+   "name": "Inferior extensor retinaculum of ankle, upper band between the malleoli",
+   "latin": "Retinaculum musculorum extensorum pedis inferius (pars)",
+   "source_label": "Inferior extensor retinaculum of ankle",
+   "source": "Noor MA, Mannan's Regional Dissection and Surface Anatomy, 14th ed., pp. 255, 262, 272; Zeng 2022 (doi 10.1186/s12891-021-04932-z); Dalmau-Pastor 2018 (doi 10.1007/s00167-017-4647-y); Abu-Hijleh & Harris 2007 (doi 10.1002/ca.20298); Terminologia Anatomica (FICAT 1998)",
+   "facts": "The evidence does not decide what this band is. It may be the upper part of the inferior extensor retinaculum (its superolateral limb, if the retinaculum is X-shaped), or the deep fascia between the superior and inferior extensor retinacula: Abu-Hijleh 2007 places the superior one from about 3 cm above the malleolus and the inferior one 1 to 2 cm beyond it. We kept it with the inferior retinaculum, as the source does.",
+   "reason": {
+    "base_m": "The source (Z-Anatomy) labels this mesh 'Inferior extensor retinaculum of ankle', the whole structure; it holds only a band in front of the ankle from the fibula (1.0 mm) to the tibia (0.4 mm), about 23 to 51 mm above the tip of the lateral malleolus, and does not come near the calcaneus (24 mm). The Y-shaped sheet joined to its lower edge, which the source labels superior fibular retinaculum, holds the stem and the two limbs.",
+    "base_f": "The source (Z-Anatomy) labels this mesh 'Inferior extensor retinaculum of ankle', the whole structure; it holds only a band in front of the ankle from the fibula (1.0 mm) to the tibia (0.4 mm), about 23 to 51 mm above the tip of the lateral malleolus, and does not come near the calcaneus (23 mm). The Y-shaped sheet joined to its lower edge, which the source labels superior fibular retinaculum, holds the stem and the two limbs."
+   }
+  },
+  {
+   "id": "zan_inferior_extensor_retinaculum_of_ankle_l",
+   "name": "Inferior extensor retinaculum of ankle, upper band between the malleoli",
+   "latin": "Retinaculum musculorum extensorum pedis inferius (pars)",
+   "source_label": "Inferior extensor retinaculum of ankle",
+   "source": "Noor MA, Mannan's Regional Dissection and Surface Anatomy, 14th ed., pp. 255, 262, 272; Zeng 2022 (doi 10.1186/s12891-021-04932-z); Dalmau-Pastor 2018 (doi 10.1007/s00167-017-4647-y); Abu-Hijleh & Harris 2007 (doi 10.1002/ca.20298); Terminologia Anatomica (FICAT 1998)",
+   "facts": "The evidence does not decide what this band is. It may be the upper part of the inferior extensor retinaculum (its superolateral limb, if the retinaculum is X-shaped), or the deep fascia between the superior and inferior extensor retinacula: Abu-Hijleh 2007 places the superior one from about 3 cm above the malleolus and the inferior one 1 to 2 cm beyond it. We kept it with the inferior retinaculum, as the source does.",
+   "reason": {
+    "base_m": "The source (Z-Anatomy) labels this mesh 'Inferior extensor retinaculum of ankle', the whole structure; it holds only a band in front of the ankle from the fibula (1.0 mm) to the tibia (0.4 mm), about 23 to 51 mm above the tip of the lateral malleolus, and does not come near the calcaneus (24 mm). The Y-shaped sheet joined to its lower edge, which the source labels superior fibular retinaculum, holds the stem and the two limbs.",
+    "base_f": "The source (Z-Anatomy) labels this mesh 'Inferior extensor retinaculum of ankle', the whole structure; it holds only a band in front of the ankle from the fibula (1.0 mm) to the tibia (0.4 mm), about 23 to 51 mm above the tip of the lateral malleolus, and does not come near the calcaneus (23 mm). The Y-shaped sheet joined to its lower edge, which the source labels superior fibular retinaculum, holds the stem and the two limbs."
+   }
+  },
+  {
+   "id": "zan_inferior_fibular_retinaculum_r",
+   "name": "Dorsal fascia of foot, band to the fifth metatarsal base",
+   "latin": "Fascia dorsalis pedis (pars)",
+   "source_label": "Inferior fibular retinaculum",
+   "source": "Noor MA, Mannan's Regional Dissection and Surface Anatomy, 14th ed., pp. 255, 262, 272; Zeng 2022 (doi 10.1186/s12891-021-04932-z); Dalmau-Pastor 2018 (doi 10.1007/s00167-017-4647-y); Abu-Hijleh & Harris 2007 (doi 10.1002/ca.20298); Terminologia Anatomica (FICAT 1998)",
+   "facts": "The evidence does not decide which named structure this is: the deep fascia of the back of the foot is attached along the lateral border of the foot (Abu-Hijleh 2007), and no standard name for a band here was found, so the name only describes its position. The true inferior fibular retinaculum runs over the fibularis tendons on the lateral surface of the calcaneus and is continuous with the inferior extensor retinaculum (Zeng 2022); it has no mesh of its own on this page.",
+   "drop": [
+    "part_of",
+    "part_of_id"
+   ],
+   "reason": {
+    "base_m": "The source (Z-Anatomy) labels this mesh 'Inferior fibular retinaculum'; we renamed it, because it touches nothing that retinaculum holds or attaches to. Measured here: 20 mm from the calcaneus, 12.5 mm from the fibularis longus tendon and 34 mm from the common sheath of the fibularis tendons. It is a small band on the back of the foot from the lower edge of the inferior extensor retinaculum (0.3 mm) to the base of the fifth metatarsal (0.6 mm).",
+    "base_f": "The source (Z-Anatomy) labels this mesh 'Inferior fibular retinaculum'; we renamed it, because it touches nothing that retinaculum holds or attaches to. Measured here: 19 mm from the calcaneus, 12.1 mm from the fibularis longus tendon and 34 mm from the common sheath of the fibularis tendons. It is a small band on the back of the foot from the lower edge of the inferior extensor retinaculum (0.3 mm) to the base of the fifth metatarsal (0.6 mm)."
+   }
+  },
+  {
+   "id": "zan_inferior_fibular_retinaculum_l",
+   "name": "Dorsal fascia of foot, band to the fifth metatarsal base",
+   "latin": "Fascia dorsalis pedis (pars)",
+   "source_label": "Inferior fibular retinaculum",
+   "source": "Noor MA, Mannan's Regional Dissection and Surface Anatomy, 14th ed., pp. 255, 262, 272; Zeng 2022 (doi 10.1186/s12891-021-04932-z); Dalmau-Pastor 2018 (doi 10.1007/s00167-017-4647-y); Abu-Hijleh & Harris 2007 (doi 10.1002/ca.20298); Terminologia Anatomica (FICAT 1998)",
+   "facts": "The evidence does not decide which named structure this is: the deep fascia of the back of the foot is attached along the lateral border of the foot (Abu-Hijleh 2007), and no standard name for a band here was found, so the name only describes its position. The true inferior fibular retinaculum runs over the fibularis tendons on the lateral surface of the calcaneus and is continuous with the inferior extensor retinaculum (Zeng 2022); it has no mesh of its own on this page.",
+   "drop": [
+    "part_of",
+    "part_of_id"
+   ],
+   "reason": {
+    "base_m": "The source (Z-Anatomy) labels this mesh 'Inferior fibular retinaculum'; we renamed it, because it touches nothing that retinaculum holds or attaches to. Measured here: 20 mm from the calcaneus, 12.5 mm from the fibularis longus tendon and 34 mm from the common sheath of the fibularis tendons. It is a small band on the back of the foot from the lower edge of the inferior extensor retinaculum (0.3 mm) to the base of the fifth metatarsal (0.6 mm).",
+    "base_f": "The source (Z-Anatomy) labels this mesh 'Inferior fibular retinaculum'; we renamed it, because it touches nothing that retinaculum holds or attaches to. Measured here: 19 mm from the calcaneus, 12.1 mm from the fibularis longus tendon and 34 mm from the common sheath of the fibularis tendons. It is a small band on the back of the foot from the lower edge of the inferior extensor retinaculum (0.3 mm) to the base of the fifth metatarsal (0.6 mm)."
    }
   }
  ]

@@ -11,6 +11,7 @@ menu, draws no line while the structure is drawn in the selection tint (and neve
 Prints OK / FAIL lines and a final Q321_QUICKCARD_OK / Q321_QUICKCARD_FAIL."""
 from __future__ import annotations
 
+import atexit
 import importlib.util
 import os
 import re
@@ -38,7 +39,7 @@ def page_copy(src: Path, patch: bool) -> Path:
     dst = Path("/dev/shm") / ("q321v_%s_%d" % (src.name, os.getpid()))     # per run: concurrent runs never share a copy
     if dst.exists():
         shutil.rmtree(dst)
-    dst.mkdir(parents=True)
+    dst.mkdir(parents=True); atexit.register(shutil.rmtree, dst, True)     # /dev/shm is memory: a run must not leave its copy there
     for f in src.iterdir():
         if f.suffix == ".html":
             shutil.copy(f, dst / f.name)

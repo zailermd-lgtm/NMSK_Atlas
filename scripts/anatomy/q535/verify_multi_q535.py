@@ -18,6 +18,8 @@ attaching to the ITB."
      mesh heads of flexor digitorum superficialis, the septal / membrane / retinacular targets and the contested rows are among them;
   G  (Q558) the same for the leg, ankle and foot structures; extensor digitorum longus ends on eight phalanges, flexor digitorum longus and
      brevis on four each, tibialis posterior on seven foot bones or more; the foot lumbricals and the two extensor retinacula have items;
+     (Q566) the same for hip, thigh, pelvic floor and knee ligaments; the superior fibular retinaculum, which has no mesh, lists its rows and
+     draws nothing, and no mesh carries its name: the sheets the source labels so are named inferior extensor retinaculum;
   T  (Q540) tags at 1400x800, 820x1180 and 390x844 (with --size: at that size only): for semimembranosus, four hand / forearm structures and (Q558) tibialis posterior
      no two visible tags overlap (DOM rectangles), at rest and in 12 steps of an orbit; every visible tag has a leader line that starts at
      its point and ends at its tag; from step to step hardly any tag jumps against its point; a still camera keeps the layout;
@@ -28,6 +30,7 @@ attaching to the ITB."
   python3 scripts/anatomy/q535/verify_multi_q535.py <page dir> [--size 1400x800] [--shots DIR]   -> Q535_MULTI_OK / Q535_MULTI_FAIL n
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -53,6 +56,8 @@ FIRST27 = """semimembranosus iliotibial_tract tensor_fasciae_latae gluteus_maxim
  tibialis_posterior fibularis_longus extensor_digitorum_longus flexor_digitorum_longus pectoralis_major latissimus_dorsi deltoid biceps_brachii triceps_brachii trapezius
  serratus_anterior rectus_abdominis external_oblique gastrocnemius soleus vastus_lateralis vastus_medialis""".split()
 LEG7 = ["plantaris", "tibialis_posterior", "fibularis_longus", "extensor_digitorum_longus", "flexor_digitorum_longus", "gastrocnemius", "soleus"]
+NO_MESH, MIDLINE = "peroneal_retinaculum", "external_anal_sphincter"      # Q566
+THIGH_NEW = {("tensor_fasciae_latae", "o", 1), ("gluteus_medius", "o", 2), ("gracilis", "o", 1), ("vastus_lateralis", "i", 1), ("vastus_medialis", "i", 1)}      # rows Q566 added to Q535 structures
 SIZES = [(1400, 800), (820, 1180), (390, 844)]
 TAG_KEYS = [("semimembranosus", "i", 260), ("flexor_digitorum_superficialis", "i", 260), ("adductor_pollicis", None, 180), ("dorsal_interossei_hand", None, 220), ("lumbricals_hand", None, 220),
             ("tibialis_posterior", "i", 200), ("flexor_digitorum_brevis", "i", 200)]      # the last one: tags below the shortened canvas at 820x1180 (Q558)
@@ -257,7 +262,7 @@ def main():
             # F. forearm and hand: every drawn row on the mesh its curated row names
             data = json.loads((Path(__file__).resolve().parents[3] / "data" / "anatomy" / "attachments_q535.json").read_text(encoding="utf-8"))["structures"]
 
-            def on_rows(keys, sides="r"):
+            def on_rows(keys, sides="r", only=None):
                 """Pick each structure; every marker of these sides against the curated row it is numbered by. bones = the insertion bones, right."""
                 tot = soft = ct = 0; wrong = []; none = []; bones = {}
                 for k, sd in [(k, sd) for k in keys for sd in sides]:
@@ -268,6 +273,8 @@ def main():
                     for ok, m, o in on_target(mks):
                         rows = [r for r in data[k]["rows"] if r["r"] == m["role"]]
                         j = int(str(m["num"]).split("/")[0]) - 1 if m.get("num") else 0
+                        if only and (k, m["role"], j) not in only:
+                            continue
                         tg = (rows[j].get("tg") or {}) if j < len(rows) else {}
                         want = tg.get("mesh") or tg.get("bone") or []
                         hit = o is not None and any(w in o["id"] for w in want)
@@ -286,13 +293,27 @@ def main():
             say({m["bi"] for m in mks if m["role"] == "i"} and len({m["bi"] for m in mks if m["role"] == "i"}) == 4, "F flexor digitorum superficialis: four insertions on four different middle phalanges")
 
             # G. leg, ankle and foot (Q558)
-            keys = LEG7 + list(data)[64:]
+            keys = LEG7 + [k for k in list(data)[64:97] if k != NO_MESH]
             tot, soft, ct, wrong, none, bones = on_rows(keys, "rl")
-            say(len(keys) >= 40 and tot >= 400 and soft >= 140 and ct >= 8 and not wrong, f"G {len(keys)} leg / ankle / foot structures: {tot} markers, both sides, {soft} on soft tissue, {ct} contested; {len(wrong)} off their target {wrong[:8]}")
+            say(len(keys) >= 39 and tot >= 400 and soft >= 140 and ct >= 8 and not wrong, f"G {len(keys)} leg / ankle / foot structures: {tot} markers, both sides, {soft} on soft tissue, {ct} contested; {len(wrong)} off their target {wrong[:8]}")
             say(not none, f"G structures with no marker at all: {none}")
             n = {k: len(bones.get(k, ())) for k in ("extensor_digitorum_longus", "flexor_digitorum_longus", "flexor_digitorum_brevis", "tibialis_posterior", "dorsal_interossei_foot", "plantar_interossei")}
             say(n["extensor_digitorum_longus"] == 8 and n["flexor_digitorum_longus"] == 4 and n["flexor_digitorum_brevis"] == 4 and n["tibialis_posterior"] >= 7 and n["dorsal_interossei_foot"] == 3 and n["plantar_interossei"] == 3,
                 f"G different bones carrying an insertion: {n}")
+            # G. hip, thigh, pelvic floor, knee ligaments (Q566)
+            keys = [k for k in list(data)[97:] if k != MIDLINE]
+            tot, soft, ct, wrong, none, bones = on_rows(keys, "rl")
+            for kk, sd, only in (([MIDLINE], "m", None), (sorted({k for k, _, _ in THIGH_NEW}), "rl", THIGH_NEW)):
+                t2, s2, c2, w2, n2, _ = on_rows(kk, sd, only)
+                tot, soft, ct, wrong, none = tot + t2, soft + s2, ct + c2, wrong + w2, none + n2
+            say(len(keys) >= 34 and tot >= 320 and soft >= 120 and ct >= 15 and not wrong, f"G {len(keys) + 1} hip / thigh / pelvic floor / knee structures: {tot} markers, {soft} on soft tissue, {ct} contested; {len(wrong)} off their target {wrong[:8]}")
+            say(not none, f"G structures of this region with no marker at all: {none}")
+            pg.evaluate("(a) => NMSKAttach.pick(a[0], a[1], 'o')", [NO_MESH, "r"]); pg.wait_for_timeout(350)
+            c, mk = pg.evaluate(CARD) or {"org": [], "ins": []}, [m for m in pg.evaluate(MK) if m["k"] == NO_MESH]
+            say(len(c["org"]) + len(c["ins"]) == len(data[NO_MESH]["rows"]) and not mk, f"G {NO_MESH}: no mesh, {len(c['org']) + len(c['ins'])} rows listed, {len(mk)} markers")
+            nm = pg.evaluate("() => __q339.api().list().filter(r => r && /retinaculum/.test(r.id)).map(r => [r.id, r.name])")
+            got = {i: n for i, n in nm if "peroneal_retinaculum" in i or "superior_fibular_retinaculum" in i}
+            say(got and all(re.match("inferior extensor retinaculum", n or "", re.I) for n in got.values()) and not [n for _, n in nm if re.search("fibular|peroneal", n or "", re.I)], f"G names of the two sheets the source labels superior fibular retinaculum: {got}")
 
             errs = [e for e in Q.V.ERRS]
             say(not errs, f"E no page errors ({errs[:3]})")

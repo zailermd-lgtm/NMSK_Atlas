@@ -12,12 +12,12 @@
   "measured": "never used: no part boundary is measured from the person's own labelled evidence"
  },
  "counts": {
-  "placed": 709,
-  "parts_with_a_placement": 359,
+  "placed": 707,
+  "parts_with_a_placement": 357,
   "text_only": 814,
   "placed_by_rule": {
    "z_part_mesh": 73,
-   "end_snap_bone": 608,
+   "end_snap_bone": 606,
    "cc_ligament_ratio": 4,
    "mtj_by_distance_from_origin": 4,
    "collateral_layer_split": 6,
@@ -26,7 +26,7 @@
   },
   "placed_by_class": {
    "z_fill": 85,
-   "rule_based": 624
+   "rule_based": 622
   }
  },
  "placed": [
@@ -6918,60 +6918,6 @@
    "part_id": "pectoral_fascia.insertion_q256",
    "structure_id": "pectoral_fascia",
    "side": "l",
-   "rule": "end_snap_bone",
-   "part_type": "insertion_point",
-   "verification": "unverified"
-  },
-  {
-   "position_mm": [
-    101.73,
-    -806.1,
-    -47.19
-   ],
-   "method": "end_snap_bone: the end of the structure's own mesh (axis PCA, 12 % cap) assigned to the fibula (two-bone assignment against the tarsals attachment (total gaps 9.3 vs 36.4 mm)) touches it within 12 mm; point = nearest bone-surface point to the centroid of the contact patch (footprint centre)",
-   "source_class": "rule_based",
-   "parent_source_class": "z_fill",
-   "mesh_ids": [
-    "peroneal_retinaculum_r",
-    "fibula_r"
-   ],
-   "bone_mesh": "fibula_r",
-   "n_patch_vertices": 11,
-   "gap_mm": 7.19,
-   "patch_radius_mm": 5.29,
-   "end_offset_mm": 7.59,
-   "error_bound_mm": 11.13,
-   "error_basis": "max(contact-patch radius, median gap) + 1 mm; footprints larger than the patch are not resolved",
-   "part_id": "peroneal_retinaculum.origin_q256",
-   "structure_id": "peroneal_retinaculum",
-   "side": "r",
-   "rule": "end_snap_bone",
-   "part_type": "origin_part",
-   "verification": "unverified"
-  },
-  {
-   "position_mm": [
-    69.59,
-    -790.94,
-    8.38
-   ],
-   "method": "end_snap_bone: the end of the structure's own mesh (axis PCA, 12 % cap) assigned to the tarsals (two-bone assignment against the fibula attachment (total gaps 9.3 vs 36.4 mm)) touches it within 12 mm; point = nearest bone-surface point to the centroid of the contact patch (footprint centre)",
-   "source_class": "rule_based",
-   "parent_source_class": "z_fill",
-   "mesh_ids": [
-    "peroneal_retinaculum_r",
-    "navicular_r"
-   ],
-   "bone_mesh": "navicular_r",
-   "n_patch_vertices": 86,
-   "gap_mm": 2.08,
-   "patch_radius_mm": 31.55,
-   "end_offset_mm": 6.27,
-   "error_bound_mm": 32.55,
-   "error_basis": "max(contact-patch radius, median gap) + 1 mm; footprints larger than the patch are not resolved",
-   "part_id": "peroneal_retinaculum.insertion_q256",
-   "structure_id": "peroneal_retinaculum",
-   "side": "r",
    "rule": "end_snap_bone",
    "part_type": "insertion_point",
    "verification": "unverified"
@@ -21779,15 +21725,13 @@
   },
   {
    "part_id": "peroneal_retinaculum.origin_q256",
-   "reason": "one side only: l: structure peroneal_retinaculum absent on side l",
-   "rule_tried": "end_snap_bone",
-   "partial": true
+   "reason": "no mesh of the superior fibular retinaculum on this body: the mesh with that source label is the inferior extensor retinaculum (Q566)",
+   "rule_tried": "end_snap_bone"
   },
   {
    "part_id": "peroneal_retinaculum.insertion_q256",
-   "reason": "one side only: l: structure peroneal_retinaculum absent on side l",
-   "rule_tried": "end_snap_bone",
-   "partial": true
+   "reason": "no mesh of the superior fibular retinaculum on this body: the mesh with that source label is the inferior extensor retinaculum (Q566)",
+   "rule_tried": "end_snap_bone"
   },
   {
    "part_id": "plantar_aponeurosis.insertion_q256",

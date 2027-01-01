@@ -1,4 +1,4 @@
-"""Writes data/anatomy/attachments_q535.json (curated multi-attachment rows): Q535 (27 structures) + Q540 (forearm and hand) + Q558 (leg, ankle, foot).
+"""Writes data/anatomy/attachments_q535.json (curated multi-attachment rows): Q535 (27 structures) + Q540 (forearm and hand) + Q558 (leg, ankle, foot) + Q566 (hip, thigh, pelvic floor, knee ligaments).
 
     python3 scripts/anatomy/q535/gen_data_q535.py [out.json]      default: data/anatomy/attachments_q535.json
 """
@@ -732,7 +732,6 @@ NMID = "attached along most of its length: the point marks the middle of it"
 NSEP = "the intermuscular septa of the sole have no mesh on this page: listed, not drawn"
 NEXP = "the dorsal digital expansion has no mesh of its own: the point is where the muscle meets the extensor digitorum longus tendon of that toe (rule-based)"
 NLUM = "only the first lumbrical has a mesh on this page: listed, not drawn"
-NIER = "the stem is not part of the mesh named inferior extensor retinaculum on this page, and the sheet that has its shape is named superior fibular retinaculum: listed, not drawn"
 
 # ---------------- leg, front and side
 S["tibialis_anterior"] = {"note": "Mannan pp. 255 and 273. Lee 2023 (70 limbs): two bands, medial cuneiform and first metatarsal base, equal in 57.1 %, more plantar than medial.",
@@ -840,13 +839,13 @@ for k_, lab_, fac_ in (("gastrocnemius", "Calcaneus, middle of the posterior sur
 S["extensor_digitorum_brevis"] = {"note": "Mannan p. 273. The medial slip, to the great toe, is extensor hallucis brevis (its own record).",
  "rows": [
   R("o", "Calcaneus, front part of the upper and lateral surfaces", TAR("calcaneus"), FB(sb=HEEL), m(273), part=q323("extensor_digitorum_brevis", "o")),
-  R("o", "Stem of the inferior extensor retinaculum", {"k": "retinaculum"}, None, m(273), note=NIER),
+  R("o", "Stem of the inferior extensor retinaculum", MS("retinaculum", "peroneal_retinaculum", "superior_fibular_retinaculum"), FS(sb=HEEL), m(273)),
   R("o", "Interosseous talocalcaneal ligament", MS("ligament", "talocalcaneal_interosseous_ligament"), FS(sb=HEEL), m(273))] + [
   R("i", f"Lateral side of the extensor digitorum longus tendon of the {TOE[n]} (dorsal digital expansion)", TEDL, FS(comp={"by": "x", "n": 5 - n, "of": 3}, sb=TOEEND, tcomp=TT(n)), m(273), part=q323("extensor_digitorum_brevis", "i") if n == 2 else None) for n in (2, 3, 4)]}
 S["extensor_hallucis_brevis"] = {"note": "Mannan p. 273: the medial slip of extensor digitorum brevis, with the same origin.",
  "rows": [
   R("o", "Calcaneus, front part of the upper surface", TAR("calcaneus"), FB(sb=HEEL), m(273), part=q323("extensor_hallucis_brevis", "o")),
-  R("o", "Stem of the inferior extensor retinaculum", {"k": "retinaculum"}, None, m(273), note=NIER),
+  R("o", "Stem of the inferior extensor retinaculum", MS("retinaculum", "peroneal_retinaculum", "superior_fibular_retinaculum"), FS(sb=HEEL), m(273)),
   R("o", "Interosseous talocalcaneal ligament", MS("ligament", "talocalcaneal_interosseous_ligament"), FS(sb=HEEL), m(273)),
   R("i", "Base of the proximal phalanx of the great toe, dorsal surface", PHF("proximal", 1), FB(tb=BSE), m(273), part=q323("extensor_hallucis_brevis", "i")),
  ]}
@@ -1018,7 +1017,7 @@ S["crural_fascia"] = {"note": "Mannan pp. 254-255 and 262. A fascia has no true 
   R("i", "Anterior border of the fibula, through the anterior crural septum", ASEP, opt(CFX(), tb={"y": [0.35, 0.65]}), m(254, 255), note=NMID),
   R("i", "Posterior border of the fibula, through the posterior crural septum", PSEP, opt(CFX(), tb={"y": [0.35, 0.65]}), m(254, 255), part="crural_fascia.insertion_q256", note=NMID),
   R("i", "Flexor retinaculum of the ankle (its thickened lower medial part)", FRA, CFX("distal"), m(262, 270)),
-  R("i", "Superior peroneal retinaculum (its thickened lower lateral part)", {"k": "retinaculum"}, None, m(262), note="the mesh of that name lies over the back of the foot on this page, not behind the lateral malleolus: listed, not drawn"),
+  R("i", "Superior peroneal retinaculum (its thickened lower lateral part)", {"k": "retinaculum"}, None, m(262), note="no mesh of this retinaculum on this page: listed, not drawn"),
   R("i", "Superior extensor retinaculum", MS("retinaculum", "superior_extensor_retinaculum_of_ankle"), CFX(), m(255)),
   R("i", "Inferior extensor retinaculum and the deep fascia of the foot", MS("retinaculum", "inferior_extensor_retinaculum_of_ankle"), CFX(), m(255, 272)),
  ]}
@@ -1069,9 +1068,442 @@ S["extensor_retinaculum_ankle_inferior"] = {"item": {"g": "fas", "n": "Inferior 
   R("i", "Lower band: medial side of the foot, blending with the deep fascia and the plantar aponeurosis", {"k": "fascia"}, None, m(272), note="this band is not in the mesh of this name: listed, not drawn"),
   R("i", "Oblique superolateral band", {"k": "fascia"}, None, ["dalmau2018"], st="contested", var=True, note="in 81 % of 21 ankles (Dalmau-Pastor 2018); not described by Mannan. No mesh: listed, not drawn"),
  ]}
+# ======================================================================================================================
+# Q566: ankle retinacula by what their meshes are; hip, thigh, pelvic floor, knee ligaments.  Mannan's pages read and the papers' PubMed
+# abstracts opened in this round.  New structures are appended after the Q558 ones (the verifier slices by order).
+# ======================================================================================================================
+def J7(t, doi, pmid, v="abstract only, opened on PubMed in Q566"):
+    return {"t": t, "doi": doi, "pmid": pmid, "k": "journal", "v": v}
+SRC.update({
+ "zeng2022": J7("Zeng Z et al. 2022, BMC Musculoskelet Disord 23 (inferior extensor retinaculum, 23 ankles)", "10.1186/s12891-021-04932-z", "34983476", "full text read in Q566"),
+ "abuhijleh2007": J7("Abu-Hijleh MF, Harris PF 2007, Clin Anat 20 (deep fascia on the dorsum of the ankle and foot, 14 limbs)", "10.1002/ca.20298", "16944522"),
+ "schilders2017": J7("Schilders E et al. 2017, Knee Surg Sports Traumatol Arthrosc 25(12):3969-3977 (pyramidalis - anterior pubic ligament - adductor longus complex, 7 cadavers)", "10.1007/s00167-017-4688-2", "28866812"),
+ "nortonold2013": J7("Norton-Old KJ et al. 2013, Clin Anat 26(4):522-30 (proximal adductor longus, 20 limbs)", "10.1002/ca.22116", "23553712"),
+ "davis2012": J7("Davis JA et al. 2012, Br J Sports Med 46(12):871-6 (proximal tendons of adductor longus, adductor brevis and gracilis, 10 cadavers)", "10.1136/bjsports-2011-090044", "22006933"),
+ "perrone2021": J7("Perrone GS et al. 2021, Arthrosc Sports Med Rehabil 3(1):e227-e232 (adductor longus footprint, 10 sides)", "10.1016/j.asmr.2020.09.015", "33615269"),
+ "obey2016": J7("Obey MR et al. 2016, Orthop J Sports Med 4(1) (adductor magnus origin, 11 hemipelves)", "10.1177/2325967115625055", "26798764"),
+ "broski2016": J7("Broski SM et al. 2016, Skeletal Radiol 45(2):213-9 (ischial tendon of adductor magnus, 76 sides)", "10.1007/s00256-015-2291-5", "26554947"),
+ "tubbs2007vam": J7("Tubbs RS et al. 2007, Surg Radiol Anat 29(7):569-73 (vastoadductor membrane, 16 cadavers)", "10.1007/s00276-007-0230-4", "17618402"),
+ "kim2021pect": J7("Kim H et al. 2021, Anat Sci Int 96(3):481-484 (pectineus, case report)", "10.1007/s12565-020-00593-5", "33400248"),
+ "gudena2015": J7("Gudena R et al. 2015, Hip Int 25(5):424-7 (obturator externus, 18 hips)", "10.5301/hipint.5000249", "25952918"),
+ "tsutsumi2025": J7("Tsutsumi M et al. 2025, JB JS Open Access 10(1) (muscles on the hip joint capsule, 8 hips)", "10.2106/JBJS.OA.24.00153", "40094078"),
+ "tsutsumi2020": J7("Tsutsumi M et al. 2020, J Anat 236(5):946-953 (iliofemoral ligament and the hip capsule, 14 hips)", "10.1111/joa.13140", "31867743"),
+ "tsutsumi2019": J7("Tsutsumi M et al. 2019, J Bone Joint Surg Am 101(17):1554-1562 (capsular attachment on the acetabulum, 15 hips)", "10.2106/JBJS.19.00034", "31483398"),
+ "aung2001": J7("Aung HH et al. 2001, Anat Rec 263(1):41-52 (obturator internus, gemelli and quadratus femoris, 101 pelvic halves)", "10.1002/ar.1075", "11331970"),
+ "windisch2007": J7("Windisch G et al. 2007, Surg Radiol Anat 29(1):37-45 (piriformis, 112 specimens)", "10.1007/s00276-006-0169-x", "17216293"),
+ "solomon2010": J7("Solomon LB et al. 2010, J Bone Joint Surg Br 92(9):1317-24 (piriformis and the obturators, 20 hips)", "10.1302/0301-620X.92B9.23893", "20798456"),
+ "pine2011": J7("Pine J et al. 2011, Clin Anat 24(1):70-6 (piriformis and obturator internus tendons, 29 femora)", "10.1002/ca.21053", "21154643"),
+ "flack2014": J7("Flack NA et al. 2014, Clin Anat 27(2):241-53 (hip abductors, 12 cadavers)", "10.1002/ca.22248", "23625344"),
+ "tatu2001": J7("Tatu L et al. 2001, Surg Radiol Anat 23(6):371-4 (femoral part of iliopsoas)", "10.1007/s00276-001-0371-9", "11963618"),
+ "polster2008": J7("Polster JM et al. 2008, Skeletal Radiol 37(1):55-8 (iliopsoas tendon complex)", "10.1007/s00256-007-0393-4", "17938916"),
+ "philippon2014": J7("Philippon MJ et al. 2014, Am J Sports Med 42(4):807-11 (iliopsoas tendon, 53 hemipelves)", "10.1177/0363546513518414", "24451113"),
+ "tubbs2006rf": J7("Tubbs RS et al. 2006, Folia Morphol (Warsz) 65(4):377-80 (third head of rectus femoris, 96 sides)", None, "17171618"),
+ "gursoy2024": J7("Gursoy S et al. 2024, Am J Sports Med 52(7):1753-1764 (indirect head of rectus femoris)", "10.1177/03635465241251824", "38761016"),
+ "grob2016": J7("Grob K et al. 2016, Clin Anat 29(2):256-63 (tensor of the vastus intermedius, 26 limbs)", "10.1002/ca.22680", "26732825"),
+ "waligora2009": J7("Waligora AC et al. 2009, Clin Orthop Relat Res 467(12):3297-306 (quadriceps tendon, 20 limbs)", "10.1007/s11999-009-1052-y", "19690926"),
+ "olewnik2023qt": J7("Olewnik L et al. 2023, Knee 40:292-304 (quadriceps tendon layers, 60 limbs)", "10.1016/j.knee.2022.11.005", "36549105"),
+ "strauss2021": J7("Strauss MJ et al. 2021, Orthop J Sports Med 9(9) (quadriceps tendon, 18 knees)", "10.1177/23259671211037305", "34541017"),
+ "sato2012": J7("Sato K et al. 2012, J Orthop Sci 17(5):614-8 (proximal hamstring origins, 28 hips)", "10.1007/s00776-012-0243-7", "22669443"),
+ "feucht2015": J7("Feucht MJ et al. 2015, Knee Surg Sports Traumatol Arthrosc 23(9):2576-82 (proximal hamstring origin, 12 limbs)", "10.1007/s00167-014-3124-0", "24929658"),
+ "perezbellmunt2015": J7("Perez-Bellmunt A et al. 2015, Man Ther 20(3):445-50 (retinaculum over the hamstring origin, 48 limbs)", "10.1016/j.math.2014.11.005", "25515332"),
+ "kearney2004": J7("Kearney R et al. 2004, Obstet Gynecol 104(1):168-73 (levator ani origin-insertion pairs, review)", "10.1097/01.AOG.0000128906.61529.6b", "15229017"),
+ "muro2023": J7("Muro S, Akita K 2023, Anat Sci Int 98(3):407-425 (pelvic floor and perineal muscles, review)", "10.1007/s12565-023-00717-7", "36961619", "full text read (PMC10256674) in Q566"),
+ "baramee2020": J7("Baramee P et al. 2020, Anat Sci Int 95(1):47-53 (three slings of the female pelvic floor, 28 pelvic halves)", "10.1007/s12565-019-00492-4", "31165417"),
+ "muro2024lac": J7("Muro S et al. 2024, Int Urogynecol J 35(12):2313-2322 (muscles between vagina and anal canal, 10 cadavers)", "10.1007/s00192-024-05851-y", "38995424"),
+ "tansatit2013": J7("Tansatit T et al. 2013, Eur J Obstet Gynecol Reprod Biol 166(2):221-5 (pelvic organ support)", "10.1016/j.ejogrb.2012.10.038", "23218679"),
+ "acland2008": J7("Acland RD 2008, Clin Anat 21(1):55-61 (inguinal ligament and its lateral attachments, 15 cadavers)", "10.1002/ca.20579", "18092366"),
+ "hatem2024": J7("Hatem M et al. 2024, Acta Radiol 65(9):1080-1086 (ischiofemoral ligament, 72 hips)", "10.1177/02841851241263584", "39043148"),
+ "telleria2011": J7("Telleria JJ et al. 2011, Arthroscopy 27(5):628-36 (hip capsular ligaments, 16 hips)", "10.1016/j.arthro.2011.01.007", "21663720"),
+ "loukas2006stl": J7("Loukas M et al. 2006, Surg Radiol Anat 28(2):163-9 (sacrotuberous ligament, 100 sides)", "10.1007/s00276-006-0082-3", "16463079"),
+ "aldabe2019": J7("Aldabe D et al. 2019, Clin Anat 32(3):396-407 (sacrotuberous ligament, systematic review)", "10.1002/ca.23328", "30592090"),
+ "hanson1994": J7("Hanson P, Sonesson B 1994, Arch Phys Med Rehabil 75(11):1245-6 (iliolumbar ligament)", "10.1016/0003-9993(94)90013-2", "7979937"),
+ "dabrowski2023": J7("Dabrowski K, Ciszek B 2023, Surg Radiol Anat 45(2):169-173 (iliolumbar ligament, 60 ligaments)", "10.1007/s00276-022-03070-y", "36592184"),
+ "poolgoudzwaard2001": J7("Pool-Goudzwaard AL et al. 2001, J Anat 199(4):457-63 (sacroiliac part of the iliolumbar ligament, 17 cadavers)", "10.1046/j.1469-7580.2001.19940457.x", "11693306"),
+ "siebold2015": J7("Siebold R et al. 2015, Knee Surg Sports Traumatol Arthrosc 23(11):3136-42 (tibial insertion of the anterior cruciate ligament, 20 knees)", "10.1007/s00167-014-3058-6", "24841941"),
+ "tashiro2018": J7("Tashiro Y et al. 2018, Knee Surg Sports Traumatol Arthrosc 26(2):485-490 (tibial insertion of the anterior cruciate ligament, 50 knees)", "10.1007/s00167-017-4607-6", "28647841"),
+ "sasaki2012": J7("Sasaki N et al. 2012, Arthroscopy 28(8):1135-46 (femoral insertion of the anterior cruciate ligament, 20 knees)", "10.1016/j.arthro.2011.12.021", "22440794"),
+ "edwards2007": J7("Edwards A et al. 2007, Arthroscopy 23(3):284-90 (bundles of the posterior cruciate ligament, 39 knees)", "10.1016/j.arthro.2006.11.005", "17349472"),
+ "lopes2008": J7("Lopes OV et al. 2008, J Bone Joint Surg Am 90(2):249-55 (femoral footprint of the posterior cruciate ligament, 20 knees)", "10.2106/JBJS.G.00448", "18245582"),
+ "laprade2007med": J7("LaPrade RF et al. 2007, J Bone Joint Surg Am 89(9):2000-10 (medial part of the knee, 8 knees)", "10.2106/JBJS.F.01176", "17768198"),
+ "maynard1996": J7("Maynard MJ et al. 1996, Am J Sports Med 24(3):311-6 (popliteofibular ligament, 20 knees)", "10.1177/036354659602400311", "8734881"),
+ "olewnik2022pfl": J7("Olewnik L et al. 2022, Clin Anat 35(3):375-382 (popliteofibular ligament, 137 limbs)", "10.1002/ca.23842", "35119143"),
+ "nelson2000": J7("Nelson EW, LaPrade RF 2000, Am J Sports Med 28(1):74-6 (anterior intermeniscal ligament, 50 knees)", "10.1177/03635465000280012401", "10653547"),
+ "marcheix2009": J7("Marcheix PS et al. 2009, Surg Radiol Anat 31(5):331-4 (anterior intermeniscal ligament, 10 knees)", "10.1007/s00276-008-0447-x", "19234659"),
+})
+G4 = ["gray_students4"]; REC = "recalled-unverified"
+def X(d, *frm): return {**d, "from": ["=" + f for f in frm]}        # these meshes of the record only
+def SM(d, *ms): return {**d, "sm": list(ms)}                          # source meshes by name (tendon records)
+FL = MS("fascia", "fascia_lata"); HIPC = {"k": "capsule", "mesh": ["ischiofemoral_ligament"]}
+ILFC = {"k": "capsule", "mesh": ["descending_part_of_iliofemoral_ligament", "transverse_part_of_iliofemoral_ligament"]}
+LSEP = MS("fascia", "lateral_femoral_intermuscular_septum", "lateral_intermuscular_septum"); MSEP = MS("fascia", "medial_femoral_intermuscular_septum", "medial_intermuscular_septum")
+NCAP = "the hip capsule has no mesh of its own: the point is on the ligament that thickens it there (rule-based)"
+NWEB = "muscle and target touch over a broad strip: the point marks the middle of it"
+ND = ": listed, not drawn"
+RETR, RETL, BAND = "peroneal_retinaculum", "superior_fibular_retinaculum", "inferior_extensor_retinaculum_of_ankle"
+
+# ---------------- (A) ankle retinacula: the mesh labelled superior fibular retinaculum by the source is the inferior extensor retinaculum
+S["peroneal_retinaculum"] = {"item": {"g": "fas", "n": "Superior fibular (peroneal) retinaculum", "rg": "ankle_foot", "mesh": []},
+ "note": "No mesh of this retinaculum exists on this page, so nothing is drawn. The mesh the source labels 'Superior fibular retinaculum' never reaches the fibula (closest 6.5 mm) and is shown as the inferior extensor retinaculum. Dangintawat 2019 (109 legs): a double band in 56.88 %, to the posterior intermuscular septum and the calcaneus.",
+ "rows": [
+  R("o", "Fibrocartilaginous ridge of the lateral malleolus", B("fibula"), None, ["dangintawat2019"], note="no mesh of this retinaculum" + ND),
+  R("o", "Crural fascia (it is a thickening of it)", {"k": "fascia"}, None, m(262), note="no mesh of this retinaculum" + ND),
+  R("i", "Lateral surface of the calcaneus", TAR("calcaneus"), None, ["dangintawat2019", "vosoughi2021"], note="no mesh of this retinaculum" + ND),
+  R("i", "Posterior intermuscular septum and the fascia of the deep posterior compartment", {"k": "fascia"}, None, ["dangintawat2019", "athavale2011", "vosoughi2021"], note="no mesh of this retinaculum" + ND),
+  R("i", "Sheath of the calcaneal tendon", {"k": "tendon"}, None, ["vosoughi2021"], note="no mesh of this retinaculum" + ND),
+ ]}
+S["extensor_retinaculum_ankle_inferior"] = {"item": {"g": "fas", "n": "Inferior extensor retinaculum (ankle)", "rg": "ankle_foot", "mesh": [RETR, RETL, BAND]},
+ "note": "CONTESTED shape: Mannan p. 272 describes a Y; Dalmau-Pastor 2018 found an X, with an extra oblique superolateral band, in 17 of 21 ankles (81 %); Abu-Hijleh 2007 a cross in 9 of 14 limbs and only a thickened node in 5. Two meshes: the Y-shaped sheet (the source labels it superior fibular retinaculum) and a band between the malleoli, whose identity the evidence does not decide.",
+ "rows": [
+  R("o", "Stem: calcaneus (front part of its upper surface; this mesh reaches its lateral surface)", TAR("calcaneus"), X(BC(gap=4), RETR, RETL), m(272) + ["zeng2022"], note="Zeng 2022 (23 ankles): the outer layer crosses the fibularis tendon sheath to the lateral calcaneus"),
+  R("o", "Oblique superolateral band, to the lateral malleolus", B("fibula"), X(BC(gap=4), BAND), ["dalmau2018", "zeng2022"], st="contested", var=True, note="in 17 of 21 ankles (Dalmau-Pastor 2018) and 12 of 23 (Zeng 2022); not described by Mannan. The band drawn here may be this limb, or deep fascia between the two extensor retinacula"),
+  R("i", "Upper limb: medial malleolus", B("tibia"), X(opt(BC(gap=4), tb={"y": [0, 0.15], "x": [0, 0.5]}), RETR, RETL), m(272)),
+  R("i", "Lower limb: medial border of the foot, at the navicular and medial cuneiform", TAR("navicular"), X(BC(gap=4), RETR, RETL), m(272) + ["abuhijleh2007"], note="Mannan: to the medial side of the foot; Abu-Hijleh 2007: the deep fascia is attached along both borders of the foot"),
+  R("i", "Lower limb: plantar aponeurosis (continuous with it)", PLA, X(MC(gap=5), RETR, RETL), m(272)),
+  R("i", "Common tendon sheath of the fibularis muscles (crossed by the stem)", MS("fascia", "common_tendon_sheath_of_fibularis_muscles"), X(MC(gap=5), RETR, RETL), ["zeng2022"], note="the part over the tendons lies where the inferior fibular retinaculum is described as continuous with this one"),
+  R("i", "Crural fascia (it is a thickening of it)", CF, X(MC(gap=5), RETR, RETL), m(255) + ["abuhijleh2007"]),
+ ]}
+
+# ---------------- (B) adductors
+S["adductor_longus"] = {"note": "Mannan p. 213. Norton-Old 2013 (20 limbs): tendinous in front and muscular behind at the pubis, with secondary communications to neighbouring tissue.",
+ "rows": [
+  al(R("o", "Front of the body of the pubis, below the crest", B("hip_bone"), src=m(213) + ["perrone2021", "nortonold2013"], part=q323("adductor_longus", "o")), "adductor_longus.origin_pubic_footprint"),
+  R("o", "Anterior pubic ligament (joining pyramidalis)", {"k": "ligament"}, None, ["schilders2017"], note="the anterior pubic ligament has no mesh on this page" + ND),
+  R("o", "Conjoined tendons of adductor brevis and gracilis", MS("tendon", "gracilis", "adductor_brevis"), MC("proximal", gap=5), ["mathieu2024"], part="adductor_longus.conjoint_tendons_with_brevis_and_gracilis", note=NWEB),
+  R("o", "Inguinal ligament (secondary communication)", MS("ligament", "inguinal_ligament"), MC("proximal", gap=5), ["nortonold2013"], note="found in most of 20 limbs, with others to the opposite rectus sheath and the capsule of the symphysis"),
+  R("i", "Middle third of the linea aspera", B("femur"), opt(BC(gap=4), tr=[0.33, 0.62]), m(213), part=q323("adductor_longus", "i")),
+  R("i", "Vastus medialis (its fibres arise from this tendon)", MS("tendon", "vastus_medialis"), MC("distal", gap=5), m(215), note=NWEB),
+ ]}
+S["adductor_brevis"] = {"note": "Mannan p. 242. Davis 2012 (10 cadavers): its proximal tendon and that of gracilis were fused in every specimen.",
+ "rows": [
+  R("o", "Front of the body and inferior ramus of the pubis", B("hip_bone"), src=m(242) + ["davis2012"], part=q323("adductor_brevis", "o")),
+  R("o", "Inferior pubic (arcuate) ligament", MS("ligament", "arcuate_pubic_ligament"), MC("proximal", gap=5), ["mathieu2024"], part="adductor_brevis.origin_inferior_pubic_ligament"),
+  R("o", "Common proximal tendon with gracilis", MS("tendon", "gracilis"), MC("proximal", gap=5), ["davis2012"]),
+  R("i", "Line from the lesser trochanter to the linea aspera, and its upper part", B("femur"), opt(BC(gap=4), tr=[0.5, 0.76]), m(242), part=q323("adductor_brevis", "i")),
+ ]}
+AMD = [
+  R("i", "Adductor tubercle of the femur (tendon of the ischial part)", B("femur"), opt(BC("distal", gap=5), tr=[0.03, 0.13], tb={"x": [0, 0.4]}), m(223), part=q323("adductor_magnus", "i")),
+  R("i", "Medial collateral (tibial) ligament, its continuation to the tibia", MS("ligament", "tibial_collateral_ligament"), MC("distal", gap=5), m(242)),
+  R("i", "Medial intermuscular septum and vastoadductor membrane", MSEP, opt(MC("distal", gap=5), zf=0.5), ["tubbs2007vam"], note="Tubbs 2007: the membrane comes from the medial septum and joins vastus medialis to adductor magnus in every limb; it has no mesh, the point is on the septum"),
+  R("i", "Vastus medialis (its fibres arise from this tendon)", MS("tendon", "vastus_medialis"), MC("distal", gap=5), m(215), note=NWEB),
+]
+S["adductor_magnus"] = {"note": "Mannan pp. 222-223. The ischial tendon was present in all 11 hemipelves of Obey 2016, just medial to the common hamstring tendon.",
+ "rows": [
+  R("o", "Inferior ramus of the pubis and ramus of the ischium", B("hip_bone"), opt(BC("proximal", gap=4), tb={"y": [0, 0.2], "z": [0.5, 0.8]}), m(222), part=q323("adductor_magnus", "o")),
+  R("o", "Ischial tuberosity, lower lateral part (ischial part)", B("hip_bone"), opt(BC("proximal", gap=4), tb={"y": [0, 0.12], "z": [0.2, 0.47]}), m(222) + ["obey2016", "broski2016"]),
+  R("i", "Medial margin of the gluteal tuberosity", B("femur"), opt(BC(gap=4), tr=[0.66, 0.8]), m(223)),
+  R("i", "Linea aspera", B("femur"), opt(BC(gap=4), tr=[0.33, 0.66]), m(223), note=NMID),
+  R("i", "Upper part of the medial supracondylar ridge", B("femur"), opt(BC(gap=4), tr=[0.2, 0.33], tb={"x": [0, 0.6]}), m(223)),
+ ] + [dict(r) for r in AMD]}
+S["adductor_magnus_distal_tendon"] = {"note": "The tendon of the ischial part; measured from the lower end of the adductor magnus mesh.",
+ "rows": [dict(r, pl=SM(r["pl"], "adductor_magnus")) for r in AMD]}
+S["pectineus"] = {"note": "Mannan p. 213.",
+ "rows": [
+  R("o", "Pecten pubis and the superior ramus in front of it", B("hip_bone"), src=m(213), part=q323("pectineus", "o")),
+  R("o", "Fascia covering it (pectineal fascia, the pubic part of the fascia lata)", FL, MC("proximal", gap=5), m(205, 213)),
+  R("i", "Upper half of the line from the lesser trochanter to the linea aspera", B("femur"), src=m(213), part=q323("pectineus", "i")),
+  R("i", "Variant: superficial layer into the tendon of adductor longus", MS("tendon", "adductor_longus"), MC("distal", gap=5), ["kim2021pect"], var=True, note="one cadaver, both sides"),
+ ]}
+
+# ---------------- short rotators and abductors
+S["obturator_externus"] = {"note": "Mannan p. 237.",
+ "rows": [
+  R("o", "Body and rami of the pubis around the obturator foramen", B("hip_bone"), opt(BC(gap=4), tb={"z": [0.6, 1]}), m(237) + ["gudena2015"], part=q323("obturator_externus", "o")),
+  R("o", "Body and ramus of the ischium around the obturator foramen", B("hip_bone"), opt(BC(gap=4), tb={"z": [0.3, 0.55], "y": [0, 0.22]}), m(237) + ["gudena2015"]),
+  R("o", "Outer surface of the obturator membrane, medial two-thirds", MS("membrane", "obturator_membrane"), opt(MC(gap=5), tb={"x": [0, 0.67]}), m(237)),
+  al(R("i", "Trochanteric fossa of the femur", B("femur"), src=m(237) + ["gudena2015", "assi2024"], part=q323("obturator_externus", "i")), "obturator_externus.insertion_proximal_femur_perpendicular"),
+  R("i", "Hip joint capsule, lower back part (through its perimysium)", HIPC, MC(gap=5), ["tsutsumi2025"], note=NCAP),
+ ]}
+OIT = ["assi2024"]
+S["obturator_internus"] = {"note": "Mannan p. 236. Assi 2024 (18 hips): both gemelli insert on its tendon, together the 'triceps' tendon of the hip.",
+ "rows": [
+  R("o", "Pelvic surface of the pubis: body and rami", B("hip_bone"), opt(BC(gap=4), tb={"z": [0.6, 1]}), m(236), part=q323("obturator_internus", "o")),
+  R("o", "Pelvic surface of the ischium and ilium, behind and above the foramen", B("hip_bone"), opt(BC(gap=4), tb={"z": [0.25, 0.5], "y": [0.18, 0.45]}), m(236)),
+  R("o", "Pelvic surface of the obturator membrane", MS("membrane", "obturator_membrane"), MC(gap=5), m(236)),
+  R("o", "Obturator fascia covering it", {"k": "fascia"}, None, m(236), note="the obturator fascia has no mesh on this page" + ND),
+  R("i", "Medial surface of the greater trochanter", B("femur"), src=m(236) + ["assi2024"], part=q323("obturator_internus", "i")),
+  R("i", "Tendons of the two gemelli (they join it)", MS("tendon", "gemellus_superior", "gemellus_inferior"), opt(MC(gap=5), half="lateral"), OIT + m(236), part="obturator_internus.tendon_with_gemelli_hip_triceps", note=NWEB),
+  R("i", "Hip joint capsule, back (through its perimysium)", HIPC, MC(gap=5), ["tsutsumi2025"], note=NCAP),
+ ]}
+S["gemellus_superior"] = {"note": "Mannan p. 236.",
+ "rows": [
+  R("o", "Ischial spine and upper margin of the lesser sciatic notch", B("hip_bone"), src=m(236), part=q323("gemellus_superior", "o")),
+  R("i", "Tendon of obturator internus", MS("tendon", "obturator_internus"), opt(MC(gap=5), half="lateral"), OIT + m(236), part="gemellus_superior.insertion_onto_obturator_internus_tendon"),
+  R("i", "Medial surface of the greater trochanter, with that tendon", B("femur"), src=m(236), part=q323("gemellus_superior", "i")),
+  R("i", "Hip joint capsule, back", HIPC, MC(gap=5), ["tsutsumi2025"], note=NCAP),
+ ]}
+S["gemellus_inferior"] = {"note": "Mannan p. 236.",
+ "rows": [
+  R("o", "Lower margin of the lesser sciatic notch, by the ischial tuberosity", B("hip_bone"), src=m(236) + ["aung2001"], part=q323("gemellus_inferior", "o")),
+  R("o", "Medial (pelvic) surface of the ischial tuberosity, below obturator internus", B("hip_bone"), None, ["aung2001"], note="in most of 101 pelvic halves; the mesh has only the outer origin" + ND),
+  R("i", "Tendon of obturator internus", MS("tendon", "obturator_internus"), opt(MC(gap=5), half="lateral"), OIT + m(236), part="gemellus_inferior.insertion_onto_obturator_internus_tendon"),
+  R("i", "Medial surface of the greater trochanter, with that tendon", B("femur"), src=m(236), part=q323("gemellus_inferior", "i")),
+  R("i", "Hip joint capsule, back", HIPC, MC(gap=5), ["tsutsumi2025"], note=NCAP),
+ ]}
+PIR = "piriformis"
+S["piriformis"] = {"note": "Mannan p. 235. CONTESTED: how often its tendon joins that of obturator internus. Windisch 2007 (112): free in 53.6 %, joined to superior gemellus and obturator internus in 29.5 %, also to gluteus medius in 13.4 %, to gluteus medius alone in 3.6 %. Solomon 2010 (20 hips) describes one joined tendon.",
+ "rows": [
+  R("o", "Pelvic surface of the sacrum (segments 2 to 4)", B("sacrum"), src=m(235), part=q323("piriformis", "o")),
+  R("o", "Upper margin of the greater sciatic notch", B("hip_bone"), X(opt(BC(gap=4), tb={"y": [0.38, 0.62], "z": [0, 0.4]}), PIR), m(235)),
+  R("o", "Capsule of the sacroiliac joint", {"k": "capsule", "mesh": ["anterior_sacro_iliac_ligament"]}, X(MC(gap=5), PIR), m(235)),
+  R("o", "Sacrotuberous ligament, pelvic surface", MS("ligament", "sacrotuberous_ligament"), X(MC(gap=5), PIR), m(235)),
+  R("i", "Upper border of the greater trochanter", B("femur"), src=m(235) + ["windisch2007", "pine2011"], part=q323("piriformis", "i")),
+  R("i", "Joined tendon of obturator internus and superior gemellus", MS("tendon", "obturator_internus", "gemellus_superior"), X(opt(MC(gap=5), half="lateral"), PIR), ["windisch2007", "solomon2010"], st="contested", var=True, note="in 29.5 % alone and 13.4 % with gluteus medius (Windisch 2007); described as the rule by Solomon 2010"),
+  R("i", "Tendon of gluteus medius", MS("tendon", "gluteus_medius"), X(MC("distal", gap=5), PIR), ["windisch2007", "solomon2010"], var=True, note="in 17 % of 112 specimens (Windisch 2007)"),
+ ]}
+S["quadratus_femoris"] = {"note": "Mannan p. 236.",
+ "rows": [
+  R("o", "Body of the ischium, along the lateral margin of the tuberosity", B("hip_bone"), src=m(236), part=q323("quadratus_femoris", "o")),
+  R("i", "Quadrate tubercle on the intertrochanteric crest, and just below it", B("femur"), src=m(236), part=q323("quadratus_femoris", "i")),
+ ]}
+S["gluteus_minimus"] = {"note": "Mannan p. 235; Beck 2000 (16 hips).",
+ "rows": [
+  al(R("o", "Outer ilium between the anterior and inferior gluteal lines", B("hip_bone"), opt(BC(gap=4), tb={"x": [0.5, 1], "y": [0.5, 1]}), m(235) + ["beck2000", "flack2014"], part=q323("gluteus_minimus", "o"), note="a broad footprint: the point marks the middle of it"), "gluteus_minimus.origin_external_ilium_and_sciatic_notch"),
+  R("o", "Margin of the greater sciatic notch", B("hip_bone"), opt(BC(gap=4), tb={"x": [0.3, 0.65], "y": [0.38, 0.62], "z": [0, 0.42]}), ["beck2000"]),
+  R("i", "Anterior surface (facet) of the greater trochanter", B("femur"), src=m(235) + ["pfirrmann2001", "beck2000"], part="gluteus_minimus.insertion_anterior_facet"),
+  R("i", "Hip joint capsule, front and top", ILFC, MC(gap=5), ["beck2000", "flack2014", "tsutsumi2020"], part="gluteus_minimus.insertion_hip_capsule", note=NCAP),
+ ]}
+S["gluteal_tendon_complex"] = {"note": "The record has no mesh of its own: points are measured from the gluteus medius and minimus meshes.",
+ "rows": [
+  al(R("i", "Gluteus medius: lateral facet of the greater trochanter", B("femur"), src=m(235) + ["robertson2008", "pfirrmann2001"], part="gluteus_medius.insertion_greater_trochanter_complex"), "gluteus_medius.insertion_lateral_facet"),
+  R("i", "Gluteus medius: superoposterior facet", B("femur"), SM(opt(BC("distal", gap=4), tb={"x": [0.6, 1], "y": [0.9, 1], "z": [0, 0.38]}), "gluteus_medius"), ["robertson2008", "pfirrmann2001"], part="gluteus_medius.insertion_superoposterior_facet"),
+  R("i", "Gluteus minimus: anterior facet", B("femur"), src=m(235) + ["pfirrmann2001", "beck2000"], part="gluteus_minimus.insertion_anterior_facet"),
+  R("i", "Gluteus minimus: hip joint capsule", ILFC, SM(MC(gap=5), "gluteus_minimus"), ["beck2000", "flack2014", "tsutsumi2020"], note=NCAP),
+ ]}
+
+# ---------------- iliopsoas and quadriceps
+S["iliopsoas_tendon"] = {"note": "Mannan pp. 212-213. The record has no mesh of its own: points are measured from the psoas major and iliacus meshes. Philippon 2014 (53 hips): one tendon in 28.3 %, two in 64.2 %, three in 7.5 %.",
+ "rows": [
+  R("o", "Psoas major: bodies, discs and transverse processes of the lumbar vertebrae, and body of T12", BG("vertebra_l3", "lumbar_vertebrae", "T12-L5"), SM(BC(gap=4), "psoas_major"), m(213), note="arises at every level from T12 to L5: the point is at L3, the middle"),
+  R("o", "Psoas major: tendinous arches over the lumbar vessels", {"k": "fascia"}, None, m(213), note="the arches have no mesh on this page" + ND),
+  R("o", "Iliacus: upper two-thirds of the iliac fossa and inner lip of the iliac crest", B("hip_bone"), SM(opt(BC(gap=4), tb={"y": [0.6, 1], "z": [0.2, 0.7]}), "iliacus_muscle"), m(212)),
+  R("o", "Iliacus: ala of the sacrum", B("sacrum"), SM(BC(gap=4), "iliacus_muscle"), m(212)),
+  R("o", "Iliacus: ventral sacroiliac ligament", MS("ligament", "anterior_sacro_iliac_ligament"), SM(MC(gap=5), "iliacus_muscle"), m(212)),
+  R("o", "Iliacus: iliolumbar ligament", MS("ligament", "iliolumbar_ligament"), SM(MC(gap=5), "iliacus_muscle"), m(212)),
+  R("o", "Lateral bundle: anterior inferior iliac spine and the notch above it", B("hip_bone"), SM(opt(BC(gap=4), tb={"x": [0.68, 0.84], "y": [0.44, 0.6], "z": [0.6, 0.9]}), "iliacus_muscle"), ["tatu2001"], note="the ilio-infratrochanteric bundle, deep to the tendon"),
+  R("i", "Lesser trochanter (tendon of psoas major, joined by iliacus)", B("femur"), SM(BC("distal", gap=4), "psoas_major"), m(213) + ["tatu2001", "polster2008", "philippon2014"]),
+  R("i", "Iliacus: shaft of the femur below and in front of the lesser trochanter", B("femur"), SM(opt(BC("distal", gap=4), tr=[0.72, 0.79]), "iliacus_muscle"), m(213) + ["tatu2001", "polster2008"]),
+  R("i", "Hip joint capsule, front (deep aponeurosis)", ILFC, SM(MC(gap=5), "iliacus_muscle"), ["tsutsumi2020", "tsutsumi2025"], note=NCAP),
+ ]}
+def PB(x0, x1, *sm, z=(0, 1)): return {**opt(BC("distal", gap=4), tb={"y": [0.45, 1], "x": [x0, x1], "z": list(z)}), **({"sm": list(sm)} if sm else {})}     # upper half of the patella (the parts rule snaps to the apex)
+PTL = "the mesh continues over the patella to the tibia; the patellar ligament has no mesh of its own"
+S["rectus_femoris"] = {"note": "Mannan pp. 214-215.",
+ "rows": [
+  al(R("o", "Straight head: upper part of the anterior inferior iliac spine", B("hip_bone"), src=m(214) + ["ryan2014", "hasselman1995"], part="rectus_femoris.origin_aiis_acetabulum_complex"), "rectus_femoris.direct_head"),
+  R("o", "Reflected head: groove above the acetabulum", B("hip_bone"), SM(BC(gap=4), "rectus_femoris_reflected_head"), m(214) + ["ryan2014", "gursoy2024"], part="rectus_femoris.indirect_head", note="measured from the mesh of the reflected head"),
+  R("o", "Hip joint capsule", ILFC, SM(MC(gap=5), "rectus_femoris_reflected_head"), m(214), note=NCAP),
+  R("o", "Third head: iliofemoral ligament and the tendon of gluteus minimus at the greater trochanter", {"k": "ligament"}, None, ["tubbs2006rf"], var=True, note="in 83 % of 96 sides; no mesh" + ND),
+  R("i", "Base of the patella, through the quadriceps tendon", B("patella"), PB(0.2, 0.8, z=(0.4, 1)), m(214, 215) + ["waligora2009"], part=q323("rectus_femoris", "i")),
+  R("i", "Tuberosity of the tibia, through the patellar ligament", B("tibia"), BC("distal", gap=4), m(215), note=PTL),
+ ]}
+S["vastus_intermedius"] = {"note": "Mannan p. 215.",
+ "rows": [
+  R("o", "Upper two-thirds of the anterior and lateral surfaces of the femoral shaft", B("femur"), src=m(215), part=q323("vastus_intermedius", "o")),
+  R("o", "Lower part of the lateral intermuscular septum", LSEP, MC(gap=5), m(215)),
+  R("o", "Tensor of the vastus intermedius (between it and vastus lateralis)", {"k": "aponeurosis"}, None, ["grob2016"], var=True, note="a separate belly in all 26 limbs of Grob 2016, of its own type in 11; no mesh" + ND),
+  R("i", "Deep part of the base of the patella, through the quadriceps tendon", B("patella"), PB(0.2, 0.8, z=(0, 0.4)), m(215) + ["waligora2009", "strauss2021"], part=q323("vastus_intermedius", "i")),
+ ]}
+S["quadriceps_tendon"] = {"note": "CONTESTED layers: the three-layer tendon of the textbooks was found in 3 of 20 limbs (Waligora 2009) and in all 18 knees of Strauss 2021; Olewnik 2023 (60 limbs) describes four. The record has no mesh of its own: points come from the four muscles.",
+ "rows": [
+  R("i", "Superficial layer, rectus femoris: base of the patella", B("patella"), PB(0.2, 0.8, "rectus_femoris", z=(0.4, 1)), m(215) + ["strauss2021", "olewnik2023qt"], part=q323("rectus_femoris", "i")),
+  R("i", "Middle layer, vastus medialis: medial border of the patella", B("patella"), PB(0, 0.4, "vastus_medialis"), m(215) + ["strauss2021", "olewnik2023qt"], part=q323("vastus_medialis", "i")),
+  R("i", "Middle layer, vastus lateralis: lateral border of the patella", B("patella"), PB(0.6, 1, "vastus_lateralis"), m(214, 215) + ["strauss2021", "olewnik2023qt"], part=q323("vastus_lateralis", "i")),
+  R("i", "Deep layer, vastus intermedius: base of the patella", B("patella"), PB(0.2, 0.8, "vastus_intermedius", z=(0, 0.4)), m(215) + ["strauss2021", "olewnik2023qt"], part=q323("vastus_intermedius", "i")),
+  R("i", "Tensor of the vastus intermedius: medial side of the patella", B("patella"), None, ["grob2016"], var=True, note="no mesh" + ND),
+  R("i", "Tuberosity of the tibia, through the patellar ligament", B("tibia"), SM(BC("distal", gap=4), "rectus_femoris"), m(215), note=PTL),
+  R("i", "Medial patellar retinaculum", MS("retinaculum", "medial_patellar_retinaculum"), SM(MC("distal", gap=5), "vastus_medialis"), G4, st=REC),
+  R("i", "Lateral patellar retinaculum", MS("retinaculum", "lateral_patellar_retinaculum"), SM(MC("distal", gap=5), "vastus_lateralis"), G4, st=REC),
+ ]}
+
+# ---------------- tendon records of the thigh
+S["pes_anserinus"] = {"note": "Mannan pp. 212, 240 and 242. The record has no mesh of its own: points come from the three muscles.",
+ "rows": [
+  R("i", "Sartorius: upper medial surface of the tibia, in front", B("tibia"), SM(BC("distal", gap=5), "sartorius"), m(212), part=q323("sartorius", "i")),
+  al(R("i", "Gracilis: upper medial surface of the tibia, behind sartorius", B("tibia"), src=m(242) + ["zielinska2023pes"], part=q323("gracilis", "i")), "gracilis.insertion_tibia_pes_anserinus"),
+  R("i", "Semitendinosus: upper medial surface of the tibia, behind and below the other two", B("tibia"), src=m(240), part=q323("semitendinosus", "i")),
+  R("i", "Crural fascia", CF, SM(MC("distal", gap=5), "sartorius", "gracilis", "semitendinosus"), ["mochizuki2004"]),
+ ]}
+S["proximal_hamstring_tendon"] = {"note": "Mannan pp. 239-240. Miller 2007 and Feucht 2015 describe a common origin of semitendinosus and the long head of biceps with semimembranosus lateral to it; Sato 2012 (28 hips) found the two almost independent.",
+ "rows": [
+  R("o", "Semitendinosus: ischial tuberosity, lower medial impression", B("hip_bone"), src=m(240) + ["miller2007", "feucht2015"], part=q323("semitendinosus", "o")),
+  R("o", "Long head of biceps femoris: ischial tuberosity, common tendon with semitendinosus", B("hip_bone"), src=m(239) + ["miller2007", "feucht2015", "sato2012"], st="contested", part=q323("biceps_femoris", "o"), note="common tendon: Mannan, Miller 2007, Feucht 2015; almost independent origins: Sato 2012"),
+  R("o", "Semimembranosus: ischial tuberosity, upper lateral impression", B("hip_bone"), src=m(240) + ["miller2007", "feucht2015"], part="semimembranosus.origin_ischial_tuberosity"),
+  R("o", "Long head of biceps femoris: sacrotuberous ligament", MS("ligament", "sacrotuberous_ligament"), SM(MC("proximal", gap=5), "biceps_femoris"), m(239) + ["sato2012"]),
+  R("o", "Connective-tissue sleeve over the origin, with fibres from gluteus maximus", {"k": "retinaculum"}, None, ["perezbellmunt2015"], note="in all 48 limbs of that study; no mesh" + ND),
+ ]}
+def smt(r):
+    r = json.loads(json.dumps(r)); pid = r.pop("part", None)
+    if r["pl"]["rule"] in ("mesh_contact", "bone_contact"): r["pl"]["sm"] = ["semimembranosus"]
+    if pid in ("semimembranosus.insertion_tibial_complex", "semimembranosus.insertion_anterior_arm"): r["part"] = pid
+    if pid == "semimembranosus.insertion_tibial_complex": r["also"] = ["semimembranosus.insertion_direct_arm"]
+    return r
+S["semimembranosus_distal_tendon"] = {"note": "The same distal attachments as the muscle (see semimembranosus), measured from its mesh.",
+ "rows": [smt(r) for r in S["semimembranosus"]["rows"] if r["r"] == "i"]}
+
+# ---------------- pelvic floor
+ILC, PAN, PCO = "iliococcygeus_muscle", "pubo_analis_muscle", "pubococcygeus_muscle"
+S["levator_ani"] = {"note": "Muro 2023 (review of dissections, read in full): the muscle forms slings in front of and behind the anal canal, joins the wall of the rectum directly, and its rear bundles reach the anococcygeal raphe, sacrum and coccyx. The names of its parts differ between authors (Kearney 2004: 16 terms for 5 parts).",
+ "rows": [
+  R("o", "Back of the body of the pubis (pubovisceral part and puborectalis)", B("hip_bone"), X(opt(BC(gap=4), tb={"z": [0.5, 1]}), PAN, PCO), ["muro2023", "baramee2020", "kearney2004"], part=q323("levator_ani", "o")),
+  R("o", "Obturator fascia, at the tendinous arch of levator ani", MS("fascia", "levator_ani"), X(MC(gap=5), ILC), ["muro2023"], note="Muro 2023: attached to the obturator fascia; the name of the thickened line is textbook use (recalled). The mesh labelled levator ani on this page is that arch"),
+  R("o", "Ischial spine (iliococcygeus)", B("hip_bone"), X(opt(BC(gap=4), tb={"z": [0.15, 0.4], "y": [0.25, 0.4]}), ILC), G4 + ["tansatit2013"], st=REC, note="Tansatit 2013: the front half of iliococcygeus leaves the arch before it reaches the spine"),
+  R("i", "Wall of the rectum and anal canal", MS("fascia", "rectum"), X(MC(gap=5), PAN, PCO), ["muro2023"], note="direct attachment to the smooth muscle of the wall; drawn only where the page has a rectum mesh"),
+  R("i", "External anal sphincter", MS("tendon", "external_anal_sphincter"), X(MC(gap=5), PAN), ["baramee2020", "muro2024lac"] + m(349)),
+  R("i", "Opposite muscle, as slings in front of and behind the anal canal", {"k": "tendon"}, None, ["muro2023", "baramee2020"], note="crosses the midline to the muscle of the other side, no attachment to a fixed point" + ND),
+  R("i", "Anococcygeal ligament (raphe)", MS("ligament", "anococcygeal_ligament", "anococcygeal_ligament_cvh"), X(MC(gap=5), ILC, PCO), ["muro2023"]),
+  R("i", "Coccyx", B("coccyx"), X(BC(gap=4), ILC, PCO), ["muro2023"], part=q323("levator_ani", "i")),
+  R("i", "Lowest part of the sacrum", B("sacrum"), X(BC(gap=4), ILC, PCO), ["muro2023"]),
+  R("i", "Perineal body", MS("fascia", "perineal_body"), X(MC(gap=5), PAN, PCO), G4 + ["kearney2004", "muro2023"], st="contested", note="the usual textbook attachment (recalled); Muro 2023 questions a tendinous node there and describes muscle crossing the midline instead"),
+ ]}
+S["coccygeus"] = {"note": "It lies on the pelvic surface of the sacrospinous ligament; no page or abstract read in this round states its bony ends, so they stay recalled.",
+ "rows": [
+  R("o", "Ischial spine", B("hip_bone"), src=G4, st=REC, part=q323("coccygeus", "o")),
+  R("o", "Sacrospinous ligament, pelvic surface", MS("ligament", "sacrospinous_ligament"), MC(gap=4), G4, st=REC, note=NWEB),
+  R("i", "Lateral margin of the coccyx", B("coccyx"), src=G4, st=REC, part=q323("coccygeus", "i")),
+  R("i", "Lowest segment of the sacrum", B("sacrum"), BC(gap=4), G4, st=REC),
+ ]}
+EAS = ("external_anal_sphincter_ct_vhf", "external_anal_sphincter")
+S["external_anal_sphincter"] = {"note": "Mannan p. 349: three parts. The subcutaneous and deep parts have no attachment to bone; the superficial part runs from the coccyx to the perineal body. A midline structure: one marker per attachment.",
+ "rows": [
+  R("o", "Superficial part: tip of the coccyx", B("coccyx"), SM(BC(gap=4), *EAS), m(349) + ["muro2023"], part=q323("external_anal_sphincter", "o")),
+  R("o", "Superficial part: anococcygeal ligament (body)", MS("ligament", "anococcygeal_ligament", "anococcygeal_ligament_cvh"), SM(MC(gap=5), *EAS), m(349) + ["muro2023"]),
+  R("i", "Superficial and deep parts: perineal body", MS("fascia", "perineal_body"), SM(MC(gap=5), *EAS), m(349) + ["muro2023"], st="contested", part=q323("external_anal_sphincter", "i"), note="Mannan: attached to the perineal body; Muro 2023: muscle bundles run on across it, without a tendinous node"),
+  R("i", "Deep part: puborectalis part of levator ani", MS("tendon", "pubo_analis_muscle_r"), SM(MC(gap=5), *EAS), m(349) + ["baramee2020"], note="both sides; the point is on the right"),
+  R("i", "Bulbospongiosus (attached to its lateral surface)", MS("tendon", "bulbospongiosus_cvh"), SM(MC(gap=5), *EAS), ["baramee2020"], note="described in women"),
+  R("i", "Superficial transverse perineal muscle", MS("tendon", "superficial_transverse_perineal_cvh"), SM(MC(gap=5), *EAS), ["muro2024lac", "baramee2020"], note="described in women"),
+  R("i", "Skin around the anus (subcutaneous part)", {"k": "fascia"}, None, m(349), note="surrounds the lower end of the canal, no fixed point" + ND),
+ ]}
+
+# ---------------- fasciae and ligaments of hip and pelvis
+S["fascia_lata"] = {"note": "Mannan pp. 204-205: a stocking, so 'origin' is its upper and 'insertion' its lower and deep attachments, by convention.",
+ "rows": [
+  R("o", "Inguinal ligament", MS("ligament", "inguinal_ligament"), MC("proximal", gap=5), m(204, 205), note=NWEB),
+  R("o", "Outer lip of the iliac crest", B("hip_bone"), opt(BC(gap=4), tb={"y": [0.7, 1], "x": [0.55, 1]}), m(204), part="fascia_lata.origin_q256", note=NWEB),
+  R("o", "Body of the pubis and pectineal line", B("hip_bone"), opt(BC(gap=5), tb={"x": [0, 0.35], "y": [0.12, 0.32], "z": [0.75, 1]}), m(204, 205)),
+  R("o", "Inferior pubic ramus, ischial ramus and tuberosity", B("hip_bone"), opt(BC(gap=5), tb={"y": [0, 0.15], "z": [0.2, 0.75]}), m(204)),
+  R("o", "Lower border of the sacrotuberous ligament", MS("ligament", "sacrotuberous_ligament"), MC(gap=5), m(204)),
+  R("o", "Back of the sacrum", B("sacrum"), BC(gap=4), m(204)),
+  R("o", "Back of the coccyx", B("coccyx"), BC(gap=4), m(204)),
+  R("o", "Capsule of the hip joint (layer deep to tensor fasciae latae)", {"k": "capsule"}, None, m(205), note="this deep layer is not in the mesh" + ND),
+  R("i", "Linea aspera, through the lateral intermuscular septum", LSEP, MC(gap=5), m(205)),
+  R("i", "Linea aspera, through the medial intermuscular septum", MSEP, MC(gap=5), m(205)),
+  R("i", "Condyles of the femur", B("femur"), opt(BC("distal", gap=5), tr=[0, 0.1], tb={"x": [0, 0.3]}), m(204)),
+  R("i", "Margins of the patella", B("patella"), BC("distal", gap=4), m(204)),
+  R("i", "Condyles and tuberosity of the tibia", B("tibia"), BC("distal", gap=5), m(204)),
+  R("i", "Gerdy's tubercle of the tibia, through the iliotibial tract", B("tibia"), SM(opt(BC("distal", gap=4), tb={"x": [0.5, 1]}), "iliotibial_tract"), m(204) + ["godin2017"], part="fascia_lata.insertion_q256", note="measured from the mesh of the iliotibial tract, its thickened lateral part"),
+  R("i", "Head of the fibula", B("fibula"), BC("distal", gap=5), m(204)),
+  R("i", "Fascia of the leg, directly and through the popliteal fascia", MS("fascia", "crural_fascia", "popliteal_fascia"), MC("distal", gap=4), m(204)),
+ ]}
+ING = "inguinal_ligament"
+S["inguinal_ligament"] = {"note": "Mannan pp. 321-324: the folded lower border of the external oblique aponeurosis.",
+ "rows": [
+  R("o", "Anterior superior iliac spine", B("hip_bone"), X(opt(BC(gap=4), tb={"x": [0.7, 1], "y": [0.5, 0.8]}), ING), m(321), part="inguinal_ligament.origin_q256"),
+  R("o", "Aponeurosis of external oblique (it is its lower border)", MS("aponeurosis", "external_oblique"), X(MC(gap=5), ING), m(321), note=NWEB),
+  R("i", "Pubic tubercle", B("hip_bone"), X(opt(BC("distal", gap=4), tb={"x": [0, 0.3], "y": [0.12, 0.32]}), ING), m(321), part="inguinal_ligament.insertion_q256"),
+  R("i", "Medial inch of the pectineal line (lacunar ligament)", B("hip_bone"), None, m(322, 323), note="the lacunar ligament has no mesh of its own" + ND),
+  R("i", "Linea alba (reflected part)", MS("aponeurosis", "linea_alba"), X(MC("distal", gap=5), ING), m(324)),
+  R("i", "Fascia lata, along its lower border", FL, X(MC(gap=5), ING), m(204, 322), note=NWEB),
+  R("i", "Internal oblique and transversus abdominis (arise from its lateral part)", MS("tendon", "internal_oblique", "transversus_abdominis"), X(MC(gap=5), ING), m(322) + ["acland2008"], st="contested", note="Mannan: both muscles arise from the ligament; Acland 2008 (15 cadavers): from a thickened strip of the iliopsoas fascia beside it, not from the ligament"),
+ ]}
+DI, TI, PF_, ISF = "descending_part_of_iliofemoral_ligament", "transverse_part_of_iliofemoral_ligament", "pubofemoral_ligament", "ischiofemoral_ligament"
+S["hip_ligament_complex"] = {"note": "Four meshes: the two parts of the iliofemoral ligament, the pubofemoral and the ischiofemoral ligament. Acetabular side given as 'origin', by convention.",
+ "rows": [
+  R("o", "Iliofemoral ligament: lower edge of the anterior inferior iliac spine and the acetabular margin", B("hip_bone"), X(BC(gap=4), DI, TI), G4 + ["tsutsumi2019"], st=REC, part="hip_ligament_complex.origin_q256", note="Tsutsumi 2019 (15 hips) describes the capsule here, widest at the lower edge of the spine; the ligament itself is recalled"),
+  R("o", "Pubofemoral ligament: pubic part of the acetabular margin", B("hip_bone"), X(BC(gap=4), PF_), ["telleria2011"], note="Telleria 2011: its medial border is at the anteroinferior acetabulum"),
+  R("o", "Ischiofemoral ligament: ischium at the acetabular rim", B("hip_bone"), X(BC(gap=4), ISF), ["hatem2024", "telleria2011"]),
+  R("o", "Reflected head of rectus femoris (arises partly from the capsule)", MS("tendon", "rectus_femoris_reflected_head"), X(MC(gap=5), DI, TI), m(214)),
+  R("i", "Iliofemoral ligament, descending part: lower end of the intertrochanteric line", B("femur"), X(BC("distal", gap=4), DI), G4, st=REC, part="hip_ligament_complex.insertion_q256"),
+  R("i", "Iliofemoral ligament, transverse part: upper end of the intertrochanteric line", B("femur"), X(BC("distal", gap=4), TI), G4, st=REC),
+  R("i", "Pubofemoral ligament: lower front of the femoral neck", B("femur"), X(BC(gap=4), PF_), G4, st=REC),
+  R("i", "Pubofemoral ligament: descending part of the iliofemoral ligament (blends)", MS("ligament", DI), X(MC(gap=5), PF_), G4, st=REC),
+  R("i", "Ischiofemoral ligament: junction of the femoral neck and greater trochanter", B("femur"), X(BC(gap=4), ISF), ["hatem2024"]),
+  R("i", "Ischiofemoral ligament: iliofemoral ligament (its main end, over the top of the neck)", MS("ligament", TI, DI), X(MC(gap=5), ISF), ["hatem2024"], note="in all 72 hips of Hatem 2024"),
+  R("i", "Gluteus minimus tendon (joins the capsule)", MS("tendon", "gluteus_minimus"), X(MC(gap=5), DI, TI), ["tsutsumi2020", "beck2000"]),
+  R("i", "Deep aponeurosis of iliopsoas (joins the capsule)", MS("tendon", "iliacus_muscle", "psoas_major"), X(MC(gap=5), DI, TI), ["tsutsumi2020"]),
+ ]}
+S["sacrotuberous_ligament"] = {"note": "Mannan p. 237. Aldabe 2019 (67 papers): the main attachments are consistent; how far it joins biceps femoris, gluteus maximus, piriformis and the sacrospinous ligament is unclear.",
+ "rows": [
+  R("o", "Posterior superior and posterior inferior iliac spines", B("hip_bone"), opt(BC("proximal", gap=5), tb={"z": [0, 0.25], "y": [0.45, 0.85]}), m(237)),
+  R("o", "Lower lateral sacrum, and its transverse tubercles 3 to 5", B("sacrum"), src=m(237), part="sacrotuberous_ligament.origin_q256"),
+  R("o", "Upper lateral margin of the coccyx", B("coccyx"), BC(gap=5), m(237)),
+  R("i", "Medial margin of the ischial tuberosity", B("hip_bone"), src=m(237), part="sacrotuberous_ligament.insertion_q256"),
+  R("i", "Falciform process: ramus of the ischium and obturator fascia", {"k": "fascia"}, None, m(237) + ["loukas2006stl"], var=True, note="present in 87 % of 100 sides (Loukas 2006); not in the mesh" + ND),
+  R("i", "Long head of biceps femoris", MS("tendon", "biceps_femoris"), MC("distal", gap=5), m(239) + ["sato2012", "aldabe2019"]),
+  R("i", "Gluteus maximus (arises from its back)", MS("tendon", "gluteus_maximus"), MC(gap=5), m(226, 237)),
+  R("i", "Piriformis (some fibres arise from its front)", MS("tendon", "piriformis"), MC(gap=5), m(235)),
+  R("i", "Sacrospinous ligament, where the two cross", MS("ligament", "sacrospinous_ligament"), MC(gap=5), ["aldabe2019"], st="contested", note="reported, but the extent is unclear (Aldabe 2019)"),
+ ]}
+S["sacrospinous_ligament"] = {"note": "Mannan p. 237.",
+ "rows": [
+  R("o", "Lateral margin of the lower sacrum, in front of the sacrotuberous ligament", B("sacrum"), src=m(237), part="sacrospinous_ligament.origin_q256"),
+  R("o", "Lateral margin of the coccyx", B("coccyx"), BC(gap=5), m(237)),
+  R("i", "Ischial spine", B("hip_bone"), BC(gap=4), m(237), part="sacrospinous_ligament.insertion_q256"),
+  R("i", "Coccygeus (covers its pelvic surface)", MS("tendon", "coccygeus"), MC(gap=4), G4, st=REC, note=NWEB),
+  R("i", "Sacrotuberous ligament, where the two cross", MS("ligament", "sacrotuberous_ligament"), MC(gap=5), ["aldabe2019"], st="contested", note="reported, but the extent is unclear (Aldabe 2019)"),
+ ]}
+S["iliolumbar_ligament"] = {"note": "Hanson 1994 and Dabrowski 2023 (60 ligaments) found no attachment to L4. One or two bands: single in 44 of 60 (Dabrowski 2023).",
+ "rows": [
+  R("o", "Transverse process of L5", BG("vertebra_l5", "lumbar_vertebrae", "L5"), BC(gap=4), ["hanson1994", "dabrowski2023"], part="iliolumbar_ligament.origin_q256"),
+  R("o", "Transverse process of L4", BG("vertebra_l4", "lumbar_vertebrae", "L4"), BC(gap=4), G4 + ["hanson1994", "dabrowski2023"], st="contested", note="given in older descriptions (recalled) and by this mesh; not found by Hanson 1994 or Dabrowski 2023"),
+  R("o", "Sacrum and interosseous sacroiliac ligament (sacroiliac part)", MS("ligament", "interosseous_sacro_iliac_ligament"), MC(gap=5), ["poolgoudzwaard2001"]),
+  R("i", "Upper part of the iliac tuberosity", B("hip_bone"), src=["hanson1994"], part="iliolumbar_ligament.insertion_q256"),
+  R("i", "Medial part of the iliac crest", B("hip_bone"), opt(BC(gap=4), tb={"y": [0.93, 1]}), ["poolgoudzwaard2001", "hanson1994"], st="contested", note="Pool-Goudzwaard 2001 (17 cadavers): on the medial part of the crest; Hanson 1994: clearly below the crest"),
+  R("i", "Quadratus lumborum (arises from it)", MS("tendon", "quadratus_lumborum"), MC(gap=5), m(337, 338)),
+  R("i", "Iliacus (arises partly from it)", MS("tendon", "iliacus_muscle"), MC(gap=5), m(212)),
+ ]}
+
+# ---------------- knee ligaments
+S["anterior_cruciate_ligament"] = {"note": "CONTESTED tibial footprint: Siebold 2015 (20 knees) a C-shape round the anterior root of the lateral meniscus with no posterolateral fibres; Tashiro 2018 (50 knees) an ellipse or triangle with two bundles.",
+ "rows": [
+  R("o", "Lateral femoral condyle, medial surface at the back, behind the intercondylar ridge", B("femur"), src=["sasaki2012"], part="anterior_cruciate_ligament.origin_q256"),
+  R("i", "Anterior intercondylar area of the tibia, along the medial spine", B("tibia"), src=m(554) + ["siebold2015", "tashiro2018"], part="anterior_cruciate_ligament.insertion_q256"),
+  R("i", "Posterolateral bundle: back of the tibial footprint", B("tibia"), None, ["tashiro2018", "siebold2015"], st="contested", note="seen in 42 of 50 knees by Tashiro 2018, not found by Siebold 2015; the mesh is one band" + ND),
+  R("i", "Anterior root of the lateral meniscus (overlaps it)", MS("meniscus", "lateral_meniscus"), MC("distal", gap=3), ["tashiro2018", "siebold2015"], note="overlap in 26 of 42 knees (Tashiro 2018)"),
+ ]}
+S["posterior_cruciate_ligament"] = {"note": "Two bundles, anterolateral and posteromedial (Edwards 2007, 39 knees); the mesh is one band, so each end is one point for both.",
+ "rows": [
+  R("o", "Anterolateral bundle: medial femoral condyle, lateral surface, 7 mm from the cartilage", B("femur"), src=["edwards2007", "lopes2008"], part="posterior_cruciate_ligament.origin_q256", note="one point for both bundles"),
+  R("o", "Posteromedial bundle: same surface, further back, 10 mm from the cartilage", B("femur"), None, ["edwards2007", "lopes2008"], note="not separated in the mesh" + ND),
+  R("i", "Posterior intercondylar fossa of the tibia, behind the root of the medial meniscus", B("tibia"), src=m(554) + ["edwards2007"], part="posterior_cruciate_ligament.insertion_q256", note="one point for both bundles"),
+  R("i", "Posteromedial bundle: back of the tibia, to 7 mm below the joint line", B("tibia"), None, ["edwards2007"], note="not separated in the mesh" + ND),
+ ]}
+S["tibial_collateral_ligament"] = {"note": "LaPrade 2007 (8 knees): one femoral and two tibial attachments of the superficial part, and a deep part with meniscofemoral and meniscotibial fibres.",
+ "rows": [
+  R("o", "Femur, just above and behind the medial epicondyle", B("femur"), src=["laprade2007med"], part="tibial_collateral_ligament.origin_q256", note="3.2 mm proximal and 4.8 mm posterior to the epicondyle"),
+  R("o", "Tendon of adductor magnus (the ligament continues it)", MS("tendon", "adductor_magnus"), MC("proximal", gap=5), m(242)),
+  R("i", "Proximal tibial attachment, just below the joint line", B("tibia"), opt(BC(gap=4), tb={"y": [0.92, 1]}), ["laprade2007med"]),
+  R("i", "Distal tibial attachment, medial surface 6 cm below the joint line", B("tibia"), opt(BC("distal", gap=4), tb={"y": [0.8, 0.9]}), ["laprade2007med"], part="tibial_collateral_ligament.insertion_q256", note="61.2 mm in LaPrade 2007; the mesh ends higher, the point is at its lower end"),
+  R("i", "Medial meniscus (deep part)", MS("meniscus", "medial_meniscus"), MC(gap=3), ["laprade2007med"]),
+  R("i", "Semimembranosus (its expansion joins the ligament)", MS("tendon", "semimembranosus"), MC("distal", gap=3), m(240)),
+ ]}
+S["fibular_collateral_ligament"] = {"note": "LaPrade 2003 (10 knees).",
+ "rows": [
+  R("o", "Femur, just above and behind the lateral epicondyle", B("femur"), src=["laprade2003"], part="fibular_collateral_ligament.origin_q256", note="1.4 mm proximal and 3.1 mm posterior to the epicondyle"),
+  R("i", "Head of the fibula, lateral side", B("fibula"), src=["laprade2003"], part="fibular_collateral_ligament.insertion_q256", note="8.2 mm behind the front of the head"),
+  R("i", "Tendon of biceps femoris (splits round it)", MS("tendon", "biceps_femoris"), MC("distal", gap=3), m(240) + ["terry1996"]),
+ ]}
+S["popliteofibular_ligament"] = {"note": "Present in all 20 knees of Maynard 1996 and all 10 of LaPrade 2003, in 88.3 % of 137 limbs of Olewnik 2022.",
+ "rows": [
+  R("o", "Tendon of popliteus, at its junction with the muscle", MS("tendon", "popliteus"), MC("proximal", gap=3), ["laprade2003", "maynard1996", "olewnik2022pfl"], part="popliteofibular_ligament.origin_q256"),
+  R("i", "Tip of the fibular styloid process, posterior division", B("fibula"), src=["laprade2003", "olewnik2022pfl"], part="popliteofibular_ligament.insertion_q256"),
+  R("i", "Front slope of the styloid process, anterior division", B("fibula"), None, ["laprade2003", "olewnik2022pfl"], st="contested", note="two divisions in every knee of LaPrade 2003; a single band to the apex in 72.3 % in Olewnik 2022. One band in the mesh" + ND),
+ ]}
+S["transverse_ligament_of_knee"] = {"note": "Anterior intermeniscal ligament: present in 47 of 50 knees (Nelson 2000) and 9 of 10 (Marcheix 2009).",
+ "rows": [
+  R("o", "Anterior horn of the medial meniscus", MS("meniscus", "medial_meniscus"), MC(gap=3), ["nelson2000"], part="transverse_ligament_of_knee.origin_q256", note="the main attachment of that horn in 12 of 50 knees"),
+  R("i", "Anterior horn of the lateral meniscus", MS("meniscus", "lateral_meniscus"), MC(gap=3), G4, st=REC, part="transverse_ligament_of_knee.insertion_q256"),
+ ]}
+
+# ---------------- Q535 thigh muscles: documented attachments that were missing
+S["tensor_fasciae_latae"]["rows"].insert(1, R("o", "Fascia lata enclosing the muscle", FL, MC("proximal", gap=5), m(205) + ["flack2014"], st="contested", note="Flack 2014 (12 cadavers): enclosed in the fascia lata with no attachment to bone; Al-Hayani 2009 gives the iliac crest (the row above)"))
+S["gluteus_medius"]["rows"].insert(2, R("o", "Lower back edge of the iliac crest", B("hip_bone"), opt(BC(gap=4), tb={"x": [0.3, 0.75], "y": [0.72, 1], "z": [0, 0.3]}), ["flack2014"]))
+S["gracilis"]["rows"].insert(1, R("o", "Common proximal tendon with adductor brevis", MS("tendon", "adductor_brevis"), MC("proximal", gap=5), ["davis2012"], note="fused in all 10 cadavers of Davis 2012"))
+S["vastus_lateralis"]["rows"].append(R("i", "Lateral patellar retinaculum", MS("retinaculum", "lateral_patellar_retinaculum"), MC("distal", gap=5), G4, st=REC))
+S["vastus_medialis"]["rows"].append(R("i", "Medial patellar retinaculum", MS("retinaculum", "medial_patellar_retinaculum"), MC("distal", gap=5), G4, st=REC))
+S["vastus_lateralis"]["rows"][3]["pl"], S["vastus_medialis"]["rows"][3]["pl"] = PB(0.6, 1), PB(0, 0.4)      # the parts rule puts both at the apex of the patella
+Q566_KEYS = list(S)[97:] + ["peroneal_retinaculum", "extensor_retinaculum_ankle_inferior", "tensor_fasciae_latae", "gluteus_medius", "gracilis", "vastus_lateralis", "vastus_medialis"]
 Q540_KEYS = list(S)[27:64]
-Q558_KEYS = list(S)[64:]   # plus the seven Q535 leg structures rewritten above
-json.dump({"schema": "nmsk.attachments_multi.v1", "round": "Q535 + Q540 + Q558",
+Q558_KEYS = list(S)[64:97]   # plus the seven Q535 leg structures rewritten above
+json.dump({"schema": "nmsk.attachments_multi.v1", "round": "Q535 + Q540 + Q558 + Q566",
            "doc": "Owner 2026-12-31: every origin and insertion separately, fascial attachments included. Curated rows per structure: label, target (bone or a soft-tissue mesh), placement rule, sources, status. Read by scripts/anatomy/q535/multi_q535.py from scripts/anatomy/q451/build_sidecar_q451.py.",
            "status": {"verified": "checked against the cited source in this project (book page read, or abstract read)", "recalled-unverified": "textbook statement not checked against a page here", "contested": "sources disagree; both sides cited in the row / note"},
            "rules": {"part": "the existing parts-data placement (end_snap_bone etc.)",

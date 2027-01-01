@@ -63,7 +63,7 @@ def test_discs_and_nuclei_fill_the_space(pages):
 def test_spine_joints_sit_between_their_vertebrae(pages):
     import re
     root, (E, b, *_), *_ = pages; import patch_rig_q564 as r
-    t = (root / "viewer_base_female/index.html").read_text(encoding="utf-8"); m = re.search(r'id="nmsk-pose-rig"[^>]*>(.*?)</script>', t, re.S); rig = zlib.decompress(base64.b64decode(json.loads(m.group(1))["j"])).decode("utf-8")
+    rig = (REPO / "data/anatomy/pose_rig_base_f.json").read_text(encoding="utf-8")   # the file every build embeds; build/q309 itself holds an older copy
     found = {h.group(2): json.loads(h.group(1)) for h in r.LV.finditer(rig)}
     c = r.centres(E, b); assert len(found) >= 24
     for u in sp.UP_OF:
