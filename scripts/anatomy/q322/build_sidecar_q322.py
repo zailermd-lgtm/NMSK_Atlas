@@ -25,6 +25,7 @@ DATA450 = REPO / "data" / "anatomy" / "innervation_q450.json"
 DATA475 = REPO / "data" / "anatomy" / "innervation_q475.json"     # Q475: the skin by peripheral cutaneous nerve (scripts/anatomy/q475/build_q475.py)
 DATA480 = REPO / "data" / "anatomy" / "innervation_q480.json"     # Q480: muscles with two nerves, the plexus levels' colours (scripts/anatomy/q480/build_q480.py)
 SPLITS480 = REPO / "data" / "derived" / "Q480_splits_{page}.json"  # Q480: where the parts and bands lie on this page's meshes
+MESH573 = REPO / "data" / "anatomy" / "nerve_mesh_q573.json"     # Q573: motor nerve meshes that no muscle record names
 SKIN516 = REPO / "data" / "derived" / "Q516_skin_{page}.json"     # Q516: per-vertex dermatome / cutaneous nerve labels of this page's skin (scripts/anatomy/q516/build_q516.py)
 REGISTRY_ALL = REGISTRY + [REPO / "data" / "nerves" / f for f in ("cranial_and_cervical_nerves.json", "thoracic_segmental_nerves.json",
                                                                  "dorsal_rami.json", "autonomic_nervous_system.json")]
@@ -228,6 +229,8 @@ def build(page: str) -> dict:
         s516 = Path(str(SKIN516).format(page=page))
         if s516.exists():             # Q516: the skin layers per vertex; the region tables become this page's area-weighted summaries of them
             merge_q516(res, json.loads(s516.read_text(encoding="utf-8")))
+        if MESH573.exists():
+            merge_q573(res, json.loads(MESH573.read_text(encoding="utf-8")))
         g480 = Path(str(SPLITS480).format(page=page))
         if DATA480.exists() and g480.exists():
             q8 = json.loads(DATA480.read_text(encoding="utf-8"))
@@ -252,6 +255,19 @@ def build(page: str) -> dict:
         i = hit.start()
         raise SystemExit(f"{page}: public sidecar would carry a banned term {hit.group(0)!r}: ...{txt[max(0, i - 80):i + 40]}...")
     return res
+
+
+def merge_q573(res, k):
+    """Q573: nerve meshes that carry motor fibres but are not named in a muscle record -> the records each one marks."""
+    M, out = res["muscles"], {}
+    nodes = {n["id"]: n["muscles"] for p in (res.get("q450") or {}).get("plexus", []) for n in p["nodes"]}
+    for mesh, r in k["mesh"].items():
+        ms = {m for m in r.get("muscles", []) if m in M} | {m for m in nodes.get(r.get("node"), []) if m in M}
+        ms |= {m for m, rec in M.items() if set(rec["chain"]) & set(r.get("chain", [])) or (r.get("prefix") and any(c.startswith(tuple(r["prefix"])) for c in rec["chain"]))} if (r.get("chain") or r.get("prefix")) else set()
+        if not ms:
+            raise SystemExit(f"Q573: {mesh} names no record")
+        out[mesh] = sorted(ms)
+    res["q573"] = out
 
 
 def merge_q516(res, k):

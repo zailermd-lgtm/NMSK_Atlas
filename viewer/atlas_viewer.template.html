@@ -16676,6 +16676,7 @@ var NMSKInnervation = (function(){
        radial muscle under C5 / the upper trunk and none under C6-T1 or the middle / lower trunk */
     if (pn && pn.tier !== "outside" && Array.isArray(pn.muscles)) pn.muscles.forEach(function(k){ if (D.muscles[k]) out[k] = 1; });
     else (IX.chainSet[b] || []).forEach(function(k){ out[k] = 1; });
+    ((D.q573 || {})[b] || []).forEach(function(k){ if (D.muscles[k]) out[k] = 1; });     // Q573: a motor nerve mesh no record names (the trunk of CN XI / VII / X, a named muscular branch)
     return Object.keys(out);
   }
   /* ---------- Q480: what a muscle takes at the chosen level, part by part ---------- */
@@ -16984,7 +16985,7 @@ var NMSKInnervation = (function(){
      the muscle view. */
   /* Q533: a plexus mesh (a trunk, a division, the lumbosacral trunk ...) is a nerve of this mode even when the registry's single-parent chain
      gives it no muscle -- the middle trunk read as "nothing of this mode" */
-  function isNerve(id){ var pn = IX.node[base(id)]; return !!(IX.nerveIds[id] || IX.chainSet[base(id)] || (pn && pn.tier !== "outside" && pn.muscles && pn.muscles.length)); }
+  function isNerve(id){ var pn = IX.node[base(id)]; return !!(IX.nerveIds[id] || IX.chainSet[base(id)] || (D.q573 || {})[base(id)] || (pn && pn.tier !== "outside" && pn.muscles && pn.muscles.length)); }
   function mine(id){ return st.layer === "derm" ? !!IX.skin[id] : st.layer === "cut" ? !!(IX.skin[id] || IX.cutIds[id]) : !!(IX.s2m[id] || isNerve(id)); }
   function throughFade(id){
     if (!lastPtr || Date.now() - lastPtr.t > 2000 || !api.pick) return null;
@@ -17533,6 +17534,8 @@ var NMSKInnervation = (function(){
         "עצב עורי (תחושתי): אין שריר במורדו בדף זה, ותחומו בעור אינו בנתוני המצב. מגבלת מקור מכוונת, לא תקלה.") :
         "נבחרו " + p.muscles.length + " השרירים במורד צומת זה (שני הצדדים).");
     }
+    if (v && v.kind === "other" && IX.cutIds[v.id]) return headHtml("עצב עורי (תחושתי)", ((IX.byId[v.id] || {}).name || v.id) + sideHe(sideOf(v.id)),
+      "עצב זה אינו מעצבב שריר, ולכן לא סומן דבר. את אזור העור שלו רואים בתצוגת העצבים העוריים.");
     if (v && v.kind === "other") return headHtml("מבנה", (IX.byId[v.id] || {}).name || v.id, "אינו אחד מ-" + Object.keys(D.muscles).length + " השרירים עם רשומת עצבוב" +
       (derm ? "; בתצוגת העור רק אזורי עור מקבלים דרמטום." : ".") + " לא סומן דבר.");
     return "";

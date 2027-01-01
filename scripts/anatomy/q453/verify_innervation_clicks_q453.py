@@ -128,6 +128,15 @@ def st(pg):
     return pg.evaluate("() => window.__innState()")
 
 
+def settled(pg, sid):
+    """the panel follows the page's selection on its own clock (slow under software drawing): wait until it shows this structure"""
+    try:
+        pg.wait_for_function(f"() => {{ const v = window.__innState().view; return v && v.key === '{sid}'; }}", timeout=15000, polling=100)
+    except Exception:
+        pass                                                          # the check that follows states what the panel shows instead
+    pg.wait_for_timeout(100)
+
+
 def marks(pg):
     return pg.evaluate("() => NMSKSelectCtl.state().marks")
 
@@ -325,11 +334,31 @@ def run_size(pl, d: Path, D: dict, w: int, h: int, tag: str, as_built: bool):
             click(pg, x, y); s = st(pg); hd = head(pg); mk = set(marks(pg))
             want = {i for k, m in D["muscles"].items() if hit in m["nerve_structures"] for i in m["structures"] if not re.search(r"_l$", i)}
             check(f"{T} {label} click: {hit} + its muscles on its side marked ({len(mk)}), header '{hd and hd['kind']}: {hd and hd['t'][:30]}'",
-                  s["view"] and s["view"]["kind"] == "nerve" and s["view"]["key"] == hit and hit in mk and hd and hd["kind"] == kind and not any(i.endswith("_l") for i in mk)
+                  s["view"] and s["view"]["kind"] == "nerve" and (s["view"]["key"] == hit and hit in mk or want <= mk and re.sub(r"_[lr]$", "", s["view"]["key"]) in D.get("q573", {})) and hd and hd["kind"] == kind and not any(i.endswith("_l") for i in mk)
                   and (want & mk or not want))
             same_look(f"{label} click")
         pg.evaluate(f"() => __q334.cam({json.dumps(camN)})")
         pg.evaluate("() => __q334.layer('muscle', 1)"); pg.wait_for_timeout(300)
+        # Q573: a motor nerve mesh that no muscle record names (the trunk of CN XI, a named muscular branch) marks its muscles too
+        bad, seen = [], 0
+        for mesh, ks in D.get("q573", {}).items():
+            sid = next((i for i in (mesh + "_r", mesh + "_l", mesh) if exists(pg, i)), None)
+            if not sid:
+                continue
+            seen += 1; side = sid[-2:] if sid[-2:] in ("_l", "_r") else ""
+            pg.evaluate(f"() => __q334.select('{sid}')"); settled(pg, sid)
+            s, hd, mk = st(pg), head(pg), set(marks(pg))
+            # per muscle, not per mesh: Base F keeps a replaced mesh in its list (the older anal sphincter) that is never shown or marked
+            want = {k: {i for i in D["muscles"][k]["structures"] if (not side or i[-2:] not in ("_l", "_r") or i.endswith(side)) and exists(pg, i)} for k in ks}
+            left = [k for k, ids in want.items() if ids and not ids & mk]
+            if not (s["view"] and s["view"]["kind"] == "nerve" and s["view"]["key"] == sid and not left and sid in mk and hd and hd["kind"].startswith("עצב")):
+                bad.append((sid, s["view"], left[:4], hd and hd["kind"]))
+        check(f"{T} Q573: {seen} motor nerve meshes outside the records mark their muscles {bad[:4]}", seen >= 20 and not bad)
+        sens = next((i for i in ("great_auricular_n_r", "sural_n_r") if exists(pg, i)), None)
+        if sens:
+            pg.evaluate(f"() => __q334.select('{sens}')"); settled(pg, sens); hd = head(pg)
+            check(f"{T} Q573: a skin nerve ({sens}) says that it has no muscle ('{hd and hd['kind']}')", hd and ("עורי" in hd["kind"] or "אין לעצב זה שריר" in hd["why"]))
+        pg.evaluate("() => __q334.select(null)"); pg.wait_for_timeout(300)
         # the cranial-nerve key, a root level (colour by root)
         pg.click(".inn-ctl [data-by=root]"); pg.wait_for_timeout(600); by0 = "root"
         pg.click('.inn-ax-x .inn-chip[data-key="CN VII"]'); pg.wait_for_timeout(500)
