@@ -30,6 +30,9 @@ Q558 options (leg and foot; not set on a Q535 / Q540 row that Q558 did not rewri
   tcomp         one connected piece of the TARGET mesh, as comp (the extensor digitorum longus tendon of one toe)
   sm            the source meshes by name, for a structure whose record carries no mesh of its own (the tendon records) or not this part of it
                 (the long plantar ligament in the plantar ligament complex)
+Q571 option (trunk):
+  sx            "r" / "l": only the source and target vertices on that side of the midline (x = 0; right = x > 0), for structures with one mesh
+                for both sides (the crura of the diaphragm on the vertebral bodies, the intertransverse ligaments)
   also (row)    further parts-data rows that say the same as this row: not repeated as detail
 A structure with a mesh but no item in the page's data is added (`item`: group, name, region, meshes; Q540 lumbricals), and a mesh of
 the other side that the item lacks is attached to it (`add_mesh`).
@@ -179,6 +182,8 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
                 ids = [m for m in pg.resolve(q["mesh"], s) if m.endswith("_" + s)]
                 if ids:
                     it["m"][s] = ids
+            if not it["m"] and pg.resolve(q["mesh"], "m"):   # Q571: one midline mesh (the ligamenta flava)
+                it["m"]["m"] = pg.resolve(q["mesh"], "m")
             doc["items"].append(it)
             doc["items"].sort(key=lambda x: (["mus", "ten", "lig", "fas"].index(x["g"]), x["n"].lower()))
         for s, names in ((spec.get("add_mesh") or {}).items() if it else ()):
@@ -267,6 +272,9 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
                         ex = (new[int(x[4:])]["pts"].get(s) or {}).get("xyz") if int(x[4:]) < len(new) else None
                     elif x:
                         ex = ((old.get(x) or {}).get("pts", {}).get(s) or {}).get("xyz")
+                    if pl.get("sx"):
+                        g = 1 if pl["sx"] == "r" else -1
+                        S, T = S[S[:, 0] * g > 0], T[T[:, 0] * g > 0]
                     res, why = contact(S, T, float(pl.get("gap", 12)), ex)
                     if res is None:
                         e.setdefault("why_s", {})[s] = why
@@ -274,8 +282,8 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
                     p, err, g, n = res
                     pt = {"xyz": [round(float(v), 2) for v in p], "e": round(err, 1), "c": "rule_based", "rule": rule, "gap": round(g, 1), "np": n,
                           "eb": f"Q535 {rule}: {n} target vertices in the contact patch, closest gap {g:.1f} mm"}
-                    if tg["k"] in SOFT or rule == "mesh_contact":
-                        pt["tm"] = tids
+                    if tg["k"] in SOFT or rule == "mesh_contact" or all(pg.by[t].get("sys") == "cartilage" for t in tids):
+                        pt["tm"] = tids   # Q571: also a costal cartilage, which the viewer does not count among the bones (the marker would jump to the nearest rib)
                     e["pts"][s] = pt
                 if not e["pts"]:
                     ws = e.get("why_s") or {}
@@ -284,7 +292,7 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
                 e["why"] = row.get("note") or "listed, not drawn (no separate geometry on this page)"
             if e["pts"]:
                 summ["placed"] += 1
-                summ["soft_placed"] += any("tm" in p for p in e["pts"].values())
+                summ["soft_placed"] += (tg["k"] in SOFT or rule == "mesh_contact") and any("tm" in p for p in e["pts"].values())
             summ["rows"] += 1
             new.append(e)
         for e in it["ends"]:   # rows of the record the curation does not use: kept as unnumbered detail

@@ -20,6 +20,9 @@ attaching to the ITB."
      brevis on four each, tibialis posterior on seven foot bones or more; the foot lumbricals and the two extensor retinacula have items;
      (Q566) the same for hip, thigh, pelvic floor and knee ligaments; the superior fibular retinaculum, which has no mesh, lists its rows and
      draws nothing, and no mesh carries its name: the sheets the source labels so are named inferior extensor retinaculum;
+     (Q571) the same for shoulder, arm, elbow, chest wall, abdominal wall, diaphragm and back; the midline structures on their one side;
+     the two structures without a mesh list their rows and draw nothing; the crura reach L1-L3 on the right and L1-L2 on the left; the cuff
+     tendons, the two intermuscular septa and the layers of the thoracolumbar fascia are among the soft targets;
   T  (Q540) tags at 1400x800, 820x1180 and 390x844 (with --size: at that size only): for semimembranosus, four hand / forearm structures and (Q558) tibialis posterior
      no two visible tags overlap (DOM rectangles), at rest and in 12 steps of an orbit; every visible tag has a leader line that starts at
      its point and ends at its tag; from step to step hardly any tag jumps against its point; a still camera keeps the layout;
@@ -58,6 +61,11 @@ FIRST27 = """semimembranosus iliotibial_tract tensor_fasciae_latae gluteus_maxim
 LEG7 = ["plantaris", "tibialis_posterior", "fibularis_longus", "extensor_digitorum_longus", "flexor_digitorum_longus", "gastrocnemius", "soleus"]
 NO_MESH, MIDLINE = "peroneal_retinaculum", "external_anal_sphincter"      # Q566
 THIGH_NEW = {("tensor_fasciae_latae", "o", 1), ("gluteus_medius", "o", 2), ("gracilis", "o", 1), ("vastus_lateralis", "i", 1), ("vastus_medialis", "i", 1)}      # rows Q566 added to Q535 structures
+Q571_AT = 132          # the first Q571 structure in the data file (order of the file)
+TRUNK_MID = ["diaphragm", "linea_alba", "supraspinous_ligament", "interspinous_ligament", "nuchal_ligament", "intertransverse_ligament", "anterior_longitudinal_ligament",
+             "posterior_longitudinal_ligament", "ligamenta_flava", "interclavicular_ligament"]
+TRUNK_NO_MESH = ["superior_transverse_scapular_ligament", "central_tendon_diaphragm"]
+TRUNK_Q535 = ["pectoralis_major", "latissimus_dorsi", "deltoid", "biceps_brachii", "triceps_brachii", "trapezius", "serratus_anterior", "rectus_abdominis", "external_oblique"]
 SIZES = [(1400, 800), (820, 1180), (390, 844)]
 TAG_KEYS = [("semimembranosus", "i", 260), ("flexor_digitorum_superficialis", "i", 260), ("adductor_pollicis", None, 180), ("dorsal_interossei_hand", None, 220), ("lumbricals_hand", None, 220),
             ("tibialis_posterior", "i", 200), ("flexor_digitorum_brevis", "i", 200)]      # the last one: tags below the shortened canvas at 820x1180 (Q558)
@@ -301,7 +309,7 @@ def main():
             say(n["extensor_digitorum_longus"] == 8 and n["flexor_digitorum_longus"] == 4 and n["flexor_digitorum_brevis"] == 4 and n["tibialis_posterior"] >= 7 and n["dorsal_interossei_foot"] == 3 and n["plantar_interossei"] == 3,
                 f"G different bones carrying an insertion: {n}")
             # G. hip, thigh, pelvic floor, knee ligaments (Q566)
-            keys = [k for k in list(data)[97:] if k != MIDLINE]
+            keys = [k for k in list(data)[97:Q571_AT] if k != MIDLINE]
             tot, soft, ct, wrong, none, bones = on_rows(keys, "rl")
             for kk, sd, only in (([MIDLINE], "m", None), (sorted({k for k, _, _ in THIGH_NEW}), "rl", THIGH_NEW)):
                 t2, s2, c2, w2, n2, _ = on_rows(kk, sd, only)
@@ -314,6 +322,32 @@ def main():
             nm = pg.evaluate("() => __q339.api().list().filter(r => r && /retinaculum/.test(r.id)).map(r => [r.id, r.name])")
             got = {i: n for i, n in nm if "peroneal_retinaculum" in i or "superior_fibular_retinaculum" in i}
             say(got and all(re.match("inferior extensor retinaculum", n or "", re.I) for n in got.values()) and not [n for _, n in nm if re.search("fibular|peroneal", n or "", re.I)], f"G names of the two sheets the source labels superior fibular retinaculum: {got}")
+
+            # G. shoulder, arm, elbow, chest wall, abdominal wall, diaphragm, back (Q571)
+            new = list(data)[Q571_AT:]
+            keys = [k for k in new if k not in TRUNK_MID + TRUNK_NO_MESH and k != "transversalis_fascia"] + TRUNK_Q535
+            tot, soft, ct, wrong, none, _ = on_rows(keys, "rl")
+            for kk, sd in ((TRUNK_MID, "m"), (["transversalis_fascia"], "r")):      # one mesh for both sides
+                t2, s2, c2, w2, n2, _ = on_rows(kk, sd)
+                tot, soft, ct, wrong, none = tot + t2, soft + s2, ct + c2, wrong + w2, none + n2
+            say(len(new) == 71 and tot >= 1000 and soft >= 360 and ct >= 8 and not wrong, f"G {len(new) + len(TRUNK_Q535)} shoulder / arm / elbow / trunk structures: {tot} markers, {soft} on soft tissue, {ct} contested; {len(wrong)} off their target {wrong[:8]}")
+            say(not none, f"G structures of this region with no marker at all: {none}")
+            for k in TRUNK_NO_MESH:
+                pg.evaluate("(a) => NMSKAttach.pick(a[0], a[1], 'o')", [k, "r"]); pg.wait_for_timeout(350)
+                c, mk = pg.evaluate(CARD) or {"org": [], "ins": []}, [m for m in pg.evaluate(MK) if m["k"] == k]
+                n = len([x for x in c["org"] + c["ins"] if not x["detail"]])
+                say(n == len(data[k]["rows"]) and not mk, f"G {k}: no mesh, {n} rows listed, {len(mk)} markers")
+            mks = picked("diaphragm", "m")
+            cr = {}
+            for m in mks:
+                o = pg.evaluate(ON, m["bi"])
+                if o and "vertebra_l" in o["id"]:
+                    cr.setdefault("right" if m["xyz"][0] > 0 else "left", set()).add(o["id"].split("vertebra_")[1])
+            say(cr == {"right": {"l1", "l2", "l3"}, "left": {"l1", "l2"}}, f"G crura of the diaphragm on the vertebral bodies: {({s: sorted(v) for s, v in cr.items()})}")
+            need = {"supraspinatus": "infraspinatus", "coracobrachialis": "biceps_brachii", "biceps_brachii": "glenoid_labrum", "triceps_brachii": "intermuscular_septum_of_arm", "brachialis": "intermuscular_septum_of_arm",
+                    "latissimus_dorsi": "posterior_layer_", "internal_oblique": "posterior_layer_", "transversus_abdominis": "middle_layer_", "deltoid": "trapezius", "serratus_posterior_inferior": "posterior_layer_"}
+            miss = [k for k, t in need.items() if not any(t in i for m in picked(k) for i in m.get("tm") or [])]
+            say(not miss, f"G {len(need)} soft-tissue attachments that matter clinically are drawn on their mesh; missing: {miss}")
 
             errs = [e for e in Q.V.ERRS]
             say(not errs, f"E no page errors ({errs[:3]})")

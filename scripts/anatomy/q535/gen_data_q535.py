@@ -1,4 +1,4 @@
-"""Writes data/anatomy/attachments_q535.json (curated multi-attachment rows): Q535 (27 structures) + Q540 (forearm and hand) + Q558 (leg, ankle, foot) + Q566 (hip, thigh, pelvic floor, knee ligaments).
+"""Writes data/anatomy/attachments_q535.json (curated multi-attachment rows): Q535 (27 structures) + Q540 (forearm and hand) + Q558 (leg, ankle, foot) + Q566 (hip, thigh, pelvic floor, knee ligaments) + Q571 (shoulder, arm, elbow, trunk, back).
 
     python3 scripts/anatomy/q535/gen_data_q535.py [out.json]      default: data/anatomy/attachments_q535.json
 """
@@ -1500,10 +1500,877 @@ S["gracilis"]["rows"].insert(1, R("o", "Common proximal tendon with adductor bre
 S["vastus_lateralis"]["rows"].append(R("i", "Lateral patellar retinaculum", MS("retinaculum", "lateral_patellar_retinaculum"), MC("distal", gap=5), G4, st=REC))
 S["vastus_medialis"]["rows"].append(R("i", "Medial patellar retinaculum", MS("retinaculum", "medial_patellar_retinaculum"), MC("distal", gap=5), G4, st=REC))
 S["vastus_lateralis"]["rows"][3]["pl"], S["vastus_medialis"]["rows"][3]["pl"] = PB(0.6, 1), PB(0, 0.4)      # the parts rule puts both at the apex of the patella
-Q566_KEYS = list(S)[97:] + ["peroneal_retinaculum", "extensor_retinaculum_ankle_inferior", "tensor_fasciae_latae", "gluteus_medius", "gracilis", "vastus_lateralis", "vastus_medialis"]
+N566 = len(S)
+Q566_KEYS = list(S)[97:N566] + ["peroneal_retinaculum", "extensor_retinaculum_ankle_inferior", "tensor_fasciae_latae", "gluteus_medius", "gracilis", "vastus_lateralis", "vastus_medialis"]
 Q540_KEYS = list(S)[27:64]
 Q558_KEYS = list(S)[64:97]   # plus the seven Q535 leg structures rewritten above
-json.dump({"schema": "nmsk.attachments_multi.v1", "round": "Q535 + Q540 + Q558 + Q566",
+# ======================================================================================================================
+# Q571: shoulder, arm, elbow, chest wall, abdominal wall, diaphragm, back.  Mannan's printed pages named in the rows and the papers' PubMed
+# abstracts opened in this round.  Segmental structures (one slip per vertebra or rib) have one row per slip where a source counts the slips,
+# and otherwise one row per region with the drawn vertebra named in the label.
+# ======================================================================================================================
+def J8(t, doi, pmid, v="abstract only, opened on PubMed in Q571"):
+    return {"t": t, "doi": doi, "pmid": pmid, "k": "journal", "v": v}
+FT8 = "full text opened on PubMed Central in Q571: abstract and the passages on the attachments read"
+SRC.update({
+ "arai2014chl": J8("Arai R et al. 2014, J Shoulder Elbow Surg 23(10):1575-81 (coracohumeral ligament, 19 shoulders)", '10.1016/j.jse.2014.02.009', "24766789"),
+ "arai2008": J8("Arai R et al. 2008, Arthroscopy 24(9):997-1004 (top of the subscapularis insertion)", '10.1016/j.arthro.2008.04.076', "18760206"),
+ "arai2010": J8("Arai R et al. 2010, J Shoulder Elbow Surg 19(1):58-64 (superior glenohumeral ligament, 20 shoulders)", '10.1016/j.jse.2009.04.001', "19535271"),
+ "clark1992": J8("Clark JM, Harryman DT 1992, J Bone Joint Surg Am 74(5):713-25 (rotator cuff tendons, ligaments and capsule, 32 cuffs)", None, "1624486"),
+ "nimura2012": J8("Nimura A et al. 2012, J Shoulder Elbow Surg 21(7):867-72 (capsule on the greater tuberosity)", '10.1016/j.jse.2011.04.034', "21816631"),
+ "momma2018": J8("Momma D et al. 2018, J Exp Orthop 5(1):16 (attachment of the whole shoulder capsule)", '10.1186/s40634-018-0134-8', "29881921", FT8),
+ "mochizuki2008": J8("Mochizuki T et al. 2008, J Bone Joint Surg Am 90(5):962-9 (supraspinatus and infraspinatus insertions)", '10.2106/JBJS.G.00427', "18451386"),
+ "moccia2016": J8("Moccia D et al. 2016, J Anat 228(1):176-83 (infraspinatus fascia, 81 shoulders)", '10.1111/joa.12386', "26403802"),
+ "umatani2026": J8("Umatani N et al. 2026, J Orthop Sci 31(4):783-788 (pectoralis minor on the coracoid)", '10.1016/j.jos.2026.01.008', "41720692"),
+ "lee2018pmi": J8("Lee KW et al. 2018, Surg Radiol Anat 40(12):1357-1361 (pectoralis minor, unusual attachments)", '10.1007/s00276-018-2107-0', "30306210"),
+ "szewczyk2021": J8("Szewczyk B et al. 2021, Surg Radiol Anat 43(5):679-688 (coracobrachialis, 101 limbs)", '10.1007/s00276-021-02700-1', "33564931"),
+ "hawthorne2023": J8("Hawthorne BC et al. 2023, Orthop J Sports Med 11(1):23259671221119542 (deltoid and trapezius at the acromioclavicular joint, 12 shoulders)", '10.1177/23259671221119542', "36743723"),
+ "gleason2006": J8("Gleason PD et al. 2006, Am J Sports Med 34(1):72-7 (transverse humeral ligament)", '10.1177/0363546505278698', "16170042"),
+ "kask2010": J8("Kask K et al. 2010, J Shoulder Elbow Surg 19(6):908-16 (superior glenohumeral ligament, 27 shoulders)", '10.1016/j.jse.2010.01.019', "20434927"),
+ "chahla2019": J8("Chahla J et al. 2019, Arthroscopy 35(6):1917-1926.e2 (glenohumeral ligaments, review of 15 studies)", '10.1016/j.arthro.2018.11.062', "30979625"),
+ "alraddadi2017": J8("Alraddadi A et al. 2017, Surg Radiol Anat 39(12):1323-1330 (coracoacromial ligament)", '10.1007/s00276-017-1900-5', "28735412"),
+ "fealy2005": J8("Fealy S et al. 2005, J Shoulder Elbow Surg 14(5):542-8 (coracoacromial ligament, 56 shoulders)", '10.1016/j.jse.2005.02.006', "16194749"),
+ "salzmann2008": J8("Salzmann GM et al. 2008, Am J Sports Med 36(12):2392-7 (coracoclavicular ligaments)", '10.1177/0363546508322887', "18755935"),
+ "takenaga2019": J8("Takenaga T et al. 2019, Knee Surg Sports Traumatol Arthrosc 27(12):3813-3820 (coracoclavicular ligaments)", '10.1007/s00167-019-05539-7', "31115607"),
+ "xue2013": J8("Xue C et al. 2013, Anat Sci Int 88(4):189-94 (coracoclavicular ligaments)", '10.1007/s12565-013-0179-9', "23674218"),
+ "lee2014sc": J8("Lee JT et al. 2014, J Bone Joint Surg Am 96(19):e166 (sternoclavicular joint, 11 joints)", '10.2106/JBJS.M.01451', "25274794"),
+ "stecco2008": J8("Stecco C et al. 2008, Cells Tissues Organs 188(3):320-9 (expansions of the shoulder muscles to the brachial fascia, 30 shoulders)", '10.1159/000121433', "18349526"),
+ "tubbs2009": J8("Tubbs RS et al. 2009, J Neurosurg 111(2):336-9 (lateral intermuscular septum of the arm)", '10.3171/2009.3.JNS09140', "19374501"),
+ "camp2018": J8("Camp CL et al. 2018, Orthop J Sports Med 6(3):2325967118762751 (medial ulnar collateral ligament complex, 10 elbows)", "10.1177/2325967118762751", "29637082", FT8),
+ "nasu2019": J8("Nasu H et al. 2019, JSES Open Access 3(1):5-11 (long head of triceps, 64 shoulders)", "10.1016/j.jses.2019.01.001", "30976729", FT8),
+ "camp2019": J8("Camp CL et al. 2019, J Shoulder Elbow Surg 28(4):665-670 (lateral collateral ligament complex, 10 elbows)", '10.1016/j.jse.2018.09.019', "30527739"),
+ "cohen1997": J8("Cohen MS, Hastings H 1997, J Bone Joint Surg Am 79(2):225-33 (lateral stabilisers of the elbow, 40 cadavers)", None, "9052544"),
+ "leonello2007": J8("Leonello DT et al. 2007, J Bone Joint Surg Am 89(6):1293-7 (brachialis)", '10.2106/JBJS.F.00343', "17545433"),
+ "ilayperuma2019": J8("Ilayperuma I et al. 2019, Surg Radiol Anat 41(4):393-400 (brachialis)", '10.1007/s00276-019-02182-2', "30820647"),
+ "vangsness1994": J8("Vangsness CT et al. 1994, J Bone Joint Surg Br 76(6):951-4 (long head of biceps and the labrum, 105 shoulders)", None, "7983126"),
+ "arai2014slap": J8("Arai R et al. 2014, Knee Surg Sports Traumatol Arthrosc 22(2):435-41 (superior labrum and long head of biceps)", '10.1007/s00167-013-2385-3', "23328991"),
+ "handling2010": J8("Handling MA et al. 2010, J Shoulder Elbow Surg 19(1):69-72 (long head of triceps, 20 shoulders)", '10.1016/j.jse.2009.06.008', "19748801"),
+ "bogduk1998": J8("Bogduk N et al. 1998, Clin Biomech (Bristol) 13(6):377-385 (latissimus dorsi, 5 cadavers)", '10.1016/s0268-0033(98)00102-8', "11415812"),
+ "goldberg2009": J8("Goldberg BA et al. 2009, Am J Orthop (Belle Mead NJ) 38(3):E64-7 (latissimus dorsi, 12 cadavers)", None, "19377654"),
+ "ernstbrunner2021": J8("Ernstbrunner L et al. 2021, BMC Musculoskelet Disord 22(1):359 (distal slip of teres major)", '10.1186/s12891-021-04227-3', "33863316"),
+ "urquhart2005": J8("Urquhart DM et al. 2005, Clin Biomech (Bristol) 20(3):233-41 (transversus abdominis)", '10.1016/j.clinbiomech.2004.11.007', "15698694"),
+ "barker2007": J8("Barker PJ et al. 2007, Eur Spine J 16(12):2232-7 (middle layer of the thoracolumbar fascia, 18 cadavers)", '10.1007/s00586-007-0502-z', "17924150"),
+ "saker2016": J8("Saker E et al. 2016, Cureus 8(12):e925 (lumbocostal ligament)", '10.7759/cureus.925', "28090418"),
+ "loukas2008va": J8("Loukas M et al. 2008, Surg Radiol Anat 30(2):125-9 (vertebral aponeurosis)", '10.1007/s00276-007-0291-4', "18087664"),
+ "phillips2008": J8("Phillips S et al. 2008, Proc Inst Mech Eng H 222(2):151-9 (quadratus lumborum)", '10.1243/09544119JEIM266', "18441751"),
+ "johnson2002": J8("Johnson GM, Zhang M 2002, Eur Spine J 11(4):382-8 (supraspinous and interspinous ligaments)", '10.1007/s00586-001-0378-2', "12194001"),
+ "mercer2003": J8("Mercer SR, Bogduk N 2003, Clin Anat 16(6):484-93 (ligamentum nuchae, 10 cadavers)", '10.1002/ca.10121', "14566894"),
+ "olszewski1996": J8("Olszewski AD et al. 1996, Spine (Phila Pa 1976) 21(20):2307-12 (lumbar ligamentum flavum, 30 ligaments)", '10.1097/00007632-199610150-00001', "8915063"),
+ "chau2014": J8("Chau AM et al. 2014, Spine J 14(10):2467-71 (ligamentum flavum)", '10.1016/j.spinee.2014.03.041', "24704501"),
+ "iwanaga2026": J8("Iwanaga J et al. 2026, Spine (Phila Pa 1976) 51(10):E254-E263 (cervical ligamentum flavum, 12 necks)", '10.1097/BRS.0000000000005629', "41549675"),
+ "axer2001": J8("Axer H et al. 2001, J Surg Res 96(1):127-34 (linea alba)", '10.1006/jsre.2000.6070', "11181006"),
+ "cirocchi2021": J8("Cirocchi R et al. 2021, Surg Radiol Anat 43(4):595-605 (pyramidalis, review)", '10.1007/s00276-020-02622-4', "33236206"),
+ "khadanovich2025": J8("Khadanovich A et al. 2025, Eur Spine J 34(8):3532-3539 (diaphragmatic crura, 10 cadavers)", '10.1007/s00586-025-08716-0', "39920319"),
+ "kawahara1996": J8("Kawahara N et al. 1996, Spine (Phila Pa 1976) 21(12):1401-7 (crura and vessels of the spine, 21 cadavers)", '10.1097/00007632-199606150-00001', "8792515"),
+ "yang2012": J8("Yang HJ et al. 2012, Clin Anat 25(3):359-65 (superior transverse scapular ligament)", '10.1002/ca.21248', "21853468"),
+ "macintosh1986": J8("Macintosh JE et al. 1986, Clin Biomech (Bristol) 1(4):196-204 (lumbar multifidus)", '10.1016/0268-0033(86)90146-4', "23915550"),
+ "bertram2003": J8("Bertram C et al. 2003, Orthopade 32(10):848-51 (posterior longitudinal ligament, 22 spines)", '10.1007/s00132-003-0529-8', "14579015"),
+ "dam2017": J8("Dam M et al. 2017, Anesth Analg 125(1):303-312 (quadratus lumborum block and the arcuate ligaments)", '10.1213/ANE.0000000000001922', "28277325"),
+ "pieroh2021": J8("Pieroh P et al. 2021, Ann Anat 236:151698 (pubic ligaments)", '10.1016/j.aanat.2021.151698', "33582299"),
+ "jin2011": J8("Jin ZW et al. 2011, Surg Radiol Anat 33(1):11-8 (anterior longitudinal ligament in the fetus)", '10.1007/s00276-010-0725-2', "20852859"),
+})
+HUF = "humero_ulnar_head_of_flexor_digitorum_superficialis"
+SPB = {"x": [0, 0.3], "z": [0, 0.4]}        # a vertebra's box: spinous process
+TPB = {"x": [0.55, 1]}                       # transverse process
+LMB = {"x": [0, 0.5], "z": [0.15, 0.55]}     # lamina
+MPB = {"x": [0.3, 0.65], "z": [0.2, 0.55]}   # mammillary / articular process
+BDB = {"x": [0, 0.75], "z": [0.6, 1]}        # body
+ORB = {n: ORD[n] if n in ORD else w for n, w in zip(range(1, 13), "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth".split())}
+def VB(v): return BG({"c1": "atlas_c1", "c2": "axis_c2"}.get(v, "vertebra_" + v), {"c": "cervical", "t": "thoracic", "l": "lumbar"}[v[0]] + "_vertebrae", v.upper())
+def RB(n): return BG(ORB[n] + "_rib", "ribs", f"Rib {n}")
+def VR(r, lab, v, box, src, st="verified", pl=None, **k): return R(r, lab, VB(v), {**(pl or BC(gap=4)), "tb": box}, src, st=st, **k)
+def SP(r, v, src, st="verified", pl=None, lab=None, **k): return VR(r, lab or f"Spinous process of {v.upper()}", v, SPB, src, st, pl, **k)
+def TP(r, v, src, st="verified", pl=None, lab=None, **k): return VR(r, lab or f"Transverse process of {v.upper()}", v, TPB, src, st, pl, **k)
+def RR(r, lab, n, src, st="verified", pl=None, **k): return R(r, lab, RB(n), pl or BC(gap=4), src, st=st, **k)
+def CC(r, lab, n, src, st="verified", pl=None, side=None, **k):      # costal cartilage of rib n: 3 to 7 are the five pieces of one mesh
+    mesh = "costal_cartilage" if 3 <= n <= 7 else f"costal_cartilage_of_{ORB[n]}_rib"
+    pl = dict(pl or BC(gap=4))
+    if 3 <= n <= 7: pl["tcomp"] = {"by": "y", "n": n - 2, "of": 5}
+    return R(r, lab, BG(mesh + (f"_{side}" if side else ""), "ribs", f"Costal cartilage {n}"), pl, src, st=st, **k)
+def M5(zone=None, frm=None): return MC(zone, frm, gap=5)
+def B4(zone=None, frm=None, **k): return opt(BC(zone, frm, gap=4), **k)
+PLT = ("posterior_layer_tlf", "posterior_layer_of_thoracolumbar_fascia")
+MLT = ("middle_layer_tlf", "middle_layer_of_thoracolumbar_fascia")
+ALT = ("anterior_layer_tlf", "anterior_layer_of_thoracolumbar_fascia")
+MSEP, LSEP, BRF, ABF = (MS("fascia", x) for x in ("medial_intermuscular_septum_of_arm", "lateral_intermuscular_septum_of_arm", "brachial_fascia", "antebrachial_fascia"))
+CAPS = "the shoulder joint capsule has no mesh on this page" + ND
+GTB, LTB = {"y": [0.85, 1], "x": [0.36, 1]}, {"y": [0.85, 1], "x": [0, 0.27], "z": [0.5, 1]}   # humerus: greater / lesser tubercle
+PDEL, ADEL, CDEL = "scapular_spinal_part_of_deltoid_muscle", "acromial_part_of_deltoid_muscle", "clavicular_part_of_deltoid_muscle"
+EIC, IIC, NIC = "external_intercostal_muscles", "internal_intercostal_muscles", "innermost_intercostal_muscles"
+
+# ---------------- rotator cuff and the other scapulohumeral muscles
+S["supraspinatus"] = {"note": "Mannan p. 193. Clark 1992 (32 cuffs): the cuff tendons interdigitate and share one insertion. Mochizuki 2008: the footprint on the greater tubercle is smaller than described, and a front slip reached the lesser tubercle in part of the shoulders.",
+ "rows": [
+  R("o", "Medial two-thirds of the supraspinous fossa", B("scapula"), src=m(193), part=q323("supraspinatus", "o")),
+  R("o", "Supraspinous fascia covering it", {"k": "fascia"}, None, m(193), note="the fascia has no mesh on this page" + ND),
+  R("i", "Greater tubercle, uppermost impression", B("humerus"), src=m(193) + ["mochizuki2008"], part="supraspinatus.insertion_greater_tuberosity_footprint"),
+  R("i", "Lesser tubercle, top (front slip of the tendon)", B("humerus"), None, ["mochizuki2008"], part="supraspinatus.insertion_lesser_tuberosity_slip", var=True, note="in 21 % of the shoulders; not in this mesh" + ND),
+  R("i", "Infraspinatus tendon (the two interdigitate)", MS("tendon", "infraspinatus"), opt(M5(), sb={"x": [0.65, 1]}), ["clark1992"]),
+  R("i", "Coracohumeral ligament (wraps its front edge)", MS("ligament", "coracohumeral_ligament"), M5(), ["clark1992", "arai2014chl"]),
+  R("i", "Shoulder joint capsule", {"k": "capsule"}, None, ["clark1992", "nimura2012"], note=CAPS),
+ ]}
+S["infraspinatus"] = {"note": "Mannan p. 193. CONTESTED footprint: Mannan gives the middle impression of the greater tubercle; Mochizuki 2008 found it reaching the front of the highest impression.",
+ "rows": [
+  R("o", "Medial two-thirds of the infraspinous fossa", B("scapula"), src=m(193) + ["moccia2016"], part=q323("infraspinatus", "o")),
+  R("o", "Infraspinous fascia covering it", {"k": "fascia"}, None, m(193) + ["moccia2016"], note="the fascia has no mesh on this page" + ND),
+  R("i", "Greater tubercle, middle impression", B("humerus"), src=m(193), part="infraspinatus.insertion_greater_tuberosity_footprint"),
+  R("i", "Greater tubercle, front of the highest impression", B("humerus"), None, ["mochizuki2008"] + m(193), st="contested", note="Mochizuki 2008; Mannan gives this impression to supraspinatus alone. One tendon end in the mesh" + ND),
+  R("i", "Supraspinatus tendon (the two interdigitate)", MS("tendon", "supraspinatus"), opt(M5(), sb={"x": [0.65, 1]}), ["clark1992"]),
+  R("i", "Teres minor tendon", MS("tendon", "teres_minor"), opt(M5(), sb={"x": [0.65, 1]}), G4, st=REC),
+  R("i", "Shoulder joint capsule", {"k": "capsule"}, None, ["clark1992", "nimura2012"], note=CAPS),
+ ]}
+S["teres_minor"] = {"note": "Mannan p. 111.",
+ "rows": [
+  R("o", "Upper two-thirds of the lateral border of the scapula, dorsal surface", B("scapula"), src=m(111), part=q323("teres_minor", "o")),
+  R("o", "Septum shared with infraspinatus", MS("fascia", "infraspinatus"), opt(M5(), sb={"x": [0, 0.6]}), m(111), note="no mesh for the septum: the point is where the two muscles meet"),
+  R("o", "Septum shared with teres major", MS("fascia", "teres_major"), M5(), m(111), note="no mesh for the septum"),
+  R("i", "Greater tubercle, lowest impression", B("humerus"), src=m(111), part=q323("teres_minor", "i")),
+  R("i", "Neck and shaft of the humerus just below the tubercle", B("humerus"), B4(tb={"y": [0.7, 0.88]}), m(111)),
+  R("i", "Shoulder joint capsule", {"k": "capsule"}, None, G4, st=REC, note=CAPS),
+ ]}
+S["subscapularis"] = {"note": "Mannan p. 121: into the lesser tubercle and the capsular ligament of the shoulder. Arai 2008 / 2010: the top of the tendon sends a thin slip to the fovea of the humeral head.",
+ "rows": [
+  R("o", "Medial two-thirds of the subscapular fossa", B("scapula"), B4(), m(121), part=q323("subscapularis", "o"), note=NWEB),
+  R("o", "Septum shared with teres minor and the long head of triceps", MS("fascia", "long_head_of_triceps_brachii", "teres_minor"), M5(), m(121), note="no mesh for the septum: the point is where the muscles meet"),
+  R("o", "Septa within the muscle, from ridges of the fossa", {"k": "fascia"}, None, m(121), note="not separate in the mesh" + ND),
+  R("i", "Lesser tubercle of the humerus", B("humerus"), src=m(121) + ["arai2008"], part="subscapularis.insertion_lesser_tuberosity_footprint"),
+  R("i", "Slip of the top of the tendon to the fovea of the humeral head", B("humerus"), None, ["arai2008", "arai2010"], note="not in the mesh" + ND),
+  R("i", "Superior glenohumeral ligament (joins the top of the tendon)", MS("ligament", "glenohumeral_ligament_complex"), opt(M5(), tcomp={"by": "y", "n": 1, "of": 3}), ["arai2010"]),
+  R("i", "Coracohumeral ligament (wraps the upper part)", MS("ligament", "coracohumeral_ligament"), M5(), ["arai2014chl"]),
+  R("i", "Shoulder joint capsule", {"k": "capsule"}, None, m(121) + ["clark1992"], note=CAPS),
+ ]}
+S["teres_major"] = {"note": "Mannan p. 111. Ernstbrunner 2021: a separate distal slip of the muscle in 75 %.",
+ "rows": [
+  R("o", "Dorsal surface of the inferior angle of the scapula", B("scapula"), src=m(111), part=q323("teres_major", "o")),
+  R("o", "Septa shared with teres minor and infraspinatus", MS("fascia", "teres_minor", "infraspinatus"), M5(), m(111), note="no mesh for the septa"),
+  R("i", "Medial lip of the intertubercular sulcus", B("humerus"), src=m(111), part=q323("teres_major", "i")),
+  R("i", "Latissimus dorsi tendon (fascial connections)", MS("tendon", "latissimus_dorsi"), opt(M5(), sb={"x": [0.5, 1]}), ["goldberg2009"], note="fascial connections in all 12; tendons completely joined in 1 of 12"),
+  R("i", "Distal slip on the humerus, below the main tendon", B("humerus"), None, ["ernstbrunner2021"], part="teres_major.distal_muscle_slip", var=True, note="not in the mesh" + ND),
+ ]}
+S["coracobrachialis"] = {"note": "Mannan p. 130. Szewczyk 2021 (101 limbs): one belly in 49.5 %, two heads in 42.6 %, three in 7.9 %; extra heads arise from the coracoid or the short head of biceps.",
+ "rows": [
+  R("o", "Tip of the coracoid process, with the short head of biceps", B("scapula"), src=m(130) + ["szewczyk2021"], part=q323("coracobrachialis", "o")),
+  R("o", "Upper 10 cm of the tendon of the short head of biceps", MS("tendon", "biceps_brachii"), M5("proximal"), m(130) + ["szewczyk2021"]),
+  R("o", "Medial intermuscular septum", MSEP, M5(), ["szewczyk2021"] + m(126)),
+  R("i", "Middle of the medial border of the humerus", B("humerus"), src=m(130), part=q323("coracobrachialis", "i")),
+ ]}
+S["brachialis"] = {"note": "CONTESTED which head goes where: Leonello 2007: superficial head to the ulnar tuberosity, deep head to the coronoid process; Ilayperuma 2019 words it the other way round. The mesh is one piece.",
+ "rows": [
+  R("o", "Lower two-thirds of the anteromedial and anterolateral surfaces of the humerus", B("humerus"), src=m(130) + ["leonello2007"], part=q323("brachialis", "o")),
+  R("o", "Lateral intermuscular septum", LSEP, M5(), m(126, 130)),
+  R("o", "Medial intermuscular septum", MSEP, M5(), m(126, 130)),
+  R("i", "Ulnar tuberosity", B("ulna"), B4("distal", tb={"y": [0.76, 0.88]}), m(130) + ["leonello2007", "ilayperuma2019"], part="brachialis.insertion_proximal_ulna_complex", note="superficial head (Leonello 2007) or deep head (Ilayperuma 2019)"),
+  R("i", "Front of the coronoid process", B("ulna"), B4("distal", tb={"y": [0.885, 0.95]}), m(130) + ["leonello2007", "ilayperuma2019"], part="brachialis.insertion_coronoid_process", note="deep head (Leonello 2007) or superficial head (Ilayperuma 2019)"),
+  R("i", "Front of the elbow joint capsule", {"k": "capsule"}, None, G4, st=REC, note="the elbow capsule has no mesh on this page" + ND),
+ ]}
+S["brachialis"]["rows"][3]["also"] = ["brachialis.insertion_ulnar_tuberosity"]
+
+# ---------------- shoulder: tendon records
+SSP, ISP, TMI, SSC = "supraspinatus", "infraspinatus", "teres_minor", "subscapularis"
+S["rotator_cuff_tendon_complex"] = {"note": "Clark 1992 (32 cuffs): the tendons splay out and interdigitate into one continuous insertion, and fuse with the capsule. Measured from the four muscle meshes.",
+ "rows": [
+  R("o", "Supraspinatus and infraspinatus: interdigitating", MS("tendon", ISP), opt(SM(M5(), SSP), sb={"x": [0.65, 1]}), ["clark1992", "mochizuki2008"]),
+  R("o", "Supraspinatus and subscapularis: fibres of both sheathe the biceps tendon", MS("tendon", "biceps_brachii"), opt(SM(M5(), SSP), sb={"x": [0.65, 1]}), ["clark1992"]),
+  R("o", "Coracohumeral ligament: wraps supraspinatus", MS("ligament", "coracohumeral_ligament"), SM(M5(), SSP), ["clark1992"]),
+  R("o", "Coracohumeral ligament: wraps the top of subscapularis", MS("ligament", "coracohumeral_ligament"), SM(M5(), SSC), ["arai2014chl"]),
+  R("i", "Supraspinatus: greater tubercle, uppermost impression", B("humerus"), src=m(193) + ["mochizuki2008"], part="supraspinatus.insertion_greater_tuberosity_footprint"),
+  R("i", "Infraspinatus: greater tubercle, middle impression", B("humerus"), src=m(193) + ["mochizuki2008"], part="infraspinatus.insertion_greater_tuberosity_footprint", note="Mochizuki 2008: also the front of the highest impression (contested, see infraspinatus)"),
+  R("i", "Teres minor: greater tubercle, lowest impression", B("humerus"), src=m(111), part=q323("teres_minor", "i")),
+  R("i", "Subscapularis: lesser tubercle", B("humerus"), src=m(121), part="subscapularis.insertion_lesser_tuberosity_footprint"),
+  R("i", "Shoulder joint capsule, under all four", {"k": "capsule"}, None, ["clark1992", "nimura2012", "momma2018"], note=CAPS),
+ ]}
+S["rotator_cuff_tendon_complex"]["rows"][4]["also"] = ["supraspinatus.insertion_lesser_tuberosity_slip"]
+PMS, PMC, PMA = "sternocostal_head_of_pectoralis_major_muscle", "clavicular_head_of_pectoralis_major_muscle", "abdominal_part_of_pectoralis_major_muscle"
+S["pectoralis_major_tendon"] = {"note": "Mannan pp. 105-106: bilaminar. Fung 2009: a front and a back layer. Three layers (clavicular, sternal, abdominal) are often described (recalled): CONTESTED.",
+ "rows": [
+  R("o", "Front layer: clavicular head and upper sternocostal fibres", MS("tendon", PMC), None, m(105) + ["fung2009"], part="pectoralis_major.insertion_anterior_tendon_layer", note="the layers are not separate in the mesh" + ND),
+  R("o", "Back layer: lower sternocostal and abdominal fibres, folded so that the lowest insert highest", MS("tendon", PMS), None, m(105) + ["fung2009"], part="pectoralis_major.insertion_posterior_tendon_layer", note="the layers are not separate in the mesh" + ND),
+  R("i", "Lateral lip of the intertubercular sulcus", B("humerus"), SM(B4(), PMC, PMS), m(105) + ["fung2009"], part="pectoralis_major.insertion_humerus_complex"),
+  R("i", "Shoulder joint capsule (expansion roofing the groove)", {"k": "capsule"}, None, m(106), note=CAPS),
+  R("i", "Deep fascia of the arm (expansion)", BRF, SM(M5(), PMC, PMS, PMA), m(106, 126) + ["stecco2008"]),
+  R("i", "Medial intermuscular septum (from the costal part)", MSEP, SM(M5(), PMS, PMA), ["stecco2008"]),
+ ]}
+BIC = "biceps_brachii"
+S["biceps_brachii_tendon_complex"] = {"note": "Measured from the muscle's mesh, which carries its tendons.",
+ "rows": [
+  R("o", "Long head: supraglenoid tubercle", B("scapula"), SM(B4("proximal", tb={"z": [0.5, 0.78], "y": [0.8, 0.92]}), BIC), m(130) + ["vangsness1994"]),
+  R("o", "Long head: superior glenoid labrum", MS("ligament", "glenoid_labrum"), SM(M5("proximal"), BIC), ["vangsness1994"], note="about half of the tendon, mostly from the back of the labrum (105 shoulders)"),
+  R("o", "Short head: tip of the coracoid process", B("scapula"), SM(B4("proximal", tb={"z": [0.85, 1]}), BIC), m(130)),
+  R("i", "Radial tuberosity, both tendons together", B("radius"), src=m(130) + ["athwal2007", "eames2007"], part="biceps_brachii.insertion_radial_tuberosity_complex"),
+  R("i", "Long head tendon: upper part of the tuberosity", B("radius"), None, ["athwal2007", "eames2007"], part="biceps_brachii.insertion_long_head_tendon_radial_tuberosity", note="the two tendons are one in the mesh" + ND),
+  R("i", "Short head tendon: lower part of the tuberosity", B("radius"), None, ["athwal2007", "eames2007"], part="biceps_brachii.insertion_short_head_tendon_radial_tuberosity", note="the two tendons are one in the mesh" + ND),
+  R("i", "Bicipital aponeurosis (lacertus fibrosus) to the deep fascia over pronator teres", MS("aponeurosis", "antebrachial_fascia"), SM(M5("distal"), BIC), m(130, 138) + ["caetano2018"], note="the aponeurosis has no mesh of its own: the point is where the biceps meets the fascia"),
+ ]}
+TLO, TLA, TME = "long_head_of_triceps_brachii", "lateral_head_of_triceps_brachii", "medial_head_of_triceps_brachii"
+S["triceps_brachii_tendon"] = {"note": "Mannan p. 135; Keener 2010.",
+ "rows": [
+  R("o", "Long and lateral heads: superficial layer of the tendon", MS("tendon", TLO, TLA), None, m(135), note="the tendon is part of the muscle meshes" + ND),
+  R("o", "Medial head: deep layer of the tendon", MS("tendon", TME), None, m(135) + ["keener2010"], note="the tendon is part of the muscle meshes" + ND),
+  R("i", "Olecranon, back of the upper surface", B("ulna"), src=m(135) + ["keener2010"], part="triceps_brachii.insertion_tendon_proper_olecranon"),
+  R("i", "Antebrachial fascia over anconeus (lateral expansion)", ABF, SM(M5("distal"), TLA, TME, TLO), m(135) + ["keener2010"]),
+  R("i", "Back of the elbow joint capsule", {"k": "capsule"}, None, G4, st=REC, note="the elbow capsule has no mesh on this page" + ND),
+ ]}
+
+# ---------------- elbow
+EDB = {"y": [0, 0.15]}
+S["common_flexor_tendon"] = {"note": "Mannan pp. 140-144. Measured from the five muscle meshes that share it.",
+ "rows": [
+  R("o", "Pronator teres, humeral head: upper front of the medial epicondyle", B("humerus"), src=m(140), part=q323("pronator_teres", "o")),
+  R("o", "Flexor carpi radialis: medial epicondyle", B("humerus"), src=m(143), part=q323("flexor_carpi_radialis", "o")),
+  R("o", "Palmaris longus: medial epicondyle", B("humerus"), src=m(143), part=q323("palmaris_longus", "o")),
+  R("o", "Flexor carpi ulnaris, humeral head: medial epicondyle", B("humerus"), src=m(143), part=q323("flexor_carpi_ulnaris", "o")),
+  R("o", "Flexor digitorum superficialis, humero-ulnar head: medial epicondyle", B("humerus"), SM(B4("proximal"), HUF), m(144), part=q323("flexor_digitorum_superficialis", "o")),
+  R("o", "Ulnar collateral ligament, front part (flexor digitorum superficialis)", UCL, SM(M5("proximal"), HUF), m(144)),
+ ]}
+S["common_extensor_tendon"] = {"note": "Mannan pp. 154-155. Measured from the four muscle meshes that share it.",
+ "rows": [
+  R("o", "Extensor carpi radialis brevis: lateral epicondyle", B("humerus"), src=m(154) + ["zoner2010", "kacena2025"], part=q323("extensor_carpi_radialis_brevis", "o")),
+  R("o", "Extensor digitorum: lateral epicondyle", B("humerus"), SM(B4("proximal"), "extensor_digitorum"), m(154) + ["zoner2010", "kacena2025"], part=q323("extensor_digitorum", "o")),
+  R("o", "Extensor digiti minimi: lateral epicondyle", B("humerus"), src=m(155) + ["zoner2010"], part=q323("extensor_digiti_minimi", "o")),
+  R("o", "Extensor carpi ulnaris, humeral head: lateral epicondyle", B("humerus"), src=m(155) + ["zoner2010"], part=q323("extensor_carpi_ulnaris", "o")),
+  R("o", "Radial collateral ligament of the elbow (extensor carpi radialis brevis)", RCL, SM(M5("proximal"), "extensor_carpi_radialis_brevis"), m(154)),
+ ]}
+S["common_extensor_tendon"]["rows"][0]["also"] = ["extensor_carpi_radialis_brevis.origin_lateral_epicondyle"]
+S["common_extensor_tendon"]["rows"][1]["also"] = ["extensor_digitorum.origin_lateral_epicondyle_footprint"]
+S["ulnar_collateral_ligament_elbow"] = {"item": {"g": "lig", "n": "Ulnar (medial) collateral ligament of the elbow", "rg": "elbow", "mesh": ["ulnar_collateral_ligament"]},
+ "note": "Camp 2018 (10 elbows): front bundle, back bundle and transverse ligament. The mesh is one sheet.",
+ "rows": [
+  R("o", "Medial epicondyle of the humerus", B("humerus"), B4(), ["camp2018"]),
+  R("i", "Front bundle: sublime tubercle and the ridge below it", B("ulna"), B4(tb={"y": [0.8, 0.895]}), ["camp2018"], note="footprint 29.7 mm long, centred 7.6 mm below the tip of the tubercle"),
+  R("i", "Back bundle: medial side of the olecranon", B("ulna"), B4(tb={"y": [0.9, 1], "z": [0, 0.4]}), G4 + ["camp2018"], st=REC, note="the bundle is in Camp 2018; its site on the bone is recalled"),
+  R("i", "Transverse ligament (joins the front bundle)", {"k": "ligament"}, None, ["camp2018"], note="not separate in the mesh" + ND),
+  R("i", "Flexor digitorum superficialis, humero-ulnar head (arises from it)", MS("tendon", HUF), M5(), m(144)),
+ ]}
+S["radial_collateral_ligament_elbow"] = {"item": {"g": "lig", "n": "Radial (lateral) collateral ligament of the elbow", "rg": "elbow", "mesh": ["radial_collateral_ligament"]},
+ "note": "Camp 2019 (10 elbows) and Cohen 1997 (40 cadavers): radial, lateral ulnar and annular ligaments; the lateral and annular ligaments share a broad insertion on the ulna.",
+ "rows": [
+  R("o", "Lateral epicondyle of the humerus", B("humerus"), B4(), ["camp2019"], note="the ulnar band starts 10.7 mm below the epicondyle"),
+  R("i", "Annular ligament of the radius", MS("ligament", "annular_ligament"), M5(), ["cohen1997"]),
+  R("i", "Lateral ulnar band: supinator crest of the ulna", B("ulna"), B4(), ["camp2019", "cohen1997"], note="the mesh is the radial band only"),
+  R("i", "Supinator (arises from it)", MS("tendon", "supinator"), M5(), m(157)),
+  R("i", "Extensor carpi radialis brevis (arises from it)", MS("tendon", "extensor_carpi_radialis_brevis"), M5(), m(154)),
+ ]}
+
+# ---------------- fasciae and septa of the shoulder and arm
+S["lateral_intermuscular_septum_arm"] = {"item": {"g": "fas", "n": "Lateral intermuscular septum of the arm", "rg": "arm", "mesh": ["lateral_intermuscular_septum_of_arm"]},
+ "note": "Mannan p. 126; Tubbs 2009.",
+ "rows": [
+  R("o", "Lateral supracondylar ridge, up to the deltoid insertion", B("humerus"), B4(), m(126)),
+  R("o", "Lateral epicondyle of the humerus", B("humerus"), B4("distal", tb={"y": [0, 0.16]}), m(126) + ["tubbs2009"]),
+  R("o", "Deltoid tendon (continuous with it)", MS("tendon", PDEL, ADEL), M5("proximal"), ["tubbs2009", "stecco2008"] + m(126)),
+  R("i", "Brachial fascia", BRF, M5(), m(126)),
+  R("i", "Capsule of the elbow joint", {"k": "capsule"}, None, ["tubbs2009"], note="the elbow capsule has no mesh on this page" + ND),
+  R("i", "Annular ligament of the radius (continuous with it)", MS("ligament", "annular_ligament"), M5("distal"), ["tubbs2009"]),
+  R("i", "Brachialis (arises from it)", MS("tendon", "brachialis"), M5(), m(126, 130)),
+  R("i", "Brachioradialis (arises from it)", MS("tendon", "brachioradialis"), M5(), m(126)),
+  R("i", "Extensor carpi radialis longus (arises from it)", MS("tendon", "extensor_carpi_radialis_longus"), M5(), m(126)),
+  R("i", "Extensor carpi radialis brevis (arises partly from it)", MS("tendon", "extensor_carpi_radialis_brevis"), M5(), ["tubbs2009"]),
+  R("i", "Triceps, lateral head (arises from it)", MS("tendon", TLA), M5(), m(126, 135)),
+  R("i", "Triceps, medial head (arises from it)", MS("tendon", TME), M5(), m(126)),
+ ]}
+S["medial_intermuscular_septum_arm"] = {"item": {"g": "fas", "n": "Medial intermuscular septum of the arm", "rg": "arm", "mesh": ["medial_intermuscular_septum_of_arm"]},
+ "note": "Mannan p. 126.",
+ "rows": [
+  R("o", "Medial supracondylar ridge, up to the coracobrachialis insertion", B("humerus"), B4(), m(126)),
+  R("o", "Medial epicondyle of the humerus", B("humerus"), B4("distal", tb={"y": [0, 0.13]}), m(126)),
+  R("o", "Coracobrachialis, at its insertion", MS("tendon", "coracobrachialis"), M5("proximal"), m(126) + ["szewczyk2021"]),
+  R("i", "Brachial fascia", BRF, M5(), m(126)),
+  R("i", "Pectoralis major, expansion of the costal part", MS("tendon", PMS, PMA), M5(), ["stecco2008"]),
+  R("i", "Brachialis (arises from it)", MS("tendon", "brachialis"), M5(), m(126, 130)),
+  R("i", "Triceps, medial head (arises from it)", MS("tendon", TME), M5(), m(126, 135)),
+  R("i", "Pronator teres (arises from it)", MS("tendon", "pronator_teres"), M5("distal"), m(126)),
+ ]}
+S["brachial_fascia"] = {"note": "Mannan p. 126; Stecco 2008 (30 shoulders): expansions of pectoralis major in front and medially, latissimus dorsi behind, deltoid behind and laterally.",
+ "rows": [
+  R("o", "Deltoid fascia", MS("fascia", "deltoid_fascia"), M5("proximal"), m(126)),
+  R("o", "Axillary fascia", {"k": "fascia"}, None, m(126), note="no mesh on this page" + ND),
+  R("o", "Pectoralis major (expansion)", MS("tendon", PMC, PMS, PMA), M5(), m(126) + ["stecco2008"]),
+  R("o", "Latissimus dorsi (expansion)", MS("tendon", "latissimus_dorsi"), M5(), m(126) + ["stecco2008"]),
+  R("o", "Deltoid (expansion)", MS("tendon", PDEL, ADEL), M5(), m(126) + ["stecco2008"]),
+  R("i", "Medial and lateral epicondyles of the humerus", B("humerus"), B4("distal", tb=EDB), G4, st=REC, part="brachial_fascia.origin_q256"),
+  R("i", "Lateral intermuscular septum", LSEP, M5(), m(126)),
+  R("i", "Medial intermuscular septum", MSEP, M5(), m(126)),
+  R("i", "Antebrachial fascia", ABF, M5("distal"), m(126)),
+ ]}
+S["brachial_fascia"]["rows"][0]["also"] = ["brachial_fascia.insertion_q256"]
+S["deltoid_fascia"] = {"note": "Mannan pp. 103 and 126 for its continuity with the pectoral and brachial fasciae; the bony line is recalled.",
+ "rows": [
+  R("o", "Spine and acromion of the scapula", B("scapula"), B4(), G4, st=REC, part="deltoid_fascia.origin_q256"),
+  R("o", "Lateral third of the clavicle", B("clavicle"), B4(), G4, st=REC, part="deltoid_fascia.insertion_q256"),
+  R("o", "Trapezius, facing it across the spine and acromion", MS("tendon", "trapezius"), M5(), ["hawthorne2023"], note="the deltotrapezial layer"),
+  R("i", "Pectoral fascia", MS("fascia", "pectoral_fascia"), M5(), m(103)),
+  R("i", "Brachial fascia", BRF, M5("distal"), m(126)),
+  R("i", "Infraspinous fascia", MS("fascia", "infraspinatus"), M5(), ["moccia2016"], note="no mesh of its own: the point is on infraspinatus, which it covers"),
+ ]}
+S["pectoral_fascia"] = {"note": "Mannan p. 103.",
+ "rows": [
+  R("o", "Clavicle, front surface", B("clavicle"), B4(), m(103), part="pectoral_fascia.insertion_q256"),
+  R("o", "Front of the sternum", B("sternum"), B4(), m(103), part="pectoral_fascia.origin_q256"),
+  R("i", "Deltoid fascia", MS("fascia", "deltoid_fascia"), M5(), m(103)),
+  R("i", "Fascia of the abdominal wall", MS("fascia", "investing_abdominal_fascia"), M5("distal"), m(103)),
+  R("i", "Axillary fascia", {"k": "fascia"}, None, m(103), note="no mesh on this page" + ND),
+ ]}
+S["clavipectoral_fascia"] = {"item": {"g": "fas", "n": "Clavipectoral fascia", "rg": "shoulder", "mesh": ["clavipectoral_fascia"]},
+ "note": "Mannan p. 103: it splits round subclavius and round pectoralis minor.",
+ "rows": [
+  R("o", "Margins of the subclavian groove of the clavicle", B("clavicle"), B4("proximal"), m(103)),
+  R("o", "1st costal cartilage", BG("costal_cartilage_of_first_rib", "ribs", "Costal cartilage 1"), B4(), m(103)),
+  R("o", "Fascia of the first two intercostal spaces", MS("fascia", EIC), M5("proximal"), m(103), note="no mesh for the fascia: the point is on the external intercostal muscles"),
+  R("i", "Coracoid process, blending with the coracoclavicular ligament", B("scapula"), B4(), m(103)),
+  R("i", "Subclavius (enclosed by it)", MS("fascia", "subclavius"), M5(), m(103)),
+  R("i", "Pectoralis minor (enclosed by it)", MS("fascia", "pectoralis_minor"), M5(), m(103)),
+  R("i", "Axillary fascia", {"k": "fascia"}, None, G4, st=REC, note="no mesh on this page" + ND),
+ ]}
+
+# ---------------- ligaments of the shoulder
+def GH(n, pl): return opt(pl, comp={"by": "y", "n": n, "of": 3})
+LAB = MS("ligament", "glenoid_labrum")
+S["glenohumeral_ligament_complex"] = {"note": "Three bands in the mesh: superior, middle, inferior. Chahla 2019 (review, 983 shoulders) for the usual sites; the literature is discordant.",
+ "rows": [
+  R("o", "Superior: front of the supraglenoid tubercle", B("scapula"), GH(1, B4()), ["chahla2019", "kask2010"]),
+  R("o", "Superior: glenoid labrum (direct fibres)", LAB, GH(1, M5()), ["kask2010"]),
+  R("o", "Middle: superior labrum", LAB, GH(2, M5()), ["chahla2019"]),
+  R("o", "Inferior: glenoid rim, 2 to 4 o'clock", B("scapula"), GH(3, B4()), ["chahla2019"], part="glenohumeral_ligament_complex.origin_q256"),
+  R("i", "Superior: lesser tubercle, beside the subscapularis insertion", B("humerus"), GH(1, B4()), ["chahla2019", "kask2010"]),
+  R("i", "Superior: subscapularis tendon", MS("tendon", SSC), GH(1, M5()), ["arai2010"]),
+  R("i", "Superior: coracohumeral ligament (no clear boundary)", MS("ligament", "coracohumeral_ligament"), GH(1, M5()), ["arai2010"]),
+  R("i", "Superior: transverse humeral ligament (its upper part)", MS("ligament", "transverse_humeral_ligament"), GH(1, M5()), ["kask2010"]),
+  R("i", "Middle: lesser tubercle", B("humerus"), GH(2, B4()), ["chahla2019"]),
+  R("i", "Inferior: humerus near the surgical neck", B("humerus"), GH(3, B4()), ["chahla2019"], part="glenohumeral_ligament_complex.insertion_q256"),
+ ]}
+S["coracohumeral_ligament"] = {"note": "Arai 2014 (19 shoulders): from the horizontal limb and base of the coracoid, wrapping subscapularis and supraspinatus.",
+ "rows": [
+  R("o", "Horizontal limb and base of the coracoid process", B("scapula"), B4(), ["arai2014chl"], part="coracohumeral_ligament.origin_q256"),
+  R("i", "Greater tubercle", B("humerus"), B4(tb=GTB), G4, st=REC, part="coracohumeral_ligament.insertion_q256"),
+  R("i", "Lesser tubercle", B("humerus"), B4(tb={"y": [0.85, 1], "x": [0, 0.28]}), G4, st=REC),
+  R("i", "Subscapularis tendon (wrapped by it)", MS("tendon", SSC), M5(), ["arai2014chl"]),
+  R("i", "Supraspinatus tendon (wrapped by it)", MS("tendon", SSP), M5(), ["clark1992", "arai2014chl"]),
+  R("i", "Transverse humeral ligament", MS("ligament", "transverse_humeral_ligament"), M5(), ["gleason2006"], note="its fibres run along the groove under that ligament"),
+ ]}
+S["coracoacromial_ligament"] = {"note": "One band in 16 %, two in 38 %, three or more in 46 % (Alraddadi 2017); two bands most often (Fealy 2005, 56 shoulders).",
+ "rows": [
+  R("o", "Coracoid process, lateral border", B("scapula"), opt(B4(), tb={"z": [0.72, 1], "y": [0.75, 0.905]}), G4 + ["alraddadi2017"], st=REC, part="coracoacromial_ligament.origin_q256", note="Alraddadi 2017: at the medial end of the coracoid in 75 %, at its back in 25 %"),
+  R("i", "Acromion, front edge and medial side", B("scapula"), opt(B4(), tb={"y": [0.905, 1], "x": [0.78, 1]}), ["alraddadi2017", "fealy2005"], part="coracoacromial_ligament.insertion_q256", note="medial side in 60 %, front edge only in 40 % (Alraddadi 2017)"),
+ ]}
+S["acromioclavicular_ligament"] = {"note": "Hawthorne 2023 (12 shoulders): cutting deltoid and trapezius from round the capsule loosened the clavicle in rotation.",
+ "rows": [
+  R("o", "Lateral end of the clavicle", B("clavicle"), src=G4, st=REC, part="acromioclavicular_ligament.origin_q256"),
+  R("i", "Acromion", B("scapula"), src=G4, st=REC, part="acromioclavicular_ligament.insertion_q256"),
+  R("i", "Capsule of the acromioclavicular joint (it thickens it)", MS("capsule", "articular_capsule_of_acromioclavicular_joint"), M5(), G4, st=REC),
+  R("i", "Deltoid (surrounds the capsule)", MS("tendon", CDEL, ADEL), M5(), ["hawthorne2023"]),
+  R("i", "Trapezius (surrounds the capsule)", MS("tendon", "trapezius"), M5(), ["hawthorne2023"]),
+ ]}
+CON, TRZ = "conoid_ligament", "trapezoid_ligament"
+S["coracoclavicular_ligament"] = {"note": "Two ligaments, two meshes. Takenaga 2019: conoid 40 mm and trapezoid 19 mm from the lateral end of the clavicle; Xue 2013: 36 and 22 mm.",
+ "rows": [
+  R("o", "Conoid: conoid tubercle of the clavicle", B("clavicle"), X(B4(), CON), ["takenaga2019", "xue2013"], part="coracoclavicular_ligament.origin_q256"),
+  R("o", "Trapezoid: trapezoid line of the clavicle", B("clavicle"), X(B4(), TRZ), ["takenaga2019", "xue2013"]),
+  R("i", "Conoid: medial border of the coracoid, near its base", B("scapula"), X(B4(), CON), ["salzmann2008", "xue2013"], part="coracoclavicular_ligament.insertion_q256"),
+  R("i", "Trapezoid: upper surface of the coracoid, lateral to the conoid", B("scapula"), X(B4(), TRZ), ["salzmann2008", "xue2013"]),
+  R("i", "Clavipectoral fascia (blends at the coracoid)", MS("fascia", "clavipectoral_fascia"), X(M5(), CON, TRZ), m(103)),
+ ]}
+S["superior_transverse_scapular_ligament"] = {"note": "No mesh of its own on this page, so nothing is drawn. Yang 2012 (103 shoulders): 11.2 mm long, a bony bridge instead in 4; omohyoid lay beside or partly on it in most.",
+ "rows": [
+  R("o", "Base of the coracoid process", B("scapula"), None, G4, st=REC, part="superior_transverse_scapular_ligament.origin_q256", note="the ligament has no mesh" + ND),
+  R("i", "Medial margin of the suprascapular notch", B("scapula"), None, G4, st=REC, part="superior_transverse_scapular_ligament.insertion_q256", note="the ligament has no mesh" + ND),
+  R("i", "Inferior belly of omohyoid (partly on the ligament)", MS("tendon", "omohyoid"), None, ["yang2012"], var=True, note="the ligament has no mesh" + ND),
+ ]}
+S["transverse_humeral_ligament"] = {"note": "CONTESTED: Gleason 2006 found no separate ligament, only fibres of subscapularis crossing the groove, with supraspinatus and the coracohumeral ligament; Kask 2010: its upper part is the superior glenohumeral ligament.",
+ "rows": [
+  R("o", "Greater tubercle, edge of the groove", B("humerus"), B4(tb={"y": [0.85, 1], "x": [0.39, 1]}), G4 + ["gleason2006"], st="contested", part="transverse_humeral_ligament.origin_q256", note="a ligament in textbooks (recalled); tendon fibres in Gleason 2006"),
+  R("i", "Lesser tubercle, edge of the groove", B("humerus"), B4(tb={"y": [0.85, 1], "x": [0, 0.35]}), G4 + ["gleason2006"], st="contested", part="transverse_humeral_ligament.insertion_q256", note="a ligament in textbooks (recalled); tendon fibres in Gleason 2006"),
+  R("i", "Subscapularis tendon (its superficial fibres cross the groove)", MS("tendon", SSC), M5(), ["gleason2006"]),
+  R("i", "Supraspinatus tendon", MS("tendon", SSP), M5(), ["gleason2006"]),
+  R("i", "Coracohumeral ligament", MS("ligament", "coracohumeral_ligament"), M5(), ["gleason2006"]),
+ ]}
+def SCL(n, pl): return opt(pl, comp={"by": "z", "n": n, "of": 2})
+S["sternoclavicular_ligament"] = {"note": "Two bands in the mesh, front and back. The costoclavicular ligament, the largest of the joint (Lee 2014, 11 joints), has no mesh.",
+ "rows": [
+  R("o", "Front band: manubrium, beside the clavicular notch", B("sternum"), SCL(1, B4()), G4, st=REC, part="sternoclavicular_ligament.origin_q256"),
+  R("o", "Back band: back of the manubrium", B("sternum"), SCL(2, B4()), G4, st=REC),
+  R("i", "Front band: front of the medial end of the clavicle", B("clavicle"), SCL(1, B4()), G4, st=REC, part="sternoclavicular_ligament.insertion_q256"),
+  R("i", "Back band: back of the medial end of the clavicle", B("clavicle"), SCL(2, B4()), ["lee2014sc"]),
+  R("i", "Capsule of the sternoclavicular joint (they thicken it)", MS("capsule", "articular_capsule_of_sternoclavicular_joint"), M5(), G4, st=REC),
+ ]}
+S["interclavicular_ligament"] = {"note": "Recalled; the two clavicles are given as 'origin' and the sternum as 'insertion', by convention.",
+ "rows": [
+  R("o", "Medial end of the right clavicle", BG("clavicle_r", "clavicle", "Right clavicle"), B4(), G4, st=REC, part="interclavicular_ligament.origin_q256"),
+  R("o", "Medial end of the left clavicle", BG("clavicle_l", "clavicle", "Left clavicle"), B4(), G4, st=REC, part="interclavicular_ligament.insertion_q256"),
+  R("i", "Jugular notch of the sternum", B("sternum"), B4(), G4, st=REC),
+  R("i", "Capsules of the sternoclavicular joints", MS("capsule", "articular_capsule_of_sternoclavicular_joint_r", "articular_capsule_of_sternoclavicular_joint_l"), M5(), G4, st=REC),
+ ]}
+
+# ---------------- chest wall
+S["pectoralis_minor"] = {"note": "Mannan p. 106. Umatani 2026 (22 shoulders): medial surface of the coracoid in 11, upper or medial-to-upper surface in 11. Lee 2018: unusual insertions in about 23 %.",
+ "rows": [
+  RR("o", "3rd rib, outer surface near its cartilage", 3, m(106)),
+  RR("o", "4th rib, outer surface near its cartilage", 4, m(106)),
+  RR("o", "5th rib, outer surface near its cartilage", 5, m(106)),
+  RR("o", "2nd rib", 2, ["lee2018pmi"], pl={"rule": "none"}, var=True, note="extra slip; not in this mesh" + ND),
+  R("o", "Fascia over the external intercostal muscles", MS("fascia", EIC), M5("distal"), m(106), note="no mesh for the fascia: the point is on the muscles"),
+  R("i", "Coracoid process, medial border and upper surface", B("scapula"), src=m(106) + ["umatani2026"], part="pectoralis_minor.insertion_coracoid_medial_surface"),
+  R("i", "Coracoid process, upper surface towards the shoulder joint", B("scapula"), None, ["umatani2026"], part="pectoralis_minor.insertion_coracoid_superior_surface", var=True, note="11 of 22 shoulders; one tendon end in the mesh" + ND),
+  R("i", "Shoulder joint capsule (tendon crossing the coracoid)", {"k": "capsule"}, None, ["lee2018pmi"], var=True, note=CAPS),
+ ]}
+for _r in S["pectoralis_minor"]["rows"][:3]: _r["also"] = [q323("pectoralis_minor", "o")]
+S["subclavius"] = {"note": "Mannan pp. 103 and 106.",
+ "rows": [
+  CC("o", "1st costal cartilage", 1, m(106)),
+  RR("o", "1st rib, beside the cartilage", 1, m(106), part=q323("subclavius", "o")),
+  R("i", "Subclavian groove, under surface of the clavicle", B("clavicle"), src=m(106), part=q323("subclavius", "i")),
+  R("i", "Clavipectoral fascia (encloses it)", MS("fascia", "clavipectoral_fascia"), M5(), m(103)),
+ ]}
+def IC(n, k): return opt(B4(), comp={"by": "y", "n": n if k == 11 else n - 1, "of": k})
+def ICM(key, name, mesh, of, spaces, src, st, ends, note):
+    lo, li = ends
+    return {"item": {"g": "mus", "n": name, "rg": "trunk", "mesh": [mesh]}, "note": note, "rows":
+            [RR("o", f"Space {n}: {lo} of rib {n}", n, src, st, IC(n, of)) for n in spaces] + [RR("i", f"Space {n}: {li} of rib {n + 1}", n + 1, src, st, IC(n, of)) for n in spaces]}
+S["external_intercostals"] = ICM("external_intercostals", "External intercostal muscles", EIC, 11, (1, 3, 5, 7, 9, 11), m(399), "verified", ("lower border", "upper border, outer lip,"), "Eleven on each side, one per space; every second space is drawn. Mannan p. 399.")
+S["external_intercostals"]["rows"] += [
+  R("i", "External intercostal membrane, in front of the rib-cartilage junction", MS("membrane", "external_intercostal_membrane"), M5(), m(399)),
+  R("i", "Superior costotransverse ligament, behind", {"k": "ligament"}, None, m(399), note="this ligament has no mesh on this page" + ND)]
+S["internal_intercostals"] = ICM("internal_intercostals", "Internal intercostal muscles", IIC, 10, (2, 4, 6, 8, 11), m(399), "verified", ("costal groove", "upper border, inner lip,"), "One per space; the mesh has spaces 2 to 11, of which five are drawn. Mannan p. 399.")
+S["internal_intercostals"]["rows"] += [
+  CC("o", "Space 3: costal cartilage of rib 3", 3, m(399), pl=IC(3, 10)),
+  R("i", "Internal intercostal membrane, behind the angle of the rib", MS("membrane", "internal_intercostal_membrane"), M5(), m(399))]
+S["internal_intercostals"]["rows"].sort(key=lambda r: "oi".index(r["r"]))
+S["innermost_intercostals"] = ICM("innermost_intercostals", "Innermost intercostal muscles", NIC, 9, (2, 4, 6, 8, 10), G4, REC, ("costal groove", "upper border, inner side,"), "Part of transversus thoracis in Mannan p. 406; the edges are recalled. The mesh has spaces 2 to 10.")
+S["transversus_thoracis"] = {"note": "Sternocostalis in Mannan p. 406.",
+ "rows": [
+  R("o", "Back of the lower three pieces of the body of the sternum", B("sternum"), B4(tb={"y": [0, 0.5]}), m(406), part=q323("transversus_thoracis", "o")),
+  R("o", "Back of the xiphoid process", BG("xiphoid_process", "sternum", "Xiphoid process"), B4(), m(406)),
+  *[CC("o", f"Costal cartilage {n}, back, near the sternum", n, m(406), pl=opt(B4(), tb={"x": [0, 0.5]})) for n in (5, 6, 7)],
+  *[CC("i", f"Costal cartilage {n}, back, near the rib", n, m(406), pl=opt(B4(), tb={"x": [0.4, 1]})) for n in (2, 3, 4, 5, 6)],
+ ]}
+S["transversus_thoracis"]["rows"][5]["also"] = [q323("transversus_thoracis", "i")]
+
+# ---------------- diaphragm
+def SD(s, k="sx"): return {k: s}
+def CR(s, n, src, st="verified", **k):
+    return VR("o", f"{'Right' if s == 'r' else 'Left'} crus: body of {n.upper()}", n, BDB, src, st, opt(B4(), sx=s), **k)
+DIA = [R("o", "Back of the xiphoid process", BG("xiphoid_process", "sternum", "Xiphoid process"), B4(), m(431))]
+for _s, _w in (("r", "Right"), ("l", "Left")):
+    DIA += [CC("o", f"{_w}: costal cartilage {n}", n, m(431), side=_s) for n in (7, 8, 9, 10)]
+    DIA += [R("o", f"{_w}: tip of rib {n} (its cartilage has no mesh)", BG(f"{ORB[n]}_rib_{_s}", "ribs", f"Rib {n}"), B4(), m(431)) for n in (11, 12)]
+DIA[1]["also"] = ["diaphragm.origin_q323"]
+DIA += [
+  CR("r", "l1", ["kawahara1996"], note="Kawahara 1996 (21 cadavers): from L1-L2 in 1, L2 in 2, L2-L3 in 14, L3-L4 in 4; Khadanovich 2025: L2 to L4", var=True),
+  CR("r", "l2", ["khadanovich2025", "kawahara1996"], part="diaphragm.origin_right_crus"),
+  CR("r", "l3", m(431) + ["khadanovich2025", "kawahara1996"]),
+  CR("r", "l4", ["khadanovich2025"], st="contested", note="Khadanovich 2025 (10 cadavers): L2 to L4; Mannan p. 431 gives L3 alone; L3-L4 in 4 of 21 in Kawahara 1996"),
+  R("o", "Right crus: disc between L2 and L3", MS("ligament", "intervertebral_disc_l2_l3"), opt(M5(), sx="r"), ["khadanovich2025"]),
+  CR("l", "l1", m(431) + ["khadanovich2025"], part="diaphragm.origin_left_crus"),
+  CR("l", "l2", m(431) + ["khadanovich2025", "kawahara1996"]),
+  CR("l", "l3", ["khadanovich2025", "kawahara1996"], st="contested", note="L1 to L3 in Khadanovich 2025 and L2-L3 in 11 of 21 in Kawahara 1996; Mannan p. 431 stops at L2"),
+]
+for _s, _w in (("r", "Right"), ("l", "Left")):
+    DIA += [
+      R("o", f"{_w} medial arcuate ligament (over psoas major)", MS("ligament", "psoas_major_" + _s), M5(), m(431) + ["dam2017"], note="the ligament has no mesh: the point is on psoas major, which it bridges"),
+      R("o", f"{_w} lateral arcuate ligament (over quadratus lumborum, from L1 to rib 12)", MS("ligament", "quadratus_lumborum_" + _s), M5(), m(431, 337) + ["dam2017"], note="the ligament has no mesh: the point is on quadratus lumborum, which it bridges"),
+      R("o", f"{_w}: interdigitates with transversus abdominis", MS("tendon", "transversus_abdominis_" + _s), M5(), m(330))]
+DIA += [R("i", "Central tendon", {"k": "tendon"}, None, G4, st=REC, part="diaphragm.insertion_q323", note="the tendon is not separate in the mesh" + ND)]
+S["diaphragm"] = {"note": "Mannan p. 431. CONTESTED height of the crura: right L3, left L1-L2 (Mannan); right L2-L4, left L1-L3 (Khadanovich 2025, 10 cadavers); most often L2-L3 on both sides (Kawahara 1996, 21 cadavers).", "rows": DIA}
+S["central_tendon_diaphragm"] = {"note": "No mesh of its own on this page, so nothing is drawn.",
+ "rows": [
+  R("o", "Muscle fibres of the diaphragm, from all sides", MS("tendon", "diaphragm"), None, G4, st=REC, note="the central tendon is not separate in the mesh" + ND),
+  R("i", "Fibrous pericardium (fused with its upper surface)", {"k": "membrane"}, None, G4, st=REC, note="the central tendon is not separate in the mesh" + ND),
+ ]}
+
+# ---------------- abdominal wall
+ILC = {"y": [0.5, 1], "x": [0.35, 1]}         # iliac crest on the hip bone's box
+PBC = {"x": [0, 0.33], "y": [0.1, 0.34]}      # pubic crest and pecten
+def PUB(**k): return B4("distal", tb=PBC, **k)
+S["internal_oblique"] = {"note": "Mannan p. 330. CONTESTED inguinal origin: lateral two-thirds of the ligament (Mannan); the iliopsoas fascia rather than the ligament (Acland 2008, 15 cadavers).",
+ "rows": [
+  R("o", "Inguinal ligament, lateral two-thirds", MS("ligament", "inguinal_ligament"), M5("distal"), m(330) + ["acland2008"], st="contested", note="Mannan p. 330 against Acland 2008 (see the note of the structure)"),
+  R("o", "Iliac crest, intermediate line", B("hip_bone"), B4(tb=ILC), m(330), part=q323("internal_oblique", "o")),
+  R("o", "Thoracolumbar fascia", MS("fascia", *PLT), M5(), m(330)),
+  *[RR("i", f"Rib {n}, lower border", n, m(330)) for n in (10, 11, 12)],
+  CC("i", "Costal cartilage 7 (aponeurosis)", 7, m(330)), CC("i", "Costal cartilage 8 (aponeurosis)", 8, m(330)), CC("i", "Costal cartilage 9 (aponeurosis)", 9, m(330)),
+  R("i", "Xiphoid process (aponeurosis)", BG("xiphoid_process", "sternum", "Xiphoid process"), B4(), m(330)),
+  R("i", "Linea alba", MS("aponeurosis", "linea_alba"), M5(), m(330, 312)),
+  R("i", "Rectus sheath, both walls", MS("aponeurosis", "rectus_abdominis"), M5(), m(307), note="the sheath has no mesh: the point is on rectus abdominis, which it encloses"),
+  R("i", "Pubic crest and pecten, through the conjoint tendon", B("hip_bone"), PUB(), m(330, 332)),
+ ]}
+S["internal_oblique"]["rows"][3]["also"] = [q323("internal_oblique", "i")]
+S["transversus_abdominis"] = {"note": "Mannan pp. 330-331. Urquhart 2005: 5.2 cm of its height reaches the lumbar spine through the thoracolumbar fascia; Barker 2007 (18 cadavers): through the middle layer, to the tips of the lumbar transverse processes.",
+ "rows": [
+  R("o", "Inguinal ligament, lateral third", MS("ligament", "inguinal_ligament"), M5("distal"), m(330) + ["acland2008"], st="contested", note="Acland 2008 (15 cadavers): from the iliopsoas fascia, not the ligament"),
+  R("o", "Iliac crest, front two-thirds of the inner lip", B("hip_bone"), B4(tb=ILC), m(330)),
+  R("o", "Thoracolumbar fascia, middle layer, to the lumbar transverse processes", MS("fascia", *MLT), M5(), m(330) + ["barker2007", "urquhart2005"]),
+  *[CC("o", f"Costal cartilage {n}, inner surface", n, m(330)) for n in (7, 8, 9, 10)],
+  *[RR("o", f"Tip of rib {n} (its cartilage has no mesh)", n, m(330)) for n in (11, 12)],
+  R("o", "Diaphragm (the slips interdigitate)", MS("tendon", "diaphragm"), M5(), m(330)),
+  R("i", "Linea alba", MS("aponeurosis", "linea_alba"), M5(), m(331, 312)),
+  R("i", "Xiphoid process (aponeurosis)", BG("xiphoid_process", "sternum", "Xiphoid process"), B4(), G4, st=REC),
+  R("i", "Rectus sheath", MS("aponeurosis", "rectus_abdominis"), M5(), m(307), note="the sheath has no mesh: the point is on rectus abdominis, which it encloses"),
+  R("i", "Pubic crest and pecten, through the conjoint tendon", B("hip_bone"), PUB(), m(331, 332)),
+ ]}
+S["transversus_abdominis"]["rows"][3]["also"] = [q323("transversus_abdominis", "o")]
+S["transversus_abdominis"]["rows"][-1]["also"] = [q323("transversus_abdominis", "i")]
+S["conjoint_tendon"] = {"note": "Mannan p. 332: the fused lower aponeuroses of internal oblique and transversus abdominis. Measured from those two muscle meshes.",
+ "rows": [
+  R("o", "Internal oblique, lowest fibres", MS("tendon", "internal_oblique"), SM(M5("distal"), "transversus_abdominis"), m(332)),
+  R("o", "Transversus abdominis, lowest fibres", MS("tendon", "transversus_abdominis"), SM(M5("distal"), "internal_oblique"), m(332)),
+  R("i", "Pubic crest and pecten pubis", B("hip_bone"), SM(PUB(), "internal_oblique", "transversus_abdominis"), m(332)),
+  R("i", "Front wall of the rectus sheath", MS("aponeurosis", "rectus_abdominis"), SM(M5("distal"), "internal_oblique", "transversus_abdominis"), m(332), note="the sheath has no mesh: the point is on rectus abdominis"),
+  R("i", "Linea alba", MS("aponeurosis", "linea_alba"), SM(M5("distal"), "internal_oblique", "transversus_abdominis"), m(332, 312)),
+ ]}
+S["pyramidalis"] = {"note": "Mannan p. 311. Present in about 90 % of people, on both sides in 82 % (Cirocchi 2021, 1548 sides).",
+ "rows": [
+  R("o", "Front of the pubic crest", B("hip_bone"), B4("distal", tb=PBC), m(311), part=q323("pyramidalis", "o")),
+  R("o", "Anterior pubic ligament", {"k": "ligament"}, None, m(311) + ["pieroh2021", "schilders2017"], note="this ligament has no mesh on this page" + ND),
+  R("i", "Linea alba, midway between umbilicus and symphysis", MS("aponeurosis", "linea_alba"), M5("proximal"), m(311), part=q323("pyramidalis", "i")),
+ ]}
+S["conjoint_tendon"]["rows"][2]["also"] = [q323("internal_oblique", "o")]      # the record's only row: the same words, placed on the iliac crest
+def TWO(*n): return [f"{x}_{s}" for x in n for s in "rl"]
+def NOTE2(t): return t + "; the point is where the right one comes closest"
+S["linea_alba"] = {"note": "Mannan p. 312. Axer 2001: a meshwork of oblique and transverse fibres continuous with the rectus sheaths, without single lines of crossing.",
+ "rows": [
+  R("o", "Xiphoid process", BG("xiphoid_process", "sternum", "Xiphoid process"), B4(), m(312), part="linea_alba.origin_q256"),
+  R("i", "Pubic symphysis", MS("ligament", "pubic_symphysis_disc"), M5(), m(312), part="linea_alba.insertion_q256"),
+  *[R("i", f"{t} (aponeurosis), {w}", MS("aponeurosis", f"{x}_{s}"), M5(), m(312) + ["axer2001"]) for x, t in (("external_oblique", "External oblique"), ("internal_oblique", "Internal oblique"), ("transversus_abdominis", "Transversus abdominis")) for s, w in (("r", "right"), ("l", "left"))],
+  *[R("i", f"Pyramidalis, {w}", MS("tendon", f"pyramidalis_{s}"), M5(), m(311, 312)) for s, w in (("r", "right"), ("l", "left"))],
+  R("i", "Transversalis fascia", MS("fascia", "transversalis_fascia_r"), M5(), m(324)),
+ ]}
+S["transversalis_fascia"] = {"note": "Mannan p. 324. One mesh covers both sides; the points are on the right.",
+ "rows": [
+  R("o", "Fascia under the diaphragm", MS("fascia", "diaphragmatic_fascia"), M5("proximal"), m(324)),
+  R("o", "Anterior layer of the thoracolumbar fascia", MS("fascia", *ALT), M5(), m(324)),
+  R("o", "Inner lip of the iliac crest, front two-thirds", B("hip_bone"), B4(tb=ILC), m(324)),
+  R("i", "Inguinal ligament, lateral half", MS("ligament", "inguinal_ligament"), M5("distal"), m(324)),
+  R("i", "Pecten pubis and conjoint tendon", B("hip_bone"), PUB(), m(324)),
+  R("i", "Fascia of the other side, along the linea alba", MS("aponeurosis", "linea_alba"), M5(), m(324)),
+  R("i", "Transversus abdominis (lines it)", MS("fascia", "transversus_abdominis"), M5(), m(324)),
+ ]}
+for _r in S["transversalis_fascia"]["rows"]: _r["pl"]["sx"] = "r"
+S["quadratus_lumborum"] = {"note": "Mannan p. 338. Barker 2007 (18 cadavers): lateral border of the transverse processes, upper and lower corners. Phillips 2008 (6 cadavers): about half of the fascicles reach rib 12; number and size vary.",
+ "rows": [
+  R("o", "Iliolumbar ligament", MS("ligament", "iliolumbar_ligament"), M5(), m(338)),
+  R("o", "Inner lip of the iliac crest, back third", B("hip_bone"), src=m(338), part=q323("quadratus_lumborum", "o")),
+  RR("i", "Rib 12, medial half of the lower front surface", 12, m(338) + ["phillips2008"], part=q323("quadratus_lumborum", "i"), pl=B4()),
+  *[TP("i", f"l{n}", m(338) + ["barker2007"], lab=f"Transverse process of L{n}, tip") for n in (1, 2, 3, 4)],
+  R("i", "Anterior layer of the thoracolumbar fascia (covers its front)", MS("fascia", *ALT), M5(), m(337)),
+  R("i", "Middle layer of the thoracolumbar fascia (covers its back)", MS("fascia", *MLT), M5(), m(337)),
+ ]}
+S["quadratus_lumborum"]["rows"][3]["also"] = ["quadratus_lumborum.attachment_transverse_process_lateral_border"]
+
+# ---------------- thoracolumbar fascia
+SIP = MS("ligament", "posterior_sacro_iliac_ligament")
+BCR = {"x": [0.2, 0.7], "y": [0.6, 1], "z": [0, 0.35]}        # back of the iliac crest
+S["posterior_layer_tlf"] = {"add_mesh": {"l": ["posterior_layer_of_thoracolumbar_fascia"]}, "note": "Mannan pp. 336-337; Willard 2012. Loukas 2008 (40 cadavers): its thoracic part (vertebral aponeurosis) runs from the thoracic spines to the rib angles.",
+ "rows": [
+  SP("o", "t11", ["loukas2008va"] + m(337), lab="Thoracic spinous processes (T11)"),
+  SP("o", "l1", m(337)), SP("o", "l5", m(337)),
+  R("o", "Median sacral crest", B("sacrum"), B4(), m(337)),
+  R("o", "Supraspinous ligament", MS("ligament", "supraspinous_ligament"), M5(), m(337) + ["johnson2002"]),
+  R("o", "Outer lip of the iliac crest, back quarter", B("hip_bone"), B4(tb=BCR), m(337)),
+  R("i", "Middle layer, at the lateral border of erector spinae", MS("fascia", *MLT), M5(), m(337)),
+  R("i", "Latissimus dorsi (arises from it)", MS("aponeurosis", "latissimus_dorsi"), M5(), m(121) + ["willard2012"]),
+  R("i", "Serratus posterior inferior (arises from it)", MS("aponeurosis", "serratus_posterior_inferior"), M5("proximal"), m(337) + ["willard2012"]),
+  R("i", "Internal oblique", MS("tendon", "internal_oblique"), M5(), m(330)),
+ ]}
+S["middle_layer_tlf"] = {"add_mesh": {"l": ["middle_layer_of_thoracolumbar_fascia"]}, "note": "Mannan p. 337. Barker 2007 (18 cadavers): thickest at the transverse processes. Saker 2016: the lumbocostal ligament, from L1 (L1 and L2 in 75 %) to rib 12, blends with it on every side.",
+ "rows": [
+  TP("o", "l3", m(337) + ["barker2007"], lab="Tips of the lumbar transverse processes (L3)"),
+  R("o", "Intertransverse ligaments", MS("ligament", "intertransverse_ligament"), M5(), m(337)),
+  RR("o", "Rib 12, lower border, and the lumbocostal ligament", 12, m(337) + ["saker2016"]),
+  R("o", "Iliac crest", B("hip_bone"), B4(tb=BCR), m(337)),
+  R("i", "Anterior layer", MS("fascia", *ALT), M5(), m(337)),
+  R("i", "Posterior layer", MS("fascia", *PLT), M5(), m(337)),
+  R("i", "Transversus abdominis (acts on the lumbar spine through it)", MS("tendon", "transversus_abdominis"), M5(), ["barker2007"]),
+  R("i", "Quadratus lumborum (covers its back)", MS("fascia", "quadratus_lumborum"), M5(), m(337)),
+ ]}
+S["anterior_layer_tlf"] = {"add_mesh": {"l": ["anterior_layer_of_thoracolumbar_fascia"]}, "note": "Mannan p. 337: thin; its thickened upper edge is the lateral arcuate ligament.",
+ "rows": [
+  TP("o", "l1", m(337), lab="Front of the lumbar transverse processes (L1)", part="anterior_layer_tlf.origin_q256"),
+  TP("o", "l4", m(337), lab="Front of the lumbar transverse processes (L4)"),
+  R("o", "Iliolumbar ligament", MS("ligament", "iliolumbar_ligament"), M5("distal"), m(337)),
+  R("o", "Inner lip of the iliac crest", B("hip_bone"), B4(tb={"x": [0.2, 0.7], "y": [0.6, 1]}), m(337)),
+  RR("i", "Rib 12, lower border (lateral arcuate ligament)", 12, m(337), part="anterior_layer_tlf.insertion_q256", pl=B4()),
+  R("i", "Middle layer, at the lateral border of quadratus lumborum", MS("fascia", *MLT), M5(), m(337)),
+  R("i", "Transversalis fascia", MS("fascia", "transversalis_fascia"), M5(), m(337, 324)),
+  R("i", "Diaphragm (arises from the lateral arcuate ligament)", MS("tendon", "diaphragm"), M5("proximal"), m(431, 337)),
+ ]}
+
+# ---------------- back: superficial muscles
+SSL, NUC, ISL = MS("ligament", "supraspinous_ligament"), MS("ligament", "nuchal_ligament"), MS("ligament", "interspinous_ligament")
+MBS = {"x": [0, 0.3]}        # medial border of the scapula
+S["rhomboid_major"] = {"note": "Mannan pp. 192-193. Johnson 2002: its tendon helps to form the upper thoracic supraspinous ligament.",
+ "rows": [
+  *[SP("o", f"t{n}", m(192)) for n in (2, 3, 4, 5)],
+  R("o", "Supraspinous ligament", SSL, M5(), m(192) + ["johnson2002"]),
+  R("i", "Medial border of the scapula, below the spine", B("scapula"), src=m(192), part=q323("rhomboid_major", "i")),
+ ]}
+S["rhomboid_major"]["rows"][0]["also"] = [q323("rhomboid_major", "o")]
+S["rhomboid_minor"] = {"note": "Mannan pp. 192-193. Mercer 2003 (10 cadavers): it interweaves with trapezius and splenius capitis in the dorsal raphe of the nuchal ligament.",
+ "rows": [
+  R("o", "Nuchal ligament, lower part", NUC, M5(), m(193) + ["mercer2003"]),
+  SP("o", "c7", m(193)), SP("o", "t1", m(193)),
+  R("i", "Medial border of the scapula, at the root of the spine", B("scapula"), src=m(193), part=q323("rhomboid_minor", "i")),
+ ]}
+S["rhomboid_minor"]["rows"][1]["also"] = [q323("rhomboid_minor", "o")]
+S["levator_scapulae"] = {"note": "Mannan p. 86.",
+ "rows": [
+  *[TP("o", f"c{n}", m(86), lab=f"Transverse process of C{n}" + (", posterior tubercle" if n > 2 else "")) for n in (1, 2, 3, 4)],
+  R("i", "Medial border of the scapula, from the superior angle to the spine", B("scapula"), src=m(86), part=q323("levator_scapulae", "i")),
+ ]}
+S["levator_scapulae"]["rows"][0]["also"] = [q323("levator_scapulae", "o")]
+S["serratus_posterior_superior"] = {"note": "Mannan p. 407.",
+ "rows": [
+  R("o", "Nuchal ligament, lower part", NUC, M5(), m(407)),
+  *[SP("o", v, m(407)) for v in ("c7", "t1", "t2", "t3")],
+  R("o", "Supraspinous ligament", SSL, M5(), m(407)),
+  *[RR("i", f"Rib {n}, upper border, lateral to its angle", n, m(407)) for n in (2, 3, 4, 5)],
+ ]}
+S["serratus_posterior_superior"]["rows"][1]["also"] = [q323("serratus_posterior_superior", "o")]
+S["serratus_posterior_superior"]["rows"][6]["also"] = [q323("serratus_posterior_superior", "i")]
+S["serratus_posterior_inferior"] = {"note": "Mannan pp. 407-408. Willard 2012: its aponeurosis lies between the two laminae of the posterior layer of the thoracolumbar fascia.",
+ "rows": [
+  R("o", "Posterior layer of the thoracolumbar fascia", MS("fascia", *PLT), M5(), m(407) + ["willard2012"]),
+  *[SP("o", v, m(407)) for v in ("t11", "t12", "l1", "l2")],
+  R("o", "Supraspinous ligament", SSL, M5(), m(407)),
+  *[RR("i", f"Rib {n}, lower border, lateral to its angle", n, m(408)) for n in (9, 10, 11, 12)],
+ ]}
+S["serratus_posterior_inferior"]["rows"][1]["also"] = [q323("serratus_posterior_inferior", "o")]
+S["serratus_posterior_inferior"]["rows"][6]["also"] = [q323("serratus_posterior_inferior", "i")]
+S["levatores_costarum"] = {"note": "Mannan p. 407: twelve on each side, each from a transverse process to the rib below, between tubercle and angle. Three of the twelve are drawn.",
+ "rows": [TP("o", v, m(407)) for v in ("c7", "t5", "t11")] + [RR("i", f"Rib {n}, from {v}", n, m(407)) for n, v in ((1, "C7"), (6, "T5"), (12, "T11"))]}
+S["levatores_costarum"]["rows"][0]["also"] = [q323("levatores_costarum", "o")]
+S["levatores_costarum"]["rows"][3]["also"] = [q323("levatores_costarum", "i")]
+
+# ---------------- back: erector spinae
+def RA(r, n, src, lab=None, st="verified", pl=None, **k): return RR(r, lab or f"Angle of rib {n}", n, src, st, pl, **k)
+S["iliocostalis"] = {"note": "Mannan pp. 337-338: lumborum, thoracis and cervicis. The cervical part is a mesh of its own. Six of the twelve rib slips are drawn.",
+ "rows": [
+  R("o", "Iliac crest, dorsal segment", B("hip_bone"), B4(tb=BCR), m(337), part=q323("iliocostalis", "o")),
+  R("o", "Lateral sacral crest", B("sacrum"), B4(), m(337)),
+  R("o", "Dorsal sacroiliac ligament", SIP, M5("distal"), m(337)),
+  RA("o", 8, m(338), "Thoracic part: angle of rib 8 (from ribs 7 to 12)"),
+  RA("o", 4, m(338), "Cervical part: angle of rib 4 (from ribs 3 to 6)", pl=SM(B4(), "iliocostalis_colli_muscle")),
+  *[RA("i", n, m(337), f"Lumbar part: angle of rib {n} (ribs 7 to 12)") for n in (7, 9, 11)],
+  *[RA("i", n, m(338), f"Thoracic part: angle of rib {n} (ribs 1 to 6)") for n in (2, 4, 6)],
+  *[TP("i", f"c{n}", m(338), lab=f"Cervical part: transverse process of C{n}, posterior tubercle", pl=SM(B4(), "iliocostalis_colli_muscle")) for n in (4, 5, 6)],
+ ]}
+S["iliocostalis"]["rows"][5]["also"] = [q323("iliocostalis", "i")]
+LCO, LCA = "longissimus_colli_muscle", "longissimus_capitis_muscle"
+S["longissimus"] = {"note": "Mannan p. 338: thoracis, cervicis and capitis. The neck parts are meshes of their own. Of the segmental slips, the named ones are drawn.",
+ "rows": [
+  R("o", "Sacrum, common tendon of erector spinae", B("sacrum"), B4(), m(337, 338)),
+  SP("o", "l3", m(338), lab="Lumbar spinous processes (L3)"),
+  TP("o", "l3", m(338), lab="Lumbar transverse and accessory processes (L3)"),
+  R("o", "Supraspinous ligament", SSL, M5(), m(337) + ["johnson2002"]),
+  R("o", "Dorsal sacroiliac ligament", SIP, M5("distal"), m(337)),
+  TP("o", "t3", m(338), lab="Cervical part: transverse processes of T1 to T5 (T3)", pl=SM(B4(), LCO)),
+  TP("o", "t2", m(338), lab="Head part: transverse processes of T1 to T5 (T2)", pl=SM(B4(), LCA)),
+  VR("o", "Head part: articular processes of C4 to C7 (C6)", "c6", {"x": [0.3, 1]}, m(338), pl=SM(B4(), LCA)),
+  *[TP("i", f"t{n}", m(338), lab=f"Thoracic part: transverse process of T{n} (T1 to T12)") for n in (4, 8, 11)],
+  *[RR("i", f"Thoracic part: rib {n}, between angle and tubercle (ribs 3 to 12)", n, m(338)) for n in (3, 6, 10)],
+  *[TP("i", f"c{n}", m(338), lab=f"Cervical part: transverse process of C{n} (C2 to C6)", pl=SM(B4(), LCO)) for n in (2, 4)],
+  R("i", "Head part: mastoid process", B("temporal"), SM(B4("proximal"), LCA), m(338, 93)),
+ ]}
+S["longissimus"]["rows"][0]["also"] = [q323("longissimus", "o")]
+S["longissimus"]["rows"][8]["also"] = [q323("longissimus", "i")]
+SPC = "spinalis_colli_muscle"
+S["spinalis"] = {"note": "Mannan p. 338: thoracis and cervicis; spinalis capitis blends with semispinalis capitis. The cervical part is a mesh of its own.",
+ "rows": [
+  *[SP("o", v, m(338), lab=f"Thoracic part: spinous process of {v.upper()}") for v in ("t11", "t12", "l1", "l2")],
+  SP("o", "c7", m(338), lab="Cervical part: spinous process of C7", pl=SM(B4(), SPC)),
+  SP("o", "t1", m(338), lab="Cervical part: spinous process of T1", pl=SM(B4(), SPC)),
+  R("o", "Cervical part: nuchal ligament, lowest part", NUC, SM(M5(), SPC), m(338)),
+  *[SP("i", f"t{n}", m(338), lab=f"Thoracic part: spinous process of T{n} (T1 to T6)") for n in (2, 4, 6)],
+  SP("i", "c2", m(338), lab="Cervical part: spinous process of the axis", pl=SM(B4("proximal"), SPC)),
+ ]}
+S["spinalis"]["rows"][0]["also"] = [q323("spinalis", "o")]
+S["spinalis"]["rows"][7]["also"] = [q323("spinalis", "i")]
+S["semispinalis_thoracis"] = {"note": "Recalled. Each slip spans about five segments.",
+ "rows": [
+  *[TP("o", f"t{n}", G4, REC, lab=f"Transverse process of T{n} (T6 to T10)") for n in (6, 8, 10)],
+  *[SP("i", v, G4, REC, lab=f"Spinous process of {v.upper()} (C6 to T4)") for v in ("t1", "t2", "t4")],
+ ]}
+S["semispinalis_thoracis"]["rows"][0]["also"] = [q323("semispinalis_thoracis", "o")]
+S["semispinalis_thoracis"]["rows"][3]["also"] = [q323("semispinalis_thoracis", "i")]
+S["semispinalis_cervicis"] = {"note": "Recalled.",
+ "rows": [
+  *[TP("o", f"t{n}", G4, REC, lab=f"Transverse process of T{n} (T1 to T6)") for n in (1, 3, 5)],
+  *[SP("i", f"c{n}", G4, REC, lab=f"Spinous process of C{n} (C2 to C5)") for n in (3, 4, 5)],
+ ]}
+S["semispinalis_cervicis"]["rows"][0]["also"] = [q323("semispinalis_cervicis", "o")]
+S["semispinalis_cervicis"]["rows"][3]["also"] = [q323("semispinalis_cervicis", "i")]
+S["splenius_cervicis"] = {"note": "Recalled, except the supraspinous ligament (Johnson 2002).",
+ "rows": [
+  *[SP("o", f"t{n}", G4, REC) for n in (3, 4, 5, 6)],
+  R("o", "Supraspinous ligament", SSL, M5(), ["johnson2002"]),
+  *[TP("i", f"c{n}", G4, REC, lab=f"Transverse process of C{n}, posterior tubercle") for n in (1, 2, 3)],
+ ]}
+S["splenius_cervicis"]["rows"][0]["also"] = [q323("splenius_cervicis", "o")]
+S["splenius_cervicis"]["rows"][5]["also"] = [q323("splenius_cervicis", "i")]
+
+# ---------------- back: deep muscles
+S["multifidus"] = {"note": "Macintosh 1986: five lumbar bands, each from one lumbar spinous process and supplied by one nerve. Textbooks name the lower end the origin; it is kept so here (recalled).",
+ "rows": [
+  R("o", "Back of the sacrum", B("sacrum"), B4(), G4, st=REC, part=q323("multifidus", "o")),
+  R("o", "Posterior superior iliac spine", B("hip_bone"), B4(), G4, st=REC),
+  *[VR("o", f"Mammillary process of L{n}", f"l{n}", MPB, G4, REC) for n in (2, 4, 5)],
+  TP("o", "t9", G4, REC, lab="Thoracic transverse processes (T9)"),
+  VR("o", "Cervical articular processes of C4 to C7 (C5)", "c5", {"x": [0.3, 1]}, G4, REC),
+  *[SP("i", f"l{n}", ["macintosh1986"], lab=f"Spinous process of L{n} (one of the five lumbar bands)") for n in (1, 2, 3, 4, 5)],
+  SP("i", "t5", G4, REC, lab="Thoracic spinous processes (T5)"),
+  SP("i", "c2", G4, REC, lab="Spinous process of the axis (highest slip)"),
+  R("i", "Supraspinous ligament, lumbar part", SSL, M5("distal"), ["johnson2002"]),
+ ]}
+S["multifidus"]["rows"][7]["also"] = [q323("multifidus", "i")]
+S["rotatores"] = {"note": "Recalled. One pair per segment, best developed in the thorax; one segment is drawn per region.",
+ "rows": [
+  TP("o", "t8", G4, REC, lab="Transverse process, thoracic (T8)"),
+  VR("o", "Mammillary process, lumbar (L3)", "l3", MPB, G4, REC),
+  VR("i", "Lamina and root of the spinous process one or two levels above, thoracic (T6)", "t6", LMB, G4, REC),
+  VR("i", "Lamina and root of the spinous process one or two levels above, lumbar (L1)", "l1", LMB, G4, REC),
+ ]}
+S["rotatores"]["rows"][0]["also"] = [q323("rotatores", "o")]
+S["rotatores"]["rows"][2]["also"] = [q323("rotatores", "i")]
+S["interspinales"] = {"note": "Recalled. Paired, between neighbouring spinous processes; mostly cervical and lumbar. Two segments are drawn.",
+ "rows": [
+  SP("o", "c5", G4, REC, lab="Spinous process below, upper edge (C5)"), SP("o", "l4", G4, REC, lab="Spinous process below, upper edge (L4)"),
+  SP("i", "c4", G4, REC, lab="Spinous process above, lower edge (C4)"), SP("i", "l3", G4, REC, lab="Spinous process above, lower edge (L3)"),
+ ]}
+S["interspinales"]["rows"][0]["also"] = [q323("interspinales", "o")]
+S["interspinales"]["rows"][2]["also"] = [q323("interspinales", "i")]
+DIT, VIT = "dorsal_parts_of_lateral_intertransversarii_lumborum_muscles", "ventral_parts_of_lateral_intertransversarii_lumborum_muscles"
+S["intertransversarii_lumborum"] = {"item": {"g": "mus", "n": "Intertransversarii lumborum (lateral)", "rg": "trunk", "mesh": [DIT, VIT]}, "note": "Recalled. Dorsal and ventral slips between neighbouring lumbar vertebrae; one segment of each is drawn.",
+ "rows": [
+  VR("o", "Dorsal slips: accessory process above (L2)", "l2", {"x": [0.3, 1]}, G4, REC, X(B4(), DIT)),
+  TP("o", "l2", G4, REC, lab="Ventral slips: transverse process above (L2)", pl=X(B4(), VIT)),
+  TP("i", "l3", G4, REC, lab="Dorsal slips: transverse process below (L3)", pl=X(B4(), DIT)),
+  TP("i", "l3", G4, REC, lab="Ventral slips: transverse process below (L3)", pl=X(B4(), VIT)),
+ ]}
+
+# ---------------- ligaments of the spine (one midline mesh each)
+S["supraspinous_ligament"] = {"note": "Johnson 2002 (4 cadavers): largely formed by the tendons and fascia that reach the midline. C7 to the sacrum in textbooks; this mesh ends at L4.",
+ "rows": [
+  SP("o", "c7", G4, REC, part="supraspinous_ligament.origin_q256"),
+  *[SP("i", v, G4, REC, lab=f"Tip of the spinous process of {v.upper()}") for v in ("t3", "t8", "l3")],
+  R("i", "Median sacral crest", B("sacrum"), B4(), G4, st=REC, part="supraspinous_ligament.insertion_q256"),
+  R("i", "Nuchal ligament (continues it upwards)", NUC, M5("proximal"), G4, st=REC),
+  R("i", "Trapezius, upper thoracic", MS("tendon", *TWO("trapezius")), M5("proximal"), ["johnson2002"]),
+  R("i", "Rhomboid major, upper thoracic", MS("tendon", *TWO("rhomboid_major")), M5("proximal"), ["johnson2002"]),
+  R("i", "Splenius cervicis, upper thoracic", MS("tendon", *TWO("splenius_colli_muscle")), M5("proximal"), ["johnson2002"]),
+  R("i", "Posterior layer of the thoracolumbar fascia, lower thoracic and lumbar", MS("fascia", "posterior_layer_tlf_r", "posterior_layer_of_thoracolumbar_fascia_l"), M5(), ["johnson2002"] + m(337)),
+  R("i", "Longissimus, lumbar", MS("tendon", *TWO("longissimus")), M5("distal"), ["johnson2002"]),
+  R("i", "Multifidus, lumbar", MS("tendon", *TWO("multifidus")), M5("distal"), ["johnson2002"]),
+ ]}
+S["interspinous_ligament"] = {"note": "One sheet per segment; the drawn vertebrae are examples. Johnson 2002: the posterior layer of the thoracolumbar fascia contributes to it.",
+ "rows": [
+  SP("o", "t7", G4, REC, lab="Spinous process above, lower edge (T7)", part="interspinous_ligament.origin_q256"),
+  SP("o", "l3", G4, REC, lab="Spinous process above, lower edge (L3)"),
+  SP("i", "t8", G4, REC, lab="Spinous process below, upper edge (T8)", part="interspinous_ligament.insertion_q256"),
+  SP("i", "l4", G4, REC, lab="Spinous process below, upper edge (L4)"),
+  R("i", "Nuchal ligament", NUC, M5("proximal"), ["mercer2003"]),
+  R("i", "Ligamenta flava, in front", MS("ligament", "ligamenta_flava"), M5(), ["iwanaga2026"]),
+  R("i", "Supraspinous ligament, behind", SSL, M5(), G4, st=REC),
+  R("i", "Posterior layer of the thoracolumbar fascia", MS("fascia", "posterior_layer_tlf_r", "posterior_layer_of_thoracolumbar_fascia_l"), M5(), ["johnson2002"]),
+ ]}
+S["nuchal_ligament"] = {"note": "CONTESTED: textbooks attach it to every cervical spine; Mercer 2003 (10 cadavers) found a dorsal raphe fixed to the occiput and C7, and a thin midline septum in front of it.",
+ "rows": [
+  R("o", "External occipital protuberance", B("occipital"), B4(), ["mercer2003"], part="nuchal_ligament.origin_q256"),
+  SP("i", "c7", ["mercer2003"]),
+  SP("i", "c4", G4 + ["mercer2003"], "contested", lab="Spinous processes of C2 to C6 (C4)", part="nuchal_ligament.insertion_q256", note="recalled textbook statement; Mercer 2003 found only a fascial septum here"),
+  R("i", "Interspinous ligaments", ISL, M5(), ["mercer2003"]),
+  R("i", "Trapezius (interwoven)", MS("tendon", *TWO("trapezius")), M5(), m(92) + ["mercer2003"]),
+  R("i", "Splenius capitis (interwoven)", MS("tendon", *TWO("splenius_capitis")), M5(), ["mercer2003"]),
+  R("i", "Rhomboid minor (interwoven)", MS("tendon", *TWO("rhomboid_minor")), M5("distal"), m(193) + ["mercer2003"]),
+  R("i", "Serratus posterior superior (arises from it)", MS("tendon", *TWO("serratus_posterior_superior")), M5("distal"), m(407)),
+ ]}
+def SVR(r, lab, v, s, box, src=G4, st=REC, **k): return VR(r, lab, v, box, src, st, opt(B4(), sx=s), **k)
+S["intertransverse_ligament"] = {"note": "Between neighbouring transverse processes on both sides; the drawn vertebrae are examples. Mannan p. 337: the middle layer of the thoracolumbar fascia is attached to the lumbar ones.",
+ "rows": [
+  *[SVR("o", f"{w}: transverse process above ({v.upper()})", v, s, TPB) for s, w in (("r", "Right"), ("l", "Left")) for v in ("t7", "l2")],
+  *[SVR("i", f"{w}: transverse process below ({v.upper()})", v, s, TPB) for s, w in (("r", "Right"), ("l", "Left")) for v in ("t8", "l3")],
+  R("i", "Middle layer of the thoracolumbar fascia", MS("fascia", "middle_layer_tlf_r", "middle_layer_of_thoracolumbar_fascia_l"), M5("distal"), m(337)),
+ ]}
+S["intertransverse_ligament"]["rows"][0]["also"] = ["intertransverse_ligament.origin_q256"]
+S["intertransverse_ligament"]["rows"][4]["also"] = ["intertransverse_ligament.insertion_q256"]
+S["anterior_longitudinal_ligament"] = {"note": "Recalled, except its fusion with the vertebral bodies (Jin 2011, lumbar spine of 15 fetuses). Vertebrae and discs drawn are examples.",
+ "rows": [
+  VR("o", "Anterior tubercle of the atlas", "c1", {"z": [0.5, 1]}, G4, REC),
+  R("o", "Basilar part of the occipital bone", B("occipital"), B4(), G4, st=REC, part="anterior_longitudinal_ligament.origin_q256"),
+  VR("i", "Front of the cervical bodies (C4)", "c4", BDB, G4, REC), VR("i", "Front of the thoracic bodies (T6)", "t6", BDB, G4, REC),
+  VR("i", "Front of the lumbar bodies (L3)", "l3", BDB, ["jin2011"]),
+  R("i", "Front of the discs, loosely (T6/T7)", MS("ligament", "intervertebral_disc_t6_t7"), M5(), G4, st=REC),
+  R("i", "Front of the discs, loosely (L4/L5)", MS("ligament", "intervertebral_disc_l4_l5"), M5(), G4, st=REC),
+  R("i", "Front of the upper sacrum", B("sacrum"), B4(), G4, st=REC, part="anterior_longitudinal_ligament.insertion_q256"),
+  R("i", "Crura of the diaphragm (blend with it)", MS("tendon", "diaphragm"), M5(), G4, st=REC),
+ ]}
+def BB(v): return opt(B4(), tb={"x": [0, 0.5], "z": [0.45, 0.85]})
+S["posterior_longitudinal_ligament"] = {"note": "Bertram 2003 (22 thoracic and lumbar spines): a superficial layer from T1 to L3, thin below; a deep layer fixed to the annulus, the rims and the back wall of the bodies.",
+ "rows": [
+  VR("o", "Back of the body of the axis (as the tectorial membrane above)", "c2", {"x": [0, 0.5], "z": [0.4, 1]}, G4, REC, part="posterior_longitudinal_ligament.origin_q256"),
+  R("i", "Annulus of the discs, back (T6/T7)", MS("ligament", "intervertebral_disc_t6_t7"), M5(), ["bertram2003"]),
+  R("i", "Annulus of the discs, back (L3/L4)", MS("ligament", "intervertebral_disc_l3_l4"), M5(), ["bertram2003"]),
+  VR("i", "Rims and back wall of the thoracic bodies (T6)", "t6", {"x": [0, 0.5], "z": [0.45, 0.85]}, ["bertram2003"]),
+  VR("i", "Rims and back wall of the lumbar bodies (L3)", "l3", {"x": [0, 0.5], "z": [0.45, 0.85]}, ["bertram2003"]),
+  R("i", "Sacral canal, front wall", B("sacrum"), B4(), ["bertram2003"], part="posterior_longitudinal_ligament.insertion_q256", note="as a thin rudiment"),
+ ]}
+S["ligamenta_flava"] = {"item": {"g": "lig", "n": "Ligamenta flava", "rg": "spine", "mesh": ["ligamenta_flava"]},
+ "note": "Iwanaga 2026 (12 necks): C2 to C7, none between occiput and atlas. Olszewski 1996 (30 lumbar ligaments) and Chau 2014: a superficial and a deep layer on the lamina below. The drawn vertebrae are examples.",
+ "rows": [
+  VR("o", "Lamina above, front of its lower half (C5)", "c5", LMB, ["iwanaga2026"], note="the laminae are in Iwanaga 2026; 'front of the lower half' is recalled"),
+  VR("o", "Lamina above, front of its lower half (T9)", "t9", LMB, G4, REC),
+  VR("o", "Lamina above, front of its lower half (L3)", "l3", LMB, G4 + ["chau2014"], REC),
+  VR("i", "Lamina below, upper edge (C6)", "c6", LMB, ["iwanaga2026"]),
+  VR("i", "Lamina below, upper edge (T10)", "t10", LMB, G4, REC),
+  VR("i", "Lamina below, upper edge and both surfaces (L4)", "l4", LMB, ["olszewski1996", "chau2014"]),
+  R("i", "Interspinous ligament, behind", ISL, M5(), ["iwanaga2026"]),
+ ]}
+
+# ---------------- Q535 structures of this region: documented attachments that were missing
+for _k in list(S)[N566:]:       # a listed row keeps its own reason, not the one of the parts record
+    for _r in S[_k]["rows"]:
+        if _r["pl"]["rule"] == "part" and (_r.get("note") or "").endswith(ND[1:]): _r["pl"] = {"rule": "none"}
+def NEW(k, *at): S[k]["rows"][at[0]:at[0]] = list(at[1:])
+S["trapezius"]["rows"][1] = R("o", "Nuchal ligament", NUC, M5(), m(92) + ["mercer2003"])
+S["trapezius"]["rows"][6] = R("i", "Lower fibres: tubercle at the medial end of the spine of the scapula", B("scapula"), B4(tb={"x": [0, 0.35], "y": [0.66, 0.86], "z": [0, 0.35]}), m(92))
+S["trapezius"]["rows"][2:3] = [SP("o", v, m(92), lab=f"Spinous process of {v.upper()} (C7 to T12)") for v in ("c7", "t4", "t9", "t12")]
+S["trapezius"]["rows"] += [
+  R("i", "Deltoid, facing it across the clavicle, acromion and spine of the scapula", MS("tendon", CDEL, ADEL, PDEL), M5(), ["hawthorne2023"] + m(92, 110), note="the shared deltotrapezial layer over the acromioclavicular joint"),
+  R("i", "Capsule of the acromioclavicular joint", MS("capsule", "articular_capsule_of_acromioclavicular_joint"), M5(), ["hawthorne2023"])]
+S["deltoid"]["rows"] += [
+  R("i", "Infraspinous fascia (from the posterior part)", MS("fascia", "infraspinatus"), X(M5(), PDEL), ["moccia2016"], note="the fascia has no mesh: the point is on infraspinatus, which it covers"),
+  R("i", "Brachial fascia, back (from the posterior part)", BRF, X(M5("distal"), PDEL), ["stecco2008"])]
+NEW("deltoid", 3, R("o", "Trapezius, facing it across the clavicle, acromion and spine of the scapula", MS("tendon", "trapezius"), M5(), ["hawthorne2023"] + m(92, 110), note="the shared deltotrapezial layer"))
+NEW("biceps_brachii", 2, R("o", "Long head: superior glenoid labrum", LAB, M5("proximal"), ["vangsness1994", "arai2014slap"], note="about half of the tendon, mostly from the back of the labrum (105 shoulders)"),
+    R("o", "Short head: shared tendon with coracobrachialis", MS("tendon", "coracobrachialis"), M5("proximal"), m(130) + ["szewczyk2021"]))
+NEW("triceps_brachii", 1, R("o", "Long head: glenoid labrum", LAB, X(M5("proximal"), TLO), ["nasu2019"]),
+    R("o", "Long head: lower shoulder joint capsule", {"k": "capsule"}, None, ["nasu2019", "handling2010"], note=CAPS))
+NEW("triceps_brachii", 7, R("o", "Medial head: lateral intermuscular septum, lower part", LSEP, X(M5(), TME), m(126)))
+S["latissimus_dorsi"]["rows"][1]["tg"] = MS("fascia", *PLT)      # the right side's mesh has another name
+S["latissimus_dorsi"]["rows"][3:4] = [RR("o", f"Rib {n}, outer surface", n, m(121) + ["bogduk1998"]) for n in (10, 11, 12)]
+NEW("latissimus_dorsi", 1, *[SP("o", v, m(121) + ["bogduk1998"], lab=f"Spinous process of {v.upper()} (T7 to T12)") for v in ("t7", "t12")])
+NEW("latissimus_dorsi", 4, R("o", "Lumbar spinous processes (L1)", VB("l1"), opt(B4(), tb=SPB), ["bogduk1998"], note="Bogduk 1998 (5 cadavers): direct slips to L1 and L2; the lumbar and sacral spines below through the fascia"))
+S["latissimus_dorsi"]["rows"] += [
+  R("i", "Teres major (fascial connections)", MS("tendon", "teres_major"), opt(M5(), tb={"x": [0.5, 1]}), ["goldberg2009"], note="in all 12 cadavers; tendons completely joined in 1"),
+  R("i", "Brachial fascia (expansion)", BRF, M5(), m(126) + ["stecco2008"])]
+S["pectoralis_major"]["rows"][1]["tg"] = BG("sternum", "sternum", "Sternum")      # the parts record files it under the clavicle
+S["pectoralis_major"]["rows"][5]["pl"] = X(B4(), PMC, PMS)      # the parts rule gave no point on the female page
+S["pectoralis_major"]["rows"] += [R("i", "Medial intermuscular septum (from the costal part)", MSEP, X(M5(), PMS, PMA), ["stecco2008"])]
+S["serratus_anterior"]["rows"][9:] = [
+  R("i", "Superior angle of the scapula, costal surface (1st digitation)", B("scapula"), B4(tb={"x": [0, 0.35], "y": [0.86, 1]}), m(121)),
+  R("i", "Medial border of the scapula, costal surface (2nd to 4th digitations)", B("scapula"), B4(tb={"x": [0, 0.3], "y": [0.25, 0.8]}), m(121), part="serratus_anterior.insertion_q323"),
+  R("i", "Inferior angle of the scapula, costal surface (lower digitations)", B("scapula"), B4(tb={"y": [0, 0.15]}), m(121))]
+NEW("serratus_anterior", 9, R("o", "Fascia over the intercostal muscles", MS("fascia", EIC), M5(), m(121), note="no mesh for the fascia: the point is on the external intercostals"),
+    R("o", "External oblique: the lower slips interdigitate", MS("tendon", "external_oblique"), M5("distal"), m(121, 329)))
+for _r in S["serratus_anterior"]["rows"]:
+    if _r["st"] == REC: _r["src"], _r["st"] = m(121) + _r["src"], "verified"
+S["rectus_abdominis"]["rows"][3] = CC("i", "Costal cartilage of rib 6", 6, m(310))
+S["rectus_abdominis"]["rows"][4] = CC("i", "Costal cartilage of rib 7", 7, m(310))
+S["rectus_abdominis"]["rows"] += [
+  R("i", "Linea alba (medial border)", MS("aponeurosis", "linea_alba"), M5(), m(312), note="the two sheaths meet here; the muscle lies beside it"),
+  R("i", "Front wall of its sheath (tendinous intersections)", {"k": "aponeurosis"}, None, m(311), note="the sheath has no mesh on this page" + ND)]
+S["external_oblique"]["rows"][12] = R("i", "Xiphoid process (aponeurosis)", BG("xiphoid_process", "sternum", "Xiphoid process"), B4(), m(329))
+NEW("external_oblique", 8, R("o", "Serratus anterior: the upper slips interdigitate", MS("tendon", "serratus_anterior"), M5("proximal"), m(329)),
+    R("o", "Latissimus dorsi: the lower slips interdigitate", MS("tendon", "latissimus_dorsi"), M5(), m(329)))
+Q571_KEYS = list(S)[N566:] + ["trapezius", "deltoid", "biceps_brachii", "triceps_brachii", "latissimus_dorsi", "pectoralis_major", "serratus_anterior", "rectus_abdominis", "external_oblique"]
+json.dump({"schema": "nmsk.attachments_multi.v1", "round": "Q535 + Q540 + Q558 + Q566 + Q571",
            "doc": "Owner 2026-12-31: every origin and insertion separately, fascial attachments included. Curated rows per structure: label, target (bone or a soft-tissue mesh), placement rule, sources, status. Read by scripts/anatomy/q535/multi_q535.py from scripts/anatomy/q451/build_sidecar_q451.py.",
            "status": {"verified": "checked against the cited source in this project (book page read, or abstract read)", "recalled-unverified": "textbook statement not checked against a page here", "contested": "sources disagree; both sides cited in the row / note"},
            "rules": {"part": "the existing parts-data placement (end_snap_bone etc.)",
@@ -1511,6 +2378,7 @@ json.dump({"schema": "nmsk.attachments_multi.v1", "round": "Q535 + Q540 + Q558 +
                      "bone_contact": "the same rule against the named bone's mesh",
                      "none": "listed, not drawn",
                      "options (Q540)": "zf = height fraction of the source zone; comp = one connected piece of the mesh (one interosseous, one lumbrical, one head); tz = the proximal or distal third of the target bone; tr = a published stretch of the bone's length, as a fraction from its distal end",
-                     "options (Q558)": "sb / tb = a box of the source / target mesh as fractions of its bounding box (x from medial to lateral, y from the sole up, z from heel to toes; a metatarsal or phalanx base is z 0-0.35); tcomp = one connected piece of the target mesh; sm = the source meshes by name"},
+                     "options (Q558)": "sb / tb = a box of the source / target mesh as fractions of its bounding box (x from medial to lateral, y from the sole up, z from heel to toes; a metatarsal or phalanx base is z 0-0.35); tcomp = one connected piece of the target mesh; sm = the source meshes by name",
+                     "options (Q571)": "sx = r or l: only the vertices of source and target on that side of the midline (one mesh for both sides: a crus on a vertebral body)"},
            "sources": SRC, "structures": S}, open(OUT, "w"), indent=1, ensure_ascii=False)
 print("rows", sum(len(v["rows"]) for v in S.values()), "structures", len(S))
