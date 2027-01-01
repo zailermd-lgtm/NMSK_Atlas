@@ -12031,7 +12031,10 @@ window.NMSKLibrary = NMSKLibrary;
 .nm-att .att-grp > summary{font-weight:700;cursor:pointer;padding:2px 0}
 .nm-att .att-fb{margin-top:2px}
 .att-tags{position:fixed;inset:0;pointer-events:none;z-index:55}
-.att-tag{position:fixed;transform:translateY(-50%);background:rgba(255,255,255,.94);color:#20242B;border:2px solid #888;border-radius:999px;padding:0 7px;
+.att-leads{position:fixed;left:0;top:0;width:100%;height:100%;overflow:visible}
+.att-lead0{stroke:rgba(255,255,255,.85);stroke-width:4;fill:none}
+.att-lead{stroke:#14171C;stroke-width:1.6;fill:none}
+.att-tag{position:fixed;box-sizing:border-box;max-width:calc(100vw - 12px);overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.94);color:#20242B;border:2px solid #888;border-radius:999px;padding:0 7px;
   font:600 11.5px/1.6 system-ui,sans-serif;white-space:nowrap;direction:rtl}
 .att-tag[hidden]{display:none}
 .att-setrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-top:1px solid #E4E7EB;font-size:12.5px}
@@ -12058,6 +12061,11 @@ window.NMSKLibrary = NMSKLibrary;
 .nm-att .att-ctd{font-size:11px;background:#FBE0E0;color:#7A1F1F;border-radius:999px;padding:0 6px}
 .nm-att .att-tk{font-size:11px;background:#E6E9FB;color:#26306B;border-radius:999px;padding:0 6px}
 .nm-att .att-detail{opacity:.82}
+/* Q540: touch: the text link is a 40 px target; the panel is low on a phone and an upright tablet, so the search row comes first, in sight */
+@media (pointer:coarse){.nm-att .att-hint a{display:inline-flex;align-items:center;min-height:40px}}
+/* on a touch phone the five 40 px window buttons left the x cut off at the edge: the English subtitle gives way */
+@media (pointer:coarse) and (max-width:560px){.nm-att .at-head{gap:5px}.nm-att .att-en{display:none}}
+@media (max-width:560px),(max-width:900px) and (max-aspect-ratio:10/11){.nm-att .att-ctl .att-f{order:-1}}
 /* Q470: the Muscles & nerves window (viewer/attachments/access.js): four big plain choices */
 .nm-mxa{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:71;width:min(440px,calc(100vw - 16px));max-height:calc(100vh - 90px);box-sizing:border-box;
   display:flex;flex-direction:column;background:#FFFFFF;color:#20242B;border:1px solid #C9CED6;border-radius:14px;box-shadow:0 12px 32px rgba(32,36,43,.28);
@@ -12342,21 +12350,71 @@ var NMSKAttach = (function(){
     gl.depthMask(true); gl.depthFunc(gl.LESS);
     placeTags(st.pk ? list.filter(function(m){ return m.it.k === st.pk.k && m.s === st.pk.s; }) : []);
   }
-  /* the on-model tags of the picked structure's ends: "origin / insertion" beside each marker */
+  /* the on-model tags of the picked structure's ends: "origin / insertion" beside each marker.
+     Q540: no two tags overlap.  A tag keeps its last offset from its point while that offset is free, so it does not flicker
+     while the camera moves; only then the others are placed, in the fixed marker order.  A far tag goes back when a place TAG_BACK px nearer is free.  A leader line runs
+     from the point to its tag; a new place that covers no other point and crosses no other leader comes first.  Tags stay over the model's
+     canvas, not under a panel or button while there is room beside it (tagCov: there was none).  A tag with no free place, or whose point is off the canvas, is hidden. */
+  var tagSvg = null, tagPos = {}, tagCov = {}, tagFor = "", TAG_GAP = 3, TAG_BACK = 80;
   function placeTags(list){
-    if (!tagBox){ tagBox = el("div", {class:"att-tags", "aria-hidden":"true"}); document.body.appendChild(tagBox); }
+    if (!tagBox){
+      tagBox = el("div", {class:"att-tags", "aria-hidden":"true"}); document.body.appendChild(tagBox);
+      tagSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); tagSvg.setAttribute("class", "att-leads"); tagBox.appendChild(tagSvg);
+    }
     while (tags.length < list.length){ var t = el("div", {class:"att-tag"}); tagBox.appendChild(t); tags.push(t); }
+    var cr = api.canvasRect ? api.canvasRect() : null, X0 = cr ? Math.max(0, cr.left) : 0, Y0 = cr ? Math.max(0, cr.top) : 0;
+    var W = cr ? Math.min(window.innerWidth, cr.right) : window.innerWidth, H = cr ? Math.min(window.innerHeight, cr.bottom) : window.innerHeight, who = list.length ? list[0].it.k + "|" + list[0].s : "", put = [], leads = [], pts = [], h = "";
+    if (who !== tagFor){ tagFor = who; tagPos = {}; tagCov = {}; }
     tags.forEach(function(t, k){
       var m = list[k], p = m && api.toScreen ? api.toScreen(posOf(m)) : null;
-      if (!m || !p){ t.hidden = true; return; }
-      t.hidden = false; t.style.left = Math.round(p[0] + 10) + "px"; t.style.top = Math.round(p[1] - 10) + "px";
-      t.style.borderColor = grp(m.g).col; t.textContent = RO[m.role] + numTxt(m.end) + " · " + tgtName(m);
+      if (!p || p[0] < X0 || p[1] < Y0 || p[0] > W || p[1] > H){ t.hidden = true; return; }
+      var tx = RO[m.role] + numTxt(m.end) + " · " + tgtName(m);
+      t.hidden = false; if (t.textContent !== tx || t._w0 !== W){ t.textContent = tx; t._w0 = W; t._w = t.offsetWidth; t._h = t.offsetHeight; }
+      t.style.borderColor = grp(m.g).col; pts.push({t:t, id:m.n, x:Math.round(p[0]), y:Math.round(p[1]), c:tagCov[m.n], w:t._w, h:t._h});
     });
+    function box(q, o){ return [q.x + o[0], q.y + o[1], q.x + o[0] + q.w, q.y + o[1] + q.h]; }
+    function lead(q, b){ return [q.x, q.y, Math.max(b[0], Math.min(q.x, b[2])), Math.max(b[1], Math.min(q.y, b[3]))]; }
+    function hit(b, l){ for (var i = 0; i <= 16; i++){ var x = l[0] + (l[2] - l[0]) * i / 16, y = l[1] + (l[3] - l[1]) * i / 16; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return true; } return false; }
+    function free(b, clear, gap, q){   /* clear 2: no other leader crossed either; 1: no point covered; 0: no tag covered */
+      if (b[0] < X0 + 2 || b[1] < Y0 + 2 || b[2] > W - 2 || b[3] > H - 2) return false;
+      for (var i = 0; i < put.length; i++){ var c = put[i]; if (b[0] < c[2] + gap && b[2] + gap > c[0] && b[1] < c[3] + gap && b[3] + gap > c[1]) return false; }
+      if (clear > 1){ var l = lead(q, b); if (leads.some(function(m){ return hit(b, m); }) || put.some(function(c){ return hit(c, l); })) return false; }
+      return !clear || pts.every(function(p){ return p.x < b[0] - 7 || p.x > b[2] + 7 || p.y < b[1] - 7 || p.y > b[3] + 7; });
+    }
+    function open(b){   /* the model's canvas, and no panel or button, under the tag (the tags themselves take no pointer) */
+      var y = (b[1] + b[3]) / 2; return [b[0] + 6, (b[0] + b[2]) / 2, b[2] - 6].every(function(x){ var e = document.elementFromPoint(x, y); return !!e && e.tagName === "CANVAS"; });
+    }
+    function far(q, o){ var dx = Math.max(o[0], 0, -o[0] - q.w), dy = Math.max(o[1], 0, -o[1] - q.h); return Math.sqrt(dx * dx + dy * dy); }
+    function find(q){   /* the nearest free place: beside the point, then row by row up and down, then against a screen edge */
+      var best = null, bd = 1e9, step = q.h + TAG_GAP, n = Math.ceil((H - Y0) / step), xs = [10, -q.w - 10, 34, -q.w - 34, -q.w / 2, X0 + 4 - q.x, W - 4 - q.w - q.x];
+      [2, 1, 0, -1].forEach(function(clear){
+        for (var r = 0; r <= 2 * n && !best; r++){
+          var dy = (r % 2 ? 1 : -1) * Math.ceil(r / 2) * step - q.h / 2 - 6;
+          xs.forEach(function(dx){ var o = [Math.round(dx), Math.round(dy)], d = far(q, o); if (d < bd && free(box(q, o), Math.max(clear, 0), TAG_GAP, q) && (clear < 0 || open(box(q, o)))){ best = o; bd = d; } });
+        }
+      });
+      return best;
+    }
+    function put1(q, o){ q.o = o; q.b = box(q, o); q.l = lead(q, q.b); put.push(q.b); leads.push(q.l); }
+    function take(q){ put.splice(put.indexOf(q.b), 1); leads.splice(leads.indexOf(q.l), 1); }
+    pts.forEach(function(q){ var o = tagPos[q.id]; if (o && free(box(q, o), 0, 0, q) && (q.c || open(box(q, o)))) put1(q, o); });     /* every tag that can stay, stays; only then the others look for a place */
+    pts.forEach(function(q){
+      var f;
+      if (!q.o){ f = find(q); if (f) put1(q, f); }
+      else if (q.c || far(q, q.o) > TAG_BACK){ take(q); f = find(q); put1(q, f && (q.c ? open(box(q, f)) : far(q, f) < far(q, q.o) - TAG_BACK) ? f : q.o); }
+    });
+    pts.forEach(function(q){
+      if (!q.o){ q.t.hidden = true; delete tagPos[q.id]; return; }
+      tagPos[q.id] = q.o; tagCov[q.id] = !open(q.b); q.t.style.left = q.b[0] + "px"; q.t.style.top = q.b[1] + "px";
+      var d = 'd="M' + q.l[0] + " " + q.l[1] + "L" + q.l[2] + " " + q.l[3] + '"';
+      h += '<path class="att-lead0" ' + d + '/><path class="att-lead" data-n="' + q.id + '" ' + d + "/>";
+    });
+    if (tagSvg._h !== h){ tagSvg._h = h; tagSvg.innerHTML = h; }
   }
 
   /* Q535: "insertion 3/7" when a structure has several; the name of what the point sits on (a bone, or a fascia / ligament mesh) */
   function numTxt(e){ return e && e.of > 1 ? " " + e.n + "/" + e.of : ""; }
-  function tgtName(m){ var r = project(m) && m.tm ? IX.byI[m.bi] : null; return r ? String(r.name || r.id) : pretty(m.end.bone || (m.end.tg || "")); }
+  function tgtName(m){ var r = project(m) && m.tm ? IX.byI[m.bi] : null; return r ? String(r.name || r.id) : m.end.tn ? m.end.tn : pretty(m.end.bone || (m.end.tg || "")); }
   /* ---------------- picking a structure: highlight (marks + fade), card ---------------- */
   function roleList(pk, ro){ return IX.mk.filter(function(m){ return m.it.k === pk.k && m.s === pk.s && m.role === ro && project(m); }); }
   /* the current pair: the origin and insertion the user is on (st.pk.ix; the first of each by default) */
@@ -12388,11 +12446,29 @@ var NMSKAttach = (function(){
   function pick(k, s, end, quiet, mn){
     var it = IX.byKey[k]; if (!it) return false;
     if (!s){ s = sidesOf(it)[0]; }
+    var other = !st.pk || st.pk.k !== k || st.pk.s !== s;
     st.pk = {k:k, s:s, end:end || null, ix:{o:-1, i:-1}}; line = false; bone = null;
     if (mn != null && end){ var L0 = roleList(st.pk, end); for (var q = 0; q < L0.length; q++) if (L0[q].n === mn) st.pk.ix[end] = q; }
+    var seen = inUse();
     if (!quiet) highlight(it, s);
     render(); redraw();
+    if (!quiet && seen) stayOpen(other);
     return true;
+  }
+  /* Q540: a phone or an upright tablet shows one window at a time (NMSKLayout, FOLD).  A tap on the model opens the name card, newer than this
+     panel, which folded to its tab with the card or bone list just asked for inside it.  When the panel was in sight at the tap it stays and
+     the name card waits in its tab.  The same when the panel opens with a structure picked before: the Selected window opens in the same moment.
+     (The Selected window that a later pick opens is layout.js's own rule, Q542.)  The panel is low there: it scrolls to a new card, which
+     would otherwise lie under the controls. */
+  var tapSeen = null;
+  function inSight(){ return !!panel && !panel.hidden && !panel.classList.contains("q406-fold") && !panel.classList.contains("nm-col"); }
+  function tapped(){ return !!(tapSeen && tapSeen.v && Date.now() - tapSeen.t < 4000); }
+  function inUse(){ return inSight() || tapped(); }
+  function hold(){ var L = window.NMSKLayout; if (!L || !L.dock || !L.unfold) return; try { L.dock(); if (on && !panel.hidden && !inSight()) L.unfold("#nm-att"); } catch (e){} }
+  function stayOpen(other){
+    var L = window.NMSKLayout; if (!L || !L.sheetMode) return;
+    if (tapped()){ hold(); setTimeout(hold, 500); }      /* the name card can open a moment after the tap */
+    if (other && L.sheetMode()) ui.card.scrollIntoView({block:"start"});
   }
   function unpick(){ st.pk = null; line = false; var C = sel(); if (C && ownMarks && C.markIds) C.markIds([], true, true, true); ownMarks = null; render(); redraw(); }
   /* the camera to a point, in steps (a short flight, not a jump) */
@@ -12602,9 +12678,19 @@ var NMSKAttach = (function(){
     ui.lig.addEventListener("change", function(){ st.g.lig = !!ui.lig.checked; changed(); });
     ui.rg.addEventListener("change", function(){ st.rg = ui.rg.value; changed(); });
     window.addEventListener("keydown", function(e){ if (e.key === "Escape" && panel && !panel.hidden && panel.contains(document.activeElement)) close(); }, true);
+    /* Q540: a pick and the search text are how one finds a structure, not changes to keep: NMSKWin's keep / discard question comes only when a
+       filter differs from the opening.  (window, capture: before NMSKWin's own listener on the document) */
+    window.addEventListener("click", function(e){
+      var t = e.target && e.target.closest ? e.target.closest("#nm-att-x") : null, W = window.NMSKWin;
+      if (!t || closing || !W || !W.close || filters() !== openF) return;
+      e.preventDefault(); e.stopImmediatePropagation(); closing = true;
+      try { if (!W.close("att451", "keep")) close(); } finally { closing = false; }
+    }, true);
     try { if (window.NMSKMove && NMSKMove.add) NMSKMove.add({key:"att451", el:"nm-att", at:"tl", label:"the attachments", first:true, head:".at-head", into:function(){ return panel.querySelector(".at-head"); }}); } catch (e){}
     return panel;
   }
+  var closing = false, openF = null;
+  function filters(){ var v = getState(); return [v.g, v.ro, v.sc, v.b, v.rg].join("|"); }
   function changed(typing){ wr(); render(); redraw(); if (!typing && window.NMSKHistory && NMSKHistory.commit) { try { NMSKHistory.commit(); } catch (e){} } }
   function syncCtl(){
     if (!panel) return;
@@ -12712,7 +12798,7 @@ var NMSKAttach = (function(){
     if (hit){ if (!(st.pk && st.pk.k === hit.it.k && st.pk.s === hit.s)) pick(hit.it.k, hit.s, null); return; }
     if (r && r.cat === "bone"){
       var p = lastClick && lastClick.i === r.i && Date.now() - lastClick.t < 4000 ? lastClick.p : null;
-      bone = {id:id, i:r.i, p:p}; if (st.pk){ st.pk = null; line = false; } render(); redraw();
+      bone = {id:id, i:r.i, p:p}; if (st.pk){ st.pk = null; line = false; } render(); redraw(); if (inUse()) stayOpen(true);
     }
   }
   function front(){
@@ -12726,12 +12812,12 @@ var NMSKAttach = (function(){
   }
   function open(){
     if (!started || !D) return false;
-    build(); panel.hidden = false; on = true; lastSel = undefined;
+    build(); var fresh = panel.hidden; if (fresh) openF = filters(); panel.hidden = false; on = true; lastSel = undefined;
     try { if (api.categoryOn && !api.categoryOn("bone")){ api.setCategoryOn("bone", true); msg = "שכבת העצם הודלקה: הסימנים יושבים על העצמות."; } } catch (e){}
     if (!hooked && api.webgl && api.webgl.onAfterDraw){ api.webgl.onAfterDraw(function(g){ try { draw(g); } catch (err){ console.error("attachments markers:", err); } }); hooked = true; }
     if (!tick) tick = setInterval(follow, 250);
     render(); front(); redraw();
-    if (st.pk) highlight(IX.byKey[st.pk.k], st.pk.s);
+    if (st.pk){ highlight(IX.byKey[st.pk.k], st.pk.s); if (fresh) hold(); }
     try { if (window.NMSKLayout && NMSKLayout.guard) setTimeout(function(){ NMSKLayout.guard(); }, 30); } catch (e){}
     return true;
   }
@@ -12748,6 +12834,7 @@ var NMSKAttach = (function(){
   /* a click on the model: a marker under it (within HIT_PX) is this panel's; anything else goes on to the page (its point is kept for the bone list) */
   function consumeClick(ev){
     if (!on || !D) return false;
+    tapSeen = {t:Date.now(), v:inSight()};
     var best = null, R = (E.isPhone && E.isPhone() ? 20 : HIT_PX);
     shown().forEach(function(m){
       var p = api.toScreen(posOf(m)); if (!p) return;

@@ -12,7 +12,16 @@ attaching to the ITB."
      follows the current pair; a card row click flies to that exact point;
   C  gluteus maximus and tensor fasciae latae: an insertion marker on the iliotibial tract mesh; the gluteus maximus one is badged contested;
   D  biceps brachii: the bicipital-aponeurosis insertion sits on the antebrachial fascia mesh; the card names it rule-based (contact rule);
-  E  the on-model tags read "insertion k/N · <target>"; no page errors.
+  E  the on-model tags read "insertion k/N · <target>"; no page errors;
+  F  (Q540) every forearm / hand structure of data/anatomy/attachments_q535.json that is drawn on the right side: each marker is numbered,
+     and sits on the very bone or soft-tissue mesh its curated row names (projection shift <= 3 mm); the lumbricals have an item; the two
+     mesh heads of flexor digitorum superficialis, the septal / membrane / retinacular targets and the contested rows are among them;
+  T  (Q540) tags at 1400x800, 820x1180 and 390x844 (with --size: at that size only): for semimembranosus and four hand / forearm structures
+     no two visible tags overlap (DOM rectangles), at rest and in 12 steps of an orbit; every visible tag has a leader line that starts at
+     its point and ends at its tag; from step to step hardly any tag jumps against its point; a still camera keeps the layout;
+  P  (Q540) a structure picked in the panel leaves the panel open (it folded to its tab on a phone and an upright tablet, under the Selected
+     window) and its card is in sight; the Selected window is on screen or one tap away in its tab;
+     the search box is in sight when the panel opens; x after a search and a pick closes without the keep / discard question.
 
   python3 scripts/anatomy/q535/verify_multi_q535.py <page dir> [--size 1400x800] [--shots DIR]   -> Q535_MULTI_OK / Q535_MULTI_FAIL n
 """
@@ -33,6 +42,101 @@ CARD = """() => { const c = document.querySelector('#nm-att .att-card'); if (!c)
      st: li.querySelector('.att-ok') ? 'verified' : li.querySelector('.att-ctd') ? 'contested' : li.querySelector('.att-unv') ? 'unverified' : '',
      cite: !!li.querySelector('.att-cite'), doi: !!li.querySelector('.att-cite a[href^="https://doi.org/"]'), mn: li.getAttribute('data-mn'), detail: li.classList.contains('att-detail')}));
   return {org: rows('[data-att=org] > li'), ins: rows('[data-att=ins] > li'), msg: (c.querySelector('[data-att=msg]') || {}).innerText || ''}; }"""
+
+
+RECTS = """() => ({v: [innerWidth, innerHeight], tags: [...document.querySelectorAll('.att-tag')].filter(e => !e.hidden && e.checkVisibility()).map(e => { const r = e.getBoundingClientRect();
+   return {t: e.textContent, x: r.left, y: r.top, X: r.right, Y: r.bottom, cov: ((document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2) || {}).tagName !== "CANVAS")}; }).filter(r => r.X > 0 && r.Y > 0 && r.x < innerWidth && r.y < innerHeight),
+  leads: [...document.querySelectorAll('.att-lead')].map(p => ({n: +p.getAttribute('data-n'), d: p.getAttribute('d').match(/-?[0-9.]+/g).map(Number)}))})"""
+FIRST27 = """semimembranosus iliotibial_tract tensor_fasciae_latae gluteus_maximus gluteus_medius biceps_femoris sartorius gracilis semitendinosus plantaris
+ tibialis_posterior fibularis_longus extensor_digitorum_longus flexor_digitorum_longus pectoralis_major latissimus_dorsi deltoid biceps_brachii triceps_brachii trapezius
+ serratus_anterior rectus_abdominis external_oblique gastrocnemius soleus vastus_lateralis vastus_medialis""".split()
+SIZES = [(1400, 800), (820, 1180), (390, 844)]
+TAG_KEYS = [("semimembranosus", "i", 260), ("flexor_digitorum_superficialis", "i", 260), ("adductor_pollicis", None, 180), ("dorsal_interossei_hand", None, 220), ("lumbricals_hand", None, 220)]
+
+
+def overlaps(tags):
+    out = []
+    for i, a in enumerate(tags):
+        for b in tags[i + 1:]:
+            if min(a["X"], b["X"]) - max(a["x"], b["x"]) > 0.5 and min(a["Y"], b["Y"]) - max(a["y"], b["y"]) > 0.5:
+                out.append((a["t"], b["t"]))
+    return out
+
+
+def tags_at(pl, src, w, h, say, shots):
+    """T: the tag layout at one screen size."""
+    srv, b, pg = Q.V.open_page(pl, Q.page_copy(src, False), w, h)
+    try:
+        Q.wait_ready(pg)
+        pg.wait_for_function("() => window.__att451State && __att451State().loaded", timeout=60000)
+        pg.evaluate("() => NMSKAttach.open()"); pg.wait_for_timeout(2000)
+        q = pg.evaluate("""() => { const e = document.getElementById('att-q'), r = e.getBoundingClientRect(), t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!t && e === t; }""")
+        say(q, f"P {w}x{h} the search box is in sight, and nothing lies on it, when the panel opens: {q}")
+        # a search and a pick are not changes to keep: x closes at once; a changed filter still asks
+        try:
+            ans = []
+            for act in ("pick", "filter"):
+                pg.fill("#att-q", "semimem"); pg.wait_for_timeout(500)
+                pg.click('#nm-att .att-res button[data-pick="semimembranosus"]', timeout=12000); pg.wait_for_timeout(900)
+                if act == "filter":
+                    pg.click('#nm-att [data-ro="i"]'); pg.wait_for_timeout(600)
+                pg.click("#nm-att-x", timeout=12000); pg.wait_for_timeout(700)
+                ans.append(pg.evaluate("() => ({asked: !!document.getElementById('nm-wq'), open: !document.getElementById('nm-att').hidden})"))
+                if act == "pick":
+                    pg.evaluate("() => NMSKAttach.open()"); pg.wait_for_timeout(1500)
+            if ans[1]["asked"]:
+                pg.click("#nm-wq [data-a=discard]"); pg.wait_for_timeout(700)
+            say(not ans[0]["asked"] and not ans[0]["open"] and ans[1]["asked"], f"P {w}x{h} x after a search and a pick closes without a question {ans[0]}; after a changed filter it asks {ans[1]}")
+        except Exception as ex:
+            say(False, f"P {w}x{h} a search, a pick and x by real clicks: {str(ex).splitlines()[0][:90]}; the panel folded away: " + str(pg.evaluate("() => document.getElementById('nm-att').classList.contains('q406-fold')")))
+        pg.evaluate("() => { NMSKAttach.unpick(); NMSKAttach.open(); }"); pg.wait_for_timeout(1500)
+        pg.fill("#att-q", ""); pg.wait_for_timeout(300)
+        for k, role, dist in TAG_KEYS:
+            pg.evaluate("(k) => NMSKAttach.pick(k, 'r', 'o')", k); pg.wait_for_timeout(900)
+            if k == TAG_KEYS[0][0]:
+                p = pg.evaluate("""() => { const a = document.getElementById('nm-att'), c = a.querySelector('.att-card'), s = document.getElementById('ss-panel'), r = c.getBoundingClientRect(), b = a.getBoundingClientRect();
+                  const y = Math.max(r.top, b.top) + 14, t = document.elementFromPoint((r.left + r.right) / 2, y);
+                  return {fold: a.classList.contains('q406-fold'), card: !!t && c.contains(t), sel: !!s && !s.hidden && (!s.classList.contains('q406-fold') || !!document.querySelector('#q406-tabs button[data-s="#ss-panel"]'))}; }""")
+                say(not p["fold"] and (p["card"] or w > 900) and p["sel"], f"P {w}x{h} after a pick: panel folded away {p['fold']}, its card in sight {p['card']}, the Selected window reachable {p['sel']}")
+            mk = [m for m in pg.evaluate(MK) if m["k"] == k and m["s"] == "r" and (role is None or m["role"] == role)]
+            if not mk:
+                say(False, f"T {w}x{h} {k}: no marker on this page"); continue
+            c = np.mean([m["xyz"] for m in mk], axis=0).tolist()
+            pg.evaluate("(a) => __q339.api().focus(a[0], a[1])", [c, dist]); pg.wait_for_timeout(1100)
+            if shots:
+                pg.screenshot(path=str(shots / f"q540_tags_{k}_{w}x{h}_{src.name}.png"))
+            rest = pg.evaluate(RECTS)
+            inside = pg.evaluate("""(k) => { const c = [...document.querySelectorAll('canvas')].map(e => e.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0];
+              return NMSKAttach.markers().filter(m => m.k === k && m.s === 'r' && m.screen && m.screen[0] > c.left && m.screen[0] < Math.min(c.right, innerWidth) && m.screen[1] > c.top && m.screen[1] < Math.min(c.bottom, innerHeight)).length; }""", k)
+            bad, seen, jumps, moves, prev, lead_bad = overlaps(rest["tags"]), len(rest["tags"]), 0, 0, None, 0
+            steps = [rest]
+            pg.mouse.move(w * 0.42, h * 0.30); pg.mouse.down()
+            for q in range(1, 13):
+                pg.mouse.move(w * 0.42 + 6 * q, h * 0.30 + 2 * q); pg.wait_for_timeout(90)
+                steps.append(pg.evaluate(RECTS))
+            pg.mouse.up(); pg.wait_for_timeout(300)
+            a1 = pg.evaluate(RECTS); pg.wait_for_timeout(500); a2 = pg.evaluate(RECTS)
+            for s in steps[1:]:
+                bad += overlaps(s["tags"]); seen = min(seen, len(s["tags"]))
+            for s in steps:
+                T = {}
+                lead_bad += len(s["leads"]) != len(s["tags"])
+                for L, t in zip(s["leads"], s["tags"]):
+                    x0, y0, x1, y1 = L["d"]
+                    lead_bad += not (t["x"] - 1.5 <= x1 <= t["X"] + 1.5 and t["y"] - 1.5 <= y1 <= t["Y"] + 1.5)
+                    T[L["n"]] = (t["x"] - x0, t["y"] - y0)
+                if prev:
+                    for n in T:
+                        if n in prev:
+                            moves += 1; jumps += abs(T[n][0] - prev[n][0]) + abs(T[n][1] - prev[n][1]) > 2
+                prev = T
+            cov = [t["t"] for t in rest["tags"] if t["cov"]]
+            say(len(rest["tags"]) == inside and not cov, f"T {w}x{h} {k}: every point on the canvas has a tag ({len(rest['tags'])} of {inside}), none under a panel {cov[:3]}")
+            say(seen >= 2 and not bad, f"T {w}x{h} {k}: {len(rest['tags'])} tags at rest for {inside} points on the canvas, {len(bad)} overlapping pair(s) over {len(steps)} camera positions {bad[:2]}")
+            say(steps[0]["leads"] and not lead_bad, f"T {w}x{h} {k}: every visible tag has its leader line, ending at the tag ({lead_bad} wrong)")
+            say(moves and jumps <= 0.12 * moves and a1 == a2, f"T {w}x{h} {k}: {jumps} of {moves} tag steps changed place against their point; a still camera keeps the layout: {a1 == a2}")
+    finally:
+        b.close(); srv.kill()
 
 
 def main():
@@ -141,10 +245,35 @@ def main():
                 pg.evaluate("(p) => __q339.api().focus(p, 260)", ap[0]["xyz"]); pg.wait_for_timeout(1200)
                 pg.screenshot(path=str(shots / f"q535_biceps_{src.name}.png"))
 
+            # F. forearm and hand: every drawn row on the mesh its curated row names
+            data = json.loads((Path(__file__).resolve().parents[3] / "data" / "anatomy" / "attachments_q535.json").read_text(encoding="utf-8"))["structures"]
+            keys = [k for k in data if k not in FIRST27]
+            tot = soft = ct = 0; wrong = []; none = []
+            for k in keys:
+                pg.evaluate("(k) => NMSKAttach.pick(k, 'r', 'o')", k); pg.wait_for_timeout(350)
+                mks = [m for m in pg.evaluate(MK) if m["k"] == k and m["s"] == "r"]
+                if not mks:
+                    none.append(k)
+                for ok, m, o in on_target(mks):
+                    rows = [r for r in data[k]["rows"] if r["r"] == m["role"]]
+                    row = rows[int(str(m["num"]).split("/")[0]) - 1] if m.get("num") else rows[0]
+                    tg = row.get("tg") or {}
+                    want = tg.get("mesh") or tg.get("bone") or []
+                    hit = o is not None and any(w in o["id"] for w in want)
+                    tot += 1; soft += bool(m.get("tm")); ct += m.get("st") == "contested"
+                    if not (ok and hit):
+                        wrong.append(f"{k} {m['role']}{m.get('num')} on {o and o['id']} ({m['shift']:.1f} mm), wanted {want[:1]}")
+            say(len(keys) >= 35 and tot >= 100 and soft >= 40 and ct >= 4 and not wrong, f"F {len(keys)} forearm / hand structures: {tot} right-side markers, {soft} on soft tissue, {ct} contested; {len(wrong)} off their target {wrong[:6]}")
+            say(set(none) <= {"palmaris_brevis"}, f"F structures with no marker at all: {none}")
+            mks = picked("flexor_digitorum_superficialis")
+            say({m["bi"] for m in mks if m["role"] == "i"} and len({m["bi"] for m in mks if m["role"] == "i"}) == 4, "F flexor digitorum superficialis: four insertions on four different middle phalanges")
+
             errs = [e for e in Q.V.ERRS]
             say(not errs, f"E no page errors ({errs[:3]})")
         finally:
             b.close(); srv.kill()
+        for W, H in ([(w, h)] if "--size" in a else SIZES):
+            tags_at(pl, src, W, H, say, shots)
     print("Q535_MULTI_OK" if bad == 0 else f"Q535_MULTI_FAIL {bad}", flush=True)
     return 1 if bad else 0
 

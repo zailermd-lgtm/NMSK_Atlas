@@ -56,7 +56,10 @@
 .nm-att .att-grp > summary{font-weight:700;cursor:pointer;padding:2px 0}
 .nm-att .att-fb{margin-top:2px}
 .att-tags{position:fixed;inset:0;pointer-events:none;z-index:55}
-.att-tag{position:fixed;transform:translateY(-50%);background:rgba(255,255,255,.94);color:#20242B;border:2px solid #888;border-radius:999px;padding:0 7px;
+.att-leads{position:fixed;left:0;top:0;width:100%;height:100%;overflow:visible}
+.att-lead0{stroke:rgba(255,255,255,.85);stroke-width:4;fill:none}
+.att-lead{stroke:#14171C;stroke-width:1.6;fill:none}
+.att-tag{position:fixed;box-sizing:border-box;max-width:calc(100vw - 12px);overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.94);color:#20242B;border:2px solid #888;border-radius:999px;padding:0 7px;
   font:600 11.5px/1.6 system-ui,sans-serif;white-space:nowrap;direction:rtl}
 .att-tag[hidden]{display:none}
 .att-setrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-top:1px solid #E4E7EB;font-size:12.5px}
@@ -83,3 +86,8 @@
 .nm-att .att-ctd{font-size:11px;background:#FBE0E0;color:#7A1F1F;border-radius:999px;padding:0 6px}
 .nm-att .att-tk{font-size:11px;background:#E6E9FB;color:#26306B;border-radius:999px;padding:0 6px}
 .nm-att .att-detail{opacity:.82}
+/* Q540: touch: the text link is a 40 px target; the panel is low on a phone and an upright tablet, so the search row comes first, in sight */
+@media (pointer:coarse){.nm-att .att-hint a{display:inline-flex;align-items:center;min-height:40px}}
+/* on a touch phone the five 40 px window buttons left the x cut off at the edge: the English subtitle gives way */
+@media (pointer:coarse) and (max-width:560px){.nm-att .at-head{gap:5px}.nm-att .att-en{display:none}}
+@media (max-width:560px),(max-width:900px) and (max-aspect-ratio:10/11){.nm-att .att-ctl .att-f{order:-1}}

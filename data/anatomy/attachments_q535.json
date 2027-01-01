@@ -1,6 +1,6 @@
 {
  "schema": "nmsk.attachments_multi.v1",
- "round": "Q535",
+ "round": "Q535 + Q540",
  "doc": "Owner 2026-12-31: every origin and insertion separately, fascial attachments included. Curated rows per structure: label, target (bone or a soft-tissue mesh), placement rule, sources, status. Read by scripts/anatomy/q535/multi_q535.py from scripts/anatomy/q451/build_sidecar_q451.py.",
  "status": {
   "verified": "checked against the cited source in this project (book page read, or abstract read)",
@@ -11,7 +11,8 @@
   "part": "the existing parts-data placement (end_snap_bone etc.)",
   "mesh_contact": "point = vertex of the TARGET mesh nearest the centre of the patch where this structure's own mesh comes within (closest gap + 4 mm) of it; source vertices limited to the proximal / distal 35 % by height when a zone is given, and to the medial / lateral half by x when a half is given; error = max(80th-percentile distance of the patch from the point, closest gap) + 1 mm; not placed when the closest gap exceeds the row's limit",
   "bone_contact": "the same rule against the named bone's mesh",
-  "none": "listed, not drawn"
+  "none": "listed, not drawn",
+  "options (Q540)": "zf = height fraction of the source zone; comp = one connected piece of the mesh (one interosseous, one lumbrical, one head); tz = the proximal or distal third of the target bone; tr = a published stretch of the bone's length, as a fraction from its distal end"
  },
  "sources": {
   "mannan14": {
@@ -139,6 +140,251 @@
    "pmid": "8947393",
    "k": "journal",
    "v": "abstract checked (PubMed) in Q535: lists the structures only, not the arms"
+  },
+  "caetano2017pt": {
+   "t": "Caetano EB et al. 2017, Rev Bras Ortop 52(2):169-175 (pronator teres, 100 limbs)",
+   "doi": "10.1016/j.rboe.2017.02.003",
+   "pmid": "28409134",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "olewnik2018pt": {
+   "t": "Olewnik L et al. 2018, Anat Sci Int 93(2):299-306 (pronator teres, 50 limbs)",
+   "doi": "10.1007/s12565-017-0413-y",
+   "pmid": "28849397",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "nebot1991": {
+   "t": "Nebot-Cegarra J et al. 1991-1992, Arch Anat Histol Embryol 74:35-45 (pronator teres, 60 limbs)",
+   "doi": null,
+   "pmid": "1366347",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "bishop1994": {
+   "t": "Bishop AT et al. 1994, J Bone Joint Surg Am 76(7):1009-1014 (flexor carpi radialis tendon)",
+   "doi": "10.2106/00004623-199407000-00008",
+   "pmid": "8027107",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "zhou2023fcr": {
+   "t": "Zhou M et al. 2023, Anat Sci Int 98(1):99-106 (flexor carpi radialis insertions, 68 cadavers)",
+   "doi": "10.1007/s12565-022-00675-6",
+   "pmid": "35798911",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "yamamoto2021": {
+   "t": "Yamamoto R et al. 2021, Anat Sci Int 96(3):422-426 (flexor carpi ulnaris at the wrist, 113 forearms)",
+   "doi": "10.1007/s12565-021-00607-w",
+   "pmid": "33548049",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "adamczyk2008": {
+   "t": "Adamczyk C et al. 2008, J Anat 212(5):645-653 (entheses of the pisiform)",
+   "doi": "10.1111/j.1469-7580.2008.00887.x",
+   "pmid": "18399959",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "caughell1988": {
+   "t": "Caughell KA et al. 1988, J Hand Surg Am 13(4):485-493 (palmar aponeurosis and palmaris longus, 33 fetal hands)",
+   "doi": "10.1016/s0363-5023(88)80083-2",
+   "pmid": "3418050",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "henkel2001": {
+   "t": "Henkel-Kopleck A, Schmidt HM 2001, Handchir Mikrochir Plast Chir 33(5):294-298",
+   "doi": "10.1055/s-2001-17769",
+   "pmid": "11600943",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "nimura2024": {
+   "t": "Nimura A et al. 2024, JSES Int 8(3):654-660 (elbow capsule and aponeuroses, review)",
+   "doi": "10.1016/j.jseint.2024.01.006",
+   "pmid": "38707559",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "torun2022": {
+   "t": "Torun BI, Balaban M 2022, Surg Radiol Anat 44(9):1297-1303 (Gantzer's muscle, 473 limbs)",
+   "doi": "10.1007/s00276-022-03006-6",
+   "pmid": "35974186",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "alqattan1996": {
+   "t": "al-Qattan MM 1996, J Hand Surg Br 21(2):269-270 (Gantzer's muscle, 25 limbs)",
+   "doi": "10.1016/s0266-7681(96)80114-8",
+   "pmid": "8732417",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "sakamoto2015pq": {
+   "t": "Sakamoto K et al. 2015, Anat Sci Int 90(2):82-88 (pronator quadratus, 46 forearms)",
+   "doi": "10.1007/s12565-014-0234-1",
+   "pmid": "24728963",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "zoner2010": {
+   "t": "Zoner CS et al. 2010, AJR Am J Roentgenol 195(3):629-636 (lateral epicondyle footprints)",
+   "doi": "10.2214/AJR.09.3173",
+   "pmid": "20729438",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "kacena2025": {
+   "t": "Kacena-Merrell C et al. 2026, J Hand Surg Am 51(4):426.e1-426.e7 (online 2025)",
+   "doi": "10.1016/j.jhsa.2025.05.016",
+   "pmid": "40622317",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "fukai2022": {
+   "t": "Fukai A et al. 2022, J Bone Joint Surg Am 104(15):1370-1379 (lateral elbow capsule and aponeuroses, 24 elbows)",
+   "doi": "10.2106/JBJS.21.01406",
+   "pmid": "35594488",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "hackl2016": {
+   "t": "Hackl M et al. 2016, Arch Orthop Trauma Surg 136(7):1031-1037 (lateral collateral ligament complex, 81 limbs)",
+   "doi": "10.1007/s00402-016-2479-8",
+   "pmid": "27245451",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "bozkurt2005": {
+   "t": "Bozkurt M et al. 2005, Am J Sports Med 33(1):114-118 (annular ligament, 30 cadavers)",
+   "doi": "10.1177/0363546504266070",
+   "pmid": "15611007",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "barnes2018": {
+   "t": "Barnes JW et al. 2018, J Shoulder Elbow Surg 27(1):e16-e19 (annular ligament, 19 elbows)",
+   "doi": "10.1016/j.jse.2017.07.031",
+   "pmid": "28993111",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "noda2009": {
+   "t": "Noda K et al. 2009, J Hand Surg Am 34(3):415-422 (interosseous membrane, 30 forearms)",
+   "doi": "10.1016/j.jhsa.2008.10.025",
+   "pmid": "19211201",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "salman1985": {
+   "t": "Salman SS, Ullah M 1985, Acta Anat (Basel) 122(3):185-186 (extensor retinaculum, 52 limbs)",
+   "doi": "10.1159/000145999",
+   "pmid": "4013652",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "hirai2001": {
+   "t": "Hirai Y et al. 2001, J Hand Surg Am 26(6):1009-1015 (extensor tendons, 548 limbs)",
+   "doi": "10.1016/s0363-5023(01)70045-7",
+   "pmid": "11721244",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "abdelhamid2013": {
+   "t": "Abdel-Hamid GA et al. 2013, Folia Morphol (Warsz) 72(3):249-257 (hand extensors, 95 limbs)",
+   "doi": "10.5603/fm.2013.0040",
+   "pmid": "24068687",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "deshmukh2023": {
+   "t": "Deshmukh V et al. 2023, Bioinformation 19(11):1111-1115 (abductor pollicis longus, 48 forearms)",
+   "doi": "10.6026/973206300191111",
+   "pmid": "38046520",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "lamas2026": {
+   "t": "Lamas C et al. 2026, Osteoarthritis Cartilage 34(8):1221-1230 (abductor pollicis longus slips, 20 hands)",
+   "doi": "10.1016/j.joca.2026.04.007",
+   "pmid": "42000117",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "sugiura2017": {
+   "t": "Sugiura S et al. 2017, Surg Radiol Anat 39(11):1223-1226 (extensor pollicis brevis, 45 hands)",
+   "doi": "10.1007/s00276-017-1867-2",
+   "pmid": "28484860",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "ravi2019": {
+   "t": "Ravi PK et al. 2019, J Clin Orthop Trauma 10(2):278-281 (extensor pollicis brevis, 77 limbs)",
+   "doi": "10.1016/j.jcot.2018.02.008",
+   "pmid": "30828193",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "loss2020": {
+   "t": "Loss J, Li ZM 2020, Clin Anat 33(8):1176-1180 (thenar origins on the flexor retinaculum, 10 hands)",
+   "doi": "10.1002/ca.23558",
+   "pmid": "31894884",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "dunlap2017": {
+   "t": "Dunlap SS et al. 2017, PLoS One 12(11):e0187402 (deep head of flexor pollicis brevis, 80 hands)",
+   "doi": "10.1371/journal.pone.0187402",
+   "pmid": "29121048",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "stamenkovic2014": {
+   "t": "Stamenkovic A et al. 2014, Muscle Nerve 49(3):405-412 (adductor pollicis heads, 10 hands)",
+   "doi": "10.1002/mus.23933",
+   "pmid": "23836250",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "claassen2013": {
+   "t": "Claassen H et al. 2013, Surg Radiol Anat 35(10):893-899 (hypothenar variations, review)",
+   "doi": "10.1007/s00276-013-1113-5",
+   "pmid": "23558800",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "eladou2002": {
+   "t": "Eladoumikdachi F et al. 2002, Plast Reconstr Surg 110(5):1211-1224 (interossei, 14 cadavers)",
+   "doi": "10.1097/01.PRS.0000024442.72140.56",
+   "pmid": "12360058",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "eladou2002l": {
+   "t": "Eladoumikdachi F et al. 2002, Plast Reconstr Surg 110(5):1225-1231 (lumbricals, 56 muscles)",
+   "doi": "10.1097/00006534-200210000-00002",
+   "pmid": "12360059",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "igiri2011": {
+   "t": "Igiri AO et al. 2011, Clin Anat 24(4):423-428 (lumbricals, 64 limbs)",
+   "doi": "10.1002/ca.21092",
+   "pmid": "21322059",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
+  },
+  "parminder2013": {
+   "t": "Parminder K 2013, J Clin Diagn Res 7(8):1558-1560 (lumbricals, 50 hands)",
+   "doi": "10.7860/JCDR/2013/6323.3214",
+   "pmid": "24086838",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q540"
   }
  },
  "structures": {
@@ -3485,6 +3731,5096 @@
      ],
      "st": "verified",
      "part": "vastus_medialis.insertion_q323"
+    }
+   ]
+  },
+  "pronator_teres": {
+   "note": "Mannan p. 140: humeral (superficial) head with four origins, ulnar (deep) head from the coronoid process. The ulnar head is not constant: present in 86 of 100 limbs (Caetano 2017), 43 of 50 (Olewnik 2018), 47 of 60 (Nebot-Cegarra 1991).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Humeral head: upper front of the medial epicondyle (and the common flexor tendon)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:140",
+      "olewnik2018pt"
+     ],
+     "st": "verified",
+     "part": "pronator_teres.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Humeral head: antebrachial fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "antebrachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal",
+      "zf": 0.2
+     },
+     "src": [
+      "mannan14:140"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Humeral head: intermuscular septum between it and the neighbouring muscles",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:140"
+     ],
+     "st": "verified",
+     "note": "the forearm septa have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Humeral head: medial intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "medial_intermuscular_septum_of_arm"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "olewnik2018pt"
+     ],
+     "st": "verified",
+     "note": "in 72 % of 50 limbs, with the medial epicondyle; read as the septum of the arm, which ends on that epicondyle"
+    },
+    {
+     "r": "o",
+     "lab": "Ulnar head: medial margin of the coronoid process, below flexor digitorum superficialis",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:140",
+      "caetano2017pt",
+      "olewnik2018pt",
+      "nebot1991"
+     ],
+     "st": "verified",
+     "note": "absent in 14 % to 22 % of limbs in the three series cited"
+    },
+    {
+     "r": "i",
+     "lab": "Rough impression on the middle of the lateral surface of the radius",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:140"
+     ],
+     "st": "verified",
+     "part": "pronator_teres.insertion_q323"
+    }
+   ]
+  },
+  "flexor_carpi_radialis": {
+   "note": "Mannan p. 143: base of the 2nd and partly the 3rd metacarpal. Bishop 1994 (25 wrists): in most a small slip to the trapezial crest; of the rest 80 % to the 2nd and 20 % to the 3rd metacarpal base. Zhou 2023 also found insertions on the scaphoid.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Medial epicondyle, by the common flexor tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:143"
+     ],
+     "st": "verified",
+     "part": "flexor_carpi_radialis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Antebrachial fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "antebrachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal",
+      "zf": 0.2
+     },
+     "src": [
+      "mannan14:143"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Intermuscular septa between it and the neighbouring muscles",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:143"
+     ],
+     "st": "verified",
+     "note": "the forearm septa have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the 2nd metacarpal, palmar surface (main part)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Second metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:143",
+      "bishop1994",
+      "zhou2023fcr"
+     ],
+     "st": "verified",
+     "part": "flexor_carpi_radialis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the 3rd metacarpal, palmar surface (smaller part)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Third metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:143",
+      "bishop1994",
+      "zhou2023fcr"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Crest (tuberosity) of the trapezium, small slip",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "trapezium_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Trapezium"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "bishop1994",
+      "zhou2023fcr"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "palmaris_longus": {
+   "note": "Mannan p. 143: absent in 10 percent of subjects; into the apex of the palmar aponeurosis and also the flexor retinaculum. CONTESTED: Caughell 1988 (33 fetal hands) regards the tendon and the aponeurosis as separate structures, associated only by proximity.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Medial epicondyle, by the common flexor tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:143"
+     ],
+     "st": "verified",
+     "part": "palmaris_longus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Antebrachial fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "antebrachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal",
+      "zf": 0.2
+     },
+     "src": [
+      "mannan14:143"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Intermuscular septa between it and the neighbouring muscles",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:143"
+     ],
+     "st": "verified",
+     "note": "the forearm septa have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Apex of the palmar aponeurosis",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "palmar_aponeurosis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 8,
+      "zone": "distal",
+      "tr": [
+       0.85,
+       1.0
+      ]
+     },
+     "src": [
+      "mannan14:143",
+      "mannan14:163",
+      "henkel2001",
+      "caughell1988"
+     ],
+     "st": "contested",
+     "part": "palmaris_longus.insertion_q323",
+     "note": "Mannan and Henkel-Kopleck 2001: attached to the aponeurosis; Caughell 1988: two separate structures in contact"
+    },
+    {
+     "r": "i",
+     "lab": "Flexor retinaculum, palmar surface",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "flexor_retinaculum",
+       "flexor_retinaculum_of_wrist"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 8,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:143",
+      "mannan14:176"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "flexor_carpi_ulnaris": {
+   "note": "Mannan pp. 143-144: two heads; mainly into the pisiform, from where the tendon continues as the pisohamate and pisometacarpal ligaments; partly into the flexor retinaculum. Those two ligaments have no mesh on this page.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Humeral head: medial epicondyle, by the common flexor tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:143"
+     ],
+     "st": "verified",
+     "part": "flexor_carpi_ulnaris.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Ulnar head: medial margin of the olecranon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 6,
+      "zone": "proximal",
+      "zf": 0.15
+     },
+     "src": [
+      "mannan14:144"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Ulnar head: upper two-thirds of the posterior border of the ulna, by a common aponeurosis",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 6,
+      "tr": [
+       0.33,
+       0.85
+      ]
+     },
+     "src": [
+      "mannan14:144"
+     ],
+     "st": "verified",
+     "note": "point = contact of the muscle with the ulna between 33 % and 85 % of the bone's length (the shaft part of the upper two-thirds)"
+    },
+    {
+     "r": "o",
+     "lab": "Ulnar head: intermuscular septum",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:144"
+     ],
+     "st": "verified",
+     "note": "the forearm septa have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Pisiform",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "pisiform_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Pisiform"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:144",
+      "adamczyk2008",
+      "yamamoto2021"
+     ],
+     "st": "verified",
+     "part": "flexor_carpi_ulnaris.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Hook of the hamate, through the pisohamate ligament",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hamate_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Hamate"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:144",
+      "adamczyk2008"
+     ],
+     "st": "verified",
+     "note": "reached through a ligament, not by the tendon itself"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the 5th metacarpal, through the pisometacarpal ligament",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Fifth metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:144",
+      "adamczyk2008"
+     ],
+     "st": "verified",
+     "note": "reached through a ligament, not by the tendon itself"
+    },
+    {
+     "r": "i",
+     "lab": "Flexor retinaculum (aponeurotic expansion)",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "flexor_retinaculum",
+       "flexor_retinaculum_of_wrist"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:144",
+      "yamamoto2021"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "flexor_digitorum_superficialis": {
+   "note": "Two meshes on this page: the humero-ulnar head with the four tendons, and the radial head. Mannan p. 144. Nimura 2024: the septum between flexor digitorum superficialis and pronator teres is part of the tendinous complex at the anterior bundle of the ulnar collateral ligament.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Humero-ulnar head: medial epicondyle, by the common flexor tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 6,
+      "zone": "proximal",
+      "from": [
+       "humero_ulnar_head"
+      ]
+     },
+     "src": [
+      "mannan14:144"
+     ],
+     "st": "verified",
+     "part": "flexor_digitorum_superficialis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Humero-ulnar head: anterior part of the ulnar collateral ligament of the elbow",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "ulnar_collateral_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "proximal",
+      "from": [
+       "humero_ulnar_head"
+      ]
+     },
+     "src": [
+      "mannan14:144",
+      "nimura2024"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Humero-ulnar head: medial margin of the coronoid process, above pronator teres",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 6,
+      "zone": "proximal",
+      "from": [
+       "humero_ulnar_head"
+      ]
+     },
+     "src": [
+      "mannan14:144"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Humero-ulnar head: intermuscular septum",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:144"
+     ],
+     "st": "verified",
+     "note": "the forearm septa have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Radial head: anterior oblique line of the radius",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 6,
+      "zone": "proximal",
+      "from": [
+       "=flexor_digitorum_superficialis"
+      ]
+     },
+     "src": [
+      "mannan14:144"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Middle phalanx of the index, both sides of the shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_second_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Middle phalanx, index"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "from": [
+       "humero_ulnar_head"
+      ]
+     },
+     "src": [
+      "mannan14:144"
+     ],
+     "st": "verified",
+     "part": "flexor_digitorum_superficialis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Middle phalanx of the middle finger, both sides of the shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_third_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Middle phalanx, middle finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "from": [
+       "humero_ulnar_head"
+      ]
+     },
+     "src": [
+      "mannan14:144"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Middle phalanx of the ring finger, both sides of the shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_fourth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Middle phalanx, ring finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "from": [
+       "humero_ulnar_head"
+      ]
+     },
+     "src": [
+      "mannan14:144"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Middle phalanx of the little finger, both sides of the shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_fifth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Middle phalanx, little finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "from": [
+       "humero_ulnar_head"
+      ]
+     },
+     "src": [
+      "mannan14:144"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "flexor_digitorum_profundus": {
+   "note": "Mannan p. 146.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper three-fourths of the anterior and medial surfaces of the ulnar shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:146"
+     ],
+     "st": "verified",
+     "part": "flexor_digitorum_profundus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Medial surface of the olecranon (lower part) and of the coronoid process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 6,
+      "zone": "proximal",
+      "excl": "flexor_digitorum_profundus.origin_q323",
+      "zf": 0.08
+     },
+     "src": [
+      "mannan14:146"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior border of the ulna, upper three-fourths, by a common aponeurosis",
+     "tg": {
+      "k": "aponeurosis"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:146"
+     ],
+     "st": "verified",
+     "note": "the common aponeurosis has no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous membrane: medial half of the anterior surface, upper three-fourths",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "interosseous_membrane_forearm",
+       "interosseous_membrane_of_forearm"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:146"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the distal phalanx of the index, palmar surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_second_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Distal phalanx, index"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:146"
+     ],
+     "st": "verified",
+     "part": "flexor_digitorum_profundus.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the distal phalanx of the middle finger, palmar surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_third_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Distal phalanx, middle finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:146"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the distal phalanx of the ring finger, palmar surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_fourth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Distal phalanx, ring finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:146"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the distal phalanx of the little finger, palmar surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_fifth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Distal phalanx, little finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:146"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "flexor_pollicis_longus": {
+   "note": "Mannan p. 145. The accessory head (Gantzer's muscle) is CONTESTED: coronoid process in all of 96 limbs (Torun 2022, of 473 examined), medial epicondyle in 85 % and both in the rest of 13 limbs (al-Qattan 1996, of 25); Mannan lists the coronoid as a regular origin and the epicondyle as rare.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper three-fourths of the anterior surface of the radius",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:145"
+     ],
+     "st": "verified",
+     "part": "flexor_pollicis_longus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous membrane",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "interosseous_membrane_forearm",
+       "interosseous_membrane_of_forearm"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:145"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Medial margin of the coronoid process, below pronator teres (accessory head)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:145",
+      "torun2022",
+      "alqattan1996"
+     ],
+     "st": "contested",
+     "var": 1,
+     "note": "the mesh has no accessory head: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Medial epicondyle of the humerus (accessory head)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:145",
+      "alqattan1996",
+      "torun2022"
+     ],
+     "st": "contested",
+     "var": 1,
+     "note": "the mesh has no accessory head: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the distal phalanx of the thumb, palmar surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_first_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Distal phalanx, thumb"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:145"
+     ],
+     "st": "verified",
+     "part": "flexor_pollicis_longus.insertion_q323"
+    }
+   ]
+  },
+  "pronator_quadratus": {
+   "note": "Mannan p. 146; superficial and deep heads (Sakamoto 2015, 46 forearms). The mesh is one piece.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Oblique ridge and anterior surface of the lower fourth of the ulna",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:146"
+     ],
+     "st": "verified",
+     "part": "pronator_quadratus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Aponeurosis covering the medial third of the muscle",
+     "tg": {
+      "k": "aponeurosis"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:146"
+     ],
+     "st": "verified",
+     "note": "no mesh of this aponeurosis: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Base of the ulnar styloid process (most distal fascicle)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "sakamoto2015pq"
+     ],
+     "st": "verified",
+     "note": "not separable on this mesh: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Superficial fibres: lower fourth of the anterior surface and anterior border of the radius",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:146"
+     ],
+     "st": "verified",
+     "part": "pronator_quadratus.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Deep fibres: triangular area above the ulnar notch of the radius",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:146"
+     ],
+     "st": "verified",
+     "note": "not separable on this mesh: listed, not drawn"
+    }
+   ]
+  },
+  "brachioradialis": {
+   "note": "Mannan p. 140 words the bony origin as the upper two-thirds of the lateral boundary of the cubital fossa; the supracondylar ridge itself is the page's earlier textbook row, not checked against a page here.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lateral supracondylar ridge of the humerus, upper two-thirds",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "brachioradialis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral intermuscular septum of the arm, front",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "lateral_intermuscular_septum_of_arm"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:140"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral side of the lower end of the radius, at the base of the styloid process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:140"
+     ],
+     "st": "verified",
+     "part": "brachioradialis.insertion_q323"
+    }
+   ]
+  },
+  "extensor_carpi_radialis_longus": {
+   "note": "Mannan p. 154.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lateral supracondylar ridge of the humerus, lower third",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:154"
+     ],
+     "st": "verified",
+     "part": "extensor_carpi_radialis_longus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral intermuscular septum of the arm",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "lateral_intermuscular_septum_of_arm"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:154"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral epicondyle, in common with the other extensors",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:154"
+     ],
+     "st": "verified",
+     "note": "the muscle meets the humerus in one patch on this page, drawn at the ridge: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the 2nd metacarpal, dorsal surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Second metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:154",
+      "mannan14:184"
+     ],
+     "st": "verified",
+     "part": "extensor_carpi_radialis_longus.insertion_q323"
+    }
+   ]
+  },
+  "extensor_carpi_radialis_brevis": {
+   "note": "Mannan p. 154. Zoner 2010: common origin with extensor digitorum and extensor digiti minimi on the superior part of the lateral epicondyle. Kacena-Merrell 2025: footprint 8.3 x 7.6 mm, 0 mm from the joint capsule.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lateral epicondyle, by the common extensor tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:154",
+      "zoner2010",
+      "kacena2025"
+     ],
+     "st": "verified",
+     "part": "extensor_carpi_radialis_brevis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Radial collateral ligament of the elbow",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "radial_collateral_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:154"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Antebrachial fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "antebrachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal",
+      "zf": 0.2
+     },
+     "src": [
+      "mannan14:154"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Intermuscular septa between it and the neighbouring muscles",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:154"
+     ],
+     "st": "verified",
+     "note": "the forearm septa have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the 3rd metacarpal, dorsal surface (main part)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Third metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:154",
+      "mannan14:184"
+     ],
+     "st": "verified",
+     "part": "extensor_carpi_radialis_brevis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the 2nd metacarpal, dorsal surface (smaller part)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Second metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:154",
+      "mannan14:184"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "extensor_digitorum": {
+   "note": "Mannan pp. 154 and 184: each tendon forms the dorsal digital expansion on the proximal phalanx; near the proximal interphalangeal joint it splits into an intermediate slip (middle phalanx base) and two collateral slips that reunite on the distal phalanx base. Abdel-Hamid 2013 (95 limbs): in most, no independent slip to the little finger.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lateral epicondyle, by the common extensor tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:154",
+      "zoner2010",
+      "kacena2025"
+     ],
+     "st": "verified",
+     "part": "extensor_digitorum.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Antebrachial fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "antebrachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal",
+      "zf": 0.2
+     },
+     "src": [
+      "mannan14:154"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Intermuscular septa between it and the neighbouring muscles",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:154"
+     ],
+     "st": "verified",
+     "note": "the forearm septa have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Central slip: base of the middle phalanx, index",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_second_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Middle phalanx, index"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:184"
+     ],
+     "st": "verified",
+     "part": "extensor_digitorum.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Central slip: base of the middle phalanx, middle finger",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_third_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Middle phalanx, middle finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:184"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Central slip: base of the middle phalanx, ring finger",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_fourth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Middle phalanx, ring finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:184"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Central slip: base of the middle phalanx, little finger",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_fifth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Middle phalanx, little finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:184"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral bands (terminal tendon): base of the distal phalanx, index",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_second_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Distal phalanx, index"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:184"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral bands (terminal tendon): base of the distal phalanx, middle finger",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_third_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Distal phalanx, middle finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:184"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral bands (terminal tendon): base of the distal phalanx, ring finger",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_fourth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Distal phalanx, ring finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:184"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral bands (terminal tendon): base of the distal phalanx, little finger",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_fifth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Distal phalanx, little finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:184"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "extensor_digiti_minimi": {
+   "note": "Mannan p. 155. Hirai 2001 (548 limbs): the tendon most often has two slips.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lateral epicondyle, by the common extensor tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:155",
+      "zoner2010"
+     ],
+     "st": "verified",
+     "part": "extensor_digiti_minimi.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Intermuscular septa between it and the neighbouring muscles",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:155"
+     ],
+     "st": "verified",
+     "note": "the forearm septa have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal digital expansion of the little finger, on the proximal phalanx",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fifth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, little finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:155",
+      "mannan14:184",
+      "hirai2001"
+     ],
+     "st": "verified",
+     "part": "extensor_digiti_minimi.insertion_q323",
+     "note": "the expansion has no mesh of its own: the point is on the phalanx under it"
+    },
+    {
+     "r": "i",
+     "lab": "Joins the extensor digitorum tendon to the little finger",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_digitorum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3,
+      "zone": "distal",
+      "zf": 0.15
+     },
+     "src": [
+      "mannan14:155"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "extensor_carpi_ulnaris": {
+   "note": "Mannan p. 155. Zoner 2010: posteroinferior part of the lateral epicondyle.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Humeral head: lateral epicondyle, by the common extensor tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:155",
+      "zoner2010"
+     ],
+     "st": "verified",
+     "part": "extensor_carpi_ulnaris.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Ulnar head: posterior border of the ulna, by an aponeurosis shared with flexor carpi ulnaris and flexor digitorum profundus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:155"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Antebrachial fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "antebrachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal",
+      "zf": 0.2
+     },
+     "src": [
+      "mannan14:155"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Tubercle on the medial side of the base of the 5th metacarpal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Fifth metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:155",
+      "mannan14:184"
+     ],
+     "st": "verified",
+     "part": "extensor_carpi_ulnaris.insertion_q323"
+    }
+   ]
+  },
+  "anconeus": {
+   "note": "Mannan p. 155. Hackl 2016 (81 limbs): its fibres coalesce with the lateral collateral ligament complex.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lateral epicondyle, posterior surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:155"
+     ],
+     "st": "verified",
+     "part": "anconeus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral collateral ligament complex (fibres coalesce)",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "radial_collateral_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "hackl2016"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral surface of the olecranon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "proximal",
+      "zf": 0.3
+     },
+     "src": [
+      "mannan14:155"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Upper fourth of the posterior surface of the ulnar shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:155"
+     ],
+     "st": "verified",
+     "part": "anconeus.insertion_q323"
+    }
+   ]
+  },
+  "supinator": {
+   "note": "Mannan pp. 155-157: superficial and deep parts, five origins. Bozkurt 2005: its fibres are intimately fused with the annular ligament; Hackl 2016: they coalesce with the lateral collateral ligament complex; Fukai 2022: its aponeurosis and the capsule form one thick membrane.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Supinator crest of the ulna and the depression in front of it",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:157"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Annular ligament of the radius",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "annular_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:157",
+      "bozkurt2005"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Radial collateral ligament of the elbow",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "radial_collateral_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:157",
+      "hackl2016",
+      "fukai2022"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral epicondyle of the humerus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "humerus"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:157",
+      "fukai2022"
+     ],
+     "st": "verified",
+     "part": "supinator.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Tendinous covering of the muscle",
+     "tg": {
+      "k": "aponeurosis"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:157"
+     ],
+     "st": "verified",
+     "note": "no mesh of its own: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Front, lateral side and back of the upper third of the radius, down to pronator teres",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:157"
+     ],
+     "st": "verified",
+     "part": "supinator.insertion_q323"
+    }
+   ]
+  },
+  "abductor_pollicis_longus": {
+   "note": "Mannan p. 157. The tendon is often multiple: accessory slips in 18 of 20 hands (Lamas 2026); in 45 of 48 forearms it reached the 1st metacarpal, in 3 the trapezium (Deshmukh 2023).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper part of the posterior surface of the radius",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 6,
+      "tr": [
+       0.55,
+       0.85
+      ]
+     },
+     "src": [
+      "mannan14:157"
+     ],
+     "st": "verified",
+     "part": "abductor_pollicis_longus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior surface of the ulna, uppermost part of the lateral area",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:157"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous membrane, posterior surface",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "interosseous_membrane_forearm",
+       "interosseous_membrane_of_forearm"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:157"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the 1st metacarpal, radial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_metacarpal_bone"
+      ],
+      "grp": "metacarpal_1",
+      "tn": "First metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:157",
+      "mannan14:183",
+      "deshmukh2023"
+     ],
+     "st": "verified",
+     "part": "abductor_pollicis_longus.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Trapezium (accessory slip)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "trapezium_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Trapezium"
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "deshmukh2023"
+     ],
+     "st": "verified",
+     "part": "abductor_pollicis_longus.tendon_slips",
+     "var": 1,
+     "note": "variant (3 of 48 forearms); the mesh has one tendon: listed, not drawn"
+    }
+   ]
+  },
+  "extensor_pollicis_brevis": {
+   "note": "Mannan pp. 157 and 183. Sugiura 2017: in 23 of 45 hands the tendon extended beyond the metacarpophalangeal joint; Ravi 2019 (77 limbs) and Abdel-Hamid 2013 also report distal phalanx insertions.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lower part of the posterior surface of the radius",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:157",
+      "ravi2019"
+     ],
+     "st": "verified",
+     "part": "extensor_pollicis_brevis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous membrane, posterior surface",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "interosseous_membrane_forearm",
+       "interosseous_membrane_of_forearm"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:157",
+      "ravi2019"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the proximal phalanx of the thumb, dorsal surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_first_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, thumb"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:183",
+      "sugiura2017",
+      "ravi2019"
+     ],
+     "st": "contested",
+     "part": "extensor_pollicis_brevis.insertion_q323",
+     "note": "Mannan and Sugiura 2017: the base; Ravi 2019: the distal part of the dorsal surface in 44 of 77 limbs"
+    },
+    {
+     "r": "i",
+     "lab": "Distal phalanx of the thumb (extended tendon)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_first_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Distal phalanx, thumb"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "sugiura2017",
+      "ravi2019",
+      "abdelhamid2013"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "variant; not on this mesh: listed, not drawn"
+    }
+   ]
+  },
+  "extensor_pollicis_longus": {
+   "note": "Mannan pp. 157-158.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Middle third of the posterior surface of the ulna, lateral area",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:157"
+     ],
+     "st": "verified",
+     "part": "extensor_pollicis_longus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous membrane, posterior surface",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "interosseous_membrane_forearm",
+       "interosseous_membrane_of_forearm"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:157"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the distal phalanx of the thumb, dorsal surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_first_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Distal phalanx, thumb"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:158",
+      "mannan14:184"
+     ],
+     "st": "verified",
+     "part": "extensor_pollicis_longus.insertion_q323"
+    }
+   ]
+  },
+  "extensor_indicis": {
+   "note": "Mannan p. 158.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lower third of the posterior surface of the ulna, below extensor pollicis longus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:158"
+     ],
+     "st": "verified",
+     "part": "extensor_indicis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous membrane, posterior surface",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "interosseous_membrane_forearm",
+       "interosseous_membrane_of_forearm"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:158"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal digital expansion of the index, with the extensor digitorum tendon",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "extensor_digitorum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3,
+      "zone": "distal",
+      "zf": 0.2
+     },
+     "src": [
+      "mannan14:158",
+      "mannan14:184"
+     ],
+     "st": "verified",
+     "part": "extensor_indicis.insertion_q323",
+     "note": "the dorsal digital expansion has no mesh of its own: the point sits on the extensor digitorum tendon that forms it (rule-based)"
+    }
+   ]
+  },
+  "abductor_pollicis_brevis": {
+   "note": "Mannan p. 173. Loss 2020 (10 hands): origin on the proximal-radial quadrant of the transverse carpal ligament, 18 % of its area.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Flexor retinaculum, proximal-radial part",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "flexor_retinaculum",
+       "flexor_retinaculum_of_wrist"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:173",
+      "loss2020"
+     ],
+     "st": "verified",
+     "part": "abductor_pollicis_brevis.origin_flexor_retinaculum"
+    },
+    {
+     "r": "o",
+     "lab": "Tubercle of the scaphoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scaphoid_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Scaphoid"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:173"
+     ],
+     "st": "verified",
+     "part": "abductor_pollicis_brevis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Tubercle (crest) of the trapezium",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "trapezium_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Trapezium"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:173"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Tendon of abductor pollicis longus",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "abductor_pollicis_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:173"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the proximal phalanx of the thumb, radial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_first_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, thumb"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:173"
+     ],
+     "st": "verified",
+     "part": "abductor_pollicis_brevis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Tendon of extensor pollicis longus and the dorsal expansion of the thumb",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_pollicis_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:173"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "flexor_pollicis_brevis": {
+   "note": "Mannan p. 173. CONTESTED: Loss 2020 found the superficial head arising outside the transverse carpal ligament, from the distal aponeurosis. Dunlap 2017 (80 hands): the deep head of Cruveilhier was always present, classically inserting on the ulnar sesamoid, variably in the series; Mannan gives one common radial insertion.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Superficial head: flexor retinaculum",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "flexor_retinaculum",
+       "flexor_retinaculum_of_wrist"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:173",
+      "loss2020"
+     ],
+     "st": "contested",
+     "note": "Mannan: from the retinaculum; Loss 2020: from the aponeurosis distal to the transverse carpal ligament"
+    },
+    {
+     "r": "o",
+     "lab": "Superficial head: tubercle (crest) of the trapezium",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "trapezium_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Trapezium"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:173"
+     ],
+     "st": "verified",
+     "part": "flexor_pollicis_brevis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Deep head: trapezoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "trapezoid_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Trapezoid"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:173",
+      "dunlap2017"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Deep head: capitate",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "capitate_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Capitate"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:173"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Deep head: palmar ligaments of the distal carpal row (radiate carpal ligament)",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "radiate_carpal_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:173",
+      "dunlap2017"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the proximal phalanx of the thumb, radial side, with the radial sesamoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_first_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, thumb"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:173",
+      "dunlap2017"
+     ],
+     "st": "verified",
+     "part": "flexor_pollicis_brevis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Deep head: ulnar sesamoid",
+     "tg": {
+      "k": "bone",
+      "grp": "phalanges_hand",
+      "tn": "Ulnar sesamoid"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "dunlap2017",
+      "mannan14:173"
+     ],
+     "st": "contested",
+     "note": "Dunlap 2017: ulnar in the classical description, variable in the series; Mannan: radial side with the superficial head. The sesamoids have no mesh: listed, not drawn"
+    }
+   ]
+  },
+  "opponens_pollicis": {
+   "note": "Mannan p. 174. Loss 2020: most of the origin lies around the ridge of the trapezium, 17 % of the transverse carpal ligament's area is covered.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Flexor retinaculum",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "flexor_retinaculum",
+       "flexor_retinaculum_of_wrist"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:174",
+      "loss2020"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Tubercle (crest) of the trapezium",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "trapezium_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Trapezium"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:174",
+      "loss2020"
+     ],
+     "st": "verified",
+     "part": "opponens_pollicis.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral border and lateral half of the palmar surface of the 1st metacarpal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_metacarpal_bone"
+      ],
+      "grp": "metacarpal_1",
+      "tn": "First metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3
+     },
+     "src": [
+      "mannan14:174"
+     ],
+     "st": "verified",
+     "part": "opponens_pollicis.insertion_q323"
+    }
+   ]
+  },
+  "adductor_pollicis": {
+   "note": "Mannan p. 174. Stamenkovic 2014 (10 hands): the oblique head has the more variable attachments. The two heads are separate pieces of the mesh.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Oblique head: capitate",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "capitate_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Capitate"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "y",
+       "n": 1,
+       "of": 2
+      }
+     },
+     "src": [
+      "mannan14:174"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Oblique head: trapezoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "trapezoid_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Trapezoid"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "y",
+       "n": 1,
+       "of": 2
+      }
+     },
+     "src": [
+      "mannan14:174"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Oblique head: base of the 2nd metacarpal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Second metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "y",
+       "n": 1,
+       "of": 2
+      },
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:174"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Oblique head: base of the 3rd metacarpal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Third metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "y",
+       "n": 1,
+       "of": 2
+      },
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:174"
+     ],
+     "st": "verified",
+     "part": "adductor_pollicis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Oblique head: palmar ligaments of the carpus (radiate carpal ligament)",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "radiate_carpal_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3,
+      "comp": {
+       "by": "y",
+       "n": 1,
+       "of": 2
+      }
+     },
+     "src": [
+      "mannan14:174"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Oblique head: sheath of the flexor carpi radialis tendon",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "tendon_sheath_of_flexor_carpi_radialis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3,
+      "comp": {
+       "by": "y",
+       "n": 1,
+       "of": 2
+      }
+     },
+     "src": [
+      "mannan14:174"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Transverse head: palmar surface of the 3rd metacarpal shaft, distal two-thirds",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Third metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "y",
+       "n": 2,
+       "of": 2
+      }
+     },
+     "src": [
+      "mannan14:174"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Oblique head: base of the proximal phalanx of the thumb, ulnar side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_first_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, thumb"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "y",
+       "n": 1,
+       "of": 2
+      },
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:174"
+     ],
+     "st": "verified",
+     "part": "adductor_pollicis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Transverse head: base of the proximal phalanx of the thumb, ulnar side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_first_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, thumb"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "y",
+       "n": 2,
+       "of": 2
+      },
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:174"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal expansion of the thumb (adductor aponeurosis)",
+     "tg": {
+      "k": "aponeurosis"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "note": "no mesh of this aponeurosis: listed, not drawn"
+    }
+   ]
+  },
+  "abductor_digiti_minimi_hand": {
+   "note": "Mannan p. 175. Claassen 2013: the most variable hypothenar muscle, one to three bellies, additional heads from the flexor retinaculum, palmaris longus tendon or forearm fascia.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Pisiform, anterior surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "pisiform_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Pisiform"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:175"
+     ],
+     "st": "verified",
+     "part": "abductor_digiti_minimi_hand.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Tendon of flexor carpi ulnaris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "flexor_carpi_ulnaris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:175"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Pisohamate ligament",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:175"
+     ],
+     "st": "verified",
+     "note": "this ligament has no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the proximal phalanx of the little finger, ulnar side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fifth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, little finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:175"
+     ],
+     "st": "verified",
+     "part": "abductor_digiti_minimi_hand.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal digital expansion of the little finger, ulnar border",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "extensor_digiti_minimi",
+       "extensor_digitorum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:175"
+     ],
+     "st": "verified",
+     "note": "the expansion has no mesh of its own: the point sits on the extensor tendon of the little finger that forms it (rule-based)"
+    }
+   ]
+  },
+  "flexor_digiti_minimi_brevis_hand": {
+   "note": "Mannan p. 175. Claassen 2013: accessory heads from the flexor retinaculum, antebrachial fascia or long flexors.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Hook of the hamate, convex surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hamate_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Hamate"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:175"
+     ],
+     "st": "verified",
+     "part": "flexor_digiti_minimi_brevis_hand.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Flexor retinaculum",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "flexor_retinaculum",
+       "flexor_retinaculum_of_wrist"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:175"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the proximal phalanx of the little finger, ulnar side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fifth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, little finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "distal",
+      "tz": "proximal"
+     },
+     "src": [
+      "mannan14:175"
+     ],
+     "st": "verified",
+     "part": "flexor_digiti_minimi_brevis_hand.insertion_q323"
+    }
+   ]
+  },
+  "opponens_digiti_minimi": {
+   "note": "Mannan p. 175.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Hook of the hamate, convex surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hamate_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Hamate"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:175"
+     ],
+     "st": "verified",
+     "part": "opponens_digiti_minimi.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Flexor retinaculum",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "flexor_retinaculum",
+       "flexor_retinaculum_of_wrist"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:175"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Medial border and medial half of the palmar surface of the 5th metacarpal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Fifth metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3
+     },
+     "src": [
+      "mannan14:175"
+     ],
+     "st": "verified",
+     "part": "opponens_digiti_minimi.insertion_q323"
+    }
+   ]
+  },
+  "palmaris_brevis": {
+   "item": {
+    "g": "mus",
+    "n": "Palmaris brevis",
+    "rg": "upper_limb",
+    "mesh": [
+     "palmaris_brevis"
+    ]
+   },
+   "note": "Mannan p. 162. This muscle has no mesh on this page: its attachments are listed, none is drawn.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Flexor retinaculum, front",
+     "tg": {
+      "k": "retinaculum"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:162"
+     ],
+     "st": "verified",
+     "note": "the muscle has no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Palmar aponeurosis, medial margin of the central part",
+     "tg": {
+      "k": "aponeurosis"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:162",
+      "mannan14:163"
+     ],
+     "st": "verified",
+     "note": "the muscle has no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Skin at the proximal part of the medial border of the hand",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:162"
+     ],
+     "st": "verified",
+     "note": "a skin insertion; the muscle has no mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "lumbricals_hand": {
+   "item": {
+    "g": "mus",
+    "n": "Lumbrical muscles of the hand",
+    "rg": "upper_limb",
+    "mesh": [
+     "lumbrical_muscles_of_hand"
+    ]
+   },
+   "note": "Mannan p. 169. Each lumbrical is a separate piece of the mesh. Igiri 2011 (64 limbs): this standard pattern in 50 %. Eladoumikdachi 2002 (56 muscles): three destinations, bone, volar plate and extensor apparatus. Parminder 2013 (50 hands): the insertion of the 3rd varied in 32 %, of the 4th in 24 %.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lumbrical 1: flexor digitorum profundus, tendon to the index, radial side",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "flexor_digitorum_profundus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3,
+      "zone": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:169",
+      "igiri2011",
+      "eladou2002l"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lumbrical 2: flexor digitorum profundus, tendon to the middle finger, radial side",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "flexor_digitorum_profundus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3,
+      "zone": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:169",
+      "igiri2011",
+      "eladou2002l"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lumbrical 3: flexor digitorum profundus, tendons to the middle and ring fingers, adjacent sides",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "flexor_digitorum_profundus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3,
+      "zone": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:169",
+      "igiri2011",
+      "eladou2002l"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lumbrical 4: flexor digitorum profundus, tendons to the ring and little fingers, adjacent sides",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "flexor_digitorum_profundus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3,
+      "zone": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 4,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:169",
+      "igiri2011",
+      "eladou2002l"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lumbrical 1: dorsal digital expansion of the index, radial side",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "extensor_digitorum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal",
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:169",
+      "igiri2011",
+      "eladou2002l"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point sits on the extensor digitorum tendon that forms it (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Lumbrical 2: dorsal digital expansion of the middle finger, radial side",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "extensor_digitorum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal",
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:169",
+      "igiri2011",
+      "eladou2002l"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point sits on the extensor digitorum tendon that forms it (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Lumbrical 3: dorsal digital expansion of the ring finger, radial side",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "extensor_digitorum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal",
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:169",
+      "igiri2011",
+      "eladou2002l"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point sits on the extensor digitorum tendon that forms it (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Lumbrical 4: dorsal digital expansion of the little finger, radial side",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "extensor_digitorum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal",
+      "comp": {
+       "by": "x",
+       "n": 4,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:169",
+      "igiri2011",
+      "eladou2002l"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point sits on the extensor digitorum tendon that forms it (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Lumbrical 1: base of the proximal phalanx of the index, radial side (smaller part)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_second_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, index"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:169",
+      "eladou2002l"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lumbrical 2: base of the proximal phalanx of the middle finger, radial side (smaller part)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_third_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, middle finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:169",
+      "eladou2002l"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lumbrical 3: base of the proximal phalanx of the ring finger, radial side (smaller part)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fourth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, ring finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:169",
+      "eladou2002l"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lumbrical 4: base of the proximal phalanx of the little finger, radial side (smaller part)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fifth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, little finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 4,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:169",
+      "eladou2002l"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Volar plate of the metacarpophalangeal joints",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "eladou2002l"
+     ],
+     "st": "verified",
+     "note": "the volar plates have no separate mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "dorsal_interossei_hand": {
+   "note": "Mannan p. 186: two heads each, mainly into the proximal phalanx base, partly into the dorsal digital expansion. Eladoumikdachi 2002 (14 cadavers): also into the volar plate; 75 % had more than one head. Each muscle is a separate piece of the mesh.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Dorsal interosseous 1: lateral head, side of the first metacarpal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_metacarpal_bone"
+      ],
+      "grp": "metacarpal_1",
+      "tn": "First metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Dorsal interosseous 1: medial head, side of the second metacarpal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Second metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified",
+     "part": "dorsal_interossei_hand.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Dorsal interosseous 2: lateral head, side of the second metacarpal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Second metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Dorsal interosseous 2: medial head, side of the third metacarpal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Third metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Dorsal interosseous 3: lateral head, side of the third metacarpal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Third metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Dorsal interosseous 3: medial head, side of the fourth metacarpal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fourth_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Fourth metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Dorsal interosseous 4: lateral head, side of the fourth metacarpal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fourth_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Fourth metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "x",
+       "n": 4,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Dorsal interosseous 4: medial head, side of the fifth metacarpal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Fifth metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "x",
+       "n": 4,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal interosseous 1: base of the proximal phalanx of the index, radial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_second_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, index"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified",
+     "part": "dorsal_interossei_hand.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal interosseous 2: base of the proximal phalanx of the middle finger, radial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_third_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, middle finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal interosseous 3: base of the proximal phalanx of the middle finger, ulnar side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_third_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, middle finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal interosseous 4: base of the proximal phalanx of the ring finger, ulnar side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fourth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, ring finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 4,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal interosseous 1: dorsal digital expansion of the index, radial side",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "extensor_digitorum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3,
+      "zone": "distal",
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified",
+     "part": "dorsal_interossei_hand.insertion_extensor_apparatus",
+     "note": "the dorsal digital expansion has no mesh of its own: the point sits on the extensor digitorum tendon that forms it (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal interosseous 2: dorsal digital expansion of the middle finger, radial side",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "extensor_digitorum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3,
+      "zone": "distal",
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point sits on the extensor digitorum tendon that forms it (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal interosseous 3: dorsal digital expansion of the middle finger, ulnar side",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "extensor_digitorum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3,
+      "zone": "distal",
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point sits on the extensor digitorum tendon that forms it (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal interosseous 4: dorsal digital expansion of the ring finger, ulnar side",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "extensor_digitorum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3,
+      "zone": "distal",
+      "comp": {
+       "by": "x",
+       "n": 4,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:186",
+      "eladou2002"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point sits on the extensor digitorum tendon that forms it (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Volar plate of the metacarpophalangeal joints",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "eladou2002"
+     ],
+     "st": "verified",
+     "part": "dorsal_interossei_hand.insertion_volar_plate",
+     "note": "the volar plates have no separate mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "palmar_interossei": {
+   "note": "Mannan p. 178 counts four, the first to the thumb; the page's earlier textbook row counts three (2nd, 4th and 5th metacarpals). Dunlap 2017: the thumb muscle has been confused with the deep head of flexor pollicis brevis. Eladoumikdachi 2002: palmar interossei can insert on bone and volar plate too, and 38 % had more than one head. The mesh holds one muscle only, that of the little finger.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Palmar interosseous 1: base of the 1st metacarpal, ulnar side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_metacarpal_bone"
+      ],
+      "grp": "metacarpal_1",
+      "tn": "First metacarpal"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:178",
+      "gray_students4",
+      "dunlap2017"
+     ],
+     "st": "contested",
+     "note": "counted by Mannan, not by the page's earlier textbook row; this page's mesh holds only the palmar interosseous of the little finger: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Palmar interosseous 2: shaft of the 2nd metacarpal, ulnar side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Second metacarpal"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:178"
+     ],
+     "st": "verified",
+     "note": "this page's mesh holds only the palmar interosseous of the little finger: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Palmar interosseous 3: shaft of the 4th metacarpal, radial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fourth_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Fourth metacarpal"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:178"
+     ],
+     "st": "verified",
+     "note": "this page's mesh holds only the palmar interosseous of the little finger: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Palmar interosseous 4: shaft of the 5th metacarpal, radial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metacarpal_bone"
+      ],
+      "grp": "metacarpals",
+      "tn": "Fifth metacarpal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 1
+      }
+     },
+     "src": [
+      "mannan14:178"
+     ],
+     "st": "verified",
+     "part": "palmar_interossei.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Palmar interosseous 1: base of the proximal phalanx of the thumb, ulnar side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_first_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, thumb"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:178",
+      "gray_students4",
+      "dunlap2017"
+     ],
+     "st": "contested",
+     "note": "counted by Mannan, not by the page's earlier textbook row; this page's mesh holds only the palmar interosseous of the little finger: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Palmar interosseous 2: base of the proximal phalanx of the index, ulnar side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_second_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, index"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:178",
+      "eladou2002"
+     ],
+     "st": "verified",
+     "note": "this page's mesh holds only the palmar interosseous of the little finger: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Palmar interosseous 3: base of the proximal phalanx of the ring finger, radial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fourth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, ring finger"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:178",
+      "eladou2002"
+     ],
+     "st": "verified",
+     "note": "this page's mesh holds only the palmar interosseous of the little finger: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Palmar interosseous 4: base of the proximal phalanx of the little finger, radial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fifth_finger_of_hand"
+      ],
+      "grp": "phalanges_hand",
+      "tn": "Proximal phalanx, little finger"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3,
+      "zone": "distal",
+      "tz": "proximal",
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 1
+      }
+     },
+     "src": [
+      "mannan14:178",
+      "eladou2002"
+     ],
+     "st": "verified",
+     "part": "palmar_interossei.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Palmar interosseous 4: dorsal digital expansion of the little finger, radial side",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "extensor_digitorum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal",
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 1
+      }
+     },
+     "src": [
+      "mannan14:178",
+      "eladou2002"
+     ],
+     "st": "verified",
+     "part": "palmar_interossei.insertion_extensor_apparatus",
+     "note": "the dorsal digital expansion has no mesh of its own: the point sits on the extensor digitorum tendon that forms it (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Volar plate of the metacarpophalangeal joints",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "eladou2002"
+     ],
+     "st": "verified",
+     "part": "palmar_interossei.insertion_volar_plate",
+     "note": "the volar plates have no separate mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "antebrachial_fascia": {
+   "note": "Mannan pp. 138 and 143. A fascia has no true origin or insertion: 'origin' is the proximal side, by convention.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Olecranon and posterior border of the ulna",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:143"
+     ],
+     "st": "verified",
+     "part": "antebrachial_fascia.origin_q256"
+    },
+    {
+     "r": "o",
+     "lab": "Continuous with the brachial fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "brachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:143"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Bicipital aponeurosis",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "biceps_brachii"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:138"
+     ],
+     "st": "verified",
+     "note": "the aponeurosis has no mesh of its own: the point is where the fascia meets the biceps mesh (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Radius, through the interosseous membrane",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "stecco2015"
+     ],
+     "st": "recalled-unverified",
+     "part": "antebrachial_fascia.insertion_q256"
+    },
+    {
+     "r": "i",
+     "lab": "Flexor retinaculum (its thickened lower part)",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "flexor_retinaculum",
+       "flexor_retinaculum_of_wrist"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:143",
+      "mannan14:176"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Extensor retinaculum (its thickened lower part)",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "extensor_retinaculum",
+       "extensor_retinaculum_of_wrist"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:143",
+      "mannan14:187"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "palmar_aponeurosis": {
+   "note": "Mannan pp. 163-164. Central part: apex on the flexor retinaculum, base dividing into four slips opposite the metacarpal heads. 'Origin' is the proximal side, by convention.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Apex: flexor retinaculum",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "flexor_retinaculum",
+       "flexor_retinaculum_of_wrist"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:163",
+      "mannan14:176"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Tendon of palmaris longus",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "palmaris_longus_muscle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 8,
+      "zone": "proximal",
+      "zf": 0.15
+     },
+     "src": [
+      "mannan14:143",
+      "mannan14:163",
+      "caughell1988"
+     ],
+     "st": "contested",
+     "note": "Mannan: the tendon inserts into the apex; Caughell 1988: two separate structures in contact"
+    },
+    {
+     "r": "i",
+     "lab": "Deep layer of the four slips: fibrous flexor sheaths",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "cruciform_part_of_fibrous_sheath_of_digit_of_hand"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:163"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Deep layer of the four slips: deep transverse metacarpal ligaments",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "deep_transverse_metacarpal_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 8
+     },
+     "src": [
+      "mannan14:163"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Superficial layer of the four slips: skin at the roots of the fingers",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:163"
+     ],
+     "st": "verified",
+     "note": "a skin attachment: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral and medial palmar septa, towards the 1st and 5th metacarpals",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:164"
+     ],
+     "st": "verified",
+     "note": "the septa have no mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "flexor_retinaculum": {
+   "note": "Mannan p. 176. Radial side given as 'origin', ulnar side as 'insertion', by convention (as for the extensor retinaculum). Laterally it splits into a superficial and a deep layer around the flexor carpi radialis tendon.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Superficial layer: tubercle of the scaphoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scaphoid_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Scaphoid"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:176"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Superficial layer: tubercle of the trapezium",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "trapezium_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Trapezium"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:176"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Deep layer: medial lip of the groove on the trapezium",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "trapezium_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Trapezium"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:176"
+     ],
+     "st": "verified",
+     "note": "the mesh does not separate the two layers: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Antebrachial fascia (continuous proximally)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "antebrachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:176"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Pisiform",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "pisiform_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Pisiform"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:176"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Hook of the hamate",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hamate_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Hamate"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 3
+     },
+     "src": [
+      "mannan14:176"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Palmar aponeurosis (continuous distally)",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "palmar_aponeurosis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:176"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "extensor_retinaculum": {
+   "note": "Mannan p. 187; Salman 1985: in all 52 limbs from the distal anterior border of the radius to the ulnar styloid process, pisiform and triquetrum.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Anterior border of the distal end of the radius",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:187",
+      "salman1985"
+     ],
+     "st": "verified",
+     "part": "extensor_retinaculum.origin_q256"
+    },
+    {
+     "r": "o",
+     "lab": "Antebrachial fascia (continuous proximally)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "antebrachial_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 6,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:187"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Styloid process of the ulna",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "tr": [
+       0.0,
+       0.08
+      ]
+     },
+     "src": [
+      "mannan14:187",
+      "salman1985"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Triquetrum",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "triquetrum_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Triquetrum"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:187",
+      "salman1985"
+     ],
+     "st": "verified",
+     "part": "extensor_retinaculum.insertion_q256"
+    },
+    {
+     "r": "i",
+     "lab": "Pisiform",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "pisiform_bone"
+      ],
+      "grp": "carpals",
+      "tn": "Pisiform"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:187",
+      "salman1985"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Five septa to the ridges on the back of the radius and to the head of the ulna",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:187"
+     ],
+     "st": "verified",
+     "note": "the septa that form the six extensor compartments have no mesh: listed, not drawn"
+    }
+   ]
+  },
+  "interosseous_membrane_forearm": {
+   "add_mesh": {
+    "l": [
+     "interosseous_membrane_of_forearm"
+    ]
+   },
+   "note": "Noda 2009 (30 forearms): five ligaments; positions as a percentage of bone length, from the tip of the radial styloid and from the ulnar head. Radius given as 'origin', ulna as 'insertion', by convention; Noda gives the ulna as the origin of the two oblique cords and the distal bundle. The mesh is one sheet: each point is where it meets the bone in the published stretch (a single published centre is taken with 3 % either side).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Central band: interosseous border of the radius at 53-64 % of its length",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tr": [
+       0.53,
+       0.64
+      ]
+     },
+     "src": [
+      "noda2009"
+     ],
+     "st": "verified",
+     "part": "interosseous_membrane_forearm.origin_q256"
+    },
+    {
+     "r": "o",
+     "lab": "Accessory band: interosseous border of the radius at 37 % of its length",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tr": [
+       0.34,
+       0.4
+      ]
+     },
+     "src": [
+      "noda2009"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Distal oblique bundle: interosseous border of the radius at 10 % of its length",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tr": [
+       0.07,
+       0.13
+      ]
+     },
+     "src": [
+      "noda2009"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Dorsal oblique accessory cord: interosseous border of the radius at 62 % of its length",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tr": [
+       0.59,
+       0.65
+      ]
+     },
+     "src": [
+      "noda2009"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Proximal oblique cord: interosseous border of the radius at 79 % of its length",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "radius"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tr": [
+       0.76,
+       0.82
+      ]
+     },
+     "src": [
+      "noda2009"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Central band: interosseous border of the ulna at 29-44 % of its length",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tr": [
+       0.29,
+       0.44
+      ]
+     },
+     "src": [
+      "noda2009"
+     ],
+     "st": "verified",
+     "part": "interosseous_membrane_forearm.insertion_q256"
+    },
+    {
+     "r": "i",
+     "lab": "Accessory band: interosseous border of the ulna at 23 % of its length",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tr": [
+       0.2,
+       0.26
+      ]
+     },
+     "src": [
+      "noda2009"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Distal oblique bundle: interosseous border of the ulna at 15 % of its length",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tr": [
+       0.12,
+       0.18
+      ]
+     },
+     "src": [
+      "noda2009"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Dorsal oblique accessory cord: interosseous border of the ulna at 64 % of its length",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tr": [
+       0.61,
+       0.67
+      ]
+     },
+     "src": [
+      "noda2009"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Proximal oblique cord: interosseous border of the ulna at 80 % of its length",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tr": [
+       0.77,
+       0.83
+      ]
+     },
+     "src": [
+      "noda2009"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "annular_ligament": {
+   "note": "Both ends are on the ulna. Bozkurt 2005 (30 cadavers) defines a superior oblique band (proximal) and an inferior oblique band to the supinator crest in every specimen; Barnes 2018 (19 elbows) found the inferior band in 13 and its insertion on the anterior proximal ulna, not on the crest.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Anterior margin of the radial notch of the ulna",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "annular_ligament.origin_q256",
+     "note": "both ends lie on the ulna and cannot be told apart on this mesh: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Posterior margin of the radial notch of the ulna",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "annular_ligament.insertion_q256",
+     "note": "both ends lie on the ulna and cannot be told apart on this mesh: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Superior oblique band: proximal attachment to the ulna",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "bozkurt2005",
+      "barnes2018"
+     ],
+     "st": "verified",
+     "note": "the band has no mesh of its own: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Inferior oblique band: supinator crest, or the anterior proximal ulna",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "ulna"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "bozkurt2005",
+      "barnes2018"
+     ],
+     "st": "contested",
+     "note": "Bozkurt 2005: on the supinator crest; Barnes 2018: on the anterior proximal ulna. No mesh of its own: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Supinator (fused fibres)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "supinator"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 3
+     },
+     "src": [
+      "bozkurt2005"
+     ],
+     "st": "verified"
     }
    ]
   }

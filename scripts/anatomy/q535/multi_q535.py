@@ -17,6 +17,15 @@ Placement (no new geometry: every point is a vertex of a mesh the page already c
                 exceeds the row's limit (the card says so)
   bone_contact  the same rule against the named bone's mesh
   none          listed, not drawn
+Q540 options of the two contact rules (forearm and hand; none of them is set on a Q535 row, so those rows are unchanged):
+  from "=id"    exactly this mesh (side / zan_ prefix ignored) instead of a name fragment
+  zf            height fraction of the source zone instead of 0.35 (fascial origins: the upper part of the muscle only)
+  comp          one connected piece of the source mesh: the n-th of `of` by decreasing |x| (thumb side first), y or z of its centre
+                (interossei, lumbricals, the two heads of a thenar muscle); not placed when the mesh does not fall into `of` pieces
+  tz            target vertices limited to the proximal / distal third of the target bone's long axis (a phalanx or metacarpal BASE)
+  tr            target vertices limited to a published stretch of the bone's length, as a fraction from its distal end
+A structure with a mesh but no item in the page's data is added (`item`: group, name, region, meshes; Q540 lumbricals), and a mesh of
+the other side that the item lacks is attached to it (`add_mesh`).
 A point on a soft-tissue target carries `tm` (that side's target mesh ids): the viewer projects it onto those meshes, not onto bone.
 
     python3 scripts/anatomy/q535/multi_q535.py --audit <base_m dir> <base_f dir>     per-structure table (markdown) on stdout
@@ -31,6 +40,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 REPO = Path(__file__).resolve().parents[3]
@@ -67,6 +78,16 @@ class Page:
             self._v[mid] = np.asarray(r["min"]) + q / 65535.0 * np.asarray(r["span"])
         return self._v[mid]
 
+    def pieces(self, mid, by):
+        """Connected pieces (>= 12 vertices; vertices within 0.02 mm are one) of a mesh, by decreasing |x|, y or z of the centre."""
+        V, r = self.verts(mid), self.by[mid]
+        t = np.frombuffer(self.blob(), "<u2" if r["vc"] < 65536 else "<u4", r["ic"] * 3, r["io"]).reshape(-1, 3).astype(np.int64)
+        e = np.vstack([t[:, [0, 1]], t[:, [1, 2]], cKDTree(V).query_pairs(0.02, output_type="ndarray")])
+        k, lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(V), len(V))), directed=False)
+        ax = "xyz".index(by)
+        out = [V[lab == c] for c in range(k) if (lab == c).sum() >= 12]
+        return sorted(out, key=lambda W: -(abs(W[:, ax].mean()) if ax == 0 else W[:, ax].mean()))
+
     def resolve(self, names, side):
         """Mesh ids for the given base names on one side: name_s, zan_name_s, then a midline name / zan_name."""
         out = []
@@ -97,7 +118,22 @@ def contact(src, tgt, gap_max, excl=None, excl_mm=15.0):
     return (p, max(r80, g) + 1.0, g, len(patch)), None
 
 
-def zone_cut(V, zone, half=None):
+def target_cut(T, pl):
+    """The part of a target bone a row names: its proximal / distal third (tz) or a stretch of its length from the distal end (tr)."""
+    if pl.get("tz"):
+        c = T - T.mean(axis=0)
+        u = np.linalg.svd(c, full_matrices=False)[2][0]
+        h = c @ (u if u[1] > 0 else -u)
+        a, b = h.min(), h.max()
+        return T[h >= b - (b - a) / 3] if pl["tz"] == "proximal" else T[h <= a + (b - a) / 3]
+    if pl.get("tr"):
+        a, b = T[:, 1].min(), T[:, 1].max()
+        f = (T[:, 1] - a) / (b - a)
+        return T[(f >= pl["tr"][0]) & (f <= pl["tr"][1])]
+    return T
+
+
+def zone_cut(V, zone, half=None, frac=ZONE_FRAC):
     if half and len(V):   # medial = nearer the midline (x = 0)
         ax = np.abs(V[:, 0]); c = 0.5 * (ax.min() + ax.max())
         V = V[ax <= c] if half == "medial" else V[ax > c]
@@ -105,7 +141,7 @@ def zone_cut(V, zone, half=None):
         return V
     y0, y1 = V[:, 1].min(), V[:, 1].max()
     h = y1 - y0
-    return V[V[:, 1] >= y1 - ZONE_FRAC * h] if zone == "proximal" else V[V[:, 1] <= y0 + ZONE_FRAC * h]
+    return V[V[:, 1] >= y1 - frac * h] if zone == "proximal" else V[V[:, 1] <= y0 + frac * h]
 
 
 def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
@@ -116,6 +152,18 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
     summ = {"structures": 0, "rows": 0, "placed": 0, "soft_placed": 0, "failed": []}
     for k, spec in Q["structures"].items():
         it = items.get(k)
+        if not it and spec.get("item"):
+            q = spec["item"]
+            it = {"k": k, "g": q["g"], "n": q["n"], "rg": q["rg"], "m": {}, "ends": []}
+            for s in ("l", "r"):
+                ids = [m for m in pg.resolve(q["mesh"], s) if m.endswith("_" + s)]
+                if ids:
+                    it["m"][s] = ids
+            doc["items"].append(it)
+            doc["items"].sort(key=lambda x: (["mus", "ten", "lig", "fas"].index(x["g"]), x["n"].lower()))
+        for s, names in ((spec.get("add_mesh") or {}).items() if it else ()):
+            if not it["m"].get(s):
+                it["m"][s] = [m for m in pg.resolve(names, s) if m.endswith("_" + s)]
         if not it:
             summ["failed"].append(f"{k}: no such item on this page")
             continue
@@ -144,6 +192,8 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
                     e["bone"] = base.get("bone")
                 if tg["k"] == "bone" and base.get("bone"):
                     e["bone"] = base["bone"]
+            if tg.get("grp"):   # Q540: the bone group the panel lists by, and the exact bone for the tag
+                e["bone"], e["tn"] = tg["grp"], tg["tn"]
             if tg.get("mesh"):
                 e["tg"] = tg["mesh"][0]
             if row.get("var"):
@@ -167,7 +217,7 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
                 for s in sorted(it.get("m") or {}):
                     if s not in ("l", "r", "m"):
                         continue
-                    sids = [m for m in it["m"][s] if m in pg.by and (not pl.get("from") or any(f in m for f in pl["from"]))]
+                    sids = [m for m in it["m"][s] if m in pg.by and (not pl.get("from") or any(re.sub("^zan_", "", m[:-2]) == f[1:] if f[0] == "=" else f in m for f in pl["from"]))]
                     sids = [m for m in sids if pg.by[m].get("sys") != "joint" or it["g"] in ("lig", "fas")]
                     if not sids:
                         continue
@@ -176,8 +226,14 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
                     if not tids:
                         e.setdefault("why_s", {})[s] = "the target has no mesh on this side of this page"
                         continue
-                    S = zone_cut(np.vstack([pg.verts(m) for m in sids]), pl.get("zone"), pl.get("half"))
-                    T = np.vstack([pg.verts(t) for t in tids])
+                    cm = pl.get("comp")
+                    if cm:
+                        W = pg.pieces(sids[0], cm["by"])
+                        if len(W) != cm["of"]:
+                            e.setdefault("why_s", {})[s] = f"the mesh does not separate into its {cm['of']} parts here"
+                            continue
+                    S = zone_cut(W[cm["n"] - 1] if cm else np.vstack([pg.verts(m) for m in sids]), pl.get("zone"), pl.get("half"), pl.get("zf", ZONE_FRAC))
+                    T = target_cut(np.vstack([pg.verts(t) for t in tids]), pl)
                     ex = None
                     x = pl.get("excl")
                     if x and x.startswith("row:"):
