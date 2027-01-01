@@ -94,7 +94,7 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 - **Vertebra spacing of the female model (Q564; Base·F v162).** The woman the skeleton comes from has six lumbar
   vertebrae and the model five. Spaces now follow her own CT + 0.76 mm: T5/6 0.2 -> 3.8 mm, L1/2 19.7 -> 7.9 mm. Ribs, soft tissue, nerves, needle
   points and spine joints moved with them. Open: rib heads off their joints and L5/S1 (Q568).
-- **Knee in deep bending (Q543; in checks, not in the artifact yet).** Semimembranosus, sartorius and popliteus stay under the skin from 90 to 140
+- **Knee in deep bending (Q543; Base·M v163).** Semimembranosus, sartorius and popliteus stay under the skin from 90 to 140
   degrees, and the right vastus lateralis of the male no longer cuts the bone. Open: gastrocnemius and biceps femoris still show through (Q569).
 - **Open:** names of the ankle retinacula (one mesh has the shape of another structure) and hip and thigh attachments (Q566), then shoulder and arm, trunk, neck and head.
 

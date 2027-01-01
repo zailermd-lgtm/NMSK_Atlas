@@ -113,6 +113,7 @@ SPINE = """async () => {
   P.setRegion(R.id, k0, R.dof[0].hi * 0.5); await sleep(400);
   P.setLevel(R.id, mid, k0, P.levels(R.id)[mid].dof[0].hi); await sleep(700);
   out.composed = P.levels(R.id).map(L => +L.dof[0].value.toFixed(3));
+  for (let k = 0; k < 60 && !document.querySelector('#pz-body details .pz-row'); k++) await sleep(250);   // the panel redraws late on a loaded machine
   out.panel = {levelRows: document.querySelectorAll('#pz-body details .pz-row').length,
                hasSummary: !!Array.prototype.find.call(document.querySelectorAll('#pz-body summary'),
                                                        s => /one vertebra at a time/i.test(s.textContent))};
