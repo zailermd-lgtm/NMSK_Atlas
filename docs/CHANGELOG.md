@@ -89,7 +89,9 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
   sternoclavicular ligament, jaw discs, subacromial bursae, labrum, lymph nodes, the urethral raphe). Every moved mesh says so on its card.
 - **Found, in work:** the vertebrae of the female model are spaced wrongly (gap T5/6 0.3 mm, L1/2 19.6 mm; Q564), and muscles tear at the armpit
   when the arm is raised sideways to 150 degrees (Q562).
-- **Open:** attachments of the leg and foot (Q558, in work), then shoulder and arm, hip and thigh, trunk, neck and head.
+- **Leg, ankle and foot attachments (Q558; in checks, not in the artifact yet).** 40 structures, 278 rows per page, 223 drawn. Two wrong old
+  points are gone (fibularis brevis was drawn on the tibia).
+- **Open:** names of the ankle retinacula (one mesh has the shape of another structure) and hip and thigh attachments (Q566), then shoulder and arm, trunk, neck and head.
 
 ## 2026-12-31
 
