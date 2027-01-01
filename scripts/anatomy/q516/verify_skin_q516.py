@@ -10,6 +10,7 @@ Checks, per page:
      median dorsal finger tips, sole: medial calcaneal / medial plantar / lateral plantar, dorsum: superficial / deep fibular, sural, saphenous).
 
   6. Q541: S2 and S3 both on the genital skin, the genital branch there on both sides, dorsal rami >= 25 % of the scapular region, curved trunk borders.
+  7. Q552: popliteal fossa = posterior femoral cutaneous n. / S2; the subcostal strip in front is one unbroken patch per side.
 
     python3 scripts/anatomy/q516/verify_skin_q516.py [--src /abs/build/q309]   -> Q516_SKIN_OK / Q516_SKIN_FAIL n
 """
@@ -159,6 +160,17 @@ def main():
                 ok(w <= 0.01, f"never: {rg} carries none of {', '.join(ks)} ({w * 100:.1f} % of {len(ii)} vertices)")
         # Q541: genital, scapular and trunk fields
         nd, nc = np.array(names_d)[derm], np.array(names_c)[cut]
+        # Q552: the back of the knee (popliteal fossa = posterior femoral cutaneous n. / S2; what the lateral femoral cutaneous n. keeps of the
+        # knee's posterior half lies in front of the limb's lateral line) and the unbroken subcostal strip in front
+        ii = np.where(B.reg == "popliteal_fossa")[0]
+        ok(float((nc[ii] == "pfcn").mean()) >= 0.98 and float((nd[ii] == "S2").mean()) >= 0.98, f"popliteal fossa: pfcn {(nc[ii] == 'pfcn').mean() * 100:.0f} %, S2 {(nd[ii] == 'S2').mean() * 100:.0f} % of {len(ii)} vertices")
+        ii = np.where(B.reg == "posterior_region_of_knee")[0]; tk, th = B.leg_coords(ii); q = np.isin(nc[ii], ["lfcn", "infrapatellar"])
+        ok(q.mean() <= 0.06 and (not q.any() or (np.abs(th[q]) <= 92).all()), f"posterior region of the knee: lateral femoral cutaneous / infrapatellar {q.mean() * 100:.1f} % of {len(ii)} vertices, none behind the lateral line (farthest back {np.abs(th[q]).max() if q.any() else 0:.0f} deg)")
+        front = np.where((nc == "subcostal_cut") & (B.Vm[:, 2] > B.trunk_angle(np.arange(B.n))[1]))[0]
+        for sd, q in (("right", B.V[front, 0] >= -1), ("left", B.V[front, 0] <= 1)):
+            i = front[q]; nS, cS = cg.connected_components(A[i][:, i], directed=False); X = B.X[i]
+            span = max((float(np.ptp(X[cS == k])) for k in range(nS)), default=0.0); want = B.L.asis[0] - 25
+            ok(span >= want, f"subcostal (T12) strip in front, {sd}: unbroken over {span:.0f} mm from the mid-line (ASIS at {B.L.asis[0]:.0f} mm; Q541: 49 mm on the Male, 73 mm on the Female page)")
         gen = np.isin(B.reg, Q.GENITAL); ar = areas
         def sh(m, q):
             return float(ar[m & q].sum() / max(ar[m].sum(), 1e-9))

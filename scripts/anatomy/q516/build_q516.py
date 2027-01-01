@@ -99,7 +99,7 @@ SOURCES = {
     "isncsci2019": {"citation": "Rupp R, Biering-Sorensen F, Burns SP, et al. International Standards for Neurological Classification of Spinal Cord Injury: "
                                 "revised 2019. Top Spinal Cord Inj Rehabil 2021;27(2):1-22.", "label": "ISNCSCI 2019 key sensory points",
                     "doi": "10.46292/sci2702-1", "pmid": "34108832", "pmcid": "PMC8152171",
-                    "note": "Key sensory point locations read on PMC this round (verified); each is located on this body and carries its own level."},
+                    "note": "Key sensory point locations read on PMC this round (verified); each is located on this body and carries its own level. Q552: the S2 field behind the knee follows the worksheet's own chart."},
     "lee2008": {"citation": "Lee MWL, McPhee RW, Stringer MD. An evidence-based approach to human dermatomes. Clin Anat 2008;21(5):363-73.",
                 "label": "Lee et al. 2008 (evidence-based dermatome map)", "doi": "10.1002/ca.20636", "pmid": "18470936",
                 "note": "Abstract read on PubMed (verified citation); the map figure was not reachable: the band layout between the key points is "
@@ -118,6 +118,12 @@ SOURCES = {
                     "label": "Jaspars et al. 1997 (breast skin)", "doi": "10.1016/s0007-1226(97)91155-3", "pmid": "9215081", "note": "Abstract read on PubMed (Q541)."},
     "schlenz2000": {"citation": "Schlenz I, Kuzbari R, Gruber H, Holle J. The sensitivity of the nipple-areola complex: an anatomic study. Plast Reconstr Surg 2000;105(3):905-9.",
                     "label": "Schlenz et al. 2000 (nipple)", "doi": "10.1097/00006534-200003000-00012", "pmid": "10724249", "note": "Abstract read on PubMed (Q541)."},
+    "gray1918": {"citation": "Gray H, Lewis WH (ed). Anatomy of the Human Body, 20th ed. Philadelphia: Lea & Febiger; 1918. Section IX, The Lumbosacral Plexus, figs. 825, 830, 831.",
+                 "label": "Gray 1918 (cutaneous nerves of the lower limb, text and map)", "doi": "10.5962/bhl.title.20311",
+                 "note": "Full text and figures read (Q552). Popliteal fossa and upper back of the leg = posterior femoral cutaneous; posterior branch of the lateral femoral cutaneous = trochanter to mid-thigh; infrapatellar = skin in front of the patella; iliohypogastric anterior branch = hypogastric region."},
+    "feigl2020": {"citation": "Feigl GC, Schmid M, Zahn PK, Avila Gonzalez CA, Litz RJ. The posterior femoral cutaneous nerve contributes significantly to sensory innervation of the lower leg: an anatomical investigation. Br J Anaesth 2020;124(3):308-13.",
+                  "label": "Feigl et al. 2020 (posterior femoral cutaneous n., 83 limbs)", "doi": "10.1016/j.bja.2019.10.026", "pmid": "31973825",
+                  "note": "Abstract read on PubMed (Q552): the nerve ended at the popliteal level in 9.7 %, on the proximal lower leg in 45.7 %, on the distal lower leg in 44.6 %."},
     "gurney2025": {"citation": "Gurney Z, Wei KSK, Boote L, et al. Optimizing peripheral nerve block placement in hip surgery: a cadaveric study mapping the posterior cutaneous innervation. Clin Anat 2025;38(8):836-51.", "label": "Gurney et al. 2025 (posterolateral hip)", "doi": "10.1002/ca.24262", "pmid": "39952782", "note": "Abstract read on PubMed (Q541)."},
 }
 
@@ -128,13 +134,13 @@ BORDERS = {
     "derm_face": {"rule": "Trigeminal divisions: V1 above the palpebral fissure and on the nasal dorsum / tip, V2 between it and a line from the mouth corner to the tragus, V3 below; the scalp V1 / C2 border is the coronal plane through the tragus.", "error_mm": 10},
     "derm_arm": {"rule": "Arm coordinates (shoulder-elbow-wrist axis, angle from the radial line): C5 lateral arm to the lateral antecubital fossa, C6 radial forearm, thumb and index, C7 dorsal forearm mid-line and the middle finger, C8 ulnar hand and forearm, T1 medial elbow / forearm, T2 medial arm and axilla.", "error_mm": 25},
     "derm_hand": {"rule": "Digit rays from this body's metacarpals and phalanges: C6 rays 1-2, C7 ray 3, C8 rays 4-5 (borders at the ray mid-lines between).", "error_mm": 8},
-    "derm_leg": {"rule": "Leg coordinates (hip-knee-ankle axis, angle from anterior): oblique L1 / L2 / L3 bands down the anterior thigh to the medial knee (through the ISNCSCI L1-L3 points), L4 medial leg, L5 anterolateral leg and dorsum, S1 lateral foot, heel and lower calf, S2 posterior thigh and popliteal fossa.", "error_mm": 30},
+    "derm_leg": {"rule": "Leg coordinates (hip-knee-ankle axis, angle from anterior): oblique L1 / L2 / L3 bands down the anterior thigh to the medial knee (through the ISNCSCI L1-L3 points), L4 medial leg, L5 anterolateral leg and dorsum, S1 lateral foot, heel and lower calf, S2 posterior thigh and popliteal fossa: from the lateral line of the limb across the back of the knee, ending 45 % of the way to the ankle, its edges read off the ISNCSCI chart (+-10 degrees).", "error_mm": 30},
     "derm_saddle": {"rule": "Concentric zones around the anus: S4-5 perianal, S3 out past the ischial tuberosity and infragluteal fold, S2 over the sacrum and medial buttock.", "error_mm": 15},
     "derm_genital": {"rule": "Mons, root of the penis and anterolateral scrotum / labium majus L1; penis / clitoris and the rest of the scrotum / labia S2; the perineum behind (behind the testes; posterior quarter of the vulva) S3; S4-5 from 30 mm in front of the anus. Both S2 and S3 carry genital afferents (dorsal nerve of the penis / clitoris to both, Deletis 1992; pudendal afferents S1 4 %, S2 60.5 %, S3 35.5 %, Huang 1997); no published skin border between them was found, so S2 stands for 'S2 more than S3': contested.", "error_mm": 25},
     "cut_hand": {"rule": "Palm: median radial 3 1/2 digits, ulnar 1 1/2 (border on the ring-finger axis); dorsum: superficial radial / dorsal ulnar split on the middle-finger axis (2 1/2 / 2 1/2 digits, the most common pattern in 150 hands, Sulaiman et al. 2015, doi 10.1007/s00276-014-1416-1; textbooks: radial 3 1/2 / ulnar 1 1/2); dorsal skin beyond the PIP joint (thumb: beyond the IP joint) of the median digits = median palmar digital nerves; palmar cutaneous branches over the proximal 55 % of the palm, from the wrist line on (front of the wrist: forearm nerves); palmar / dorsal sides by the atlas's own surface names.", "error_mm": 8},
     "cut_foot": {"rule": "Sole: medial calcaneal over the heel, medial plantar medial 3 1/2 toes, lateral plantar lateral 1 1/2 (ray 4 axis); dorsum: superficial fibular, deep fibular in the 1st web, sural on the lateral border and 5th toe, saphenous on the medial border back of the 1st metatarsal head; nail beds by the plantar digital nerves; dorsal / plantar side from the offset to the nearest foot bone and the atlas's own surface names (not the skin normal, which cancels on the double-sided foot skin).", "error_mm": 10},
-    "cut_limb": {"rule": "Limb coordinates as for the dermatomes; textbook territories (Gray's / Moore, recalled).", "error_mm": 30},
-    "cut_trunk": {"rule": "Ventral rami by the dermatome level, so the bands slope with the ribs (T2-T6 intercostal, T7-T11 thoracoabdominal, T12 subcostal). Anterior | lateral cutaneous branches: from 15 mm lateral to the midclavicular line at the 2nd rib through the medial edge of the areola (midclavicular line on the male page), then this body's lateral edge of rectus abdominis to the pubic tubercle; over the breast both branches overlap (Jaspars 1997, Schlenz 2000). Suprapubic iliohypogastric field = the lower 55 % of the T12 band above the inguinal ligament's line.", "error_mm": 30},
+    "cut_limb": {"rule": "Limb coordinates as for the dermatomes; textbook territories (Gray's / Moore, recalled). Back of the knee: the posterior femoral cutaneous field covers the popliteal fossa from the lateral line of the limb to 35 degrees behind the medial line, narrows below the joint line and ends 37 % of the way to the ankle; its edges are read off Gray 1918 fig. 831 (+-10 degrees). Neighbouring nerves share its medial and lateral margins.", "error_mm": 30},
+    "cut_trunk": {"rule": "Ventral rami by the dermatome level, so the bands slope with the ribs (T2-T6 intercostal, T7-T11 thoracoabdominal, T12 subcostal). Anterior | lateral cutaneous branches: from 15 mm lateral to the midclavicular line at the 2nd rib through the medial edge of the areola (midclavicular line on the male page), then this body's lateral edge of rectus abdominis to the pubic tubercle; over the breast both branches overlap (Jaspars 1997, Schlenz 2000). Suprapubic iliohypogastric field = at the mid-line the lower 55 % of the T12 band above the inguinal ligament's line, closing as a quarter ellipse at the vertical line through the ligament's mid-point (skin of the hypogastric region, Gray 1918); lateral to it the T12 band is subcostal.", "error_mm": 30},
     "cut_dorsal_rami": {"rule": "Lateral limit = a curve: 0.6 of the way from the medial scapular border to the acromion at T2-T4, a fifth of the way from the scapular line to the posterior axillary line at the inferior angle, 0.9 of the scapular line at T12, down to the iliac crest. In 10 of 12 volunteers the numb skin after a dorsal-ramus block reached the scapular line, in none it passed the posterior axillary line (Zhang 2020); the reach of T2 toward the acromion is textbook, recalled.", "error_mm": 35},
     "cut_buttock": {"rule": "Superior cluneal below the iliac crest line of this body's hip bone; middle cluneal over the sacrum and medial buttock; inferior cluneal below an arch; perforating cutaneous at the inferomedial fold; lateral branches of the subcostal (to the greater trochanter) and iliohypogastric nn. as fields that narrow downward from the crest. Gray's / Moore, recalled; the posterolateral hip is reached by both (Gurney 2025).", "error_mm": 35},
     "cut_genital": {"rule": "Ilioinguinal: mons and root of the penis / anterior labium; genital branch of the genitofemoral: anterolateral scrotum / labium majus; pudendal: penis / clitoris, the rest and the perineum. Contested: the genital branch is sensory here in 72 % of 64 halves (Rab 2001: dominant 43.7 %, with the ilioinguinal 28.1 %; ilioinguinal alone 28.1 %) but in 35 % in Akita 1999.", "error_mm": 25},
@@ -773,11 +779,15 @@ class Body:
         lig = L.asis - L.ptub                                                      # the inguinal ligament
         s_lig = ((X - L.ptub[0]) * lig[0] + (y - L.ptub[1]) * lig[1]) / (lig[0] ** 2 + lig[1] ** 2)
         setc(low & (s_lig < 0.45), "ilioinguinal"); setc(low & (s_lig >= 0.45), "iliohypogastric")
-        # suprapubic field of the iliohypogastric n.: the lower 55 % of the T12 band above the inguinal ligament's line, so the subcostal
-        # nerve keeps a continuous strip above it
+        # suprapubic field of the iliohypogastric n.: at the mid-line the lower 55 % of the T12 band above the inguinal ligament's line.
+        # Q552: it is the skin of the hypogastric region (Gray 1918), so the field is a quarter ellipse that closes at the vertical line
+        # through the mid-point of the inguinal ligament. It ran on to the ASIS as a parallel band; there the T11 | T12 border comes
+        # down to the ligament, so the subcostal strip above it thinned to 5-11 mm, less than the skin mesh's edge (13-23 mm), and broke.
         y_lig = L.ptub[1] + (X - L.ptub[0]) * lig[1] / lig[0]
+        x_mid = (L.asis[0] + L.ptub[0]) / 2
         y_t12 = (self.K["T11"] + self.K["T12"]) / 2 + 0.6 * lig[1] / lig[0] * (np.clip(X, L.ptub[0] - 10, L.asis[0] + 40) - (L.asis[0] + L.ptub[0]) / 2)      # = trunk_level's T11 | T12
-        supra = (lvn == "T12") & (z > zc) & (y < y_lig + 0.55 * (y_t12 - y_lig))
+        y_l1 = self.K["T12"] - 18 + lig[1] / lig[0] * (np.clip(X, L.ptub[0] - 10, L.asis[0] + 40) - x_mid)                       # = trunk_level's T12 | L1
+        supra = (lvn == "T12") & (z > zc) & (X < x_mid) & (y < y_l1 + (y_lig + 0.55 * (y_t12 - y_lig) - y_l1) * np.sqrt(np.clip(1 - (X / x_mid) ** 2, 0, 1)))
         setc(supra, "iliohypogastric")
         # posterior
         setc(np.isin(lvn, ["L1", "L2", "L3"]) & (z <= zc) & (y > crest), "iliohypogastric")       # flank above the crest, lateral to the dorsal rami
@@ -902,6 +912,29 @@ class Body:
         self.up_idx = idx
         self.up = dict(t=t, phi=phi, s=s, r=r, ph=ph, side=side, lon=lon, ray=ray, hand=hand)
 
+    # Q552: the edges of the posterior femoral cutaneous (PFCN) field, (t, angle) with t = 0 hip, 1 knee, 2 ankle and the angle from the
+    # front (90 medial, 180 back, 270 lateral). Read off the territory map of the back of the limb in Gray 1918, fig. 831 (each border's
+    # place between the drawn outlines, as an angle: asin of the offset over the half-width). The upper half of the thigh (lateral 230,
+    # medial 125) is Q533's rule: the map's upper thigh is wider for the lateral femoral cutaneous nerve than the book's own text.
+    PFCN_LAT = [(0.5, 230), (0.71, 235), (0.75, 245), (0.80, 270), (1.0, 270), (1.03, 235), (1.075, 200), (1.125, 187), (1.225, 178), (1.325, 170), (1.375, 166)]
+    PFCN_MED = [(0.5, 125), (1.0, 125), (1.075, 136), (1.125, 147), (1.175, 154), (1.225, 159), (1.325, 163), (1.375, 166)]
+    PFCN_END = 1.375
+
+    # Q552: the edges of the S2 field on the lower thigh, the back of the knee and the upper calf, read off the ISNCSCI chart (Rupp 2021,
+    # the worksheet's back view of the leg) the same way: S2 reaches the lateral line of the limb down to the knee and ends 45 % of the way
+    # to the ankle. The medial edge on the thigh (118) and everything above t = 0.4 are Q516's.
+    S2_LAT = [(0.4, 218), (0.53, 270), (1.08, 270), (1.12, 250), (1.18, 224), (1.26, 210), (1.45, 194)]
+    S2_MED = [(0.4, 118), (1.08, 118), (1.26, 136), (1.45, 137)]
+    S2_END = 1.45
+
+    @staticmethod
+    def edges(t, lat, med):
+        """(lateral, medial) angle of a field's edge at t"""
+        return tuple(PchipInterpolator(*np.array(p, float).T)(np.clip(t, p[0][0], p[-1][0])) for p in (lat, med))
+
+    def pfcn_edges(self, t):
+        return self.edges(t, self.PFCN_LAT, self.PFCN_MED)
+
     def lower(self):
         L = self.L
         idx = np.where(np.isin(self.reg, list(LOWER)))[0]
@@ -919,20 +952,22 @@ class Body:
         b12, b23 = self.thigh_borders(idx, t, th)
         D[thigh] = np.where(b[thigh] < b12, DI["L1"], np.where(b[thigh] < b23, DI["L2"], DI["L3"]))
         D[thigh & (t < 0.0)] = DI["L1"]
-        post_s = thigh & ((th > 118) | (th < -142))
+        th360 = np.where(th < 0, th + 360, th)
+        s2_lat, s2_med = self.edges(t, self.S2_LAT, self.S2_MED)
+        s2 = (th360 > s2_med) & (th360 < s2_lat)
+        post_s = thigh & s2
         D[post_s] = DI["S2"]
         D[post_s & (th > 100) & (t < 0.28)] = DI["S3"]
         D[thigh & (th > 100) & (th <= 118) & (t < 0.25)] = DI["S3"]
-        D[thigh & (th < -142) & (th > -158) & (t > 0.4)] = DI["S1"]
         # knee / leg
         leg = (t >= 1.0) & ~foot
         u = t - 1.0
         D[leg] = DI["L5"]
         D[leg & (th >= 12) & (th <= 150)] = DI["L4"]
         D[leg & (u < 0.07) & (th > -40) & (th < 150)] = DI["L3"]
-        pst = leg & ((th > 150) | (th < -150))
-        D[pst] = np.where(u[pst] < 0.55, DI["S2"], DI["S1"])
-        D[leg & (th <= -118) & (th >= -150)] = np.where(u[leg & (th <= -118) & (th >= -150)] < 0.3, DI["S2"], DI["S1"])
+        D[leg & (t < self.S2_END) & s2] = DI["S2"]
+        # S1 below it: opens from the S2 field's lower edge to its own width (150 .. 242 deg) over the next fifth of the leg
+        D[leg & (t >= self.S2_END) & (th360 > np.interp(u, [0.45, 0.65], [137, 150])) & (th360 < np.interp(u, [0.45, 0.65], [194, 242]))] = DI["S1"]
         D[leg & (u > 0.8) & ((th > 140) | (th < -125))] = DI["S1"]
         # foot
         fo = foot
@@ -951,9 +986,12 @@ class Body:
         D[pla & (f < 0.30)] = DI["S1"]
         D[fo & (f < 0.32) & (self.Vm[idx, 0] <= L.ank[0] - 2) & (self.Vm[idx, 1] > L.heel[1] + 18) & ~pla] = DI["L4"]
         # ================= cutaneous
-        # Q533: LFCN = lateral thigh (its posterior branch reaches back only on the upper half); the back of the thigh and the popliteal
-        # fossa = PFCN (Gray's / Moore, recalled / unverified). Was lfcn to -150 deg all the way down, i.e. into the popliteal fossa.
-        C[thigh & (th < -40) & (th > np.where(t < 0.5, -130, -110))] = CI["lfcn"]
+        # Q533 / Q552: LFCN = lateral thigh; its posterior branch reaches back only to the middle of the thigh, from there its edge comes
+        # forward to the lateral line above the knee. The back of the thigh and the popliteal fossa = PFCN, which ends in a tongue on the
+        # upper calf (Gray 1918, text and fig. 831; Feigl 2020). Was a step at mid-thigh and a constant -110 deg to the knee joint line.
+        e_lat, e_med = self.pfcn_edges(t)
+        back = (th360 > 125) & (th360 < e_lat)
+        C[thigh & (th < -40) & ~back] = CI["lfcn"]
         C[thigh & (th >= -40) & (th <= 50)] = CI["femoral_ant_cut"]
         C[thigh & (th > 50) & (th <= 125) & (t >= 0.3) & (t < 0.85)] = CI["obturator_cut"]
         C[thigh & (th > 50) & (th <= 125) & (t >= 0.85)] = CI["femoral_ant_cut"]
@@ -965,10 +1003,10 @@ class Body:
         C[thigh & iie] = CI["ilioinguinal"]
         C[thigh & (t < 0) & (th > -45) & (th < 5)] = CI["lfcn"]                   # under the ASIS, where the LFCN emerges
         C[thigh & gfe] = CI["genitofemoral_femoral"]
-        C[thigh & ((th > 125) | (th <= np.where(t < 0.5, -130, -110)))] = CI["pfcn"]
+        C[thigh & back] = CI["pfcn"]
         C[thigh & (t > 0.9) & (th > -45) & (th < 70)] = CI["infrapatellar"]
         C[thigh & (t > 0.9) & (th >= 70) & (th < 125)] = CI["femoral_ant_cut"]     # medial knee: medial cutaneous n. of the thigh (femoral)
-        C[thigh & (t > 0.9) & (th <= -45) & (th > -110)] = CI["lfcn"]
+        C[thigh & (t > 0.9) & (th <= -45) & ~back] = CI["lfcn"]
         # Q533: the hip above the greater trochanter: lateral cutaneous branches of the subcostal (front) and iliohypogastric (back) nn.
         # Q541: two tapering fields shared with the buttock (was a split of the hip region at -90 deg; the skin up to the crest was all LFCN)
         hipc = thigh & (self.Vm[idx, 1] > L.hip[1] - 5) & (th < -25) & (th > -150)
@@ -976,15 +1014,18 @@ class Body:
         ton_s, ton_i = self.hip_tongues(idx, phi)
         C[hipc & (th < -105) & np.isin(self.reg[idx], ["hip_region"])] = CI["cluneal_superior"]
         C[hipc & ton_i] = CI["iliohypogastric"]; C[hipc & ton_s] = CI["subcostal_cut"]
-        C[leg & (th >= 40) & (th <= 155)] = CI["saphenous"]
+        sap_e = np.where(t <= self.PFCN_END, e_med, np.interp(t, [self.PFCN_END, 1.55], [166, 155]))      # the saphenous field meets the tongue, then the sural field at 155 deg
+        C[leg & (th >= 40) & (th <= sap_e)] = CI["saphenous"]
         C[leg & (th < 40) & (th >= -110) & (u >= 0.38)] = CI["superficial_fibular"]
         C[leg & (th < 40) & (th >= 0) & (u < 0.38)] = CI["saphenous"]
         C[leg & (th < 0) & (th >= -110) & (u < 0.38)] = CI["lat_sural_cut"]
         C[leg & (u < 0.12) & (th > -45) & (th < 60)] = CI["infrapatellar"]
-        C[leg & (th < -110) & (th >= -158) & (u < 0.5)] = CI["lat_sural_cut"]
-        pl = leg & ((th > 155) | (th < -158) | ((th < -110) & (u >= 0.5)))
+        pl = leg & ((th > sap_e) | (th < -158) | ((th < -110) & (u >= 0.5)))
         C[pl] = CI["sural"]
-        C[leg & ((th > 155) | (th < -158)) & (u < 0.22)] = CI["pfcn"]
+        # lateral sural cutaneous: up to the tongue (Gray 1918 fig. 831), below its tip the edge goes back to 202 deg at mid-leg; the sural field starts at the tip
+        ls_e = np.where(t <= self.PFCN_END, e_lat, np.interp(t, [self.PFCN_END, 1.5], [166, 202]))
+        C[leg & (th360 >= ls_e) & (th360 < 250) & (u < 0.5)] = CI["lat_sural_cut"]
+        C[leg & (t < self.PFCN_END) & (th360 > e_med) & (th360 < e_lat)] = CI["pfcn"]
         # foot
         C[fo] = CI["superficial_fibular"]
         C[dor & (r >= 1.3) & (r <= 1.85) & (f > 0.84)] = CI["deep_fibular"]

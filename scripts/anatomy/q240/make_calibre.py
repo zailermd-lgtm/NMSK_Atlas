@@ -3,6 +3,7 @@
 
     python3 scripts/anatomy/q240/make_calibre.py                     # write data/anatomy/calibre.json from the latest page dirs (geometry of each page's own bodies)
     python3 scripts/anatomy/q240/make_calibre.py --inject DIR...     # put the page's table into the page html (and index.html) of each page dir (needs data/anatomy/calibre.json)
+    python3 scripts/anatomy/q240/make_calibre.py --refresh DIR...    # Q552: re-measure the rows of these page dirs whose mesh changed since the table was made (committed data)
     python3 scripts/anatomy/q240/make_calibre.py --validate          # the 20 named checks against textbook calibres (printed + stored in calibre.json)
 
 Per structure: kind (a = artery, v = vein, n = nerve; from the atlas layer + the name, others such as heart chambers / valves get none), diameter_mm (mean tube diameter
@@ -191,7 +192,36 @@ def inject(d: Path) -> int:
     return n
 
 
+def refresh(d: Path) -> int:
+    """Q552: rows whose stored diameter is more than 5 % (and 0.02 mm) off the page's present mesh take the new value, level included. Rule-based guard, because
+    the estimator reads too high on short bent tubes and on bundles: only where the median-chord and the cross-section-area diameter agree within 10 % and the
+    new value is at most 1.6 times the old one. The rows left out are printed."""
+    doc = load_out(); html = next(d.glob("atlas_viewer*.html")); key = next(k for k, name in PAGES.items() if name == html.name); tab = doc["pages"][key]["c"]
+    import build_parts_sidecar as sc
+    by: dict[str, list] = {}
+    for sid, _sd, _cat, V, F in sc.load_page(html)[1]:
+        if sid in tab:
+            e = by.setdefault(sid, [[], [], 0]); e[0].append(V); e[1].append(F + e[2]); e[2] += len(V)
+    done, left = [], []
+    for sid, (Vs, Fs, _) in sorted(by.items()):
+        k, old = tab[sid][:2]; r = tube_diameter(np.vstack(Vs), np.vstack(Fs)); new = r["diameter_mm"]
+        if old is None or new is None or abs(new - old) <= max(0.05 * old, 0.02):
+            continue
+        if abs(new - r["area_diameter_mm"]) <= 0.1 * new and new <= 1.6 * old:
+            tab[sid] = [k, new, *level_of(k, new, sid)]; done.append(f"{sid} {old} -> {new}")
+        else:
+            left.append(f"{sid} {old} (estimates {new} / {r['area_diameter_mm']})")
+    retally(doc["pages"][key]); doc["pages"][key]["checks"] = validate(tab)
+    OUT.write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"{key}: {len(done)} rows re-measured, {len(left)} left as they are (estimates unreliable)"); print("  " + "\n  ".join(done)); print("  left: " + "\n  left: ".join(left))
+    return len(done)
+
+
 def main(argv: list[str]) -> int:
+    if argv and argv[0] == "--refresh":
+        for a in argv[1:]:
+            refresh(Path(a))
+        return 0
     if argv and argv[0] == "--inject":
         for a in argv[1:]:
             inject(Path(a))
