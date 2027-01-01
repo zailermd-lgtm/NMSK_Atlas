@@ -96,7 +96,10 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
   points and spine joints moved with them. Open: rib heads off their joints and L5/S1 (Q568).
 - **Knee in deep bending (Q543; Base·M v163, Base·F v163).** Semimembranosus, sartorius and popliteus stay under the skin from 90 to 140
   degrees, and the right vastus lateralis of the male no longer cuts the bone. Open: gastrocnemius and biceps femoris still show through (Q569).
-- **Open:** names of the ankle retinacula (one mesh has the shape of another structure) and hip and thigh attachments (Q566), then shoulder and arm, trunk, neck and head.
+- **Hip, thigh, pelvic floor and knee ligaments: attachments (Q566; in checks, not in the artifact yet).** 112 -> 241 rows; drawn: male 80 -> 188,
+  female 79 -> 191. **Ankle retinacula renamed by what the meshes are:** the one called superior fibular never reaches the fibula and is the inferior
+  extensor retinaculum; the superior fibular retinaculum has no mesh. The source labels are kept on the cards.
+- **Open:** attachments of shoulder, arm and trunk (Q571, in work), then neck and head.
 
 ## 2026-12-31
 
