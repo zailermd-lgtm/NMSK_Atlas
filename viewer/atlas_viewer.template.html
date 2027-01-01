@@ -20716,6 +20716,18 @@ var NMSKPoseCore = (function(){
     return [Rg, [k.p[0] - rp[0] + ap * k.f[0], k.p[1] - rp[1] + ap * k.f[1], k.p[2] - rp[2] + ap * k.f[2]]];
   }
   /* segment matrices: M[s] = Float64Array(12) row-major 3x4 */
+  /* Q562: a CARRIER is a helper with a table x: after its base motion m it makes the tabulated rest-frame motion X of this pose -- a turn by
+     the rotation vector r (degrees) about its rest point p, then a shift d (mm); (r, d) is bilinear over flexion x abduction (corWeights),
+     zero at the joint's rest values. Muscles that span the armpit follow carriers placed along them (display rule, not anatomy).
+     Same maths as scripts/anatomy/q241/fk.py carrier_X (tests/test_q402_helper.py). m = m X, in place */
+  function carrierX(m, x, q){
+    var w = corWeights(x, q), t = [0, 0, 0, 0, 0, 0], id, k;
+    for (id in w) for (k = 0; k < 6; k++) t[k] += w[id] * x.u * x.t[6 * id + k];
+    var an = Math.hypot(t[0], t[1], t[2]), R = an > 1e-9 ? rotM([t[0] / an, t[1] / an, t[2] / an], an) : I3, p = x.p, rp = mv3(R, p);
+    var d = [p[0] + t[3] - rp[0], p[1] + t[4] - rp[1], p[2] + t[5] - rp[2]];
+    var B = [m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]], Q = mul3(B, R), e = mv3(B, d);
+    m.set([Q[0], Q[1], Q[2], e[0] + m[3], Q[3], Q[4], Q[5], e[1] + m[7], Q[6], Q[7], Q[8], e[2] + m[11]]);
+  }
   function fk(P, pose, M){
     var rig = P.rig, n = P.nseg, i;
     for (i = 0; i < n; i++){
@@ -20725,8 +20737,9 @@ var NMSKPoseCore = (function(){
       var pm = M[par], Rp = [pm[0], pm[1], pm[2], pm[4], pm[5], pm[6], pm[8], pm[9], pm[10]], tp = [pm[3], pm[7], pm[11]];
       var hl = P.hel ? P.hel[i] : null;
       if (hl){      /* Q402: helper -- part of the way from its base (trunk reference .. parent = scapula, rho) to the humerus, the share by plane */
-        var hs = P.jid[hl.src], hd = mul3(jointR(hs, pose.j[hs.id]), tr3(jointR(hs, hs.dof.map(function(x){ return x.q0; }))));
-        m.set(dqMix(dqMix(M[hl.tref != null ? hl.tref : hs.ref], pm, hl.rho || 0), M[hs.seg], planeShare(hs, hd, hl.f)));
+        var hs = P.jid[hl.src], hd = hl.x ? null : mul3(jointR(hs, pose.j[hs.id]), tr3(jointR(hs, hs.dof.map(function(x){ return x.q0; }))));
+        m.set(dqMix(dqMix(M[hl.tref != null ? hl.tref : hs.ref], pm, hl.rho || 0), M[hs.seg], hl.x ? hl.f[0] : planeShare(hs, hd, hl.f)));
+        if (hl.x) carrierX(m, hl.x, pose.j[hs.id]);
         continue;
       }
       var lv = P.lev[i], c, dR, R, t, kj = null;
@@ -21580,6 +21593,10 @@ function NMSKPose(E){
       "muscles, vessels, nerves, ligaments, organs and skin follow by skinning weights (from the distance to each segment's bones), so a muscle stretches between its origin and insertion on the moving bones. " +
       (rig.blend === "dq" ? "Around the hip, knee, shoulder and elbow the skin, vessels and nerves follow a blend zone along the limb through the joint centre, and the skin is treated as one surface: where the zone lies and how long it is are display conventions of this viewer, not anatomy - a posed vein or nerve is not where it would lie in a living flexed limb. " : "") +
       (rig.q478 ? "At the elbow and the hip the biceps, the long vessels and nerves are shifted by a display rule of ours, not from a source: the least shift that keeps an added bend under about 35 degrees and the length within about 12 percent at the usual angles. In a strongly flexed elbow (from about 120 degrees) a few of them still show through the skin by up to about 4 mm, some small branches fold, and a branch can part from its trunk by several mm. " : "") +
+      /* Q562: muscles of the shoulder girdle tore into sheets at the armpit. scripts/anatomy/q562/girdle_rule_q562.py; measured by
+         scripts/anatomy/q562/verify_girdle_q562.py */
+      (rig.q562 ? "Shoulder muscles (rule-based / our convention, not a simulation): when the arm is raised, latissimus dorsi, teres major, the pectoral muscles, the other muscles between trunk, scapula and arm and the fascia on them keep their attachments on the bones, and the muscle between is stretched as evenly as it can be, out of the ribs and the scapula. " +
+        "These shapes were computed at 24 shoulder positions and are blended between them; 95 percent of each muscle's surface is within about " + Math.ceil(rig.q562.miss_p95_mm) + " mm of them. Skin, fat, nerves and vessels of the armpit are not part of this rule and can still be stretched into folds. Rectus abdominis follows the sheath over it when the trunk bends. " : "") +
       /* Q497, owner (2026-12-28, translated): "in knee flexion the pes anserinus muscles shift backwards at knee level and do not stay right
          beside the knee". scripts/anatomy/q497/knee_glide_q497.py; measured by scripts/anatomy/q497/verify_knee_glide_q497.py */
       (rig.q497 ? "Knee (rule-based / our convention, not a simulation): sartorius and gracilis are cited knee flexors, so in knee flexion they are shifted behind the knee's flexion axis where they pass the knee - the least shift that puts them " +

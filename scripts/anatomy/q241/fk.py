@@ -114,6 +114,20 @@ def helper_M(Mref, Mpar, Mhum, rho, fs):
     return dq_mix(dq_mix(Mref, Mpar, rho), Mhum, fs)
 
 
+def carrier_X(h, q):
+    """Q562: the tabulated rest-frame motion X of a carrier (a helper with "x") at the source joint's values q -> 4x4: turn by the rotation
+    vector r (deg) about the carrier's rest point p, then shift by d (mm); (r, d) bilinear on the grid gx x gy (node = iy * len(gx) + ix),
+    stored in steps of `u`; the node at the joint's rest values is zero, so X = I there. viewer/pose/pose.js carrierX."""
+    x = h["x"]; w = cor_weights(x, q); t = np.zeros(6)
+    for n, a in w.items():
+        t += a * x["u"] * np.asarray(x["t"][6 * n:6 * n + 6], float)
+    X = np.eye(4); ang = float(np.linalg.norm(t[:3])); p = np.asarray(x["p"], float)
+    if ang > 1e-9:
+        X[:3, :3] = rot(t[:3] / ang, ang)
+    X[:3, 3] = p + t[3:] - X[:3, :3] @ p
+    return X
+
+
 def fk(rig, pose):
     segs, joints, regions = rig["segments"], rig["joints"], rig["regions"]
     hel = {h["seg"]: h for h in rig.get("helpers") or []}
@@ -143,6 +157,8 @@ def fk(rig, pose):
             h = hel[i]; src = Jid[h["src"]]
             dR = joint_R(src, pose["joints"][src["id"]]) @ joint_R(src, [d["q0"] for d in src["dof"]]).T
             M[i] = helper_M(M[h.get("tref", src["ref"])], M[par], M[src["seg"]], h.get("rho", 0.0), plane_share(src, dR, h["f"]))
+            if h.get("x"):
+                M[i] = M[i] @ carrier_X(h, pose["joints"][src["id"]])      # Q562
             continue
         j = byseg.get(i)
         if j is None:

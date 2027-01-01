@@ -2,6 +2,10 @@
  "schema": "nmsk.innervation.q573.v1",
  "round": "Q573",
  "doc": "Nerve meshes that carry motor fibres but are not the mesh named in the muscle records (a second mesh of the same nerve, or a named muscular branch). Clicking one marks the muscles of the records named here. chain = every record whose nerve chain holds this nerve; node = the muscles of this plexus node; muscles = these records.",
+ "sources": [
+  "Muscle records and their own citations: the nerve chains this table points to (innervation sidecar, build_sidecar_q322.py)",
+  "Rows whose 'why' says so: Gray's Anatomy for Students / Moore, recalled, page not re-checked (unverified)"
+ ],
  "mesh": {
   "zan_accessory_nerve_xi": {
    "chain": [

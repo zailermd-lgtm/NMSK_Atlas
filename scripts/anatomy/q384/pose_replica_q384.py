@@ -84,7 +84,8 @@ def helper_M(rig, h, jid, qof, M, par):
     import fk as FK241
     src = jid[h['src']]
     dR = jointR(src, qof(src)) @ jointR(src, [x['q0'] for x in src['dof']]).T
-    return FK241.helper_M(M[h.get('tref', src['ref'])], M[par], M[src['seg']], h.get('rho', 0.0), FK241.plane_share(src, dR, h['f']))
+    m = FK241.helper_M(M[h.get('tref', src['ref'])], M[par], M[src['seg']], h.get('rho', 0.0), FK241.plane_share(src, dR, h['f']))
+    return m @ FK241.carrier_X(h, qof(src)) if h.get('x') else m      # Q562: carriers
 
 def load_rig(f):
     src = json.loads(Path(f).read_text(encoding='utf-8'))
