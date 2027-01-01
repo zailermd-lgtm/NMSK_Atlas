@@ -99,6 +99,9 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 - **Hip, thigh, pelvic floor and knee ligaments: attachments (Q566; both models v164).** 112 -> 241 rows; drawn: male 80 -> 188,
   female 79 -> 191. **Ankle retinacula renamed by what the meshes are:** the one called superior fibular never reaches the fibula and is the inferior
   extensor retinaculum; the superior fibular retinaculum has no mesh. The source labels are kept on the cards.
+- **Rib heads and L5/S1 of the female model (Q568; in checks, not in the artifact yet).** The rib labels of her CT stop short of the real heads, so
+  the heads stood 4-14 mm from the spine; ribs 2-10 now sit about 1 mm from their vertebrae, as in her images. L5 moved 10 mm forward onto S1, as in
+  her CT: overlap 445 -> 3 mm3. The chest wall is 6-9 mm narrower per side at ribs 2-6; rib direction was not checked against her CT.
 - **Open:** attachments of shoulder, arm and trunk (Q571, in work), then neck and head.
 
 ## 2026-12-31
