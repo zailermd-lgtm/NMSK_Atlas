@@ -69,6 +69,14 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 ## 3. Daily log (newest first)
 
+## 2027-01-01
+
+- **Live: Base · Male v157, Base · Female v155.**
+- **Innervation (Q541).** A click on a left or right nerve no longer drops mid-line muscles (pudendal marks all 13 on F, 5 on M). T12 no longer marks the psoas. Pectoralis minor and ECRB show what the sources disagree on. Skin: curved trunk fields that follow body landmarks (rule-based, 30-35 mm), genital branch added, S2 and S3 separate, dorsal rami reach the scapular region.
+- **Card and tablet (Q542).** "Fade out" is readable and reachable at every size; panels and buttons clear of the top bar on tablet.
+- **Search and tests (Q549).** Hand-muscle searches no longer return foot muscles; skull, vertebral column and coracoclavicular ligament are found; 2615 tests pass, none fail.
+- **Open:** the attachments panel still folds on tablet.
+
 ## 2026-12-31
 
 **Plexus nerves in 3-D (Q527), live Base·M v151 / Base·F v148:** the brachial plexus trunks now start in the gap between the scalenes (were 17-31 mm off), the lateral cord runs beside the axillary artery instead of behind it, the medial cord reaches the end of its second part, the obturator nerve no longer passes through the hip bone, and the male median nerve no longer runs inside biceps. Done by moving existing vertices; marked rule-based. The owner approved replacing the base geometry files (originals kept in build/q309_pre_q527). Still open: L1/L2/L4 root meshes, and a forearm piece labelled posterior femoral cutaneous nerve.
