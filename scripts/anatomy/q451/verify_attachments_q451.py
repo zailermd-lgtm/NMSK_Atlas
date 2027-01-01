@@ -79,6 +79,10 @@ def main():
                                                                                     f"{c['i_placed']}, both {c['both_placed']}, no point {c['no_point']}" for g, c in cov.items()))
             # A. the entry and the panel
             pg.evaluate("() => { try { NMSKLayout.open(); } catch (e) {} }"); pg.wait_for_timeout(1500)
+            try:        # Q561: on a loaded machine the panel is filled later; the row itself must still come
+                pg.wait_for_selector("#att-set-open", state="attached", timeout=20000)
+            except Exception:
+                pass
             has_row = pg.evaluate("() => !!document.getElementById('att-set-open')")
             if has_row:
                 pg.evaluate("() => document.getElementById('att-set-open').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(300)
@@ -124,7 +128,7 @@ def main():
                     pg.wait_for_selector(sel, state="visible", timeout=20000)
                     pg.evaluate("(s) => { const e = document.querySelector(s); e.closest('details') && (e.closest('details').open = true); e.scrollIntoView({block: 'center'}); }", sel)
                     pg.wait_for_timeout(400)
-                    pg.click(sel, timeout=15000)
+                    pg.click(sel, timeout=60000)      # Q561: 15 s was too short with four browsers on the machine
                 except Exception as ex:
                     diag = pg.evaluate("""(s) => { const e = document.querySelector(s); if (!e) return {exists: false, n: document.querySelectorAll('#nm-att .att-res button[data-pick]').length,
                       q: (document.getElementById('att-q') || {}).value, st: __att451State().st};
@@ -186,6 +190,8 @@ def main():
             say(ss["n"] >= 1 and ss["oth"] == "fade", f"D the structure is highlighted (marked {ss['n']}), the rest faded")
             v0 = pg.evaluate("() => __q339.cam()")
             n0 = (s["fly"] or {}).get("n", 0)
+            # Q561: the pulse lives 2.4 s; what was drawn is recorded in the page, not sampled once from outside
+            pg.evaluate("() => { window.__pmax = 0; clearInterval(window.__pt); window.__pt = setInterval(() => { window.__pmax = Math.max(window.__pmax, __att451State().drawn.pulse || 0); }, 30); }")
             pg.click("#att-other"); pg.wait_for_timeout(250)
             sp = pg.evaluate(ST)
             pg.wait_for_timeout(1200)
@@ -195,7 +201,8 @@ def main():
             moved = float(np.linalg.norm(np.array(v1["tgt"]) - np.array(v0["tgt"])))
             say(s2["fly"] and s2["fly"]["n"] == n0 + 1 and dt <= 1.0 and moved > 20,
                 f"D 'show the other end': the camera target moved {moved:.0f} mm onto the origin (|target - origin| {dt:.2f} mm)")
-            say(sp["pulse"] and sp["drawn"]["pulse"] == 1 or s2["pulse"], f"D the origin pulses (pulse drawn {sp['drawn']['pulse']})")
+            pmax = pg.evaluate("() => { clearInterval(window.__pt); return window.__pmax; }")
+            say(pmax == 1, f"D the origin pulses (pulse drawn {pmax})")
             say(s2["line"] and s2["drawn"]["line"] == 1 and s2["pick"]["end"] == "o", f"D the line between the two ends is drawn ({s2['drawn']['line']}), the card now sits on the origin")
             if shots:
                 pg.screenshot(path=str(shots / f"d_other_{src.name}_{w}x{h}.png"))
