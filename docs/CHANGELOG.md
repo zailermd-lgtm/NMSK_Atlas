@@ -71,10 +71,11 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 ## 2027-01-01
 
-- **Live: Base · Male v157, Base · Female v155.**
+- **Live: Base · Male v158, Base · Female v156** (v157 / v155 earlier the same day).
 - **Innervation (Q541).** A click on a left or right nerve no longer drops mid-line muscles (pudendal marks all 13 on F, 5 on M). T12 no longer marks the psoas. Pectoralis minor and ECRB show what the sources disagree on. Skin: curved trunk fields that follow body landmarks (rule-based, 30-35 mm), genital branch added, S2 and S3 separate, dorsal rami reach the scapular region.
 - **Card and tablet (Q542).** "Fade out" is readable and reachable at every size; panels and buttons clear of the top bar on tablet.
 - **Search and tests (Q549).** Hand-muscle searches no longer return foot muscles; skull, vertebral column and coracoclavicular ligament are found; 2615 tests pass, none fail.
+- **Skin and cards (Q552).** The posterior femoral cutaneous field covers the whole back of the knee; the popliteal fossa is S2 (ISNCSCI chart), which replaces part of the earlier Lee 2008 layout: the S1 strip on the back of the thigh is gone and L5 takes the upper outer calf. The subcostal (T12) strip is unbroken. Volumes and lengths on the cards are measured on the mesh at every build.
 - **Open:** the attachments panel still folds on tablet.
 
 ## 2026-12-31
