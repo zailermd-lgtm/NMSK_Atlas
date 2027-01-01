@@ -82,6 +82,10 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
   (Mannan's textbook, or a journal abstract on PubMed), 5 recalled and marked so, 10 where the sources disagree and both are shown.
 - **Attachment tags do not overlap (Q540).** Each tag has a line to its point and keeps its place while the model turns.
 - **The attachments panel stays open on tablet and phone (Q540)** after a pick or a tap on the model; the other window waits in its tab.
+- **Search on phone and tablet (Q553).** Result rows are in sight while typing, the last row can be reached, scrolling no longer arms a range,
+  a pick closes the sheet so the card does not cover it, and Redo is on the screen beside Undo. Concept-card buttons are readable.
+- **Cause of the flattened urethral raphe on the female model (Q553):** round Q292 pushed it against the new vagina. A repair from the source
+  mesh is ready and goes in with the next geometry update.
 - **Open:** attachments of the leg and foot (Q558, in work), then shoulder and arm, hip and thigh, trunk, neck and head.
 
 ## 2026-12-31
