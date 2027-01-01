@@ -16,7 +16,9 @@ attaching to the ITB."
   F  (Q540) every forearm / hand structure of data/anatomy/attachments_q535.json that is drawn on the right side: each marker is numbered,
      and sits on the very bone or soft-tissue mesh its curated row names (projection shift <= 3 mm); the lumbricals have an item; the two
      mesh heads of flexor digitorum superficialis, the septal / membrane / retinacular targets and the contested rows are among them;
-  T  (Q540) tags at 1400x800, 820x1180 and 390x844 (with --size: at that size only): for semimembranosus and four hand / forearm structures
+  G  (Q558) the same for the leg, ankle and foot structures; extensor digitorum longus ends on eight phalanges, flexor digitorum longus and
+     brevis on four each, tibialis posterior on seven foot bones or more; the foot lumbricals and the two extensor retinacula have items;
+  T  (Q540) tags at 1400x800, 820x1180 and 390x844 (with --size: at that size only): for semimembranosus, four hand / forearm structures and (Q558) tibialis posterior
      no two visible tags overlap (DOM rectangles), at rest and in 12 steps of an orbit; every visible tag has a leader line that starts at
      its point and ends at its tag; from step to step hardly any tag jumps against its point; a still camera keeps the layout;
   P  (Q540) a structure picked in the panel leaves the panel open (it folded to its tab on a phone and an upright tablet, under the Selected
@@ -50,8 +52,10 @@ RECTS = """() => ({v: [innerWidth, innerHeight], tags: [...document.querySelecto
 FIRST27 = """semimembranosus iliotibial_tract tensor_fasciae_latae gluteus_maximus gluteus_medius biceps_femoris sartorius gracilis semitendinosus plantaris
  tibialis_posterior fibularis_longus extensor_digitorum_longus flexor_digitorum_longus pectoralis_major latissimus_dorsi deltoid biceps_brachii triceps_brachii trapezius
  serratus_anterior rectus_abdominis external_oblique gastrocnemius soleus vastus_lateralis vastus_medialis""".split()
+LEG7 = ["plantaris", "tibialis_posterior", "fibularis_longus", "extensor_digitorum_longus", "flexor_digitorum_longus", "gastrocnemius", "soleus"]
 SIZES = [(1400, 800), (820, 1180), (390, 844)]
-TAG_KEYS = [("semimembranosus", "i", 260), ("flexor_digitorum_superficialis", "i", 260), ("adductor_pollicis", None, 180), ("dorsal_interossei_hand", None, 220), ("lumbricals_hand", None, 220)]
+TAG_KEYS = [("semimembranosus", "i", 260), ("flexor_digitorum_superficialis", "i", 260), ("adductor_pollicis", None, 180), ("dorsal_interossei_hand", None, 220), ("lumbricals_hand", None, 220),
+            ("tibialis_posterior", "i", 200), ("flexor_digitorum_brevis", "i", 200)]      # the last one: tags below the shortened canvas at 820x1180 (Q558)
 
 
 def overlaps(tags):
@@ -77,10 +81,10 @@ def tags_at(pl, src, w, h, say, shots):
             ans = []
             for act in ("pick", "filter"):
                 pg.fill("#att-q", "semimem"); pg.wait_for_timeout(500)
-                pg.click('#nm-att .att-res button[data-pick="semimembranosus"]', timeout=12000); pg.wait_for_timeout(900)
+                pg.click('#nm-att .att-res button[data-pick="semimembranosus"]', timeout=60000); pg.wait_for_timeout(900)
                 if act == "filter":
                     pg.click('#nm-att [data-ro="i"]'); pg.wait_for_timeout(600)
-                pg.click("#nm-att-x", timeout=12000); pg.wait_for_timeout(700)
+                pg.click("#nm-att-x", timeout=60000); pg.wait_for_timeout(700)
                 ans.append(pg.evaluate("() => ({asked: !!document.getElementById('nm-wq'), open: !document.getElementById('nm-att').hidden})"))
                 if act == "pick":
                     pg.evaluate("() => NMSKAttach.open()"); pg.wait_for_timeout(1500)
@@ -106,6 +110,11 @@ def tags_at(pl, src, w, h, say, shots):
             if shots:
                 pg.screenshot(path=str(shots / f"q540_tags_{k}_{w}x{h}_{src.name}.png"))
             rest = pg.evaluate(RECTS)
+            for _ in range(12):                      # Q558: a slow machine may still show the frame before the flight: read until two reads agree
+                pg.wait_for_timeout(400); again = pg.evaluate(RECTS)
+                if again == rest:
+                    break
+                rest = again
             inside = pg.evaluate("""(k) => { const c = [...document.querySelectorAll('canvas')].map(e => e.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0];
               return NMSKAttach.markers().filter(m => m.k === k && m.s === 'r' && m.screen && m.screen[0] > c.left && m.screen[0] < Math.min(c.right, innerWidth) && m.screen[1] > c.top && m.screen[1] < Math.min(c.bottom, innerHeight)).length; }""", k)
             bad, seen, jumps, moves, prev, lead_bad = overlaps(rest["tags"]), len(rest["tags"]), 0, 0, None, 0
@@ -247,26 +256,43 @@ def main():
 
             # F. forearm and hand: every drawn row on the mesh its curated row names
             data = json.loads((Path(__file__).resolve().parents[3] / "data" / "anatomy" / "attachments_q535.json").read_text(encoding="utf-8"))["structures"]
-            keys = [k for k in data if k not in FIRST27]
-            tot = soft = ct = 0; wrong = []; none = []
-            for k in keys:
-                pg.evaluate("(k) => NMSKAttach.pick(k, 'r', 'o')", k); pg.wait_for_timeout(350)
-                mks = [m for m in pg.evaluate(MK) if m["k"] == k and m["s"] == "r"]
-                if not mks:
-                    none.append(k)
-                for ok, m, o in on_target(mks):
-                    rows = [r for r in data[k]["rows"] if r["r"] == m["role"]]
-                    row = rows[int(str(m["num"]).split("/")[0]) - 1] if m.get("num") else rows[0]
-                    tg = row.get("tg") or {}
-                    want = tg.get("mesh") or tg.get("bone") or []
-                    hit = o is not None and any(w in o["id"] for w in want)
-                    tot += 1; soft += bool(m.get("tm")); ct += m.get("st") == "contested"
-                    if not (ok and hit):
-                        wrong.append(f"{k} {m['role']}{m.get('num')} on {o and o['id']} ({m['shift']:.1f} mm), wanted {want[:1]}")
+
+            def on_rows(keys, sides="r"):
+                """Pick each structure; every marker of these sides against the curated row it is numbered by. bones = the insertion bones, right."""
+                tot = soft = ct = 0; wrong = []; none = []; bones = {}
+                for k, sd in [(k, sd) for k in keys for sd in sides]:
+                    pg.evaluate("(a) => NMSKAttach.pick(a[0], a[1], 'o')", [k, sd]); pg.wait_for_timeout(350)
+                    mks = [m for m in pg.evaluate(MK) if m["k"] == k and m["s"] == sd]
+                    if not mks:
+                        none.append(f"{k} {sd}" if len(sides) > 1 else k)
+                    for ok, m, o in on_target(mks):
+                        rows = [r for r in data[k]["rows"] if r["r"] == m["role"]]
+                        j = int(str(m["num"]).split("/")[0]) - 1 if m.get("num") else 0
+                        tg = (rows[j].get("tg") or {}) if j < len(rows) else {}
+                        want = tg.get("mesh") or tg.get("bone") or []
+                        hit = o is not None and any(w in o["id"] for w in want)
+                        tot += 1; soft += bool(m.get("tm")); ct += m.get("st") == "contested"
+                        if o and sd == "r" and m["role"] == "i" and not m.get("tm"):
+                            bones.setdefault(k, set()).add(o["id"])
+                        if not (ok and hit):
+                            wrong.append(f"{k} {sd} {m['role']}{m.get('num')} on {o and o['id']} ({m['shift']:.1f} mm), wanted {want[:1]}")
+                return tot, soft, ct, wrong, none, bones
+
+            keys = list(data)[27:64]
+            tot, soft, ct, wrong, none, _ = on_rows(keys)
             say(len(keys) >= 35 and tot >= 100 and soft >= 40 and ct >= 4 and not wrong, f"F {len(keys)} forearm / hand structures: {tot} right-side markers, {soft} on soft tissue, {ct} contested; {len(wrong)} off their target {wrong[:6]}")
             say(set(none) <= {"palmaris_brevis"}, f"F structures with no marker at all: {none}")
             mks = picked("flexor_digitorum_superficialis")
             say({m["bi"] for m in mks if m["role"] == "i"} and len({m["bi"] for m in mks if m["role"] == "i"}) == 4, "F flexor digitorum superficialis: four insertions on four different middle phalanges")
+
+            # G. leg, ankle and foot (Q558)
+            keys = LEG7 + list(data)[64:]
+            tot, soft, ct, wrong, none, bones = on_rows(keys, "rl")
+            say(len(keys) >= 40 and tot >= 400 and soft >= 140 and ct >= 8 and not wrong, f"G {len(keys)} leg / ankle / foot structures: {tot} markers, both sides, {soft} on soft tissue, {ct} contested; {len(wrong)} off their target {wrong[:8]}")
+            say(not none, f"G structures with no marker at all: {none}")
+            n = {k: len(bones.get(k, ())) for k in ("extensor_digitorum_longus", "flexor_digitorum_longus", "flexor_digitorum_brevis", "tibialis_posterior", "dorsal_interossei_foot", "plantar_interossei")}
+            say(n["extensor_digitorum_longus"] == 8 and n["flexor_digitorum_longus"] == 4 and n["flexor_digitorum_brevis"] == 4 and n["tibialis_posterior"] >= 7 and n["dorsal_interossei_foot"] == 3 and n["plantar_interossei"] == 3,
+                f"G different bones carrying an insertion: {n}")
 
             errs = [e for e in Q.V.ERRS]
             say(not errs, f"E no page errors ({errs[:3]})")

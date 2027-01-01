@@ -24,6 +24,13 @@ Q540 options of the two contact rules (forearm and hand; none of them is set on 
                 (interossei, lumbricals, the two heads of a thenar muscle); not placed when the mesh does not fall into `of` pieces
   tz            target vertices limited to the proximal / distal third of the target bone's long axis (a phalanx or metacarpal BASE)
   tr            target vertices limited to a published stretch of the bone's length, as a fraction from its distal end
+Q558 options (leg and foot; not set on a Q535 / Q540 row that Q558 did not rewrite).  The foot lies along z, so height says little there:
+  sb / tb       a box of the source / target mesh as fractions of its own bounding box: x 0 = medial .. 1 = lateral, y 0 = sole .. 1 = top,
+                z 0 = heel .. 1 = toes (a phalanx or metatarsal BASE is tb z 0-0.35; the medial half of the heel bone is tb x 0-0.5)
+  tcomp         one connected piece of the TARGET mesh, as comp (the extensor digitorum longus tendon of one toe)
+  sm            the source meshes by name, for a structure whose record carries no mesh of its own (the tendon records) or not this part of it
+                (the long plantar ligament in the plantar ligament complex)
+  also (row)    further parts-data rows that say the same as this row: not repeated as detail
 A structure with a mesh but no item in the page's data is added (`item`: group, name, region, meshes; Q540 lumbricals), and a mesh of
 the other side that the item lacks is attached to it (`add_mesh`).
 A point on a soft-tissue target carries `tm` (that side's target mesh ids): the viewer projects it onto those meshes, not onto bone.
@@ -133,6 +140,19 @@ def target_cut(T, pl):
     return T
 
 
+def box_cut(V, b):
+    """The part of a vertex set inside a box given as fractions of its own bounding box (x counted from the midline outwards)."""
+    if not b or not len(V):
+        return V
+    W = np.column_stack([np.abs(V[:, 0]), V[:, 1], V[:, 2]])
+    lo = W.min(axis=0); f = (W - lo) / np.maximum(W.max(axis=0) - lo, 1e-9)
+    keep = np.ones(len(V), bool)
+    for ax, (a, c) in b.items():
+        j = "xyz".index(ax)
+        keep &= (f[:, j] >= a) & (f[:, j] <= c)
+    return V[keep]
+
+
 def zone_cut(V, zone, half=None, frac=ZONE_FRAC):
     if half and len(V):   # medial = nearer the midline (x = 0)
         ax = np.abs(V[:, 0]); c = 0.5 * (ax.min() + ax.max())
@@ -179,6 +199,7 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
             base = old.get(row.get("part")) if row.get("part") else None
             if base is not None:
                 used.add(row["part"])
+            used.update(row.get("also") or ())
             tg = row.get("tg") or {"k": "bone"}
             st = row["st"]
             if st == "verified" and not any(x.split(":")[0] in Q["sources"] for x in row.get("src", [])) and base is not None and base.get("u"):
@@ -214,11 +235,11 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
                 else:
                     e["why"] = (base or {}).get("why") or "no placed point for this part on this body"
             elif rule in ("mesh_contact", "bone_contact"):
-                for s in sorted(it.get("m") or {}):
+                for s in sorted(it.get("m") or ({"l": 1, "r": 1} if pl.get("sm") else {})):
                     if s not in ("l", "r", "m"):
                         continue
-                    sids = [m for m in it["m"][s] if m in pg.by and (not pl.get("from") or any(re.sub("^zan_", "", m[:-2]) == f[1:] if f[0] == "=" else f in m for f in pl["from"]))]
-                    sids = [m for m in sids if pg.by[m].get("sys") != "joint" or it["g"] in ("lig", "fas")]
+                    sids = pg.resolve(pl["sm"], s) if pl.get("sm") else [m for m in it["m"][s] if m in pg.by and (not pl.get("from") or any(re.sub("^zan_", "", m[:-2]) == f[1:] if f[0] == "=" else f in m for f in pl["from"]))]
+                    sids = [m for m in sids if pg.by[m].get("sys") != "joint" or it["g"] in ("lig", "fas") or pl.get("sm")]
                     if not sids:
                         continue
                     tids = pg.resolve(tg.get("mesh") if rule == "mesh_contact" else tg.get("bone"), s)
@@ -232,8 +253,14 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
                         if len(W) != cm["of"]:
                             e.setdefault("why_s", {})[s] = f"the mesh does not separate into its {cm['of']} parts here"
                             continue
-                    S = zone_cut(W[cm["n"] - 1] if cm else np.vstack([pg.verts(m) for m in sids]), pl.get("zone"), pl.get("half"), pl.get("zf", ZONE_FRAC))
-                    T = target_cut(np.vstack([pg.verts(t) for t in tids]), pl)
+                    S = zone_cut(box_cut(W[cm["n"] - 1] if cm else np.vstack([pg.verts(m) for m in sids]), pl.get("sb")), pl.get("zone"), pl.get("half"), pl.get("zf", ZONE_FRAC))
+                    tc = pl.get("tcomp")
+                    if tc:
+                        X = pg.pieces(tids[0], tc["by"])
+                        if len(X) != tc["of"]:
+                            e.setdefault("why_s", {})[s] = f"the target mesh does not separate into its {tc['of']} parts here"
+                            continue
+                    T = box_cut(target_cut(X[tc["n"] - 1] if tc else np.vstack([pg.verts(t) for t in tids]), pl), pl.get("tb"))
                     ex = None
                     x = pl.get("excl")
                     if x and x.startswith("row:"):

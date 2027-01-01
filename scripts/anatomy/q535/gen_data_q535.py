@@ -1,4 +1,4 @@
-"""Writes data/anatomy/attachments_q535.json (curated multi-attachment rows): Q535 (27 structures) + Q540 (forearm and hand).
+"""Writes data/anatomy/attachments_q535.json (curated multi-attachment rows): Q535 (27 structures) + Q540 (forearm and hand) + Q558 (leg, ankle, foot).
 
     python3 scripts/anatomy/q535/gen_data_q535.py [out.json]      default: data/anatomy/attachments_q535.json
 """
@@ -655,14 +655,430 @@ S["annular_ligament"] = {"note": "Both ends are on the ulna. Bozkurt 2005 (30 ca
   R("i", "Inferior oblique band: supinator crest, or the anterior proximal ulna", B("ulna"), None, ["bozkurt2005", "barnes2018"], st="contested", note="Bozkurt 2005: on the supinator crest; Barnes 2018: on the anterior proximal ulna. No mesh of its own: listed, not drawn"),
   R("i", "Supinator (fused fibres)", MS("tendon", "supinator"), MC(gap=3), ["bozkurt2005"]),
  ]}
-Q540_KEYS = list(S)[27:]
-json.dump({"schema": "nmsk.attachments_multi.v1", "round": "Q535 + Q540",
+# ======================================================================================================================
+# Q558: leg, ankle and foot.  Mannan's printed pages 244-299 read in this round; the papers' PubMed abstracts opened in this round.
+# ======================================================================================================================
+def J6(t, doi, pmid, v="abstract only, opened on PubMed in Q558"):
+    return {"t": t, "doi": doi, "pmid": pmid, "k": "journal", "v": v}
+SRC.update({
+ "lee2023ta": J6("Lee HJ, Choi YJ 2023, Surg Radiol Anat 45(10):1197-1204 (tibialis anterior insertion, 70 limbs)", "10.1007/s00276-023-03192-x", "37421479"),
+ "zielinska2021ehl": J6("Zielinska N et al. 2021, Ann Anat 238:151762 (extensor hallucis longus)", "10.1016/j.aanat.2021.151762", "33992748"),
+ "zdilla2018": J6("Zdilla MJ et al. 2018, J Foot Ankle Surg 57(6):1218-1220 (extensor hallucis longus slips)", "10.1053/j.jfas.2018.03.031", "30146339"),
+ "bauer2023pt": J6("Bauer SA et al. 2023, Ann Anat 250:152164 (peroneus tertius, bifurcated tendon)", "10.1016/j.aanat.2023.152164", "37804928"),
+ "olewnik2019ft": J6("Olewnik L 2019, Clin Anat 32(8):1082-1093 (fibularis tertius, 106 limbs)", "10.1002/ca.23449", "31408221"),
+ "olewnik2020fb": J6("Olewnik L et al. 2020, Foot Ankle Surg 26(3):308-313 (fibularis brevis, 102 limbs)", "10.1016/j.fas.2019.04.002", "31031151"),
+ "marcus2026": J6("Marcus RE et al. 2026, Clin Orthop Relat Res 484(7):1331-1338 (fifth metatarsal base, peroneus brevis footprint)", "10.1097/CORR.0000000000003827", "41591313"),
+ "vandijk2020": J6("van Dijk PA et al. 2020, Injury 51(12):2887-2892 (footprints on the fifth metatarsal base, 21 cadaveric feet)", "10.1016/j.injury.2020.09.020", "32998823"),
+ "laprade2003": J6("LaPrade RF et al. 2003, Am J Sports Med 31(6):854-60 (fibular collateral ligament, popliteus tendon, popliteofibular ligament)", "10.1177/03635465030310062101", "14623649"),
+ "staubli1990": J6("Stäubli HU, Birrer S 1990, Arthroscopy 6(3):209-20 (popliteus tendon and its fascicles)", "10.1016/0749-8063(90)90077-q", "2206184"),
+ "ullrich2002": J6("Ullrich K et al. 2002, Knee Surg Sports Traumatol Arthrosc 10(2):86-90 (popliteus muscle)", "10.1007/s00167-001-0268-5", "11914765"),
+ "tria1989": J6("Tria AJ et al. 1989, J Bone Joint Surg Am 71(5):714-6 (popliteus tendon, 40 knees)", None, "2732260"),
+ "masferrer2020": J6("Masferrer-Pino A et al. 2020, Arthroscopy 36(7):1917-1925 (menisco-tibio-popliteus-fibular complex, 10 knees)", "10.1016/j.arthro.2020.03.010", "32200063"),
+ "wanaeloh2022": J6("Wan-Ae-Loh P et al. 2022, Folia Morphol (Warsz) 81(3):766-776 (flexor hallucis longus slips, 166 legs)", "10.5603/FM.a2021.0068", "34308543"),
+ "beger2019": J6("Beger O et al. 2019, J Am Podiatr Med Assoc 109(4):282-290 (flexor hallucis longus slips, 13 feet)", "10.7547/17-063", "29131660"),
+ "beger2018": J6("Beger O et al. 2018, Acta Orthop Traumatol Turc 52(2):134-142 (flexor digitorum accessorius and the long flexor tendons, 20 feet)", "10.1016/j.aott.2018.01.001", "29366540", "full text read (PMC6136317) in Q558"),
+ "hur2011": J6("Hur MS et al. 2011, Clin Anat 24(6):768-73 (quadratus plantae, 50 feet)", "10.1002/ca.21170", "21812033"),
+ "pretterklieber2018": J6("Pretterklieber B 2018, Ann Anat 216:9-22 (quadratus plantae, 100 feet)", "10.1016/j.aanat.2017.10.006", "29166622"),
+ "athavale2012": J6("Athavale SA et al. 2012, Surg Radiol Anat 34(4):367-72 (flexor digitorum accessorius, 47 cadavers)", "10.1007/s00276-011-0909-4", "22139394"),
+ "sooriakumaran2005": J6("Sooriakumaran P, Sivananthan S 2005, Croat Med J 46(1):30-5 (quadratus plantae)", None, "15726673"),
+ "nayak2021": J6("Nayak SB, Vasudeva SK 2022, Morphologie 106(354):214-216 (quadratus plantae accessory slip, case report)", "10.1016/j.morpho.2021.06.004", "34247922"),
+ "mizuno2024": J6("Mizuno D et al. 2024, Clin Anat 37(8):925-929 (plantar aponeurosis and abductor hallucis, 100 feet)", "10.1002/ca.24164", "38581285"),
+ "owens2001": J6("Owens S, Thordarson DB 2001, Foot Ankle Int 22(3):186-91 (adductor hallucis insertion, 42 feet)", "10.1177/107110070102200303", "11310858"),
+ "oukouchi1992": J6("Oukouchi H et al. 1992, Okajimas Folia Anat Jpn 69(2-3):77-83 (lumbricals and interossei of the foot, 25 feet)", "10.2535/ofaj1936.69.2-3_77", "1436952"),
+ "akita1999": J6("Akita K et al. 1999, Clin Anat 12(1):12-5 (first dorsal interosseous of the foot)", "10.1002/(SICI)1098-2353(1999)12:1<12::AID-CA2>3.0.CO;2-K", "9890724"),
+ "chakravarthi2025": J6("Chakravarthi KK, Shetty P 2025, Ann Afr Med 24(2):456-460 (foot lumbricals, 150 limbs)", "10.4103/aam.aam_303_24", "40019125"),
+ "stecco2013pf": J6("Stecco C et al. 2013, J Anat 223(6):665-76 (plantar fascia and the Achilles paratenon, 12 feet)", "10.1111/joa.12111", "24028383"),
+ "deland1995": J6("Deland JT et al. 1995, Foot Ankle Int 16(8):480-6 (plantar plate, 30 lesser joints)", "10.1177/107110079501600804", "8520660"),
+ "ballal2014": J6("Ballal MS et al. 2014, Bone Joint J 96-B(10):1344-8 (Achilles tendon footprint, 12 specimens)", "10.1302/0301-620X.96B10.33771", "25274919"),
+ "siwek2025": J6("Siwek K et al. 2025, Folia Morphol (Warsz) 84(2):426-432 (leg interosseous membrane, 222 fetuses)", "10.5603/fm.102519", "39573976"),
+ "morley2019": J6("Morley J et al. 2019, Eur J Transl Myol 29(3):8340 (interosseous membrane of the leg)", "10.4081/ejtm.2019.8340", "31579480"),
+ "williams2015": J6("Williams BT et al. 2015, Am J Sports Med 43(1):88-97 (ankle syndesmosis, 16 ankles)", "10.1177/0363546514554911", "25361858"),
+ "hermans2010": J6("Hermans JJ et al. 2010, J Anat 217(6):633-45 (distal tibiofibular syndesmosis, review)", "10.1111/j.1469-7580.2010.01302.x", "21108526"),
+ "campbell2014": J6("Campbell KJ et al. 2014, J Bone Joint Surg Am 96(8):e62 (deltoid ligament, 14 ankles)", "10.2106/JBJS.M.00870", "24740670"),
+ "milner1998": J6("Milner CE, Soames RW 1998, Foot Ankle Int 19(5):289-92 (deltoid ligament bands)", "10.1177/107110079801900504", "9622418"),
+ "clanton2014": J6("Clanton TO et al. 2014, J Bone Joint Surg Am 96(12):e98 (lateral ankle ligaments)", "10.2106/JBJS.M.00798", "24951749"),
+ "burks1994": J6("Burks RT, Morgan J 1994, Am J Sports Med 22(1):72-7 (lateral ankle ligaments)", "10.1177/036354659402200113", "8129114"),
+ "inchai2023": J6("Inchai C et al. 2023, Orthop Surg 15(10):2683-2688 (anterior talofibular ligament, 54 ankles)", "10.1111/os.13872", "37620949"),
+ "taniguchi2003": J6("Taniguchi A et al. 2003, J Bone Joint Surg Am 85(11):2174-8 (spring ligament)", "10.2106/00004623-200311000-00018", "14630849"),
+ "edama2021lpl": J6("Edama M et al. 2021, J Foot Ankle Res 14(1):3 (long plantar ligament)", "10.1186/s13047-020-00443-7", "33413502", "full text read (PMC7792160) in Q558"),
+ "mason2020": J6("Mason L et al. 2020, Foot Ankle Int 41(1):109-114 (lateral Lisfranc ligament and the long plantar ligament)", "10.1177/1071100719873971", "31502882"),
+ "athavale2011": J6("Athavale SA et al. 2011, J Bone Joint Surg Am 93(6):564-71 (superior peroneal tunnel)", "10.2106/JBJS.J.00662", "21411707"),
+ "dangintawat2019": J6("Dangintawat P et al. 2019, Folia Morphol (Warsz) (superior peroneal retinaculum, 109 legs)", "10.5603/FM.a2019.0120", "31724148"),
+ "vosoughi2021": J6("Vosoughi AR et al. 2021, J Foot Ankle Surg 60(1):85-88 (superior peroneal retinaculum, 10 cadavers)", "10.1053/j.jfas.2020.09.005", "33129678"),
+ "tuan2026": J6("Tuan HNA et al. 2026, Surg Radiol Anat 48(1) (flexor retinaculum of the ankle)", "10.1007/s00276-026-03923-w", "42295338"),
+ "dalmau2018": J6("Dalmau-Pastor M et al. 2018, Knee Surg Sports Traumatol Arthrosc 26(7):2171-2176 (inferior extensor retinaculum, 21 ankles)", "10.1007/s00167-017-4647-y", "28710509"),
+ "bothe2026": J6("Bothe I et al. 2026, Ann Anat 266:152848 (sustentacular band of tibialis posterior, 20 limbs)", "10.1016/j.aanat.2026.152848", "42031303"),
+ "bloome2003": J6("Bloome DM et al. 2003, Foot Ankle Int 24(10):780-3 (tibialis posterior insertion, 11 feet)", "10.1177/107110070302401008", "14587993"),
+})
+TOE = {1: "great toe", 2: "second toe", 3: "third toe", 4: "fourth toe", 5: "little toe"}
+def TAR(n, tn=None): return BG(n, "tarsals", tn or {"cuneiform_medial": "Medial cuneiform", "cuneiform_intermediate": "Intermediate cuneiform", "cuneiform_lateral": "Lateral cuneiform"}.get(n, n.capitalize()))
+def MT(n): return BG(ORD[n] + "_metatarsal_bone", "metatarsals", ORD[n].capitalize() + " metatarsal")
+def PHF(p, n): return BG(f"{p}_phalanx_of_{ORD[n]}_finger_of_foot", "phalanges_foot", f"{p.capitalize()} phalanx, {TOE[n]}")
+def FB(**k): return opt(BC(gap=4), **k)          # foot: bone contact, 4 mm
+def FS(**k): return opt(MC(gap=5), **k)          # foot and leg: soft-tissue contact, 5 mm
+BSE = {"z": [0, 0.35]}                           # the base (heel-side third) of a metatarsal or phalanx
+HEEL, TOEEND, MEDH, LATH = {"z": [0, 0.35]}, {"z": [0.6, 1]}, {"x": [0, 0.5]}, {"x": [0.5, 1]}
+def al(d, *pids): return {**d, "also": list(pids)}
+CF = MS("fascia", "crural_fascia"); PLA = MS("aponeurosis", "plantar_aponeurosis")
+IOM = MS("membrane", "interosseous_membrane_of_leg", "interosseous_membrane_leg")
+ASEP = MS("fascia", "anterior_intermuscular_septum_of_leg", "anterior_intermuscular_septum_leg"); PSEP = MS("fascia", "posterior_intermuscular_septum_of_leg")
+DTF = MS("fascia", "transverse_intermuscular_septum_of_leg", "posterior_intermuscular_septum_leg")
+FRA = MS("retinaculum", "flexor_retinaculum_of_ankle", "flexor_retinaculum_ankle")
+LPL = MS("ligament", "long_plantar_ligament"); TEDL = MS("tendon", "extensor_digitorum_longus"); TFDL = MS("tendon", "flexor_digitorum_longus")
+DTML = MS("ligament", "deep_transverse_metatarsal_ligament"); PPL = MS("ligament", "plantar_metatarsophalangeal_ligaments")
+PLSH = MS("fascia", "plantar_tendon_sheath_of_fibularis_longus_muscle")
+def TT(n): return {"by": "x", "n": {5: 1, 4: 2, 3: 4, 2: 5}[n], "of": 5}   # the extensor digitorum longus tendon of toe n (piece 3 is the belly)
+NMID = "attached along most of its length: the point marks the middle of it"
+NSEP = "the intermuscular septa of the sole have no mesh on this page: listed, not drawn"
+NEXP = "the dorsal digital expansion has no mesh of its own: the point is where the muscle meets the extensor digitorum longus tendon of that toe (rule-based)"
+NLUM = "only the first lumbrical has a mesh on this page: listed, not drawn"
+NIER = "the stem is not part of the mesh named inferior extensor retinaculum on this page, and the sheet that has its shape is named superior fibular retinaculum: listed, not drawn"
+
+# ---------------- leg, front and side
+S["tibialis_anterior"] = {"note": "Mannan pp. 255 and 273. Lee 2023 (70 limbs): two bands, medial cuneiform and first metatarsal base, equal in 57.1 %, more plantar than medial.",
+ "rows": [
+  R("o", "Upper two-thirds of the lateral surface of the tibial shaft", B("tibia"), FB(tb={"x": [0.5, 1], "y": [0.45, 0.85]}), m(255), part=q323("tibialis_anterior", "o")),
+  R("o", "Lateral condyle of the tibia", B("tibia"), opt(BC("proximal", gap=6), tb={"x": [0.5, 1], "y": [0.88, 1]}), m(255)),
+  R("o", "Interosseous membrane, anterior surface", IOM, MC("proximal", gap=5), m(255) + ["siwek2025"]),
+  R("o", "Deep surface of the fascia cruris", CF, MC("proximal", gap=5), m(255)),
+  R("o", "Intermuscular septum shared with extensor digitorum longus", {"k": "fascia"}, None, m(255), note="this septum has no mesh on this page: listed, not drawn"),
+  R("i", "Medial cuneiform, medial and plantar surface", TAR("cuneiform_medial"), FB(), m(255, 273) + ["lee2023ta"], part="tibialis_anterior.insertion_medial_cuneiform_band"),
+  al(R("i", "Base of the first metatarsal, medial and plantar surface", MT(1), FB(tb=BSE), m(255, 273) + ["lee2023ta"], part="tibialis_anterior.insertion_first_metatarsal_base_band"), q323("tibialis_anterior", "i")),
+ ]}
+S["extensor_hallucis_longus"] = {"note": "Mannan p. 256. Zdilla 2018 found accessory slips in most feet; Zielinska 2021 calls them the commonest variation.",
+ "rows": [
+  R("o", "Middle half of the medial (anterior) surface of the fibula", B("fibula"), src=m(256) + ["zielinska2021ehl"], part="extensor_hallucis_longus.origin_fibula_interosseous_membrane"),
+  R("o", "Interosseous membrane, same extent", IOM, FS(), m(256) + ["zielinska2021ehl", "siwek2025"]),
+  al(R("i", "Base of the distal phalanx of the great toe, dorsal surface", PHF("distal", 1), FB(tb=BSE), m(256) + ["zielinska2021ehl"], part="extensor_hallucis_longus.insertion_distal_phalanx"), q323("extensor_hallucis_longus", "i")),
+  R("i", "Accessory slips of the tendon", {"k": "tendon"}, None, ["zdilla2018", "zielinska2021ehl"], part="extensor_hallucis_longus.accessory_tendinous_slips", var=True, note="the slips have no mesh: listed, not drawn"),
+ ]}
+S["fibularis_brevis"] = {"note": "Mannan p. 259. Olewnik 2020 (102 limbs): one attachment, to the tuberosity of the fifth metatarsal base, in 70.6 %; the rest have accessory bands.",
+ "rows": [
+  R("o", "Lower two-thirds of the lateral surface of the fibula", B("fibula"), FB(tb={"y": [0.1, 0.67]}), m(259), part=q323("fibularis_brevis", "o")),
+  R("o", "Anterior crural intermuscular septum", ASEP, FS(), m(259)),
+  R("o", "Posterior crural intermuscular septum", PSEP, FS(), m(259)),
+  al(R("i", "Tubercle on the lateral side of the base of the fifth metatarsal", MT(5), FB(tb=BSE), m(259) + ["marcus2026", "vandijk2020", "olewnik2020fb"], part="fibularis_brevis.insertion_fifth_metatarsal_tuberosity"), q323("fibularis_brevis", "i")),
+ ]}
+S["fibularis_tertius"] = {"note": "Mannan pp. 256-257 and 273; the muscle may be absent (present in 85.8 % of 106 limbs, Olewnik 2019).",
+ "rows": [
+  R("o", "Lower third of the medial (anterior) surface of the fibula", B("fibula"), src=m(256) + ["olewnik2019ft"], st="contested", part=q323("fibularis_tertius", "o"), note="Mannan: lower third; Olewnik 2019: distal half in 67 %, distal third in 22 %, from the extensor digitorum longus tendon in 11 %"),
+  R("o", "Interosseous membrane, lower anterior part", IOM, FS(), m(256) + ["siwek2025"]),
+  R("o", "Anterior crural intermuscular septum", ASEP, FS(), m(257)),
+  al(R("i", "Base of the fifth metatarsal, medial part of the dorsal surface", MT(5), FB(tb=BSE), m(257, 273) + ["bauer2023pt", "olewnik2019ft"], st="contested", part="fibularis_tertius.insertion_fifth_metatarsal", note="Mannan: the base; Olewnik 2019: most often (45 %) one attachment to the shaft"), q323("fibularis_tertius", "i")),
+  R("i", "Variant: second slip along the shaft of the fifth metatarsal", MT(5), None, ["bauer2023pt"], part="fibularis_tertius.insertion_bifurcated_variant", var=True, note="the second slip has no mesh: listed, not drawn"),
+ ]}
+S["flexor_hallucis_longus"] = {"note": "Mannan pp. 265-266 and 287.",
+ "rows": [
+  R("o", "Lower two-thirds of the posterior surface of the fibula, except the last inch", B("fibula"), src=m(265), part=q323("flexor_hallucis_longus", "o")),
+  R("o", "Interosseous membrane, lower part of the posterior surface", IOM, FS(), m(266) + ["siwek2025"]),
+  R("o", "Posterior crural intermuscular septum", PSEP, FS(), m(266)),
+  R("o", "Fascia covering tibialis posterior", MS("fascia", "tibialis_posterior_muscle"), FS(tb={"y": [0.4, 0.65]}), m(266), note="this fascia has no mesh of its own: point on the surface of tibialis posterior it covers (rule-based)"),
+  R("i", "Base of the distal phalanx of the great toe, plantar surface", PHF("distal", 1), FB(tb=BSE), m(266, 287), part=q323("flexor_hallucis_longus", "i")),
+  R("i", "Slip to the tendon of flexor digitorum longus, in the sole", TFDL, FS(sb={"z": [0.35, 0.6]}), m(287) + ["wanaeloh2022", "beger2019", "hur2011"], note="the slip has no mesh: the point is where the two tendons cross in the sole (rule-based). Wan-ae-loh 2022: slip to flexor digitorum longus only in 82.93 % of 166 legs"),
+ ]}
+S["popliteus"] = {"note": "Mannan p. 252.",
+ "rows": [
+  al(R("o", "Front of the popliteal groove, lateral condyle of the femur", B("femur"), BC("proximal", gap=5), m(252) + ["laprade2003"], part="popliteus.origin_femoral_popliteal_sulcus"), q323("popliteus", "o")),
+  R("o", "Arcuate popliteal ligament", MS("ligament", "arcuate_popliteal_ligament"), FS(), m(252)),
+  R("o", "Outer margin of the lateral meniscus (popliteomeniscal fascicles)", MS("meniscus", "lateral_meniscus"), MC("proximal"), m(252) + ["staubli1990", "ullrich2002", "masferrer2020", "tria1989"], st="contested", part="popliteus.attachment_lateral_meniscus_fascicles",
+    note="Mannan, Staubli 1990, Ullrich 2002: attached; Tria 1989: no major attachment in 82.5 % of 40 knees"),
+  R("o", "Head of the fibula, through the popliteofibular ligament", MS("ligament", "popliteofibular_ligament"), FS(), ["laprade2003", "ullrich2002", "masferrer2020"], part="popliteus.attachment_fibular_head_popliteofibular_ligament"),
+  R("i", "Posterior tibia, medial three-fourths of the triangular area above the soleal line", B("tibia"), FB(tb={"y": [0.6, 1]}), m(252), part=q323("popliteus", "i")),
+  R("i", "Fascia covering the muscle (from semimembranosus)", {"k": "fascia"}, None, m(252), note="the popliteus fascia has no mesh: listed, not drawn"),
+ ]}
+# ---------------- leg structures of Q535: foot ends and missing soft origins added
+S["plantaris"]["rows"][0]["src"] = m(264) + ["kurtys2020"]
+S["plantaris"]["rows"][1:1] = [R("o", "Oblique popliteal ligament", MS("ligament", "oblique_popliteal_ligament"), MC("proximal"), m(264))]
+S["plantaris"]["rows"][3]["src"] = m(264) + ["kurtys2020"]
+S["fibularis_longus"]["rows"][5:] = [
+  R("i", "Lateral side of the base of the first metatarsal", MT(1), FB(tb=BSE), m(259, 292) + ["sakamoto2025pl"], part=q323("fibularis_longus", "i")),
+  R("i", "Medial cuneiform, lateral side (type II)", TAR("cuneiform_medial"), FB(), m(259, 292) + ["sakamoto2025pl"], part="fibularis_longus.insertion_medial_cuneiform")]
+FDIST = {"y": [0, 0.15]}   # the part of a long extensor / flexor mesh in the foot
+S["extensor_digitorum_longus"]["note"] = "Mannan pp. 256 and 274: on each of toes 2-5 the expansion ends as one central slip to the middle phalanx and two collateral slips to the distal phalanx."
+S["extensor_digitorum_longus"]["rows"][4:] = [
+  R("o", "Intermuscular septum shared with tibialis anterior", {"k": "fascia"}, None, m(256), note="this septum has no mesh on this page: listed, not drawn")] + [
+  R("i", f"Central slip: base of the middle phalanx, {TOE[n]}", PHF("middle", n), FB(sb=FDIST, tb=BSE), m(256, 274), part=q323("extensor_digitorum_longus", "i") if n == 2 else None) for n in (2, 3, 4, 5)] + [
+  R("i", f"Collateral slips: base of the distal phalanx, {TOE[n]}", PHF("distal", n), FB(sb=FDIST, tb=BSE), m(256, 274)) for n in (2, 3, 4, 5)]
+S["flexor_digitorum_longus"] = {"note": "Mannan pp. 265 and 287.", "rows": [
+  R("o", "Posterior surface of the tibia, medial to tibialis posterior, below the soleal line", B("tibia"), part=q323("flexor_digitorum_longus", "o"), src=m(265)),
+  R("o", "Fascia covering tibialis posterior", MS("fascia", "tibialis_posterior_muscle"), MC("proximal", gap=5), m(265), note="this fascia has no mesh of its own: point on the surface of tibialis posterior it covers (rule-based)")] + [
+  R("i", f"Base of the distal phalanx, {TOE[n]}, plantar surface", PHF("distal", n), FB(sb=FDIST, tb=BSE), m(265, 287), part=q323("flexor_digitorum_longus", "i") if n == 2 else None) for n in (2, 3, 4, 5)]}
+TPN = "zan_tibialis_posterior_muscle"
+def TPI(sm=None):   # the foot ends of tibialis posterior; the tendon's own record repeats them from the muscle's mesh
+    k = {"sm": [TPN]} if sm else {}
+    rows = [
+      R("i", "Navicular tuberosity (main tendon)", TAR("navicular"), {**BC("distal", gap=10), **k}, m(266, 292) + ["olewnik2019tp", "park2021tp"], part=TP + "insertion_navicular_tuberosity"),
+      R("i", "Medial cuneiform (main tendon)", TAR("cuneiform_medial"), {**BC("distal", gap=10), **k}, m(266, 292) + ["olewnik2019tp", "park2021tp"], part=TP + "insertion_medial_cuneiform"),
+      R("i", "Intermediate cuneiform (accessory band)", TAR("cuneiform_intermediate"), FB(**k), m(266, 292) + ["olewnik2019tp"], part=TP + "insertion_intermediate_cuneiform", var=True),
+      R("i", "Lateral cuneiform (accessory band)", TAR("cuneiform_lateral"), FB(**k), m(266, 292) + ["olewnik2019tp"], part=TP + "insertion_lateral_cuneiform", var=True),
+      R("i", "Cuboid (slip)", TAR("cuboid"), FB(**k), m(266, 292), part=TP + "insertion_cuboid")] + [
+      R("i", f"Base of the {ORD[n]} metatarsal (accessory band)", MT(n), FB(tb=BSE, **k), m(266, 292) + ["olewnik2019tp"], part=TP + f"insertion_metatarsal_{n}_base", var=True) for n in (2, 3, 4)] + [
+      R("i", "Base of the fifth metatarsal (accessory band)", MT(5), FB(tb=BSE, **k), m(266, 292) + ["olewnik2019tp", "bloome2003"], part=TP + "insertion_metatarsal_5_base", var=True, note="Bloome 2003: in 7 of 11 feet"),
+      R("i", "Sustentaculum tali (posterior band)", TAR("calcaneus"), FB(**k), m(266, 292) + ["bothe2026"], part=TP + "insertion_sustentaculum_tali_ramus_sustentacularis"),
+      R("i", "Slip to the plantar calcaneonavicular (spring) ligament", MS("ligament", "plantar_calcaneonavicular_ligament"), FS(**k), ["bloome2003"], part=TP + "slip_spring_ligament", var=True, note="Bloome 2003: in 4 of 11 feet"),
+      R("i", "Slip to flexor hallucis brevis", MS("tendon", "flexor_hallucis_brevis"), FS(**k), ["bloome2003"] + m(289), part=TP + "slip_flexor_hallucis_brevis", var=True, note="Bloome 2003: in 9 of 11 feet; Mannan gives it as an origin of flexor hallucis brevis"),
+      R("i", "Slip to the tendon of fibularis longus", MS("tendon", "fibularis_longus"), FS(**k), ["bloome2003"], part=TP + "slip_fibularis_longus", var=True, note="Bloome 2003: in 4 of 11 feet"),
+      R("i", "Slip to abductor hallucis", MS("tendon", "abductor_hallucis"), FS(**k), ["bloome2003"], part=TP + "slip_abductor_hallucis", var=True, note="Bloome 2003: in 5 of 11 feet")]
+    if sm:
+        for r in rows:
+            r.pop("part", None)
+    return rows
+S["tibialis_posterior"] = {"note": "Mannan pp. 266 and 292: mainly the navicular tuberosity, with slips to the sustentaculum tali, the three cuneiforms, the cuboid and the bases of metatarsals 2-5. Olewnik 2019 (80 limbs) types I-IV and Park 2021 (118 feet): the number of bands varies; the main tendon always reaches the navicular and medial cuneiform.",
+ "rows": [
+  R("o", "Upper two-thirds of the posterior surface of the tibia, lateral part, below the soleal line", B("tibia"), part=q323("tibialis_posterior", "o"), src=m(266)),
+  R("o", "Interosseous membrane of the leg, posterior surface except the lowest part", IOM, MC("proximal", gap=10), m(266) + ["siwek2025"]),
+  R("o", "Posterior surface of the fibula, in front of the medial crest", B("fibula"), BC("proximal", gap=5), m(266)),
+  R("o", "Deep transverse fascia of the leg", DTF, MC("proximal", gap=5), m(266)),
+  R("o", "Intermuscular septa on both sides", {"k": "fascia"}, None, m(266), note="these septa have no mesh on this page: listed, not drawn"),
+ ] + TPI()}
+NACH = "the point is where the calcaneal tendon's own mesh meets the bone"
+for k_, lab_, fac_ in (("gastrocnemius", "Calcaneus, middle of the posterior surface (through the calcaneal tendon)", "Ballal 2014: the medial head's fibres to the whole inferior facet, the lateral head's to the lateral part of the middle facet"),
+                       ("soleus", "Calcaneus, middle of the posterior surface (through the calcaneal tendon)", "Ballal 2014: the soleus fibres to the medial part of the middle facet")):
+    S[k_]["rows"][-1] = R("i", lab_, TAR("calcaneus"), FB(sm=["calcaneal_tendon"]), m(263, 264) + ["ballal2014"], part=q323(k_, "i"), note=NACH + ". " + fac_)
+
+# ---------------- foot muscles
+S["extensor_digitorum_brevis"] = {"note": "Mannan p. 273. The medial slip, to the great toe, is extensor hallucis brevis (its own record).",
+ "rows": [
+  R("o", "Calcaneus, front part of the upper and lateral surfaces", TAR("calcaneus"), FB(sb=HEEL), m(273), part=q323("extensor_digitorum_brevis", "o")),
+  R("o", "Stem of the inferior extensor retinaculum", {"k": "retinaculum"}, None, m(273), note=NIER),
+  R("o", "Interosseous talocalcaneal ligament", MS("ligament", "talocalcaneal_interosseous_ligament"), FS(sb=HEEL), m(273))] + [
+  R("i", f"Lateral side of the extensor digitorum longus tendon of the {TOE[n]} (dorsal digital expansion)", TEDL, FS(comp={"by": "x", "n": 5 - n, "of": 3}, sb=TOEEND, tcomp=TT(n)), m(273), part=q323("extensor_digitorum_brevis", "i") if n == 2 else None) for n in (2, 3, 4)]}
+S["extensor_hallucis_brevis"] = {"note": "Mannan p. 273: the medial slip of extensor digitorum brevis, with the same origin.",
+ "rows": [
+  R("o", "Calcaneus, front part of the upper surface", TAR("calcaneus"), FB(sb=HEEL), m(273), part=q323("extensor_hallucis_brevis", "o")),
+  R("o", "Stem of the inferior extensor retinaculum", {"k": "retinaculum"}, None, m(273), note=NIER),
+  R("o", "Interosseous talocalcaneal ligament", MS("ligament", "talocalcaneal_interosseous_ligament"), FS(sb=HEEL), m(273)),
+  R("i", "Base of the proximal phalanx of the great toe, dorsal surface", PHF("proximal", 1), FB(tb=BSE), m(273), part=q323("extensor_hallucis_brevis", "i")),
+ ]}
+S["abductor_hallucis"] = {"note": "Mannan p. 281.",
+ "rows": [
+  R("o", "Medial tubercle of the calcaneus", TAR("calcaneus"), FB(sb=HEEL, tb=MEDH), m(281), part=q323("abductor_hallucis", "o")),
+  R("o", "Flexor retinaculum of the ankle", FRA, FS(sb=HEEL), m(270, 281)),
+  R("o", "Plantar aponeurosis", PLA, FS(sb={"z": [0, 0.5]}), m(281) + ["mizuno2024"], st="contested", note="Mannan: an origin; Mizuno 2024 (100 feet): from the central band in 28 % only"),
+  R("o", "Medial intermuscular septum of the sole", {"k": "fascia"}, None, m(281), note=NSEP),
+  R("i", "Base of the proximal phalanx of the great toe, medial side", PHF("proximal", 1), FB(tb=BSE), m(281), part=q323("abductor_hallucis", "i")),
+ ]}
+S["abductor_digiti_minimi_foot"] = {"note": "Mannan p. 283.",
+ "rows": [
+  R("o", "Lateral tubercle of the calcaneus", TAR("calcaneus"), FB(sb=HEEL, tb={**HEEL, **LATH}), m(283), part=q323("abductor_digiti_minimi_foot", "o")),
+  R("o", "Medial tubercle of the calcaneus and the bone between the tubercles", TAR("calcaneus"), FB(sb=HEEL, tb={**HEEL, **MEDH}), m(283)),
+  R("o", "Plantar aponeurosis", PLA, FS(sb={"z": [0, 0.5]}), m(283)),
+  R("o", "Lateral intermuscular septum of the sole", {"k": "fascia"}, None, m(283), note=NSEP),
+  R("i", "Base of the proximal phalanx of the little toe, lateral side", PHF("proximal", 5), FB(tb=BSE), m(283), part=q323("abductor_digiti_minimi_foot", "i")),
+ ]}
+S["flexor_digitorum_brevis"] = {"note": "Mannan p. 283: four tendons, each splitting into two slips to the sides of the middle phalanx.",
+ "rows": [
+  R("o", "Medial tubercle of the calcaneus", TAR("calcaneus"), FB(sb=HEEL, tb={**HEEL, **MEDH}), m(283), part=q323("flexor_digitorum_brevis", "o")),
+  R("o", "Plantar aponeurosis, central part", PLA, FS(sb={"z": [0, 0.5]}), m(283)),
+  R("o", "Medial and lateral intermuscular septa of the sole", {"k": "fascia"}, None, m(283), note=NSEP)] + [
+  R("i", f"Middle phalanx of the {TOE[n]}, both sides (two slips)", PHF("middle", n), FB(sb=TOEEND), m(283), part=q323("flexor_digitorum_brevis", "i") if n == 2 else None) for n in (2, 3, 4, 5)]}
+S["quadratus_plantae"] = {"note": "Mannan p. 286. Pretterklieber 2018 (100 feet): one head in 34 %, two in 57 %, three in 9 %.",
+ "rows": [
+  R("o", "Medial head: medial surface of the calcaneus", TAR("calcaneus"), FB(sb={**HEEL, **MEDH}, tb=MEDH), m(286) + ["pretterklieber2018", "athavale2012"], part=q323("quadratus_plantae", "o")),
+  R("o", "Lateral head: plantar surface of the calcaneus, in front of the lateral tubercle", TAR("calcaneus"), FB(sb={**HEEL, **LATH}, tb=LATH), m(286) + ["pretterklieber2018"], note="Pretterklieber 2018: the lateral head was absent in 31 of 100 feet"),
+  R("o", "Long plantar ligament", LPL, FS(), m(286) + ["pretterklieber2018"]),
+  R("o", "Plantar calcaneocuboid (short plantar) ligament", MS("ligament", "plantar_calcaneocuboid_ligament"), FS(), ["pretterklieber2018"], note="medial head, in 80 % of feet"),
+  R("o", "Variant: slip from the fascia of abductor digiti minimi", MS("fascia", "abductor_digiti_minimi_foot"), None, ["nayak2021"], part="quadratus_plantae.accessory_slip_from_adm_fascia", var=True, note="a single case; the slip has no mesh: listed, not drawn"),
+  al(R("i", "Tendon of flexor digitorum longus, deep surface and lateral margin", TFDL, FS(sb=TOEEND), m(286) + ["sooriakumaran2005", "athavale2012", "beger2018"], part="quadratus_plantae.origin_calcaneus_insertion_fdl_tendon"), q323("quadratus_plantae", "i")),
+  R("i", "Slips of flexor hallucis longus to the lesser toes", {"k": "tendon"}, None, ["hur2011", "beger2018"], st="contested", note="Hur 2011: in 96 % of 50 feet, Beger 2018: in all 20 feet; Mannan p. 286 gives the flexor digitorum longus tendon only. The slips have no mesh: listed, not drawn"),
+ ]}
+S["lumbricals_foot"] = {"item": {"g": "mus", "n": "Lumbricals of the foot", "rg": "lower_limb", "mesh": ["lumbrical_muscles_of_foot"]},
+ "note": "Mannan p. 287. The page has a mesh for the first lumbrical only. Chakravarthi 2025 (150 limbs): the fourth was absent in 6 %. Oukouchi 1992 (25 feet): mainly into the dorsal aponeurosis, now and then the phalanx base.",
+ "rows": [
+  R("o", "First: medial side of the flexor digitorum longus tendon to the second toe", TFDL, FS(tb=FDIST), m(287))] + [
+  R("o", f"{ORD[n].capitalize()}: adjacent sides of the flexor digitorum longus tendons to the {TOE[n]} and {TOE[n + 1]}", {"k": "tendon"}, None, m(287), note=NLUM) for n in (2, 3, 4)] + [
+  R("i", "First: dorsal digital expansion of the second toe, medial side", TEDL, FS(sb=TOEEND, tcomp=TT(2)), m(287) + ["oukouchi1992"], note=NEXP),
+  R("i", "First: base of the proximal phalanx of the second toe, medial side (partly)", PHF("proximal", 2), FB(tb=BSE), m(287) + ["oukouchi1992"])] + [
+  R("i", f"{ORD[n].capitalize()}: dorsal digital expansion of the {TOE[n + 1]}, medial side", {"k": "aponeurosis"}, None, m(287) + ["oukouchi1992"], note=NLUM) for n in (2, 3, 4)]}
+SES = BG("sesamoid_bones_of_foot", "phalanges_foot", "Sesamoid bones, great toe")
+FHL_ = {"by": "x", "n": 1, "of": 2}; FHM_ = {"by": "x", "n": 2, "of": 2}
+S["flexor_hallucis_brevis"] = {"note": "Mannan pp. 288-289. On this page the muscle's mesh starts beside the medial cuneiform, 9-14 mm short of the cuboid and lateral cuneiform, so those two origins are listed and not drawn.",
+ "rows": [
+  R("o", "Cuboid, plantar surface behind the peroneal groove", TAR("cuboid"), FB(sb=HEEL), m(288), part=q323("flexor_hallucis_brevis", "o")),
+  R("o", "Lateral cuneiform, plantar surface", TAR("cuneiform_lateral"), FB(sb=HEEL), m(288)),
+  R("o", "Tendon of tibialis posterior", MS("tendon", "tibialis_posterior_muscle"), FS(sb=HEEL), m(289) + ["bloome2003"]),
+  R("i", "Medial part: base of the proximal phalanx of the great toe, medial side", PHF("proximal", 1), FB(comp=FHM_, tb=BSE), m(289), part=q323("flexor_hallucis_brevis", "i")),
+  R("i", "Medial part: medial sesamoid, in its tendon", SES, FB(comp=FHM_, tb=MEDH), m(289)),
+  R("i", "Lateral part: base of the proximal phalanx of the great toe, lateral side", PHF("proximal", 1), FB(comp=FHL_, tb=BSE), m(289)),
+  R("i", "Lateral part: lateral sesamoid, in its tendon", SES, FB(comp=FHL_, tb=LATH), m(289) + ["owens2001"]),
+ ]}
+TRH, OBH = {"by": "z", "n": 1, "of": 2}, {"by": "z", "n": 2, "of": 2}
+S["adductor_hallucis"] = {"note": "Mannan p. 290.",
+ "rows": [
+  R("o", f"Oblique head: base of the {ORD[n]} metatarsal", MT(n), FB(comp=OBH, tb=BSE), m(290), part=q323("adductor_hallucis", "o") if n == 3 else None) for n in (2, 3, 4)] + [
+  R("o", "Oblique head: sheath of the fibularis longus tendon", PLSH, FS(comp=OBH), m(290)),
+  R("o", "Transverse head: plantar metatarsophalangeal ligaments of toes 3-5", PPL, FS(comp=TRH, tb=LATH), m(290), note="one point for the three ligaments"),
+  R("o", "Transverse head: deep transverse metatarsal ligaments", DTML, FS(comp=TRH), m(290)),
+  R("i", "Base of the proximal phalanx of the great toe, lateral side", PHF("proximal", 1), FB(tb=BSE), m(290) + ["owens2001"], st="contested", part=q323("adductor_hallucis", "i"), note="Mannan: into the phalanx; Owens 2001 (42 feet): no separate adductor slip to the phalanx, only the insertion shared with the lateral part of flexor hallucis brevis"),
+  R("i", "Lateral sesamoid, with the lateral part of flexor hallucis brevis", SES, FB(tb=LATH), ["owens2001"]),
+ ]}
+S["flexor_digiti_minimi_brevis_foot"] = {"note": "Mannan p. 289.",
+ "rows": [
+  R("o", "Base of the fifth metatarsal, plantar surface", MT(5), FB(tb=BSE), m(289), part=q323("flexor_digiti_minimi_brevis_foot", "o")),
+  R("o", "Sheath of the fibularis longus tendon", PLSH, FS(sb=HEEL), m(289)),
+  R("i", "Base of the proximal phalanx of the little toe, lateral side", PHF("proximal", 5), FB(tb=BSE), m(289), part=q323("flexor_digiti_minimi_brevis_foot", "i")),
+  R("i", "Deep fibres (opponens digiti minimi, sometimes): lateral border of the distal half of the fifth metatarsal", MT(5), FB(sm=["opponens_digiti_minimi_foot"], tb={"z": [0.5, 1]}), m(289), var=True, note="point from the page's own opponens digiti minimi mesh"),
+ ]}
+def DI(n): return {"by": "x", "n": 5 - n, "of": 4}
+def PI(n): return {"by": "x", "n": 4 - n, "of": 3}
+DIT = {1: (2, "medial"), 2: (2, "lateral"), 3: (3, "lateral"), 4: (4, "lateral")}
+S["dorsal_interossei_foot"] = {"note": "Mannan p. 278: each arises by two heads from the adjacent sides of two metatarsals. Oukouchi 1992 (25 feet): mainly into the phalanx bases, often with small slips to the dorsal aponeurosis.",
+ "rows": [
+  R("o", f"{ORD[n].capitalize()}: side of the {ORD[k]} metatarsal shaft", MT(k), FB(comp=DI(n)), m(278) + (["akita1999"] if n == 1 else []), part=q323("dorsal_interossei_foot", "o") if (n, k) == (1, 2) else None) for n in (1, 2, 3, 4) for k in (n, n + 1)] + [
+  R("i", f"{ORD[n].capitalize()}: base of the proximal phalanx of the {TOE[DIT[n][0]]}, {DIT[n][1]} side", PHF("proximal", DIT[n][0]), FB(comp=DI(n), tb=BSE), m(278) + ["oukouchi1992"], part=q323("dorsal_interossei_foot", "i") if n == 1 else None) for n in (1, 2, 3, 4)] + [
+  R("i", f"{ORD[n].capitalize()}: dorsal digital expansion of the {TOE[DIT[n][0]]} (partly)", TEDL, FS(comp=DI(n), sb=TOEEND, tcomp=TT(DIT[n][0])), m(278) + ["oukouchi1992"], note=NEXP) for n in (1, 2, 3, 4)]}
+S["plantar_interossei"] = {"note": "Mannan p. 291. Oukouchi 1992 (25 feet): mainly into the phalanx bases, often with small slips to the dorsal aponeurosis.",
+ "rows": [
+  R("o", f"{ORD[n].capitalize()}: base and medial side of the shaft of the {ORD[n + 2]} metatarsal", MT(n + 2), FB(comp=PI(n)), m(291), part=q323("plantar_interossei", "o") if n == 1 else None) for n in (1, 2, 3)] + [
+  R("i", f"{ORD[n].capitalize()}: base of the proximal phalanx of the {TOE[n + 2]}, medial side", PHF("proximal", n + 2), FB(comp=PI(n), tb=BSE), m(291) + ["oukouchi1992"], part=q323("plantar_interossei", "i") if n == 1 else None) for n in (1, 2, 3)] + [
+  R("i", f"{ORD[n].capitalize()}: dorsal digital expansion of the {TOE[n + 2]} (partly)", TEDL, FS(comp=PI(n), sb=TOEEND, tcomp=TT(n + 2)), m(291) + ["oukouchi1992"], note=NEXP) for n in (1, 2, 3)]}
+
+# ---------------- tendons
+S["achilles_tendon"] = {"note": "Mannan pp. 263-264. Ballal 2014: the inferior facet of the calcaneus takes the medial gastrocnemius fibres, the middle facet the soleus (medial part) and the lateral gastrocnemius fibres (lateral part); the tendon mesh does not separate them.",
+ "rows": [
+  R("o", "Aponeurosis of gastrocnemius (both heads)", MS("aponeurosis", "gastrocnemius"), MC("proximal", gap=5), m(263, 264)),
+  R("o", "Soleus, also joining the front of the tendon almost to the heel", MS("tendon", "soleus"), FS(), m(263, 264)),
+  al(R("i", "Calcaneus, middle of the posterior surface", TAR("calcaneus"), BC("distal", gap=4), m(264) + ["ballal2014"], part="gastrocnemius.insertion_q323"), "soleus.insertion_q323"),
+  R("i", "Continuous with the plantar aponeurosis round the heel", PLA, MC("distal", gap=5), ["ballal2014", "stecco2013pf"], st="contested", note="Ballal 2014: continuous in 3 of 12; Stecco 2013: linked through the paratenon and the heel's periosteum, not the tendon itself"),
+ ]}
+S["tibialis_posterior_tendon"] = {"note": "The same ends as the tibialis posterior muscle, whose mesh carries the tendon.", "rows": TPI(True)}
+S["fibularis_tendon_complex"] = {"note": "The foot ends of fibularis brevis and longus, measured from the muscles' own meshes.",
+ "rows": [
+  R("i", "Fibularis brevis: tubercle on the lateral side of the base of the fifth metatarsal", MT(5), FB(sm=["fibularis_brevis"], tb=BSE), m(259) + ["marcus2026", "vandijk2020", "olewnik2020fb"], part="fibularis_brevis.insertion_q323"),
+  al(R("i", "Fibularis longus: lateral side of the base of the first metatarsal", MT(1), FB(sm=["fibularis_longus"], tb=BSE), m(259, 292) + ["sakamoto2025pl"], part="fibularis_longus.insertion_first_metatarsal_base"), "fibularis_longus.insertion_q323"),
+  R("i", "Fibularis longus: medial cuneiform, lateral side (type II)", TAR("cuneiform_medial"), FB(sm=["fibularis_longus"]), m(259, 292) + ["sakamoto2025pl"]),
+ ]}
+# ---------------- ligaments
+def LG(*f, **k): return opt(BC(gap=4, frm=["=" + x for x in f]), **k)
+S["deltoid_ligament"] = {"note": "Campbell 2014 (14 ankles) and Milner 1998: tibionavicular, tibiospring and deep posterior tibiotalar bands constant; tibiocalcaneal, superficial posterior tibiotalar and deep anterior tibiotalar bands variable. 'Origin' is the malleolar side, by convention.",
+ "rows": [
+  R("o", "Tibionavicular band: medial malleolus, 16 mm from the centre of the intercollicular groove", B("tibia"), LG("tibionavicular_ligament"), ["campbell2014", "milner1998"]),
+  R("o", "Tibiocalcaneal band (variable): medial malleolus", B("tibia"), LG("tibiocalcaneal_ligament"), ["campbell2014", "milner1998"], var=True),
+  R("o", "Deep posterior tibiotalar band: medial malleolus, 8 mm from the centre of the intercollicular groove", B("tibia"), LG("posterior_tibiotalar_ligament"), ["campbell2014", "milner1998"], part="deltoid_ligament.origin_q256"),
+  R("i", "Tibionavicular band: navicular, 10 mm from its tuberosity", TAR("navicular"), LG("tibionavicular_ligament"), ["campbell2014", "milner1998"]),
+  R("i", "Tibiospring band: plantar calcaneonavicular (spring) ligament", MS("ligament", "plantar_calcaneonavicular_ligament"), None, ["campbell2014", "milner1998"] + m(292), note="the band has no mesh: listed, not drawn"),
+  R("i", "Tibiocalcaneal band (variable): sustentaculum tali", TAR("calcaneus"), LG("tibiocalcaneal_ligament"), ["gray_students4"], st="recalled-unverified", var=True),
+  R("i", "Deep posterior tibiotalar band: medial side of the talus, 18 mm from its posteromedial tubercle", TAR("talus"), LG("posterior_tibiotalar_ligament"), ["campbell2014", "milner1998"], part="deltoid_ligament.insertion_q256"),
+  R("i", "Superficial posterior and deep anterior tibiotalar bands (variable): talus", TAR("talus"), None, ["campbell2014", "milner1998"], var=True, note="these bands have no mesh: listed, not drawn"),
+ ]}
+S["lateral_ligament_complex_ankle"] = {"note": "Clanton 2014 and Burks 1994 measured the footprints. Inchai 2023: the anterior talofibular ligament has two bands in 57 % of 54 ankles. 'Origin' is the fibular side, by convention.",
+ "rows": [
+  R("o", "Anterior talofibular ligament: front border of the lateral malleolus, 14 mm from its tip", B("fibula"), LG("anterior_talofibular_ligament"), ["clanton2014", "burks1994", "inchai2023"]),
+  R("o", "Calcaneofibular ligament: lateral malleolus, 5 mm from its tip", B("fibula"), LG("calcaneofibular_ligament"), ["clanton2014", "burks1994"], part="lateral_ligament_complex_ankle.origin_q256"),
+  R("o", "Posterior talofibular ligament: digital fossa of the lateral malleolus", B("fibula"), LG("posterior_talofibular_ligament"), ["clanton2014", "burks1994"]),
+  R("i", "Anterior talofibular ligament: talus, along the front of the lateral articular facet", TAR("talus"), LG("anterior_talofibular_ligament"), ["clanton2014", "burks1994", "inchai2023"]),
+  R("i", "Calcaneofibular ligament: lateral surface of the calcaneus, 16 mm from the peroneal tubercle", TAR("calcaneus"), LG("calcaneofibular_ligament"), ["clanton2014", "burks1994"], part="lateral_ligament_complex_ankle.insertion_q256"),
+  R("i", "Posterior talofibular ligament: talus, 13 mm from its posterolateral tubercle", TAR("talus"), LG("posterior_talofibular_ligament"), ["clanton2014", "burks1994"]),
+ ]}
+S["tibiofibular_syndesmosis"] = {"note": "Hermans 2010: four ligaments (anterior, posterior, transverse, interosseous); Williams 2015 (16 ankles) measured three of them. 'Origin' is the tibial side, by convention.",
+ "rows": [
+  R("o", "Anterior tibiofibular ligament: tibia, 9 mm above and medial to the anterolateral corner of the plafond", B("tibia"), LG("anterior_tibiofibular_ligament"), ["williams2015", "hermans2010"]),
+  R("o", "Posterior tibiofibular ligament: posterolateral tubercle of the tibia, 8 mm from the corner of the plafond", B("tibia"), LG("posterior_tibiofibular_ligament"), ["williams2015", "hermans2010"]),
+  R("o", "Transverse tibiofibular ligament: posterior margin of the lower end of the tibia", B("tibia"), LG("transverse_tibiofibular_ligament"), ["gray_students4"], st="recalled-unverified", part="tibiofibular_syndesmosis.origin_q256", note="Hermans 2010 (abstract) names the ligament, not its attachments"),
+  R("i", "Anterior tibiofibular ligament: fibula, 31 mm above and in front of the tip of the malleolus", B("fibula"), LG("anterior_tibiofibular_ligament"), ["williams2015", "hermans2010"], part="tibiofibular_syndesmosis.insertion_q256"),
+  R("i", "Posterior tibiofibular ligament: medial border of the peroneal groove of the fibula, 26 mm above the tip", B("fibula"), LG("posterior_tibiofibular_ligament"), ["williams2015", "hermans2010"]),
+  R("i", "Transverse tibiofibular ligament: back of the lateral malleolus", B("fibula"), LG("transverse_tibiofibular_ligament"), ["gray_students4"], st="recalled-unverified"),
+  R("i", "Interosseous tibiofibular ligament: between the two bones, continuing the interosseous membrane", {"k": "ligament"}, None, ["williams2015", "hermans2010"], note="Williams 2015: it ends 9 mm above the plafond. No mesh on this page: listed, not drawn"),
+ ]}
+def SMB(n, **k): return FB(sm=[n], **k)
+S["plantar_ligament_complex"] = {"note": "Mannan p. 292. The record holds the spring ligament and the calcaneonavicular part of the bifurcate ligament; the long and short plantar ligaments are measured from their own meshes. 'Origin' is the heel side, by convention. Mason 2020: the long plantar ligament blends with a ligament joining the bases of metatarsals 2-5.",
+ "rows": [
+  R("o", "Spring (plantar calcaneonavicular) ligament: front margin of the sustentaculum tali", TAR("calcaneus"), LG("plantar_calcaneonavicular_ligament"), m(292) + ["taniguchi2003"]),
+  R("o", "Long plantar ligament: plantar surface of the calcaneus, in front of the tubercles", TAR("calcaneus"), SMB("long_plantar_ligament"), m(292) + ["edama2021lpl"], part="plantar_ligament_complex.origin_q256"),
+  R("o", "Short plantar (plantar calcaneocuboid) ligament: anterior tubercle of the calcaneus", TAR("calcaneus"), SMB("plantar_calcaneocuboid_ligament"), ["edama2021lpl"]),
+  R("o", "Bifurcate ligament, calcaneonavicular part: front of the upper surface of the calcaneus", TAR("calcaneus"), LG("calcaneonavicular_ligament"), ["gray_students4"], st="recalled-unverified"),
+  R("i", "Spring ligament: plantar surface of the navicular", TAR("navicular"), LG("plantar_calcaneonavicular_ligament"), m(292) + ["taniguchi2003"]),
+  R("i", "Spring ligament: medial margin blends with the deltoid ligament", MS("ligament", "tibiocalcaneal_ligament"), opt(MC(gap=5), **{"from": ["=plantar_calcaneonavicular_ligament"]}), m(292)),
+  R("i", "Long plantar ligament: ridge of the cuboid behind the peroneal groove (deep fibres)", TAR("cuboid"), SMB("long_plantar_ligament"), m(292) + ["edama2021lpl"])] + [
+  R("i", f"Long plantar ligament: base of the {ORD[n]} metatarsal (superficial fibres)", MT(n), SMB("long_plantar_ligament", tb=BSE), m(292) + ["edama2021lpl", "mason2020"], part="plantar_ligament_complex.insertion_q256" if n == 2 else None) for n in (2, 3, 4)] + [
+  R("i", "Short plantar ligament: plantar surface of the cuboid, behind the ridge", TAR("cuboid"), SMB("plantar_calcaneocuboid_ligament"), ["edama2021lpl"]),
+  R("i", "Bifurcate ligament, calcaneonavicular part: lateral side of the navicular", TAR("navicular"), LG("calcaneonavicular_ligament"), ["gray_students4"], st="recalled-unverified"),
+ ]}
+# ---------------- fasciae, retinacula, membrane
+S["plantar_aponeurosis"] = {"note": "Mannan pp. 280-281. 'Origin' is the heel side, by convention. Stecco 2013: continues on both sides into the fasciae of abductor hallucis and abductor digiti minimi.",
+ "rows": [
+  R("o", "Central part: medial tubercle of the calcaneus", TAR("calcaneus"), FB(tb={**HEEL, **MEDH}), m(280) + ["mizuno2024"], part="plantar_aponeurosis.origin_q256"),
+  R("o", "Lateral part: lateral tubercle of the calcaneus", TAR("calcaneus"), FB(tb={**HEEL, **LATH}), m(281)),
+  R("o", "Medial part: flexor retinaculum of the ankle (continuous behind)", FRA, FS(), m(270, 281)),
+  R("i", "Lateral part: base of the fifth metatarsal", MT(5), FB(tb=BSE), m(281) + ["vandijk2020"]),
+  R("i", "Deep layer of the five processes: plantar plates of the metatarsophalangeal joints", PPL, FS(), ["deland1995"]),
+  R("i", "Deep layer of the five processes: deep transverse metatarsal ligaments", DTML, FS(), m(281)),
+  R("i", "Deep layer of the five processes: fibrous flexor sheaths of the toes", {"k": "fascia"}, None, m(281), note="the sheaths have no mesh on this page: listed, not drawn"),
+  R("i", "Proximal phalanges of toes 2-5, through the plantar plates", {"k": "bone", "bone": [f"proximal_phalanx_of_{ORD[n]}_finger_of_foot" for n in (2, 3, 4, 5)], "grp": "phalanges_foot", "tn": "Proximal phalanges, toes 2-5"}, FB(), ["deland1995"], part="plantar_aponeurosis.insertion_q256", note="Deland 1995 studied the lesser toes"),
+  R("i", "Superficial layer: skin at the roots of the toes", {"k": "fascia"}, None, m(281), note="a skin attachment: listed, not drawn"),
+  R("i", "Medial and lateral intermuscular septa of the sole", {"k": "fascia"}, None, m(281), note=NSEP),
+  R("i", "Deep fascia of the back of the foot, round the lateral border", CF, FS(sb={"z": [0.35, 1], "x": [0.7, 1]}, tb={"x": [0.7, 1]}), m(272, 281)),
+ ]}
+def CFX(z=None, gap=5): return MC(z, frm=["=crural_fascia"], gap=gap)
+S["crural_fascia"] = {"note": "Mannan pp. 254-255 and 262. A fascia has no true origin or insertion: 'origin' is the upper side, by convention.",
+ "rows": [
+  R("o", "Popliteal fascia (continuous behind the knee)", MS("fascia", "popliteal_fascia"), CFX("proximal"), m(244, 254)),
+  R("o", "Patella and patellar ligament, and the bony points round the knee", B("patella"), opt(BC("proximal", frm=["=crural_fascia"], gap=4)), m(254)),
+  R("i", "Front (shin) and medial border of the tibia", B("tibia"), opt(BC(frm=["=crural_fascia"], gap=4), tr=[0.4, 0.6]), m(254, 262), part="crural_fascia.origin_q256", note=NMID),
+  R("i", "Anterior border of the fibula, through the anterior crural septum", ASEP, opt(CFX(), tb={"y": [0.35, 0.65]}), m(254, 255), note=NMID),
+  R("i", "Posterior border of the fibula, through the posterior crural septum", PSEP, opt(CFX(), tb={"y": [0.35, 0.65]}), m(254, 255), part="crural_fascia.insertion_q256", note=NMID),
+  R("i", "Flexor retinaculum of the ankle (its thickened lower medial part)", FRA, CFX("distal"), m(262, 270)),
+  R("i", "Superior peroneal retinaculum (its thickened lower lateral part)", {"k": "retinaculum"}, None, m(262), note="the mesh of that name lies over the back of the foot on this page, not behind the lateral malleolus: listed, not drawn"),
+  R("i", "Superior extensor retinaculum", MS("retinaculum", "superior_extensor_retinaculum_of_ankle"), CFX(), m(255)),
+  R("i", "Inferior extensor retinaculum and the deep fascia of the foot", MS("retinaculum", "inferior_extensor_retinaculum_of_ankle"), CFX(), m(255, 272)),
+ ]}
+S["popliteal_fascia"] = {"note": "Mannan pp. 204, 244 and 254: the thickened roof of the popliteal fossa. 'Origin' is the upper side, by convention.",
+ "rows": [
+  R("o", "Fascia lata (continuous above)", MS("fascia", "fascia_lata"), MC("proximal", gap=5), m(204, 244), part="popliteal_fascia.origin_q256"),
+  R("i", "Crural fascia (continuous below)", CF, MC("distal", gap=5), m(204, 244, 254), part="popliteal_fascia.insertion_q256"),
+ ]}
+S["interosseous_membrane_leg"] = {"add_mesh": {"l": ["interosseous_membrane_of_leg"]},
+ "note": "Morley 2019 describes two layers. Siwek 2025 (222 fetuses): it gives attachment to tibialis anterior, extensor digitorum longus, fibularis tertius, tibialis posterior and flexor hallucis longus. Tibia given as 'origin', fibula as 'insertion', by convention.",
+ "rows": [
+  R("o", "Interosseous (lateral) border of the tibia", B("tibia"), opt(BC(gap=4), tr=[0.4, 0.6]), ["gray_students4"], st="recalled-unverified", part="interosseous_membrane_leg.origin_q256", note=NMID),
+  R("i", "Interosseous border of the fibula", B("fibula"), opt(BC(gap=4), tr=[0.4, 0.6]), ["gray_students4"], st="recalled-unverified", part="interosseous_membrane_leg.insertion_q256", note=NMID),
+  R("i", "Interosseous tibiofibular ligament (its lower expansion)", {"k": "ligament"}, None, ["williams2015"], note="no mesh on this page: listed, not drawn"),
+ ]}
+S["flexor_retinaculum_ankle"] = {"add_mesh": {"l": ["flexor_retinaculum_of_ankle"]},
+ "note": "Mannan pp. 262, 270 and 281. Tuan 2026 measured the malleolus-calcaneus axis (66.3 mm). 'Origin' is the malleolar side, by convention.",
+ "rows": [
+  R("o", "Posterior margin of the medial malleolus", B("tibia"), BC(gap=4), m(270) + ["tuan2026"], part="flexor_retinaculum_ankle.origin_q256"),
+  R("o", "Crural fascia (continuous above)", CF, MC("proximal", gap=5), m(262, 270)),
+  R("o", "Deep transverse fascia of the leg (continuous above)", DTF, MC("proximal", gap=5), m(270)),
+  R("i", "Medial margin of the medial tubercle of the calcaneus", TAR("calcaneus"), BC(gap=4), m(270) + ["tuan2026"], part="flexor_retinaculum_ankle.insertion_q256"),
+  R("i", "Plantar aponeurosis (continuous below)", PLA, FS(), m(270, 281)),
+  R("i", "Abductor hallucis (arises from it)", MS("tendon", "abductor_hallucis"), FS(), m(270, 281)),
+  R("i", "Septa to the bony ridges between the tendon grooves", B("tibia"), None, m(270), note="the septa have no mesh: listed, not drawn"),
+ ]}
+S["peroneal_retinaculum"] = {"add_mesh": {"l": ["superior_fibular_retinaculum"]},
+ "note": "Superior peroneal (fibular) retinaculum. Dangintawat 2019 (109 legs): a double band in 56.88 %, to the posterior intermuscular septum and the calcaneus. On this page the mesh of this name lies over the back of the foot, in the shape of the inferior extensor retinaculum, so only its calcaneal end is drawn from it.",
+ "rows": [
+  R("o", "Fibrocartilaginous ridge of the lateral malleolus", B("fibula"), src=["dangintawat2019"], part="peroneal_retinaculum.origin_q256"),
+  R("o", "Crural fascia (it is a thickening of it)", {"k": "fascia"}, None, m(262), note="the mesh of this name does not lie behind the malleolus on this page: listed, not drawn"),
+  R("i", "Lateral surface of the calcaneus", TAR("calcaneus"), BC(gap=4), ["dangintawat2019", "vosoughi2021"], part="peroneal_retinaculum.insertion_q256"),
+  R("i", "Posterior intermuscular septum and the fascia of the deep posterior compartment", PSEP, FS(), ["dangintawat2019", "athavale2011", "vosoughi2021"]),
+  R("i", "Sheath of the calcaneal tendon", MS("tendon", "calcaneal_tendon"), FS(), ["vosoughi2021"]),
+ ]}
+S["extensor_retinaculum_ankle_superior"] = {"item": {"g": "fas", "n": "Superior extensor retinaculum (ankle)", "rg": "ankle_foot", "mesh": ["superior_extensor_retinaculum_of_ankle"]},
+ "note": "Mannan p. 255. Fibula given as 'origin', tibia as 'insertion', by convention.",
+ "rows": [
+  R("o", "Anterior border of the fibula, just above the ankle", B("fibula"), BC(gap=4), m(255)),
+  R("o", "Crural fascia (it is a thickening of it)", CF, FS(), m(255)),
+  R("i", "Anterior border of the tibia, just above the ankle", B("tibia"), BC(gap=4), m(255)),
+ ]}
+S["extensor_retinaculum_ankle_inferior"] = {"item": {"g": "fas", "n": "Inferior extensor retinaculum (ankle)", "rg": "ankle_foot", "mesh": ["inferior_extensor_retinaculum_of_ankle"]},
+ "note": "CONTESTED shape: Mannan p. 272 describes a Y; Dalmau-Pastor 2018 found an X, with an extra oblique superolateral band, in 17 of 21 ankles (81 %). The mesh of this name holds only the upper band across the ankle; the lower sheet is named superior fibular retinaculum on this page.",
+ "rows": [
+  R("o", "Stem: front part of the upper surface of the calcaneus", TAR("calcaneus"), BC(gap=4), m(272)),
+  R("i", "Upper band: anterior margin of the medial malleolus", B("tibia"), FB(sb=MEDH, tb={"y": [0, 0.1], "x": [0, 0.5]}), m(272)),
+  R("i", "Lower band: medial side of the foot, blending with the deep fascia and the plantar aponeurosis", {"k": "fascia"}, None, m(272), note="this band is not in the mesh of this name: listed, not drawn"),
+  R("i", "Oblique superolateral band", {"k": "fascia"}, None, ["dalmau2018"], st="contested", var=True, note="in 81 % of 21 ankles (Dalmau-Pastor 2018); not described by Mannan. No mesh: listed, not drawn"),
+ ]}
+Q540_KEYS = list(S)[27:64]
+Q558_KEYS = list(S)[64:]   # plus the seven Q535 leg structures rewritten above
+json.dump({"schema": "nmsk.attachments_multi.v1", "round": "Q535 + Q540 + Q558",
            "doc": "Owner 2026-12-31: every origin and insertion separately, fascial attachments included. Curated rows per structure: label, target (bone or a soft-tissue mesh), placement rule, sources, status. Read by scripts/anatomy/q535/multi_q535.py from scripts/anatomy/q451/build_sidecar_q451.py.",
            "status": {"verified": "checked against the cited source in this project (book page read, or abstract read)", "recalled-unverified": "textbook statement not checked against a page here", "contested": "sources disagree; both sides cited in the row / note"},
            "rules": {"part": "the existing parts-data placement (end_snap_bone etc.)",
                      "mesh_contact": "point = vertex of the TARGET mesh nearest the centre of the patch where this structure's own mesh comes within (closest gap + 4 mm) of it; source vertices limited to the proximal / distal 35 % by height when a zone is given, and to the medial / lateral half by x when a half is given; error = max(80th-percentile distance of the patch from the point, closest gap) + 1 mm; not placed when the closest gap exceeds the row's limit",
                      "bone_contact": "the same rule against the named bone's mesh",
                      "none": "listed, not drawn",
-                     "options (Q540)": "zf = height fraction of the source zone; comp = one connected piece of the mesh (one interosseous, one lumbrical, one head); tz = the proximal or distal third of the target bone; tr = a published stretch of the bone's length, as a fraction from its distal end"},
+                     "options (Q540)": "zf = height fraction of the source zone; comp = one connected piece of the mesh (one interosseous, one lumbrical, one head); tz = the proximal or distal third of the target bone; tr = a published stretch of the bone's length, as a fraction from its distal end",
+                     "options (Q558)": "sb / tb = a box of the source / target mesh as fractions of its bounding box (x from medial to lateral, y from the sole up, z from heel to toes; a metatarsal or phalanx base is z 0-0.35); tcomp = one connected piece of the target mesh; sm = the source meshes by name"},
            "sources": SRC, "structures": S}, open(OUT, "w"), indent=1, ensure_ascii=False)
 print("rows", sum(len(v["rows"]) for v in S.values()), "structures", len(S))

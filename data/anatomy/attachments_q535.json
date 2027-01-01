@@ -1,6 +1,6 @@
 {
  "schema": "nmsk.attachments_multi.v1",
- "round": "Q535 + Q540",
+ "round": "Q535 + Q540 + Q558",
  "doc": "Owner 2026-12-31: every origin and insertion separately, fascial attachments included. Curated rows per structure: label, target (bone or a soft-tissue mesh), placement rule, sources, status. Read by scripts/anatomy/q535/multi_q535.py from scripts/anatomy/q451/build_sidecar_q451.py.",
  "status": {
   "verified": "checked against the cited source in this project (book page read, or abstract read)",
@@ -12,7 +12,8 @@
   "mesh_contact": "point = vertex of the TARGET mesh nearest the centre of the patch where this structure's own mesh comes within (closest gap + 4 mm) of it; source vertices limited to the proximal / distal 35 % by height when a zone is given, and to the medial / lateral half by x when a half is given; error = max(80th-percentile distance of the patch from the point, closest gap) + 1 mm; not placed when the closest gap exceeds the row's limit",
   "bone_contact": "the same rule against the named bone's mesh",
   "none": "listed, not drawn",
-  "options (Q540)": "zf = height fraction of the source zone; comp = one connected piece of the mesh (one interosseous, one lumbrical, one head); tz = the proximal or distal third of the target bone; tr = a published stretch of the bone's length, as a fraction from its distal end"
+  "options (Q540)": "zf = height fraction of the source zone; comp = one connected piece of the mesh (one interosseous, one lumbrical, one head); tz = the proximal or distal third of the target bone; tr = a published stretch of the bone's length, as a fraction from its distal end",
+  "options (Q558)": "sb / tb = a box of the source / target mesh as fractions of its bounding box (x from medial to lateral, y from the sole up, z from heel to toes; a metatarsal or phalanx base is z 0-0.35); tcomp = one connected piece of the target mesh; sm = the source meshes by name"
  },
  "sources": {
   "mannan14": {
@@ -385,6 +386,342 @@
    "pmid": "24086838",
    "k": "journal",
    "v": "abstract only, opened on PubMed in Q540"
+  },
+  "lee2023ta": {
+   "t": "Lee HJ, Choi YJ 2023, Surg Radiol Anat 45(10):1197-1204 (tibialis anterior insertion, 70 limbs)",
+   "doi": "10.1007/s00276-023-03192-x",
+   "pmid": "37421479",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "zielinska2021ehl": {
+   "t": "Zielinska N et al. 2021, Ann Anat 238:151762 (extensor hallucis longus)",
+   "doi": "10.1016/j.aanat.2021.151762",
+   "pmid": "33992748",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "zdilla2018": {
+   "t": "Zdilla MJ et al. 2018, J Foot Ankle Surg 57(6):1218-1220 (extensor hallucis longus slips)",
+   "doi": "10.1053/j.jfas.2018.03.031",
+   "pmid": "30146339",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "bauer2023pt": {
+   "t": "Bauer SA et al. 2023, Ann Anat 250:152164 (peroneus tertius, bifurcated tendon)",
+   "doi": "10.1016/j.aanat.2023.152164",
+   "pmid": "37804928",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "olewnik2019ft": {
+   "t": "Olewnik L 2019, Clin Anat 32(8):1082-1093 (fibularis tertius, 106 limbs)",
+   "doi": "10.1002/ca.23449",
+   "pmid": "31408221",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "olewnik2020fb": {
+   "t": "Olewnik L et al. 2020, Foot Ankle Surg 26(3):308-313 (fibularis brevis, 102 limbs)",
+   "doi": "10.1016/j.fas.2019.04.002",
+   "pmid": "31031151",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "marcus2026": {
+   "t": "Marcus RE et al. 2026, Clin Orthop Relat Res 484(7):1331-1338 (fifth metatarsal base, peroneus brevis footprint)",
+   "doi": "10.1097/CORR.0000000000003827",
+   "pmid": "41591313",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "vandijk2020": {
+   "t": "van Dijk PA et al. 2020, Injury 51(12):2887-2892 (footprints on the fifth metatarsal base, 21 cadaveric feet)",
+   "doi": "10.1016/j.injury.2020.09.020",
+   "pmid": "32998823",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "laprade2003": {
+   "t": "LaPrade RF et al. 2003, Am J Sports Med 31(6):854-60 (fibular collateral ligament, popliteus tendon, popliteofibular ligament)",
+   "doi": "10.1177/03635465030310062101",
+   "pmid": "14623649",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "staubli1990": {
+   "t": "Stäubli HU, Birrer S 1990, Arthroscopy 6(3):209-20 (popliteus tendon and its fascicles)",
+   "doi": "10.1016/0749-8063(90)90077-q",
+   "pmid": "2206184",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "ullrich2002": {
+   "t": "Ullrich K et al. 2002, Knee Surg Sports Traumatol Arthrosc 10(2):86-90 (popliteus muscle)",
+   "doi": "10.1007/s00167-001-0268-5",
+   "pmid": "11914765",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "tria1989": {
+   "t": "Tria AJ et al. 1989, J Bone Joint Surg Am 71(5):714-6 (popliteus tendon, 40 knees)",
+   "doi": null,
+   "pmid": "2732260",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "masferrer2020": {
+   "t": "Masferrer-Pino A et al. 2020, Arthroscopy 36(7):1917-1925 (menisco-tibio-popliteus-fibular complex, 10 knees)",
+   "doi": "10.1016/j.arthro.2020.03.010",
+   "pmid": "32200063",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "wanaeloh2022": {
+   "t": "Wan-Ae-Loh P et al. 2022, Folia Morphol (Warsz) 81(3):766-776 (flexor hallucis longus slips, 166 legs)",
+   "doi": "10.5603/FM.a2021.0068",
+   "pmid": "34308543",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "beger2019": {
+   "t": "Beger O et al. 2019, J Am Podiatr Med Assoc 109(4):282-290 (flexor hallucis longus slips, 13 feet)",
+   "doi": "10.7547/17-063",
+   "pmid": "29131660",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "beger2018": {
+   "t": "Beger O et al. 2018, Acta Orthop Traumatol Turc 52(2):134-142 (flexor digitorum accessorius and the long flexor tendons, 20 feet)",
+   "doi": "10.1016/j.aott.2018.01.001",
+   "pmid": "29366540",
+   "k": "journal",
+   "v": "full text read (PMC6136317) in Q558"
+  },
+  "hur2011": {
+   "t": "Hur MS et al. 2011, Clin Anat 24(6):768-73 (quadratus plantae, 50 feet)",
+   "doi": "10.1002/ca.21170",
+   "pmid": "21812033",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "pretterklieber2018": {
+   "t": "Pretterklieber B 2018, Ann Anat 216:9-22 (quadratus plantae, 100 feet)",
+   "doi": "10.1016/j.aanat.2017.10.006",
+   "pmid": "29166622",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "athavale2012": {
+   "t": "Athavale SA et al. 2012, Surg Radiol Anat 34(4):367-72 (flexor digitorum accessorius, 47 cadavers)",
+   "doi": "10.1007/s00276-011-0909-4",
+   "pmid": "22139394",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "sooriakumaran2005": {
+   "t": "Sooriakumaran P, Sivananthan S 2005, Croat Med J 46(1):30-5 (quadratus plantae)",
+   "doi": null,
+   "pmid": "15726673",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "nayak2021": {
+   "t": "Nayak SB, Vasudeva SK 2022, Morphologie 106(354):214-216 (quadratus plantae accessory slip, case report)",
+   "doi": "10.1016/j.morpho.2021.06.004",
+   "pmid": "34247922",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "mizuno2024": {
+   "t": "Mizuno D et al. 2024, Clin Anat 37(8):925-929 (plantar aponeurosis and abductor hallucis, 100 feet)",
+   "doi": "10.1002/ca.24164",
+   "pmid": "38581285",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "owens2001": {
+   "t": "Owens S, Thordarson DB 2001, Foot Ankle Int 22(3):186-91 (adductor hallucis insertion, 42 feet)",
+   "doi": "10.1177/107110070102200303",
+   "pmid": "11310858",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "oukouchi1992": {
+   "t": "Oukouchi H et al. 1992, Okajimas Folia Anat Jpn 69(2-3):77-83 (lumbricals and interossei of the foot, 25 feet)",
+   "doi": "10.2535/ofaj1936.69.2-3_77",
+   "pmid": "1436952",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "akita1999": {
+   "t": "Akita K et al. 1999, Clin Anat 12(1):12-5 (first dorsal interosseous of the foot)",
+   "doi": "10.1002/(SICI)1098-2353(1999)12:1<12::AID-CA2>3.0.CO;2-K",
+   "pmid": "9890724",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "chakravarthi2025": {
+   "t": "Chakravarthi KK, Shetty P 2025, Ann Afr Med 24(2):456-460 (foot lumbricals, 150 limbs)",
+   "doi": "10.4103/aam.aam_303_24",
+   "pmid": "40019125",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "stecco2013pf": {
+   "t": "Stecco C et al. 2013, J Anat 223(6):665-76 (plantar fascia and the Achilles paratenon, 12 feet)",
+   "doi": "10.1111/joa.12111",
+   "pmid": "24028383",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "deland1995": {
+   "t": "Deland JT et al. 1995, Foot Ankle Int 16(8):480-6 (plantar plate, 30 lesser joints)",
+   "doi": "10.1177/107110079501600804",
+   "pmid": "8520660",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "ballal2014": {
+   "t": "Ballal MS et al. 2014, Bone Joint J 96-B(10):1344-8 (Achilles tendon footprint, 12 specimens)",
+   "doi": "10.1302/0301-620X.96B10.33771",
+   "pmid": "25274919",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "siwek2025": {
+   "t": "Siwek K et al. 2025, Folia Morphol (Warsz) 84(2):426-432 (leg interosseous membrane, 222 fetuses)",
+   "doi": "10.5603/fm.102519",
+   "pmid": "39573976",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "morley2019": {
+   "t": "Morley J et al. 2019, Eur J Transl Myol 29(3):8340 (interosseous membrane of the leg)",
+   "doi": "10.4081/ejtm.2019.8340",
+   "pmid": "31579480",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "williams2015": {
+   "t": "Williams BT et al. 2015, Am J Sports Med 43(1):88-97 (ankle syndesmosis, 16 ankles)",
+   "doi": "10.1177/0363546514554911",
+   "pmid": "25361858",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "hermans2010": {
+   "t": "Hermans JJ et al. 2010, J Anat 217(6):633-45 (distal tibiofibular syndesmosis, review)",
+   "doi": "10.1111/j.1469-7580.2010.01302.x",
+   "pmid": "21108526",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "campbell2014": {
+   "t": "Campbell KJ et al. 2014, J Bone Joint Surg Am 96(8):e62 (deltoid ligament, 14 ankles)",
+   "doi": "10.2106/JBJS.M.00870",
+   "pmid": "24740670",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "milner1998": {
+   "t": "Milner CE, Soames RW 1998, Foot Ankle Int 19(5):289-92 (deltoid ligament bands)",
+   "doi": "10.1177/107110079801900504",
+   "pmid": "9622418",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "clanton2014": {
+   "t": "Clanton TO et al. 2014, J Bone Joint Surg Am 96(12):e98 (lateral ankle ligaments)",
+   "doi": "10.2106/JBJS.M.00798",
+   "pmid": "24951749",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "burks1994": {
+   "t": "Burks RT, Morgan J 1994, Am J Sports Med 22(1):72-7 (lateral ankle ligaments)",
+   "doi": "10.1177/036354659402200113",
+   "pmid": "8129114",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "inchai2023": {
+   "t": "Inchai C et al. 2023, Orthop Surg 15(10):2683-2688 (anterior talofibular ligament, 54 ankles)",
+   "doi": "10.1111/os.13872",
+   "pmid": "37620949",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "taniguchi2003": {
+   "t": "Taniguchi A et al. 2003, J Bone Joint Surg Am 85(11):2174-8 (spring ligament)",
+   "doi": "10.2106/00004623-200311000-00018",
+   "pmid": "14630849",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "edama2021lpl": {
+   "t": "Edama M et al. 2021, J Foot Ankle Res 14(1):3 (long plantar ligament)",
+   "doi": "10.1186/s13047-020-00443-7",
+   "pmid": "33413502",
+   "k": "journal",
+   "v": "full text read (PMC7792160) in Q558"
+  },
+  "mason2020": {
+   "t": "Mason L et al. 2020, Foot Ankle Int 41(1):109-114 (lateral Lisfranc ligament and the long plantar ligament)",
+   "doi": "10.1177/1071100719873971",
+   "pmid": "31502882",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "athavale2011": {
+   "t": "Athavale SA et al. 2011, J Bone Joint Surg Am 93(6):564-71 (superior peroneal tunnel)",
+   "doi": "10.2106/JBJS.J.00662",
+   "pmid": "21411707",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "dangintawat2019": {
+   "t": "Dangintawat P et al. 2019, Folia Morphol (Warsz) (superior peroneal retinaculum, 109 legs)",
+   "doi": "10.5603/FM.a2019.0120",
+   "pmid": "31724148",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "vosoughi2021": {
+   "t": "Vosoughi AR et al. 2021, J Foot Ankle Surg 60(1):85-88 (superior peroneal retinaculum, 10 cadavers)",
+   "doi": "10.1053/j.jfas.2020.09.005",
+   "pmid": "33129678",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "tuan2026": {
+   "t": "Tuan HNA et al. 2026, Surg Radiol Anat 48(1) (flexor retinaculum of the ankle)",
+   "doi": "10.1007/s00276-026-03923-w",
+   "pmid": "42295338",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "dalmau2018": {
+   "t": "Dalmau-Pastor M et al. 2018, Knee Surg Sports Traumatol Arthrosc 26(7):2171-2176 (inferior extensor retinaculum, 21 ankles)",
+   "doi": "10.1007/s00167-017-4647-y",
+   "pmid": "28710509",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "bothe2026": {
+   "t": "Bothe I et al. 2026, Ann Anat 266:152848 (sustentacular band of tibialis posterior, 20 limbs)",
+   "doi": "10.1016/j.aanat.2026.152848",
+   "pmid": "42031303",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
+  },
+  "bloome2003": {
+   "t": "Bloome DM et al. 2003, Foot Ankle Int 24(10):780-3 (tibialis posterior insertion, 11 feet)",
+   "doi": "10.1177/107110070302401008",
+   "pmid": "14587993",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q558"
   }
  },
  "structures": {
@@ -1334,10 +1671,30 @@
       "zone": "proximal"
      },
      "src": [
+      "mannan14:264",
       "kurtys2020"
      ],
      "st": "verified",
      "part": "plantaris.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Oblique popliteal ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "oblique_popliteal_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:264"
+     ],
+     "st": "verified"
     },
     {
      "r": "o",
@@ -1367,6 +1724,7 @@
       "rule": "part"
      },
      "src": [
+      "mannan14:264",
       "kurtys2020"
      ],
      "st": "verified",
@@ -1395,11 +1753,11 @@
    ]
   },
   "tibialis_posterior": {
-   "note": "Mannan p. 292: all tarsal bones except the talus and the metatarsals except the first; navicular (larger medial part) and slips. Olewnik 2019 (80 limbs) types I-IV and Park 2021 (118 feet): number of bands varies; the main tendon always reaches the navicular and medial cuneiform. The muscle mesh ends above the ankle, so foot attachments are listed, not drawn.",
+   "note": "Mannan pp. 266 and 292: mainly the navicular tuberosity, with slips to the sustentaculum tali, the three cuneiforms, the cuboid and the bases of metatarsals 2-5. Olewnik 2019 (80 limbs) types I-IV and Park 2021 (118 feet): the number of bands varies; the main tendon always reaches the navicular and medial cuneiform.",
    "rows": [
     {
      "r": "o",
-     "lab": "Posterior tibia, interosseous membrane and posterior fibula",
+     "lab": "Upper two-thirds of the posterior surface of the tibia, lateral part, below the soleal line",
      "tg": {
       "k": "bone",
       "bone": [
@@ -1410,14 +1768,14 @@
       "rule": "part"
      },
      "src": [
-      "gray_students4"
+      "mannan14:266"
      ],
-     "st": "recalled-unverified",
+     "st": "verified",
      "part": "tibialis_posterior.origin_q323"
     },
     {
      "r": "o",
-     "lab": "Interosseous membrane of the leg",
+     "lab": "Interosseous membrane of the leg, posterior surface except the lowest part",
      "tg": {
       "k": "membrane",
       "mesh": [
@@ -1431,9 +1789,64 @@
       "zone": "proximal"
      },
      "src": [
-      "gray_students4"
+      "mannan14:266",
+      "siwek2025"
      ],
-     "st": "recalled-unverified"
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior surface of the fibula, in front of the medial crest",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:266"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Deep transverse fascia of the leg",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "transverse_intermuscular_septum_of_leg",
+       "posterior_intermuscular_septum_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:266"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Intermuscular septa on both sides",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:266"
+     ],
+     "st": "verified",
+     "note": "these septa have no mesh on this page: listed, not drawn"
     },
     {
      "r": "i",
@@ -1442,7 +1855,9 @@
       "k": "bone",
       "bone": [
        "navicular"
-      ]
+      ],
+      "grp": "tarsals",
+      "tn": "Navicular"
      },
      "pl": {
       "rule": "bone_contact",
@@ -1450,6 +1865,7 @@
       "zone": "distal"
      },
      "src": [
+      "mannan14:266",
       "mannan14:292",
       "olewnik2019tp",
       "park2021tp"
@@ -1464,7 +1880,9 @@
       "k": "bone",
       "bone": [
        "cuneiform_medial"
-      ]
+      ],
+      "grp": "tarsals",
+      "tn": "Medial cuneiform"
      },
      "pl": {
       "rule": "bone_contact",
@@ -1472,6 +1890,8 @@
       "zone": "distal"
      },
      "src": [
+      "mannan14:266",
+      "mannan14:292",
       "olewnik2019tp",
       "park2021tp"
      ],
@@ -1485,12 +1905,16 @@
       "k": "bone",
       "bone": [
        "cuneiform_intermediate"
-      ]
+      ],
+      "grp": "tarsals",
+      "tn": "Intermediate cuneiform"
      },
      "pl": {
-      "rule": "part"
+      "rule": "bone_contact",
+      "gap": 4
      },
      "src": [
+      "mannan14:266",
       "mannan14:292",
       "olewnik2019tp"
      ],
@@ -1505,12 +1929,16 @@
       "k": "bone",
       "bone": [
        "cuneiform_lateral"
-      ]
+      ],
+      "grp": "tarsals",
+      "tn": "Lateral cuneiform"
      },
      "pl": {
-      "rule": "part"
+      "rule": "bone_contact",
+      "gap": 4
      },
      "src": [
+      "mannan14:266",
       "mannan14:292",
       "olewnik2019tp"
      ],
@@ -1525,12 +1953,16 @@
       "k": "bone",
       "bone": [
        "cuboid"
-      ]
+      ],
+      "grp": "tarsals",
+      "tn": "Cuboid"
      },
      "pl": {
-      "rule": "part"
+      "rule": "bone_contact",
+      "gap": 4
      },
      "src": [
+      "mannan14:266",
       "mannan14:292"
      ],
      "st": "verified",
@@ -1538,17 +1970,27 @@
     },
     {
      "r": "i",
-     "lab": "Bases of metatarsals 2-4 (accessory bands)",
+     "lab": "Base of the second metatarsal (accessory band)",
      "tg": {
       "k": "bone",
       "bone": [
        "second_metatarsal_bone"
-      ]
+      ],
+      "grp": "metatarsals",
+      "tn": "Second metatarsal"
      },
      "pl": {
-      "rule": "part"
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
      },
      "src": [
+      "mannan14:266",
       "mannan14:292",
       "olewnik2019tp"
      ],
@@ -1558,23 +2000,95 @@
     },
     {
      "r": "i",
-     "lab": "Base of metatarsal 5 (accessory band)",
+     "lab": "Base of the third metatarsal (accessory band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Third metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:292",
+      "olewnik2019tp"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.insertion_metatarsal_3_base",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Base of the fourth metatarsal (accessory band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fourth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fourth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:292",
+      "olewnik2019tp"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.insertion_metatarsal_4_base",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Base of the fifth metatarsal (accessory band)",
      "tg": {
       "k": "bone",
       "bone": [
        "fifth_metatarsal_bone"
-      ]
+      ],
+      "grp": "metatarsals",
+      "tn": "Fifth metatarsal"
      },
      "pl": {
-      "rule": "part"
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
      },
      "src": [
+      "mannan14:266",
+      "mannan14:292",
       "olewnik2019tp",
       "bloome2003"
      ],
      "st": "verified",
      "part": "tibialis_posterior.insertion_metatarsal_5_base",
-     "var": 1
+     "var": 1,
+     "note": "Bloome 2003: in 7 of 11 feet"
     },
     {
      "r": "i",
@@ -1583,16 +2097,106 @@
       "k": "bone",
       "bone": [
        "calcaneus"
-      ]
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
      },
      "pl": {
-      "rule": "part"
+      "rule": "bone_contact",
+      "gap": 4
      },
      "src": [
+      "mannan14:266",
+      "mannan14:292",
       "bothe2026"
      ],
      "st": "verified",
      "part": "tibialis_posterior.insertion_sustentaculum_tali_ramus_sustentacularis"
+    },
+    {
+     "r": "i",
+     "lab": "Slip to the plantar calcaneonavicular (spring) ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "plantar_calcaneonavicular_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "bloome2003"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.slip_spring_ligament",
+     "var": 1,
+     "note": "Bloome 2003: in 4 of 11 feet"
+    },
+    {
+     "r": "i",
+     "lab": "Slip to flexor hallucis brevis",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "flexor_hallucis_brevis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "bloome2003",
+      "mannan14:289"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.slip_flexor_hallucis_brevis",
+     "var": 1,
+     "note": "Bloome 2003: in 9 of 11 feet; Mannan gives it as an origin of flexor hallucis brevis"
+    },
+    {
+     "r": "i",
+     "lab": "Slip to the tendon of fibularis longus",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "fibularis_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "bloome2003"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.slip_fibularis_longus",
+     "var": 1,
+     "note": "Bloome 2003: in 4 of 11 feet"
+    },
+    {
+     "r": "i",
+     "lab": "Slip to abductor hallucis",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "abductor_hallucis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "bloome2003"
+     ],
+     "st": "verified",
+     "part": "tibialis_posterior.slip_abductor_hallucis",
+     "var": 1,
+     "note": "Bloome 2003: in 5 of 11 feet"
     }
    ]
   },
@@ -1700,13 +2304,23 @@
       "k": "bone",
       "bone": [
        "first_metatarsal_bone"
-      ]
+      ],
+      "grp": "metatarsals",
+      "tn": "First metatarsal"
      },
      "pl": {
-      "rule": "part"
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
      },
      "src": [
       "mannan14:259",
+      "mannan14:292",
       "sakamoto2025pl"
      ],
      "st": "verified",
@@ -1714,18 +2328,22 @@
     },
     {
      "r": "i",
-     "lab": "Medial cuneiform (lateral side; type II)",
+     "lab": "Medial cuneiform, lateral side (type II)",
      "tg": {
       "k": "bone",
       "bone": [
        "cuneiform_medial"
-      ]
+      ],
+      "grp": "tarsals",
+      "tn": "Medial cuneiform"
      },
      "pl": {
-      "rule": "part"
+      "rule": "bone_contact",
+      "gap": 4
      },
      "src": [
       "mannan14:259",
+      "mannan14:292",
       "sakamoto2025pl"
      ],
      "st": "verified",
@@ -1814,32 +2432,10 @@
      "st": "verified"
     },
     {
-     "r": "i",
-     "lab": "Dorsal digital expansion of toe 2 (middle and distal phalanges)",
+     "r": "o",
+     "lab": "Intermuscular septum shared with tibialis anterior",
      "tg": {
-      "k": "bone",
-      "bone": [
-       "second_finger_of_foot"
-      ]
-     },
-     "pl": {
-      "rule": "part"
-     },
-     "src": [
-      "mannan14:256"
-     ],
-     "st": "verified",
-     "part": "extensor_digitorum_longus.insertion_q323",
-     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
-    },
-    {
-     "r": "i",
-     "lab": "Dorsal digital expansion of toe 3 (middle and distal phalanges)",
-     "tg": {
-      "k": "bone",
-      "bone": [
-       "third_finger_of_foot"
-      ]
+      "k": "fascia"
      },
      "pl": {
       "rule": "none"
@@ -1848,51 +2444,282 @@
       "mannan14:256"
      ],
      "st": "verified",
-     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+     "note": "this septum has no mesh on this page: listed, not drawn"
     },
     {
      "r": "i",
-     "lab": "Dorsal digital expansion of toe 4 (middle and distal phalanges)",
+     "lab": "Central slip: base of the middle phalanx, second toe",
      "tg": {
       "k": "bone",
       "bone": [
-       "fourth_finger_of_foot"
-      ]
+       "middle_phalanx_of_second_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Middle phalanx, second toe"
      },
      "pl": {
-      "rule": "none"
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.15
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
      },
      "src": [
-      "mannan14:256"
+      "mannan14:256",
+      "mannan14:274"
      ],
      "st": "verified",
-     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+     "part": "extensor_digitorum_longus.insertion_q323"
     },
     {
      "r": "i",
-     "lab": "Dorsal digital expansion of toe 5 (middle and distal phalanges)",
+     "lab": "Central slip: base of the middle phalanx, third toe",
      "tg": {
       "k": "bone",
       "bone": [
-       "fifth_finger_of_foot"
-      ]
+       "middle_phalanx_of_third_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Middle phalanx, third toe"
      },
      "pl": {
-      "rule": "none"
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.15
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
      },
      "src": [
-      "mannan14:256"
+      "mannan14:256",
+      "mannan14:274"
      ],
-     "st": "verified",
-     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Central slip: base of the middle phalanx, fourth toe",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_fourth_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Middle phalanx, fourth toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.15
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:256",
+      "mannan14:274"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Central slip: base of the middle phalanx, little toe",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_fifth_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Middle phalanx, little toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.15
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:256",
+      "mannan14:274"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Collateral slips: base of the distal phalanx, second toe",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_second_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Distal phalanx, second toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.15
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:256",
+      "mannan14:274"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Collateral slips: base of the distal phalanx, third toe",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_third_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Distal phalanx, third toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.15
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:256",
+      "mannan14:274"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Collateral slips: base of the distal phalanx, fourth toe",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_fourth_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Distal phalanx, fourth toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.15
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:256",
+      "mannan14:274"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Collateral slips: base of the distal phalanx, little toe",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_fifth_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Distal phalanx, little toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.15
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:256",
+      "mannan14:274"
+     ],
+     "st": "verified"
     }
-   ]
+   ],
+   "note": "Mannan pp. 256 and 274: on each of toes 2-5 the expansion ends as one central slip to the middle phalanx and two collateral slips to the distal phalanx."
   },
   "flexor_digitorum_longus": {
+   "note": "Mannan pp. 265 and 287.",
    "rows": [
     {
      "r": "o",
-     "lab": "Posterior surface of the tibia, medial part below the soleal line",
+     "lab": "Posterior surface of the tibia, medial to tibialis posterior, below the soleal line",
      "tg": {
       "k": "bone",
       "bone": [
@@ -1903,83 +2730,163 @@
       "rule": "part"
      },
      "src": [
-      "gray_students4"
+      "mannan14:265"
      ],
-     "st": "recalled-unverified",
+     "st": "verified",
      "part": "flexor_digitorum_longus.origin_q323"
     },
     {
+     "r": "o",
+     "lab": "Fascia covering tibialis posterior",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "tibialis_posterior_muscle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:265"
+     ],
+     "st": "verified",
+     "note": "this fascia has no mesh of its own: point on the surface of tibialis posterior it covers (rule-based)"
+    },
+    {
      "r": "i",
-     "lab": "Base of the distal phalanx of toe 2",
+     "lab": "Base of the distal phalanx, second toe, plantar surface",
      "tg": {
       "k": "bone",
       "bone": [
        "distal_phalanx_of_second_finger_of_foot"
-      ]
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Distal phalanx, second toe"
      },
      "pl": {
-      "rule": "part"
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.15
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
      },
      "src": [
-      "gray_students4"
+      "mannan14:265",
+      "mannan14:287"
      ],
-     "st": "recalled-unverified",
-     "part": "flexor_digitorum_longus.insertion_q323",
-     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+     "st": "verified",
+     "part": "flexor_digitorum_longus.insertion_q323"
     },
     {
      "r": "i",
-     "lab": "Base of the distal phalanx of toe 3",
+     "lab": "Base of the distal phalanx, third toe, plantar surface",
      "tg": {
       "k": "bone",
       "bone": [
        "distal_phalanx_of_third_finger_of_foot"
-      ]
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Distal phalanx, third toe"
      },
      "pl": {
-      "rule": "none"
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.15
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
      },
      "src": [
-      "gray_students4"
+      "mannan14:265",
+      "mannan14:287"
      ],
-     "st": "recalled-unverified",
-     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+     "st": "verified"
     },
     {
      "r": "i",
-     "lab": "Base of the distal phalanx of toe 4",
+     "lab": "Base of the distal phalanx, fourth toe, plantar surface",
      "tg": {
       "k": "bone",
       "bone": [
        "distal_phalanx_of_fourth_finger_of_foot"
-      ]
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Distal phalanx, fourth toe"
      },
      "pl": {
-      "rule": "none"
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.15
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
      },
      "src": [
-      "gray_students4"
+      "mannan14:265",
+      "mannan14:287"
      ],
-     "st": "recalled-unverified",
-     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+     "st": "verified"
     },
     {
      "r": "i",
-     "lab": "Base of the distal phalanx of toe 5",
+     "lab": "Base of the distal phalanx, little toe, plantar surface",
      "tg": {
       "k": "bone",
       "bone": [
        "distal_phalanx_of_fifth_finger_of_foot"
-      ]
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Distal phalanx, little toe"
      },
      "pl": {
-      "rule": "none"
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.15
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
      },
      "src": [
-      "gray_students4"
+      "mannan14:265",
+      "mannan14:287"
      ],
-     "st": "recalled-unverified",
-     "note": "the muscle mesh ends at the ankle: the toe tendons are listed, not drawn"
+     "st": "verified"
     }
    ]
   },
@@ -3464,17 +4371,25 @@
       "k": "bone",
       "bone": [
        "calcaneus"
-      ]
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
      },
      "pl": {
-      "rule": "part"
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "calcaneal_tendon"
+      ]
      },
      "src": [
-      "mannan14:263"
+      "mannan14:263",
+      "mannan14:264",
+      "ballal2014"
      ],
      "st": "verified",
      "part": "gastrocnemius.insertion_q323",
-     "note": "reached through the calcaneal tendon (its own record: Achilles tendon); the muscle mesh ends at mid-calf"
+     "note": "the point is where the calcaneal tendon's own mesh meets the bone. Ballal 2014: the medial head's fibres to the whole inferior facet, the lateral head's to the lateral part of the middle facet"
     }
    ]
   },
@@ -3562,17 +4477,25 @@
       "k": "bone",
       "bone": [
        "calcaneus"
-      ]
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
      },
      "pl": {
-      "rule": "part"
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "calcaneal_tendon"
+      ]
      },
      "src": [
-      "mannan14:263"
+      "mannan14:263",
+      "mannan14:264",
+      "ballal2014"
      ],
      "st": "verified",
      "part": "soleus.insertion_q323",
-     "note": "reached through the calcaneal tendon (its own record: Achilles tendon)"
+     "note": "the point is where the calcaneal tendon's own mesh meets the bone. Ballal 2014: the soleus fibres to the medial part of the middle facet"
     }
    ]
   },
@@ -8821,6 +9744,5579 @@
       "bozkurt2005"
      ],
      "st": "verified"
+    }
+   ]
+  },
+  "tibialis_anterior": {
+   "note": "Mannan pp. 255 and 273. Lee 2023 (70 limbs): two bands, medial cuneiform and first metatarsal base, equal in 57.1 %, more plantar than medial.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper two-thirds of the lateral surface of the tibial shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "y": [
+        0.45,
+        0.85
+       ]
+      }
+     },
+     "src": [
+      "mannan14:255"
+     ],
+     "st": "verified",
+     "part": "tibialis_anterior.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral condyle of the tibia",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 6,
+      "zone": "proximal",
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "y": [
+        0.88,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:255"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous membrane, anterior surface",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "interosseous_membrane_of_leg",
+       "interosseous_membrane_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:255",
+      "siwek2025"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Deep surface of the fascia cruris",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "crural_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:255"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Intermuscular septum shared with extensor digitorum longus",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:255"
+     ],
+     "st": "verified",
+     "note": "this septum has no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Medial cuneiform, medial and plantar surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuneiform_medial"
+      ],
+      "grp": "tarsals",
+      "tn": "Medial cuneiform"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:255",
+      "mannan14:273",
+      "lee2023ta"
+     ],
+     "st": "verified",
+     "part": "tibialis_anterior.insertion_medial_cuneiform_band"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the first metatarsal, medial and plantar surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "First metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:255",
+      "mannan14:273",
+      "lee2023ta"
+     ],
+     "st": "verified",
+     "part": "tibialis_anterior.insertion_first_metatarsal_base_band",
+     "also": [
+      "tibialis_anterior.insertion_q323"
+     ]
+    }
+   ]
+  },
+  "extensor_hallucis_longus": {
+   "note": "Mannan p. 256. Zdilla 2018 found accessory slips in most feet; Zielinska 2021 calls them the commonest variation.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Middle half of the medial (anterior) surface of the fibula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:256",
+      "zielinska2021ehl"
+     ],
+     "st": "verified",
+     "part": "extensor_hallucis_longus.origin_fibula_interosseous_membrane"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous membrane, same extent",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "interosseous_membrane_of_leg",
+       "interosseous_membrane_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:256",
+      "zielinska2021ehl",
+      "siwek2025"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the distal phalanx of the great toe, dorsal surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_first_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Distal phalanx, great toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:256",
+      "zielinska2021ehl"
+     ],
+     "st": "verified",
+     "part": "extensor_hallucis_longus.insertion_distal_phalanx",
+     "also": [
+      "extensor_hallucis_longus.insertion_q323"
+     ]
+    },
+    {
+     "r": "i",
+     "lab": "Accessory slips of the tendon",
+     "tg": {
+      "k": "tendon"
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "zdilla2018",
+      "zielinska2021ehl"
+     ],
+     "st": "verified",
+     "part": "extensor_hallucis_longus.accessory_tendinous_slips",
+     "var": 1,
+     "note": "the slips have no mesh: listed, not drawn"
+    }
+   ]
+  },
+  "fibularis_brevis": {
+   "note": "Mannan p. 259. Olewnik 2020 (102 limbs): one attachment, to the tuberosity of the fifth metatarsal base, in 70.6 %; the rest have accessory bands.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lower two-thirds of the lateral surface of the fibula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "y": [
+        0.1,
+        0.67
+       ]
+      }
+     },
+     "src": [
+      "mannan14:259"
+     ],
+     "st": "verified",
+     "part": "fibularis_brevis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior crural intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "anterior_intermuscular_septum_of_leg",
+       "anterior_intermuscular_septum_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:259"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior crural intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "posterior_intermuscular_septum_of_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:259"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Tubercle on the lateral side of the base of the fifth metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fifth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:259",
+      "marcus2026",
+      "vandijk2020",
+      "olewnik2020fb"
+     ],
+     "st": "verified",
+     "part": "fibularis_brevis.insertion_fifth_metatarsal_tuberosity",
+     "also": [
+      "fibularis_brevis.insertion_q323"
+     ]
+    }
+   ]
+  },
+  "fibularis_tertius": {
+   "note": "Mannan pp. 256-257 and 273; the muscle may be absent (present in 85.8 % of 106 limbs, Olewnik 2019).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lower third of the medial (anterior) surface of the fibula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:256",
+      "olewnik2019ft"
+     ],
+     "st": "contested",
+     "part": "fibularis_tertius.origin_q323",
+     "note": "Mannan: lower third; Olewnik 2019: distal half in 67 %, distal third in 22 %, from the extensor digitorum longus tendon in 11 %"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous membrane, lower anterior part",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "interosseous_membrane_of_leg",
+       "interosseous_membrane_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:256",
+      "siwek2025"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior crural intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "anterior_intermuscular_septum_of_leg",
+       "anterior_intermuscular_septum_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:257"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the fifth metatarsal, medial part of the dorsal surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fifth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:257",
+      "mannan14:273",
+      "bauer2023pt",
+      "olewnik2019ft"
+     ],
+     "st": "contested",
+     "part": "fibularis_tertius.insertion_fifth_metatarsal",
+     "note": "Mannan: the base; Olewnik 2019: most often (45 %) one attachment to the shaft",
+     "also": [
+      "fibularis_tertius.insertion_q323"
+     ]
+    },
+    {
+     "r": "i",
+     "lab": "Variant: second slip along the shaft of the fifth metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fifth metatarsal"
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "bauer2023pt"
+     ],
+     "st": "verified",
+     "part": "fibularis_tertius.insertion_bifurcated_variant",
+     "var": 1,
+     "note": "the second slip has no mesh: listed, not drawn"
+    }
+   ]
+  },
+  "flexor_hallucis_longus": {
+   "note": "Mannan pp. 265-266 and 287.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lower two-thirds of the posterior surface of the fibula, except the last inch",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "mannan14:265"
+     ],
+     "st": "verified",
+     "part": "flexor_hallucis_longus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous membrane, lower part of the posterior surface",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "interosseous_membrane_of_leg",
+       "interosseous_membrane_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:266",
+      "siwek2025"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior crural intermuscular septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "posterior_intermuscular_septum_of_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:266"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Fascia covering tibialis posterior",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "tibialis_posterior_muscle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "tb": {
+       "y": [
+        0.4,
+        0.65
+       ]
+      }
+     },
+     "src": [
+      "mannan14:266"
+     ],
+     "st": "verified",
+     "note": "this fascia has no mesh of its own: point on the surface of tibialis posterior it covers (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the distal phalanx of the great toe, plantar surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "distal_phalanx_of_first_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Distal phalanx, great toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:287"
+     ],
+     "st": "verified",
+     "part": "flexor_hallucis_longus.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Slip to the tendon of flexor digitorum longus, in the sole",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "flexor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0.35,
+        0.6
+       ]
+      }
+     },
+     "src": [
+      "mannan14:287",
+      "wanaeloh2022",
+      "beger2019",
+      "hur2011"
+     ],
+     "st": "verified",
+     "note": "the slip has no mesh: the point is where the two tendons cross in the sole (rule-based). Wan-ae-loh 2022: slip to flexor digitorum longus only in 82.93 % of 166 legs"
+    }
+   ]
+  },
+  "popliteus": {
+   "note": "Mannan p. 252.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Front of the popliteal groove, lateral condyle of the femur",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "femur"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:252",
+      "laprade2003"
+     ],
+     "st": "verified",
+     "part": "popliteus.origin_femoral_popliteal_sulcus",
+     "also": [
+      "popliteus.origin_q323"
+     ]
+    },
+    {
+     "r": "o",
+     "lab": "Arcuate popliteal ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "arcuate_popliteal_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:252"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Outer margin of the lateral meniscus (popliteomeniscal fascicles)",
+     "tg": {
+      "k": "meniscus",
+      "mesh": [
+       "lateral_meniscus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 12,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:252",
+      "staubli1990",
+      "ullrich2002",
+      "masferrer2020",
+      "tria1989"
+     ],
+     "st": "contested",
+     "part": "popliteus.attachment_lateral_meniscus_fascicles",
+     "note": "Mannan, Staubli 1990, Ullrich 2002: attached; Tria 1989: no major attachment in 82.5 % of 40 knees"
+    },
+    {
+     "r": "o",
+     "lab": "Head of the fibula, through the popliteofibular ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "popliteofibular_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "laprade2003",
+      "ullrich2002",
+      "masferrer2020"
+     ],
+     "st": "verified",
+     "part": "popliteus.attachment_fibular_head_popliteofibular_ligament"
+    },
+    {
+     "r": "i",
+     "lab": "Posterior tibia, medial three-fourths of the triangular area above the soleal line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "y": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:252"
+     ],
+     "st": "verified",
+     "part": "popliteus.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Fascia covering the muscle (from semimembranosus)",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:252"
+     ],
+     "st": "verified",
+     "note": "the popliteus fascia has no mesh: listed, not drawn"
+    }
+   ]
+  },
+  "extensor_digitorum_brevis": {
+   "note": "Mannan p. 273. The medial slip, to the great toe, is extensor hallucis brevis (its own record).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Calcaneus, front part of the upper and lateral surfaces",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:273"
+     ],
+     "st": "verified",
+     "part": "extensor_digitorum_brevis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Stem of the inferior extensor retinaculum",
+     "tg": {
+      "k": "retinaculum"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:273"
+     ],
+     "st": "verified",
+     "note": "the stem is not part of the mesh named inferior extensor retinaculum on this page, and the sheet that has its shape is named superior fibular retinaculum: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous talocalcaneal ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "talocalcaneal_interosseous_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:273"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral side of the extensor digitorum longus tendon of the second toe (dorsal digital expansion)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 3
+      },
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      },
+      "tcomp": {
+       "by": "x",
+       "n": 5,
+       "of": 5
+      }
+     },
+     "src": [
+      "mannan14:273"
+     ],
+     "st": "verified",
+     "part": "extensor_digitorum_brevis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral side of the extensor digitorum longus tendon of the third toe (dorsal digital expansion)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 3
+      },
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      },
+      "tcomp": {
+       "by": "x",
+       "n": 4,
+       "of": 5
+      }
+     },
+     "src": [
+      "mannan14:273"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral side of the extensor digitorum longus tendon of the fourth toe (dorsal digital expansion)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 3
+      },
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      },
+      "tcomp": {
+       "by": "x",
+       "n": 2,
+       "of": 5
+      }
+     },
+     "src": [
+      "mannan14:273"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "extensor_hallucis_brevis": {
+   "note": "Mannan p. 273: the medial slip of extensor digitorum brevis, with the same origin.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Calcaneus, front part of the upper surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:273"
+     ],
+     "st": "verified",
+     "part": "extensor_hallucis_brevis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Stem of the inferior extensor retinaculum",
+     "tg": {
+      "k": "retinaculum"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:273"
+     ],
+     "st": "verified",
+     "note": "the stem is not part of the mesh named inferior extensor retinaculum on this page, and the sheet that has its shape is named superior fibular retinaculum: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Interosseous talocalcaneal ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "talocalcaneal_interosseous_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:273"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the proximal phalanx of the great toe, dorsal surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_first_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, great toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:273"
+     ],
+     "st": "verified",
+     "part": "extensor_hallucis_brevis.insertion_q323"
+    }
+   ]
+  },
+  "abductor_hallucis": {
+   "note": "Mannan p. 281.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Medial tubercle of the calcaneus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      },
+      "tb": {
+       "x": [
+        0,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:281"
+     ],
+     "st": "verified",
+     "part": "abductor_hallucis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Flexor retinaculum of the ankle",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "flexor_retinaculum_of_ankle",
+       "flexor_retinaculum_ankle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:270",
+      "mannan14:281"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Plantar aponeurosis",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "plantar_aponeurosis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:281",
+      "mizuno2024"
+     ],
+     "st": "contested",
+     "note": "Mannan: an origin; Mizuno 2024 (100 feet): from the central band in 28 % only"
+    },
+    {
+     "r": "o",
+     "lab": "Medial intermuscular septum of the sole",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:281"
+     ],
+     "st": "verified",
+     "note": "the intermuscular septa of the sole have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the proximal phalanx of the great toe, medial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_first_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, great toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:281"
+     ],
+     "st": "verified",
+     "part": "abductor_hallucis.insertion_q323"
+    }
+   ]
+  },
+  "abductor_digiti_minimi_foot": {
+   "note": "Mannan p. 283.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lateral tubercle of the calcaneus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ],
+       "x": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:283"
+     ],
+     "st": "verified",
+     "part": "abductor_digiti_minimi_foot.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Medial tubercle of the calcaneus and the bone between the tubercles",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ],
+       "x": [
+        0,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:283"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Plantar aponeurosis",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "plantar_aponeurosis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:283"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral intermuscular septum of the sole",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:283"
+     ],
+     "st": "verified",
+     "note": "the intermuscular septa of the sole have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the proximal phalanx of the little toe, lateral side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fifth_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, little toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:283"
+     ],
+     "st": "verified",
+     "part": "abductor_digiti_minimi_foot.insertion_q323"
+    }
+   ]
+  },
+  "flexor_digitorum_brevis": {
+   "note": "Mannan p. 283: four tendons, each splitting into two slips to the sides of the middle phalanx.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Medial tubercle of the calcaneus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ],
+       "x": [
+        0,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:283"
+     ],
+     "st": "verified",
+     "part": "flexor_digitorum_brevis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Plantar aponeurosis, central part",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "plantar_aponeurosis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:283"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Medial and lateral intermuscular septa of the sole",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:283"
+     ],
+     "st": "verified",
+     "note": "the intermuscular septa of the sole have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Middle phalanx of the second toe, both sides (two slips)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_second_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Middle phalanx, second toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:283"
+     ],
+     "st": "verified",
+     "part": "flexor_digitorum_brevis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Middle phalanx of the third toe, both sides (two slips)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_third_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Middle phalanx, third toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:283"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Middle phalanx of the fourth toe, both sides (two slips)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_fourth_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Middle phalanx, fourth toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:283"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Middle phalanx of the little toe, both sides (two slips)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "middle_phalanx_of_fifth_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Middle phalanx, little toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:283"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "quadratus_plantae": {
+   "note": "Mannan p. 286. Pretterklieber 2018 (100 feet): one head in 34 %, two in 57 %, three in 9 %.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Medial head: medial surface of the calcaneus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ],
+       "x": [
+        0,
+        0.5
+       ]
+      },
+      "tb": {
+       "x": [
+        0,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:286",
+      "pretterklieber2018",
+      "athavale2012"
+     ],
+     "st": "verified",
+     "part": "quadratus_plantae.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral head: plantar surface of the calcaneus, in front of the lateral tubercle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ],
+       "x": [
+        0.5,
+        1
+       ]
+      },
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:286",
+      "pretterklieber2018"
+     ],
+     "st": "verified",
+     "note": "Pretterklieber 2018: the lateral head was absent in 31 of 100 feet"
+    },
+    {
+     "r": "o",
+     "lab": "Long plantar ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "long_plantar_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:286",
+      "pretterklieber2018"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Plantar calcaneocuboid (short plantar) ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "plantar_calcaneocuboid_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "pretterklieber2018"
+     ],
+     "st": "verified",
+     "note": "medial head, in 80 % of feet"
+    },
+    {
+     "r": "o",
+     "lab": "Variant: slip from the fascia of abductor digiti minimi",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "abductor_digiti_minimi_foot"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "nayak2021"
+     ],
+     "st": "verified",
+     "part": "quadratus_plantae.accessory_slip_from_adm_fascia",
+     "var": 1,
+     "note": "a single case; the slip has no mesh: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Tendon of flexor digitorum longus, deep surface and lateral margin",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "flexor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:286",
+      "sooriakumaran2005",
+      "athavale2012",
+      "beger2018"
+     ],
+     "st": "verified",
+     "part": "quadratus_plantae.origin_calcaneus_insertion_fdl_tendon",
+     "also": [
+      "quadratus_plantae.insertion_q323"
+     ]
+    },
+    {
+     "r": "i",
+     "lab": "Slips of flexor hallucis longus to the lesser toes",
+     "tg": {
+      "k": "tendon"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "hur2011",
+      "beger2018"
+     ],
+     "st": "contested",
+     "note": "Hur 2011: in 96 % of 50 feet, Beger 2018: in all 20 feet; Mannan p. 286 gives the flexor digitorum longus tendon only. The slips have no mesh: listed, not drawn"
+    }
+   ]
+  },
+  "lumbricals_foot": {
+   "item": {
+    "g": "mus",
+    "n": "Lumbricals of the foot",
+    "rg": "lower_limb",
+    "mesh": [
+     "lumbrical_muscles_of_foot"
+    ]
+   },
+   "note": "Mannan p. 287. The page has a mesh for the first lumbrical only. Chakravarthi 2025 (150 limbs): the fourth was absent in 6 %. Oukouchi 1992 (25 feet): mainly into the dorsal aponeurosis, now and then the phalanx base.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "First: medial side of the flexor digitorum longus tendon to the second toe",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "flexor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "tb": {
+       "y": [
+        0,
+        0.15
+       ]
+      }
+     },
+     "src": [
+      "mannan14:287"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Second: adjacent sides of the flexor digitorum longus tendons to the second toe and third toe",
+     "tg": {
+      "k": "tendon"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:287"
+     ],
+     "st": "verified",
+     "note": "only the first lumbrical has a mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Third: adjacent sides of the flexor digitorum longus tendons to the third toe and fourth toe",
+     "tg": {
+      "k": "tendon"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:287"
+     ],
+     "st": "verified",
+     "note": "only the first lumbrical has a mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Fourth: adjacent sides of the flexor digitorum longus tendons to the fourth toe and little toe",
+     "tg": {
+      "k": "tendon"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:287"
+     ],
+     "st": "verified",
+     "note": "only the first lumbrical has a mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "First: dorsal digital expansion of the second toe, medial side",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      },
+      "tcomp": {
+       "by": "x",
+       "n": 5,
+       "of": 5
+      }
+     },
+     "src": [
+      "mannan14:287",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point is where the muscle meets the extensor digitorum longus tendon of that toe (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "First: base of the proximal phalanx of the second toe, medial side (partly)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_second_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, second toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:287",
+      "oukouchi1992"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Second: dorsal digital expansion of the third toe, medial side",
+     "tg": {
+      "k": "aponeurosis"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:287",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "note": "only the first lumbrical has a mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Third: dorsal digital expansion of the fourth toe, medial side",
+     "tg": {
+      "k": "aponeurosis"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:287",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "note": "only the first lumbrical has a mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Fourth: dorsal digital expansion of the little toe, medial side",
+     "tg": {
+      "k": "aponeurosis"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:287",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "note": "only the first lumbrical has a mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "flexor_hallucis_brevis": {
+   "note": "Mannan pp. 288-289. On this page the muscle's mesh starts beside the medial cuneiform, 9-14 mm short of the cuboid and lateral cuneiform, so those two origins are listed and not drawn.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Cuboid, plantar surface behind the peroneal groove",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuboid"
+      ],
+      "grp": "tarsals",
+      "tn": "Cuboid"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:288"
+     ],
+     "st": "verified",
+     "part": "flexor_hallucis_brevis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral cuneiform, plantar surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuneiform_lateral"
+      ],
+      "grp": "tarsals",
+      "tn": "Lateral cuneiform"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:288"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Tendon of tibialis posterior",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "tibialis_posterior_muscle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:289",
+      "bloome2003"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Medial part: base of the proximal phalanx of the great toe, medial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_first_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, great toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 2
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:289"
+     ],
+     "st": "verified",
+     "part": "flexor_hallucis_brevis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Medial part: medial sesamoid, in its tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sesamoid_bones_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Sesamoid bones, great toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 2
+      },
+      "tb": {
+       "x": [
+        0,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:289"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral part: base of the proximal phalanx of the great toe, lateral side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_first_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, great toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 2
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:289"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral part: lateral sesamoid, in its tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sesamoid_bones_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Sesamoid bones, great toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 2
+      },
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:289",
+      "owens2001"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "adductor_hallucis": {
+   "note": "Mannan p. 290.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Oblique head: base of the second metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Second metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "z",
+       "n": 2,
+       "of": 2
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:290"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Oblique head: base of the third metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Third metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "z",
+       "n": 2,
+       "of": 2
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:290"
+     ],
+     "st": "verified",
+     "part": "adductor_hallucis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Oblique head: base of the fourth metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fourth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fourth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "z",
+       "n": 2,
+       "of": 2
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:290"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Oblique head: sheath of the fibularis longus tendon",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "plantar_tendon_sheath_of_fibularis_longus_muscle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "z",
+       "n": 2,
+       "of": 2
+      }
+     },
+     "src": [
+      "mannan14:290"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Transverse head: plantar metatarsophalangeal ligaments of toes 3-5",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "plantar_metatarsophalangeal_ligaments"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "z",
+       "n": 1,
+       "of": 2
+      },
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:290"
+     ],
+     "st": "verified",
+     "note": "one point for the three ligaments"
+    },
+    {
+     "r": "o",
+     "lab": "Transverse head: deep transverse metatarsal ligaments",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "deep_transverse_metatarsal_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "z",
+       "n": 1,
+       "of": 2
+      }
+     },
+     "src": [
+      "mannan14:290"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the proximal phalanx of the great toe, lateral side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_first_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, great toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:290",
+      "owens2001"
+     ],
+     "st": "contested",
+     "part": "adductor_hallucis.insertion_q323",
+     "note": "Mannan: into the phalanx; Owens 2001 (42 feet): no separate adductor slip to the phalanx, only the insertion shared with the lateral part of flexor hallucis brevis"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral sesamoid, with the lateral part of flexor hallucis brevis",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sesamoid_bones_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Sesamoid bones, great toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "owens2001"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "flexor_digiti_minimi_brevis_foot": {
+   "note": "Mannan p. 289.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Base of the fifth metatarsal, plantar surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fifth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:289"
+     ],
+     "st": "verified",
+     "part": "flexor_digiti_minimi_brevis_foot.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Sheath of the fibularis longus tendon",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "plantar_tendon_sheath_of_fibularis_longus_muscle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:289"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the proximal phalanx of the little toe, lateral side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fifth_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, little toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:289"
+     ],
+     "st": "verified",
+     "part": "flexor_digiti_minimi_brevis_foot.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Deep fibres (opponens digiti minimi, sometimes): lateral border of the distal half of the fifth metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fifth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "opponens_digiti_minimi_foot"
+      ],
+      "tb": {
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:289"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "point from the page's own opponens digiti minimi mesh"
+    }
+   ]
+  },
+  "dorsal_interossei_foot": {
+   "note": "Mannan p. 278: each arises by two heads from the adjacent sides of two metatarsals. Oukouchi 1992 (25 feet): mainly into the phalanx bases, often with small slips to the dorsal aponeurosis.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "First: side of the first metatarsal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "First metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 4,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:278",
+      "akita1999"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "First: side of the second metatarsal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Second metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 4,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:278",
+      "akita1999"
+     ],
+     "st": "verified",
+     "part": "dorsal_interossei_foot.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Second: side of the second metatarsal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Second metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:278"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Second: side of the third metatarsal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Third metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:278"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Third: side of the third metatarsal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Third metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:278"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Third: side of the fourth metatarsal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fourth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fourth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:278"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Fourth: side of the fourth metatarsal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fourth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fourth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:278"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Fourth: side of the fifth metatarsal shaft",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fifth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 4
+      }
+     },
+     "src": [
+      "mannan14:278"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "First: base of the proximal phalanx of the second toe, medial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_second_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, second toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 4,
+       "of": 4
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:278",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "part": "dorsal_interossei_foot.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Second: base of the proximal phalanx of the second toe, lateral side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_second_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, second toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 4
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:278",
+      "oukouchi1992"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Third: base of the proximal phalanx of the third toe, lateral side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_third_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, third toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 4
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:278",
+      "oukouchi1992"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Fourth: base of the proximal phalanx of the fourth toe, lateral side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fourth_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, fourth toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 4
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:278",
+      "oukouchi1992"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "First: dorsal digital expansion of the second toe (partly)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "x",
+       "n": 4,
+       "of": 4
+      },
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      },
+      "tcomp": {
+       "by": "x",
+       "n": 5,
+       "of": 5
+      }
+     },
+     "src": [
+      "mannan14:278",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point is where the muscle meets the extensor digitorum longus tendon of that toe (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Second: dorsal digital expansion of the second toe (partly)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 4
+      },
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      },
+      "tcomp": {
+       "by": "x",
+       "n": 5,
+       "of": 5
+      }
+     },
+     "src": [
+      "mannan14:278",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point is where the muscle meets the extensor digitorum longus tendon of that toe (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Third: dorsal digital expansion of the third toe (partly)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 4
+      },
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      },
+      "tcomp": {
+       "by": "x",
+       "n": 4,
+       "of": 5
+      }
+     },
+     "src": [
+      "mannan14:278",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point is where the muscle meets the extensor digitorum longus tendon of that toe (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Fourth: dorsal digital expansion of the fourth toe (partly)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 4
+      },
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      },
+      "tcomp": {
+       "by": "x",
+       "n": 2,
+       "of": 5
+      }
+     },
+     "src": [
+      "mannan14:278",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point is where the muscle meets the extensor digitorum longus tendon of that toe (rule-based)"
+    }
+   ]
+  },
+  "plantar_interossei": {
+   "note": "Mannan p. 291. Oukouchi 1992 (25 feet): mainly into the phalanx bases, often with small slips to the dorsal aponeurosis.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "First: base and medial side of the shaft of the third metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Third metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 3
+      }
+     },
+     "src": [
+      "mannan14:291"
+     ],
+     "st": "verified",
+     "part": "plantar_interossei.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Second: base and medial side of the shaft of the fourth metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fourth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fourth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 3
+      }
+     },
+     "src": [
+      "mannan14:291"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Third: base and medial side of the shaft of the fifth metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fifth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 3
+      }
+     },
+     "src": [
+      "mannan14:291"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "First: base of the proximal phalanx of the third toe, medial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_third_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, third toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 3
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:291",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "part": "plantar_interossei.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Second: base of the proximal phalanx of the fourth toe, medial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fourth_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, fourth toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 3
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:291",
+      "oukouchi1992"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Third: base of the proximal phalanx of the little toe, medial side",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_fifth_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanx, little toe"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 3
+      },
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:291",
+      "oukouchi1992"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "First: dorsal digital expansion of the third toe (partly)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "x",
+       "n": 3,
+       "of": 3
+      },
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      },
+      "tcomp": {
+       "by": "x",
+       "n": 4,
+       "of": 5
+      }
+     },
+     "src": [
+      "mannan14:291",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point is where the muscle meets the extensor digitorum longus tendon of that toe (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Second: dorsal digital expansion of the fourth toe (partly)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "x",
+       "n": 2,
+       "of": 3
+      },
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      },
+      "tcomp": {
+       "by": "x",
+       "n": 2,
+       "of": 5
+      }
+     },
+     "src": [
+      "mannan14:291",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point is where the muscle meets the extensor digitorum longus tendon of that toe (rule-based)"
+    },
+    {
+     "r": "i",
+     "lab": "Third: dorsal digital expansion of the little toe (partly)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "extensor_digitorum_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "comp": {
+       "by": "x",
+       "n": 1,
+       "of": 3
+      },
+      "sb": {
+       "z": [
+        0.6,
+        1
+       ]
+      },
+      "tcomp": {
+       "by": "x",
+       "n": 1,
+       "of": 5
+      }
+     },
+     "src": [
+      "mannan14:291",
+      "oukouchi1992"
+     ],
+     "st": "verified",
+     "note": "the dorsal digital expansion has no mesh of its own: the point is where the muscle meets the extensor digitorum longus tendon of that toe (rule-based)"
+    }
+   ]
+  },
+  "achilles_tendon": {
+   "note": "Mannan pp. 263-264. Ballal 2014: the inferior facet of the calcaneus takes the medial gastrocnemius fibres, the middle facet the soleus (medial part) and the lateral gastrocnemius fibres (lateral part); the tendon mesh does not separate them.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Aponeurosis of gastrocnemius (both heads)",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "gastrocnemius"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:263",
+      "mannan14:264"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Soleus, also joining the front of the tendon almost to the heel",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "soleus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:263",
+      "mannan14:264"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Calcaneus, middle of the posterior surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:264",
+      "ballal2014"
+     ],
+     "st": "verified",
+     "part": "gastrocnemius.insertion_q323",
+     "also": [
+      "soleus.insertion_q323"
+     ]
+    },
+    {
+     "r": "i",
+     "lab": "Continuous with the plantar aponeurosis round the heel",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "plantar_aponeurosis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "ballal2014",
+      "stecco2013pf"
+     ],
+     "st": "contested",
+     "note": "Ballal 2014: continuous in 3 of 12; Stecco 2013: linked through the paratenon and the heel's periosteum, not the tendon itself"
+    }
+   ]
+  },
+  "tibialis_posterior_tendon": {
+   "note": "The same ends as the tibialis posterior muscle, whose mesh carries the tendon.",
+   "rows": [
+    {
+     "r": "i",
+     "lab": "Navicular tuberosity (main tendon)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "navicular"
+      ],
+      "grp": "tarsals",
+      "tn": "Navicular"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 10,
+      "zone": "distal",
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:292",
+      "olewnik2019tp",
+      "park2021tp"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Medial cuneiform (main tendon)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuneiform_medial"
+      ],
+      "grp": "tarsals",
+      "tn": "Medial cuneiform"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 10,
+      "zone": "distal",
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:292",
+      "olewnik2019tp",
+      "park2021tp"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Intermediate cuneiform (accessory band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuneiform_intermediate"
+      ],
+      "grp": "tarsals",
+      "tn": "Intermediate cuneiform"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:292",
+      "olewnik2019tp"
+     ],
+     "st": "verified",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Lateral cuneiform (accessory band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuneiform_lateral"
+      ],
+      "grp": "tarsals",
+      "tn": "Lateral cuneiform"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:292",
+      "olewnik2019tp"
+     ],
+     "st": "verified",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Cuboid (slip)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuboid"
+      ],
+      "grp": "tarsals",
+      "tn": "Cuboid"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:292"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the second metatarsal (accessory band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Second metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      },
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:292",
+      "olewnik2019tp"
+     ],
+     "st": "verified",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Base of the third metatarsal (accessory band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Third metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      },
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:292",
+      "olewnik2019tp"
+     ],
+     "st": "verified",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Base of the fourth metatarsal (accessory band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fourth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fourth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      },
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:292",
+      "olewnik2019tp"
+     ],
+     "st": "verified",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Base of the fifth metatarsal (accessory band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fifth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      },
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:292",
+      "olewnik2019tp",
+      "bloome2003"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "Bloome 2003: in 7 of 11 feet"
+    },
+    {
+     "r": "i",
+     "lab": "Sustentaculum tali (posterior band)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "mannan14:266",
+      "mannan14:292",
+      "bothe2026"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Slip to the plantar calcaneonavicular (spring) ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "plantar_calcaneonavicular_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "bloome2003"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "Bloome 2003: in 4 of 11 feet"
+    },
+    {
+     "r": "i",
+     "lab": "Slip to flexor hallucis brevis",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "flexor_hallucis_brevis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "bloome2003",
+      "mannan14:289"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "Bloome 2003: in 9 of 11 feet; Mannan gives it as an origin of flexor hallucis brevis"
+    },
+    {
+     "r": "i",
+     "lab": "Slip to the tendon of fibularis longus",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "fibularis_longus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "bloome2003"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "Bloome 2003: in 4 of 11 feet"
+    },
+    {
+     "r": "i",
+     "lab": "Slip to abductor hallucis",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "abductor_hallucis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sm": [
+       "zan_tibialis_posterior_muscle"
+      ]
+     },
+     "src": [
+      "bloome2003"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "Bloome 2003: in 5 of 11 feet"
+    }
+   ]
+  },
+  "fibularis_tendon_complex": {
+   "note": "The foot ends of fibularis brevis and longus, measured from the muscles' own meshes.",
+   "rows": [
+    {
+     "r": "i",
+     "lab": "Fibularis brevis: tubercle on the lateral side of the base of the fifth metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fifth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "fibularis_brevis"
+      ],
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:259",
+      "marcus2026",
+      "vandijk2020",
+      "olewnik2020fb"
+     ],
+     "st": "verified",
+     "part": "fibularis_brevis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Fibularis longus: lateral side of the base of the first metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "First metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "fibularis_longus"
+      ],
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:259",
+      "mannan14:292",
+      "sakamoto2025pl"
+     ],
+     "st": "verified",
+     "part": "fibularis_longus.insertion_first_metatarsal_base",
+     "also": [
+      "fibularis_longus.insertion_q323"
+     ]
+    },
+    {
+     "r": "i",
+     "lab": "Fibularis longus: medial cuneiform, lateral side (type II)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuneiform_medial"
+      ],
+      "grp": "tarsals",
+      "tn": "Medial cuneiform"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "fibularis_longus"
+      ]
+     },
+     "src": [
+      "mannan14:259",
+      "mannan14:292",
+      "sakamoto2025pl"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "deltoid_ligament": {
+   "note": "Campbell 2014 (14 ankles) and Milner 1998: tibionavicular, tibiospring and deep posterior tibiotalar bands constant; tibiocalcaneal, superficial posterior tibiotalar and deep anterior tibiotalar bands variable. 'Origin' is the malleolar side, by convention.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Tibionavicular band: medial malleolus, 16 mm from the centre of the intercollicular groove",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=tibionavicular_ligament"
+      ]
+     },
+     "src": [
+      "campbell2014",
+      "milner1998"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Tibiocalcaneal band (variable): medial malleolus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=tibiocalcaneal_ligament"
+      ]
+     },
+     "src": [
+      "campbell2014",
+      "milner1998"
+     ],
+     "st": "verified",
+     "var": 1
+    },
+    {
+     "r": "o",
+     "lab": "Deep posterior tibiotalar band: medial malleolus, 8 mm from the centre of the intercollicular groove",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=posterior_tibiotalar_ligament"
+      ]
+     },
+     "src": [
+      "campbell2014",
+      "milner1998"
+     ],
+     "st": "verified",
+     "part": "deltoid_ligament.origin_q256"
+    },
+    {
+     "r": "i",
+     "lab": "Tibionavicular band: navicular, 10 mm from its tuberosity",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "navicular"
+      ],
+      "grp": "tarsals",
+      "tn": "Navicular"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=tibionavicular_ligament"
+      ]
+     },
+     "src": [
+      "campbell2014",
+      "milner1998"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Tibiospring band: plantar calcaneonavicular (spring) ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "plantar_calcaneonavicular_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "campbell2014",
+      "milner1998",
+      "mannan14:292"
+     ],
+     "st": "verified",
+     "note": "the band has no mesh: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Tibiocalcaneal band (variable): sustentaculum tali",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=tibiocalcaneal_ligament"
+      ]
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "var": 1
+    },
+    {
+     "r": "i",
+     "lab": "Deep posterior tibiotalar band: medial side of the talus, 18 mm from its posteromedial tubercle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "talus"
+      ],
+      "grp": "tarsals",
+      "tn": "Talus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=posterior_tibiotalar_ligament"
+      ]
+     },
+     "src": [
+      "campbell2014",
+      "milner1998"
+     ],
+     "st": "verified",
+     "part": "deltoid_ligament.insertion_q256"
+    },
+    {
+     "r": "i",
+     "lab": "Superficial posterior and deep anterior tibiotalar bands (variable): talus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "talus"
+      ],
+      "grp": "tarsals",
+      "tn": "Talus"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "campbell2014",
+      "milner1998"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "these bands have no mesh: listed, not drawn"
+    }
+   ]
+  },
+  "lateral_ligament_complex_ankle": {
+   "note": "Clanton 2014 and Burks 1994 measured the footprints. Inchai 2023: the anterior talofibular ligament has two bands in 57 % of 54 ankles. 'Origin' is the fibular side, by convention.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Anterior talofibular ligament: front border of the lateral malleolus, 14 mm from its tip",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=anterior_talofibular_ligament"
+      ]
+     },
+     "src": [
+      "clanton2014",
+      "burks1994",
+      "inchai2023"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Calcaneofibular ligament: lateral malleolus, 5 mm from its tip",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=calcaneofibular_ligament"
+      ]
+     },
+     "src": [
+      "clanton2014",
+      "burks1994"
+     ],
+     "st": "verified",
+     "part": "lateral_ligament_complex_ankle.origin_q256"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior talofibular ligament: digital fossa of the lateral malleolus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=posterior_talofibular_ligament"
+      ]
+     },
+     "src": [
+      "clanton2014",
+      "burks1994"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Anterior talofibular ligament: talus, along the front of the lateral articular facet",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "talus"
+      ],
+      "grp": "tarsals",
+      "tn": "Talus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=anterior_talofibular_ligament"
+      ]
+     },
+     "src": [
+      "clanton2014",
+      "burks1994",
+      "inchai2023"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Calcaneofibular ligament: lateral surface of the calcaneus, 16 mm from the peroneal tubercle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=calcaneofibular_ligament"
+      ]
+     },
+     "src": [
+      "clanton2014",
+      "burks1994"
+     ],
+     "st": "verified",
+     "part": "lateral_ligament_complex_ankle.insertion_q256"
+    },
+    {
+     "r": "i",
+     "lab": "Posterior talofibular ligament: talus, 13 mm from its posterolateral tubercle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "talus"
+      ],
+      "grp": "tarsals",
+      "tn": "Talus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=posterior_talofibular_ligament"
+      ]
+     },
+     "src": [
+      "clanton2014",
+      "burks1994"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "tibiofibular_syndesmosis": {
+   "note": "Hermans 2010: four ligaments (anterior, posterior, transverse, interosseous); Williams 2015 (16 ankles) measured three of them. 'Origin' is the tibial side, by convention.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Anterior tibiofibular ligament: tibia, 9 mm above and medial to the anterolateral corner of the plafond",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=anterior_tibiofibular_ligament"
+      ]
+     },
+     "src": [
+      "williams2015",
+      "hermans2010"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior tibiofibular ligament: posterolateral tubercle of the tibia, 8 mm from the corner of the plafond",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=posterior_tibiofibular_ligament"
+      ]
+     },
+     "src": [
+      "williams2015",
+      "hermans2010"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Transverse tibiofibular ligament: posterior margin of the lower end of the tibia",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=transverse_tibiofibular_ligament"
+      ]
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "tibiofibular_syndesmosis.origin_q256",
+     "note": "Hermans 2010 (abstract) names the ligament, not its attachments"
+    },
+    {
+     "r": "i",
+     "lab": "Anterior tibiofibular ligament: fibula, 31 mm above and in front of the tip of the malleolus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=anterior_tibiofibular_ligament"
+      ]
+     },
+     "src": [
+      "williams2015",
+      "hermans2010"
+     ],
+     "st": "verified",
+     "part": "tibiofibular_syndesmosis.insertion_q256"
+    },
+    {
+     "r": "i",
+     "lab": "Posterior tibiofibular ligament: medial border of the peroneal groove of the fibula, 26 mm above the tip",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=posterior_tibiofibular_ligament"
+      ]
+     },
+     "src": [
+      "williams2015",
+      "hermans2010"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Transverse tibiofibular ligament: back of the lateral malleolus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=transverse_tibiofibular_ligament"
+      ]
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Interosseous tibiofibular ligament: between the two bones, continuing the interosseous membrane",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "williams2015",
+      "hermans2010"
+     ],
+     "st": "verified",
+     "note": "Williams 2015: it ends 9 mm above the plafond. No mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "plantar_ligament_complex": {
+   "note": "Mannan p. 292. The record holds the spring ligament and the calcaneonavicular part of the bifurcate ligament; the long and short plantar ligaments are measured from their own meshes. 'Origin' is the heel side, by convention. Mason 2020: the long plantar ligament blends with a ligament joining the bases of metatarsals 2-5.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Spring (plantar calcaneonavicular) ligament: front margin of the sustentaculum tali",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=plantar_calcaneonavicular_ligament"
+      ]
+     },
+     "src": [
+      "mannan14:292",
+      "taniguchi2003"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Long plantar ligament: plantar surface of the calcaneus, in front of the tubercles",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "long_plantar_ligament"
+      ]
+     },
+     "src": [
+      "mannan14:292",
+      "edama2021lpl"
+     ],
+     "st": "verified",
+     "part": "plantar_ligament_complex.origin_q256"
+    },
+    {
+     "r": "o",
+     "lab": "Short plantar (plantar calcaneocuboid) ligament: anterior tubercle of the calcaneus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "plantar_calcaneocuboid_ligament"
+      ]
+     },
+     "src": [
+      "edama2021lpl"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Bifurcate ligament, calcaneonavicular part: front of the upper surface of the calcaneus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=calcaneonavicular_ligament"
+      ]
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Spring ligament: plantar surface of the navicular",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "navicular"
+      ],
+      "grp": "tarsals",
+      "tn": "Navicular"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=plantar_calcaneonavicular_ligament"
+      ]
+     },
+     "src": [
+      "mannan14:292",
+      "taniguchi2003"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Spring ligament: medial margin blends with the deltoid ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "tibiocalcaneal_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "from": [
+       "=plantar_calcaneonavicular_ligament"
+      ]
+     },
+     "src": [
+      "mannan14:292"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Long plantar ligament: ridge of the cuboid behind the peroneal groove (deep fibres)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuboid"
+      ],
+      "grp": "tarsals",
+      "tn": "Cuboid"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "long_plantar_ligament"
+      ]
+     },
+     "src": [
+      "mannan14:292",
+      "edama2021lpl"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Long plantar ligament: base of the second metatarsal (superficial fibres)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Second metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "long_plantar_ligament"
+      ],
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:292",
+      "edama2021lpl",
+      "mason2020"
+     ],
+     "st": "verified",
+     "part": "plantar_ligament_complex.insertion_q256"
+    },
+    {
+     "r": "i",
+     "lab": "Long plantar ligament: base of the third metatarsal (superficial fibres)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Third metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "long_plantar_ligament"
+      ],
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:292",
+      "edama2021lpl",
+      "mason2020"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Long plantar ligament: base of the fourth metatarsal (superficial fibres)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fourth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fourth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "long_plantar_ligament"
+      ],
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:292",
+      "edama2021lpl",
+      "mason2020"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Short plantar ligament: plantar surface of the cuboid, behind the ridge",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cuboid"
+      ],
+      "grp": "tarsals",
+      "tn": "Cuboid"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "plantar_calcaneocuboid_ligament"
+      ]
+     },
+     "src": [
+      "edama2021lpl"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Bifurcate ligament, calcaneonavicular part: lateral side of the navicular",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "navicular"
+      ],
+      "grp": "tarsals",
+      "tn": "Navicular"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=calcaneonavicular_ligament"
+      ]
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    }
+   ]
+  },
+  "plantar_aponeurosis": {
+   "note": "Mannan pp. 280-281. 'Origin' is the heel side, by convention. Stecco 2013: continues on both sides into the fasciae of abductor hallucis and abductor digiti minimi.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Central part: medial tubercle of the calcaneus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ],
+       "x": [
+        0,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:280",
+      "mizuno2024"
+     ],
+     "st": "verified",
+     "part": "plantar_aponeurosis.origin_q256"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral part: lateral tubercle of the calcaneus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ],
+       "x": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:281"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Medial part: flexor retinaculum of the ankle (continuous behind)",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "flexor_retinaculum_of_ankle",
+       "flexor_retinaculum_ankle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:270",
+      "mannan14:281"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral part: base of the fifth metatarsal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fifth_metatarsal_bone"
+      ],
+      "grp": "metatarsals",
+      "tn": "Fifth metatarsal"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:281",
+      "vandijk2020"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Deep layer of the five processes: plantar plates of the metatarsophalangeal joints",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "plantar_metatarsophalangeal_ligaments"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "deland1995"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Deep layer of the five processes: deep transverse metatarsal ligaments",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "deep_transverse_metatarsal_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:281"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Deep layer of the five processes: fibrous flexor sheaths of the toes",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:281"
+     ],
+     "st": "verified",
+     "note": "the sheaths have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Proximal phalanges of toes 2-5, through the plantar plates",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "proximal_phalanx_of_second_finger_of_foot",
+       "proximal_phalanx_of_third_finger_of_foot",
+       "proximal_phalanx_of_fourth_finger_of_foot",
+       "proximal_phalanx_of_fifth_finger_of_foot"
+      ],
+      "grp": "phalanges_foot",
+      "tn": "Proximal phalanges, toes 2-5"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "deland1995"
+     ],
+     "st": "verified",
+     "part": "plantar_aponeurosis.insertion_q256",
+     "note": "Deland 1995 studied the lesser toes"
+    },
+    {
+     "r": "i",
+     "lab": "Superficial layer: skin at the roots of the toes",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:281"
+     ],
+     "st": "verified",
+     "note": "a skin attachment: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Medial and lateral intermuscular septa of the sole",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:281"
+     ],
+     "st": "verified",
+     "note": "the intermuscular septa of the sole have no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Deep fascia of the back of the foot, round the lateral border",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "crural_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0.35,
+        1
+       ],
+       "x": [
+        0.7,
+        1
+       ]
+      },
+      "tb": {
+       "x": [
+        0.7,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:272",
+      "mannan14:281"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "crural_fascia": {
+   "note": "Mannan pp. 254-255 and 262. A fascia has no true origin or insertion: 'origin' is the upper side, by convention.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Popliteal fascia (continuous behind the knee)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "popliteal_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal",
+      "from": [
+       "=crural_fascia"
+      ]
+     },
+     "src": [
+      "mannan14:244",
+      "mannan14:254"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Patella and patellar ligament, and the bony points round the knee",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "patella"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal",
+      "from": [
+       "=crural_fascia"
+      ]
+     },
+     "src": [
+      "mannan14:254"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Front (shin) and medial border of the tibia",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "from": [
+       "=crural_fascia"
+      ],
+      "tr": [
+       0.4,
+       0.6
+      ]
+     },
+     "src": [
+      "mannan14:254",
+      "mannan14:262"
+     ],
+     "st": "verified",
+     "part": "crural_fascia.origin_q256",
+     "note": "attached along most of its length: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Anterior border of the fibula, through the anterior crural septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "anterior_intermuscular_septum_of_leg",
+       "anterior_intermuscular_septum_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "from": [
+       "=crural_fascia"
+      ],
+      "tb": {
+       "y": [
+        0.35,
+        0.65
+       ]
+      }
+     },
+     "src": [
+      "mannan14:254",
+      "mannan14:255"
+     ],
+     "st": "verified",
+     "note": "attached along most of its length: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Posterior border of the fibula, through the posterior crural septum",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "posterior_intermuscular_septum_of_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "from": [
+       "=crural_fascia"
+      ],
+      "tb": {
+       "y": [
+        0.35,
+        0.65
+       ]
+      }
+     },
+     "src": [
+      "mannan14:254",
+      "mannan14:255"
+     ],
+     "st": "verified",
+     "part": "crural_fascia.insertion_q256",
+     "note": "attached along most of its length: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Flexor retinaculum of the ankle (its thickened lower medial part)",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "flexor_retinaculum_of_ankle",
+       "flexor_retinaculum_ankle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal",
+      "from": [
+       "=crural_fascia"
+      ]
+     },
+     "src": [
+      "mannan14:262",
+      "mannan14:270"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Superior peroneal retinaculum (its thickened lower lateral part)",
+     "tg": {
+      "k": "retinaculum"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:262"
+     ],
+     "st": "verified",
+     "note": "the mesh of that name lies over the back of the foot on this page, not behind the lateral malleolus: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Superior extensor retinaculum",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "superior_extensor_retinaculum_of_ankle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "from": [
+       "=crural_fascia"
+      ]
+     },
+     "src": [
+      "mannan14:255"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Inferior extensor retinaculum and the deep fascia of the foot",
+     "tg": {
+      "k": "retinaculum",
+      "mesh": [
+       "inferior_extensor_retinaculum_of_ankle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "from": [
+       "=crural_fascia"
+      ]
+     },
+     "src": [
+      "mannan14:255",
+      "mannan14:272"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "popliteal_fascia": {
+   "note": "Mannan pp. 204, 244 and 254: the thickened roof of the popliteal fossa. 'Origin' is the upper side, by convention.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Fascia lata (continuous above)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "fascia_lata"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:204",
+      "mannan14:244"
+     ],
+     "st": "verified",
+     "part": "popliteal_fascia.origin_q256"
+    },
+    {
+     "r": "i",
+     "lab": "Crural fascia (continuous below)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "crural_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:204",
+      "mannan14:244",
+      "mannan14:254"
+     ],
+     "st": "verified",
+     "part": "popliteal_fascia.insertion_q256"
+    }
+   ]
+  },
+  "interosseous_membrane_leg": {
+   "add_mesh": {
+    "l": [
+     "interosseous_membrane_of_leg"
+    ]
+   },
+   "note": "Morley 2019 describes two layers. Siwek 2025 (222 fetuses): it gives attachment to tibialis anterior, extensor digitorum longus, fibularis tertius, tibialis posterior and flexor hallucis longus. Tibia given as 'origin', fibula as 'insertion', by convention.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Interosseous (lateral) border of the tibia",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tr": [
+       0.4,
+       0.6
+      ]
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "interosseous_membrane_leg.origin_q256",
+     "note": "attached along most of its length: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Interosseous border of the fibula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tr": [
+       0.4,
+       0.6
+      ]
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "interosseous_membrane_leg.insertion_q256",
+     "note": "attached along most of its length: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Interosseous tibiofibular ligament (its lower expansion)",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "williams2015"
+     ],
+     "st": "verified",
+     "note": "no mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "flexor_retinaculum_ankle": {
+   "add_mesh": {
+    "l": [
+     "flexor_retinaculum_of_ankle"
+    ]
+   },
+   "note": "Mannan pp. 262, 270 and 281. Tuan 2026 measured the malleolus-calcaneus axis (66.3 mm). 'Origin' is the malleolar side, by convention.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Posterior margin of the medial malleolus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:270",
+      "tuan2026"
+     ],
+     "st": "verified",
+     "part": "flexor_retinaculum_ankle.origin_q256"
+    },
+    {
+     "r": "o",
+     "lab": "Crural fascia (continuous above)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "crural_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:262",
+      "mannan14:270"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Deep transverse fascia of the leg (continuous above)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "transverse_intermuscular_septum_of_leg",
+       "posterior_intermuscular_septum_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:270"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Medial margin of the medial tubercle of the calcaneus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:270",
+      "tuan2026"
+     ],
+     "st": "verified",
+     "part": "flexor_retinaculum_ankle.insertion_q256"
+    },
+    {
+     "r": "i",
+     "lab": "Plantar aponeurosis (continuous below)",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "plantar_aponeurosis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:270",
+      "mannan14:281"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Abductor hallucis (arises from it)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "abductor_hallucis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:270",
+      "mannan14:281"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Septa to the bony ridges between the tendon grooves",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:270"
+     ],
+     "st": "verified",
+     "note": "the septa have no mesh: listed, not drawn"
+    }
+   ]
+  },
+  "peroneal_retinaculum": {
+   "add_mesh": {
+    "l": [
+     "superior_fibular_retinaculum"
+    ]
+   },
+   "note": "Superior peroneal (fibular) retinaculum. Dangintawat 2019 (109 legs): a double band in 56.88 %, to the posterior intermuscular septum and the calcaneus. On this page the mesh of this name lies over the back of the foot, in the shape of the inferior extensor retinaculum, so only its calcaneal end is drawn from it.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Fibrocartilaginous ridge of the lateral malleolus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "part"
+     },
+     "src": [
+      "dangintawat2019"
+     ],
+     "st": "verified",
+     "part": "peroneal_retinaculum.origin_q256"
+    },
+    {
+     "r": "o",
+     "lab": "Crural fascia (it is a thickening of it)",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:262"
+     ],
+     "st": "verified",
+     "note": "the mesh of this name does not lie behind the malleolus on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral surface of the calcaneus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "dangintawat2019",
+      "vosoughi2021"
+     ],
+     "st": "verified",
+     "part": "peroneal_retinaculum.insertion_q256"
+    },
+    {
+     "r": "i",
+     "lab": "Posterior intermuscular septum and the fascia of the deep posterior compartment",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "posterior_intermuscular_septum_of_leg"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "dangintawat2019",
+      "athavale2011",
+      "vosoughi2021"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Sheath of the calcaneal tendon",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "calcaneal_tendon"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "vosoughi2021"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "extensor_retinaculum_ankle_superior": {
+   "item": {
+    "g": "fas",
+    "n": "Superior extensor retinaculum (ankle)",
+    "rg": "ankle_foot",
+    "mesh": [
+     "superior_extensor_retinaculum_of_ankle"
+    ]
+   },
+   "note": "Mannan p. 255. Fibula given as 'origin', tibia as 'insertion', by convention.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Anterior border of the fibula, just above the ankle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "fibula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:255"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Crural fascia (it is a thickening of it)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "crural_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:255"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Anterior border of the tibia, just above the ankle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:255"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "extensor_retinaculum_ankle_inferior": {
+   "item": {
+    "g": "fas",
+    "n": "Inferior extensor retinaculum (ankle)",
+    "rg": "ankle_foot",
+    "mesh": [
+     "inferior_extensor_retinaculum_of_ankle"
+    ]
+   },
+   "note": "CONTESTED shape: Mannan p. 272 describes a Y; Dalmau-Pastor 2018 found an X, with an extra oblique superolateral band, in 17 of 21 ankles (81 %). The mesh of this name holds only the upper band across the ankle; the lower sheet is named superior fibular retinaculum on this page.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Stem: front part of the upper surface of the calcaneus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "calcaneus"
+      ],
+      "grp": "tarsals",
+      "tn": "Calcaneus"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:272"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Upper band: anterior margin of the medial malleolus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "tibia"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "x": [
+        0,
+        0.5
+       ]
+      },
+      "tb": {
+       "y": [
+        0,
+        0.1
+       ],
+       "x": [
+        0,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:272"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lower band: medial side of the foot, blending with the deep fascia and the plantar aponeurosis",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:272"
+     ],
+     "st": "verified",
+     "note": "this band is not in the mesh of this name: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Oblique superolateral band",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "dalmau2018"
+     ],
+     "st": "contested",
+     "var": 1,
+     "note": "in 81 % of 21 ankles (Dalmau-Pastor 2018); not described by Mannan. No mesh: listed, not drawn"
     }
    ]
   }

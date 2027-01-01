@@ -12358,7 +12358,7 @@ var NMSKAttach = (function(){
       if (p[0] < r.bmin[0] - PAD || p[0] > r.bmax[0] + PAD || p[1] < r.bmin[1] - PAD || p[1] > r.bmax[1] + PAD || p[2] < r.bmin[2] - PAD || p[2] > r.bmax[2] + PAD) return;
       var G = geo(r.i); if (G.bad) return;
       var P = G.pos, bv = -1, bd = 1e18;
-      for (var v = 0; v < G.nv; v++){ var dx = P[3 * v] - p[0], dy = P[3 * v + 1] - p[1], dz = P[3 * v + 2] - p[2], dd = dx * dx + dy * dy + dz * dz; if (dd < bd){ bd = dd; bv = v; } }
+      for (var v = 0; v < G.nv; v++){ if (G.off[v] === G.off[v + 1]) continue; /* Q558: a vertex without a triangle cannot carry the marker */ var dx = P[3 * v] - p[0], dy = P[3 * v + 1] - p[1], dz = P[3 * v + 2] - p[2], dd = dx * dx + dy * dy + dz * dz; if (dd < bd){ bd = dd; bv = v; } }
       if (bv < 0 || (best && Math.sqrt(bd) > best.d + 20)) return;
       for (var q = G.off[bv]; q < G.off[bv + 1]; q++){
         var t = G.adj[q], tri = [G.idx[3 * t], G.idx[3 * t + 1], G.idx[3 * t + 2]], bc = cpt(p, vtx(P, tri[0]), vtx(P, tri[1]), vtx(P, tri[2])), x = bary(P, tri, bc), dd2 = d3(x, p);
@@ -12525,7 +12525,7 @@ var NMSKAttach = (function(){
       tagSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); tagSvg.setAttribute("class", "att-leads"); tagBox.appendChild(tagSvg);
     }
     while (tags.length < list.length){ var t = el("div", {class:"att-tag"}); tagBox.appendChild(t); tags.push(t); }
-    var cr = api.canvasRect ? api.canvasRect() : null, X0 = cr ? Math.max(0, cr.left) : 0, Y0 = cr ? Math.max(0, cr.top) : 0;
+    var cr = api.canvasRect ? api.canvasRect() : api.canvas && api.canvas.getBoundingClientRect ? api.canvas.getBoundingClientRect() : null, X0 = cr ? Math.max(0, cr.left) : 0, Y0 = cr ? Math.max(0, cr.top) : 0;
     var W = cr ? Math.min(window.innerWidth, cr.right) : window.innerWidth, H = cr ? Math.min(window.innerHeight, cr.bottom) : window.innerHeight, who = list.length ? list[0].it.k + "|" + list[0].s : "", put = [], leads = [], pts = [], h = "";
     if (who !== tagFor){ tagFor = who; tagPos = {}; tagCov = {}; }
     tags.forEach(function(t, k){
