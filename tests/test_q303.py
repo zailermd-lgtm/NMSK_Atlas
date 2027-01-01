@@ -450,9 +450,9 @@ def test_the_sub_pixel_diagnosis_this_round_reports(cal):
     # and 241 of 370 on the Imaging pages are still drawn under one pixel wide at this scale.
     # Q365 (greater / third occipital, suboccipital and the V2 infraorbital branch, on Base F three facial branches too: base_m 8,
     # base_f 11) and Q529 (lumbar roots L1-L4 and the posterior cutaneous nerve of the forearm: base_m 9, base_f 10) added
-    # nerves to the two Base pages only: 443 -> 460 and 439 -> 460. Q556 / Q560 / Q564 moved or refitted nerves of Base F: 363 -> 368 sub-pixel.
+    # nerves to the two Base pages only: 443 -> 460 and 439 -> 460. Q556 / Q560 / Q564 moved or refitted nerves of Base F: 363 -> 368 sub-pixel. Q568: 369 (right obturator nerve, the estimator reads it thinner; its area changed 0.1 % and its volume 3 %).
     exp = {"viewer_m_hr": (331, 228, 317), "viewer_f_hr": (370, 241, 330),
-           "viewer_zan_atlas": (460, 367, 447), "viewer_base_female": (460, 368, 438),
+           "viewer_zan_atlas": (460, 367, 447), "viewer_base_female": (460, 369, 438),
            "viewer_zan_vhm": (442, 358, 430), "viewer_zan_female": (443, 373, 428)}
     for page, (n, sub, under) in exp.items():
         d = [v[1] for v in cal["pages"][page]["c"].values() if v[0] == "n"]

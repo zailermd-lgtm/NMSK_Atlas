@@ -45,12 +45,13 @@ MOVED_ONLY = (r"\s*Q\d+: (rule-based (tuck under the skin|local skin offset OUTW
               r"|the layer of this structure that lay outside|in each digit its layer between the phalanx and the skin was scaled"
               r"|in the fingers \([^)]*\) moved palmarward|the cartilage vertices lying outside the nasal skin"
               r"|Q\d+'s refit of this structure was undone)")
-# Q560 / Q564: a note that a round ADDED to a card when it moved or refitted the mesh that was already there (the vertebra spacing of
+# Q560 / Q564 / Q568: a note that a round ADDED to a card when it moved or refitted the mesh that was already there (the vertebra spacing of
 # Base F, walls of a mesh pushed through each other). The note says nothing about where the shape came from, so it is taken off before
 # the card is read; what remains decides the class. Listed by opening on purpose, as above.
-ADDED_NOTE = (r"(?:(?:\s*\|\|\s*)?\bQ(?:553|560|564): (?:carried with the vertebrae and ribs|an earlier step of this project \(Q250"
-              r"|RULE-BASED / our convention: (?:this bone (?:moved with its vertebra|slid along the curve)|the space [TL]\d+/[TL]\d+ of this page))"
-              r"|(?:\s*\|\|\s*)?\bQ556 rule-based layer order:"
+ADDED_NOTE = (r"(?:(?:\s*\|\|\s*)?\bQ(?:553|560|564|568): (?:carried with the vertebrae and ribs|an earlier step of this project \(Q250"
+              r"|RULE-BASED / our convention: (?:this bone (?:moved with its vertebra|slid along the curve)|the space [TL]\d+/[TL]\d+ of this page"
+              r"|this rib was turned and shifted|[TL]\d+ moved as one rigid body|filled again from the source mesh between))"
+              r"|(?:\s*\|\|\s*)?\bQ5(?:56|68) rule-based layer order"
               r").*?(?=\s*\|\||$)")
 # geometry this project GENERATED outright -- not a real mesh adjusted by a rule (that is "Q162 gap closure", which keeps
 # the Z mesh's own shape to within ~1 mm), but a surface invented to span a hole. Checked before anything else, because
