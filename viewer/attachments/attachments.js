@@ -422,7 +422,7 @@ var NMSKAttach = (function(){
     return r.doi ? '<a href="https://doi.org/' + esc(r.doi) + '" target="_blank" rel="noopener">' + esc(r.t) + "</a>" : esc(r.t); }).join(" · "); }
   var STB = {"verified":["att-ok", "מאומת", "נבדק מול המקור המצוטט (עמוד בספר או תקציר המאמר)"], "recalled-unverified":["att-unv", "לא מאומת", "ספר לימוד מהזיכרון; לא נבדק מול עמוד"],
              "contested":["att-ctd", "שנוי במחלוקת", "המקורות חלוקים; שני הצדדים מצוטטים"]};
-  var TKH = {fascia:"פאסיה", ligament:"רצועה", tendon:"גיד", retinaculum:"רטינקולום", aponeurosis:"אפונאורוזיס", capsule:"קופסית המפרק", meniscus:"מניסקוס", membrane:"קרום"};
+  var TKH = {fascia:"פאסיה", ligament:"רצועה", tendon:"גיד", retinaculum:"רטינקולום", aponeurosis:"אפונאורוזיס", capsule:"קופסית המפרק", meniscus:"מניסקוס", membrane:"קרום", skin:"עור", sclera:"סקלרה", viscera:"איבר"};
   function endRows(it, s, role){
     var L = it.ends.filter(function(e){ return e.r === role; });
     if (it.q535) L.sort(function(a, b){ return (a.sub ? 1 : 0) - (b.sub ? 1 : 0) || (a.n || 0) - (b.n || 0); });

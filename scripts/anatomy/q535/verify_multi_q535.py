@@ -23,6 +23,9 @@ attaching to the ITB."
      (Q571) the same for shoulder, arm, elbow, chest wall, abdominal wall, diaphragm and back; the midline structures on their one side;
      the two structures without a mesh list their rows and draw nothing; the crura reach L1-L3 on the right and L1-L2 on the left; the cuff
      tendons, the two intermuscular septa and the layers of the thoracolumbar fascia are among the soft targets;
+  H  (Q577) the same for neck and head, both sides and the midline structures; the soft targets that matter (zygomatic arch, disc of the jaw
+     joint, tendinous ring, sclera, tarsus, lip skin, tongue ...) carry a marker; skin, sclera and organ are named in Hebrew on the card; the
+     structures whose source mesh lies off its bones list their rows; a real click on the stylohyoid ligament opens the ligament's record;
   T  (Q540) tags at 1400x800, 820x1180 and 390x844 (with --size: at that size only): for semimembranosus, four hand / forearm structures and (Q558) tibialis posterior
      no two visible tags overlap (DOM rectangles), at rest and in 12 steps of an orbit; every visible tag has a leader line that starts at
      its point and ends at its tag; from step to step hardly any tag jumps against its point; a still camera keeps the layout;
@@ -66,6 +69,10 @@ TRUNK_MID = ["diaphragm", "linea_alba", "supraspinous_ligament", "interspinous_l
              "posterior_longitudinal_ligament", "ligamenta_flava", "interclavicular_ligament"]
 TRUNK_NO_MESH = ["superior_transverse_scapular_ligament", "central_tendon_diaphragm"]
 TRUNK_Q535 = ["pectoralis_major", "latissimus_dorsi", "deltoid", "biceps_brachii", "triceps_brachii", "trapezius", "serratus_anterior", "rectus_abdominis", "external_oblique"]
+Q577_AT = 203          # the first Q577 structure
+NECK_MID = ["procerus", "transverse_arytenoid", "median_cricothyroid_ligament", "median_thyrohyoid_ligament"]
+NECK_NO_MESH = ["omohyoid_intermediate_tendon", "temporalis_tendon"]      # tendon records without a mesh of their own, measured from the muscle
+NECK_EMPTY = ["lateral_thyrohyoid_ligament", "posterior_cricoarytenoid"]  # the source mesh lies off its bones on these bodies: rows listed (one point at most)
 SIZES = [(1400, 800), (820, 1180), (390, 844)]
 TAG_KEYS = [("semimembranosus", "i", 260), ("flexor_digitorum_superficialis", "i", 260), ("adductor_pollicis", None, 180), ("dorsal_interossei_hand", None, 220), ("lumbricals_hand", None, 220),
             ("tibialis_posterior", "i", 200), ("flexor_digitorum_brevis", "i", 200)]      # the last one: tags below the shortened canvas at 820x1180 (Q558)
@@ -324,7 +331,7 @@ def main():
             say(got and all(re.match("inferior extensor retinaculum", n or "", re.I) for n in got.values()) and not [n for _, n in nm if re.search("fibular|peroneal", n or "", re.I)], f"G names of the two sheets the source labels superior fibular retinaculum: {got}")
 
             # G. shoulder, arm, elbow, chest wall, abdominal wall, diaphragm, back (Q571)
-            new = list(data)[Q571_AT:]
+            new = list(data)[Q571_AT:Q577_AT]
             keys = [k for k in new if k not in TRUNK_MID + TRUNK_NO_MESH and k != "transversalis_fascia"] + TRUNK_Q535
             tot, soft, ct, wrong, none, _ = on_rows(keys, "rl")
             for kk, sd in ((TRUNK_MID, "m"), (["transversalis_fascia"], "r")):      # one mesh for both sides
@@ -348,6 +355,56 @@ def main():
                     "latissimus_dorsi": "posterior_layer_", "internal_oblique": "posterior_layer_", "transversus_abdominis": "middle_layer_", "deltoid": "trapezius", "serratus_posterior_inferior": "posterior_layer_"}
             miss = [k for k, t in need.items() if not any(t in i for m in picked(k) for i in m.get("tm") or [])]
             say(not miss, f"G {len(need)} soft-tissue attachments that matter clinically are drawn on their mesh; missing: {miss}")
+
+            # H. neck and head (Q577)
+            new = list(data)[Q577_AT:]
+            keys = [k for k in new if k not in NECK_MID + NECK_NO_MESH + NECK_EMPTY]
+            tot, soft, ct, wrong, none, _ = on_rows(keys, "rl")
+            t2, s2, c2, w2, n2, _ = on_rows(NECK_MID, "m")
+            tot, soft, ct, wrong, none = tot + t2, soft + s2, ct + c2, wrong + w2, none + n2
+            say(len(new) == 85 and tot >= 590 and soft >= 220 and ct >= 20 and not wrong, f"H {len(new)} neck / head structures: {tot} markers, {soft} on a named mesh (soft tissue or jaw), {ct} contested; {len(wrong)} off their target {wrong[:8]}")
+            say(not none, f"H structures of this region with no marker at all: {none}")
+            for k in NECK_NO_MESH + NECK_EMPTY:
+                picked(k); c = pg.evaluate(CARD) or {"org": [], "ins": []}
+                n = len([x for x in c["org"] + c["ins"] if not x["detail"]])
+                say(n == len(data[k]["rows"]), f"H {k}: all its {n} rows are listed")
+            need = {"masseter": "zygomatic", "lateral_pterygoid": "articular_disc_of_temporomandibular", "temporalis": "temporal_fascia", "digastric": "digastric_intermediate_tendon", "splenius_capitis": "nuchal_ligament",
+                    "sternohyoid": "sternoclavicular_ligament", "platysma": "pectoral_fascia", "frontalis": "epicranial_aponeurosis", "orbicularis_oculi": "superior_tarsus", "superior_oblique": "trochlea", "lateral_rectus": "sclera",
+                    "levator_palpebrae_superioris": "superior_tarsus", "genioglossus": "tongue", "middle_pharyngeal_constrictor": "stylohyoid_ligament", "thyroarytenoid": "cricothyroid_ligament", "orbicularis_oris": "skin_"}
+            miss = []
+            for k, t in need.items():
+                on = [(pg.evaluate(ON, m["bi"]) or {}).get("id", "") for m in picked(k)]
+                if not any(t in i for i in on):
+                    miss.append(k)
+            say(not miss, f"H {len(need)} attachments that matter clinically are drawn on their mesh; missing: {miss}")
+            tk = set()
+            for k in ("orbicularis_oris", "lateral_rectus", "genioglossus"):
+                picked(k); tk |= set(pg.evaluate("() => [...document.querySelectorAll('#nm-att .att-card .att-tk')].map(e => e.textContent.trim())"))
+            say({"עור", "סקלרה", "איבר"} <= tk and not [x for x in tk if re.search("[a-z]", x)], f"H the target kinds on the cards are in Hebrew: {sorted(tk)}")
+            # real clicks: the ligament's own mesh, away from every marker, with the muscles and the skin switched off
+            own = {}
+            for sd in "rl":
+                pg.evaluate("() => NMSKAttach.unpick()")
+                for cat in ("muscle", "skin", "viscera", "fascia", "artery", "vein", "nerve"):
+                    pg.evaluate("(c) => { try { __q339.api().setCategoryOn(c, false); } catch (e) {} }", cat)
+                for view, dist in [(v, d) for d in (110, 55, 30) for v in ("side", "front", "back")]:          # closer until the ligament is clear of every marker
+                    pg.evaluate("(v) => document.querySelector('[data-view=\"' + v + '\"]').click()", view); pg.wait_for_timeout(400)
+                    pg.evaluate("(x) => __q339.api().focus([x[0], 668, 20], x[1])", [27 if sd == "r" else -27, dist]); pg.wait_for_timeout(1300)
+                    at = pg.evaluate("""(id) => { const A = __q339.api(), i = A.list().findIndex(r => r && r.id === id), c = A.canvas, b = c.getBoundingClientRect(), mk = NMSKAttach.markers().map(m => m.screen).filter(Boolean);
+                      const G = A.geometry(i), n = G.idx.length / 3, st = Math.max(1, Math.floor(n / 90)); let hits = 0, best = null, far = 0;
+                      for (let t = 0; t < n; t += st) {          // the ligament's own triangles, not the whole canvas: one pick costs up to 0.1 s
+                        const q = [0, 1, 2].map(k => (G.pos[3 * G.idx[3 * t] + k] + G.pos[3 * G.idx[3 * t + 1] + k] + G.pos[3 * G.idx[3 * t + 2] + k]) / 3), s = A.toScreen(q); if (!s) continue;
+                        const x = Math.round(s[0]), y = Math.round(s[1]), d = Math.min(...mk.map(v => Math.hypot(v[0] - x, v[1] - y)));
+                        if (d <= far || document.elementFromPoint(x, y) !== c) continue;
+                        const h = A.pick({clientX: x, clientY: y}); if (!h || h.i !== i) continue; hits++; far = d; best = [x, y]; }
+                      return {hits, far, best}; }""", "zan_stylohyoid_ligament_" + sd)
+                    if at["best"] and at["far"] > 22:
+                        break
+                if not at["best"] or at["far"] <= 22:
+                    own[sd] = f"not clear of the markers {at}"; continue
+                pg.mouse.click(*at["best"]); pg.wait_for_timeout(1500)
+                own[sd] = (pg.evaluate(ST).get("pick") or {}).get("k")
+            say(own == {"r": "stylohyoid_ligament", "l": "stylohyoid_ligament"}, f"H a click on the stylohyoid ligament opens {own}")
 
             errs = [e for e in Q.V.ERRS]
             say(not errs, f"E no page errors ({errs[:3]})")

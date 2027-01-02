@@ -1,4 +1,4 @@
-"""Writes data/anatomy/attachments_q535.json (curated multi-attachment rows): Q535 (27 structures) + Q540 (forearm and hand) + Q558 (leg, ankle, foot) + Q566 (hip, thigh, pelvic floor, knee ligaments) + Q571 (shoulder, arm, elbow, trunk, back).
+"""Writes data/anatomy/attachments_q535.json (curated multi-attachment rows): Q535 (27 structures) + Q540 (forearm and hand) + Q558 (leg, ankle, foot) + Q566 (hip, thigh, pelvic floor, knee ligaments) + Q571 (shoulder, arm, elbow, trunk, back) + Q577 (neck, head).
 
     python3 scripts/anatomy/q535/gen_data_q535.py [out.json]      default: data/anatomy/attachments_q535.json
 """
@@ -2370,7 +2370,732 @@ S["external_oblique"]["rows"][12] = R("i", "Xiphoid process (aponeurosis)", BG("
 NEW("external_oblique", 8, R("o", "Serratus anterior: the upper slips interdigitate", MS("tendon", "serratus_anterior"), M5("proximal"), m(329)),
     R("o", "Latissimus dorsi: the lower slips interdigitate", MS("tendon", "latissimus_dorsi"), M5(), m(329)))
 Q571_KEYS = list(S)[N566:] + ["trapezius", "deltoid", "biceps_brachii", "triceps_brachii", "latissimus_dorsi", "pectoralis_major", "serratus_anterior", "rectus_abdominis", "external_oblique"]
-json.dump({"schema": "nmsk.attachments_multi.v1", "round": "Q535 + Q540 + Q558 + Q566 + Q571",
+# ======================================================================================================================
+# Q577: neck and head.  Mannan's printed pages (chapter 2, pp. 9-95; it does not describe the prevertebral muscles, most small facial muscles,
+# the inner laryngeal muscles or the ligaments of the jaw joint), PubMed abstracts and StatPearls chapters (full text) opened in this round.
+# Everything resting only on Gray's for Students is "recalled".  Structures without any mesh on the page have no row here; a target without a
+# mesh is a listed row that says so.
+# ======================================================================================================================
+N571 = len(S)
+def J9(t, doi, pmid, v="abstract only, opened on PubMed in Q577"):
+    return {"t": t, "doi": doi, "pmid": pmid, "k": "journal", "v": v}
+def SPL(t, pmid): return {"t": t, "doi": None, "pmid": pmid, "k": "textbook", "v": "full text read in Q577 (NCBI literature archive)"}
+SRC.update({
+ "antonopoulou2013": J9("Antonopoulou M et al. 2013, J Craniomaxillofac Surg 41(6):e91-7 (superior head of the lateral pterygoid, 36 joints)", "10.1016/j.jcms.2012.11.021", "23265808"),
+ "heylings1995": J9("Heylings DJ et al. 1995, J Orofac Pain 9(1):9-16 (temporomandibular disc and the lateral pterygoid)", None, "7581210"),
+ "carpentier1988": J9("Carpentier P et al. 1988, J Oral Maxillofac Surg 46(6):477-82 (insertions of the lateral pterygoid)", "10.1016/0278-2391(88)90417-x", "3164053"),
+ "christo2005": J9("Christo JE et al. 2005, Aust Dent J 50(3):152-60 (lateral pterygoid and the disc)", "10.1111/j.1834-7819.2005.tb00354.x", "16238212"),
+ "schmolke1994": J9("Schmolke C 1994, J Anat 184 ( Pt 2)(Pt 2):335-45 (capsule, disc and jaw muscles)", None, "8014124"),
+ "fukino2025": J9("Fukino K et al. 2025, Int J Oral Maxillofac Surg 54(10):970-974 (joint capsule and lateral ligament, 9 joints)", "10.1016/j.ijom.2025.04.1142", "40382260"),
+ "loughner1997": J9("Loughner BA et al. 1997, J Oral Maxillofac Surg 55(4):363-9; discussion 369-70 (medial capsule and sphenomandibular ligament)", "10.1016/s0278-2391(97)90126-9", "9120699"),
+ "mezey2022": J9("Mezey SE et al. 2022, Ann Anat 240:151879 (coronoid part of the masseter)", "10.1016/j.aanat.2021.151879", "34863910"),
+ "hur2026": J9("Hur S et al. 2026, Folia Morphol (Warsz) 85:e01726004 (innermost layer of the masseter)", "10.5603/fm.109820", "41685828"),
+ "benninger2012": J9("Benninger B, Lee BI 2012, J Oral Maxillofac Surg 70(3):557-61 (temporalis tendon and the retromolar triangle, 30 cadavers)", "10.1016/j.joms.2011.02.047", "21549487"),
+ "bae2014": J9("Bae JH et al. 2014, Dermatol Surg 40(12):1334-9 (origin of the risorius)", "10.1097/DSS.0000000000000223", "25393348"),
+ "krag2021": J9("Krag AE et al. 2021, Plast Reconstr Surg 147(2):268e-278e (depressor anguli oris)", "10.1097/PRS.0000000000007593", "33565832"),
+ "hur2014": J9("Hur MS et al. 2014, J Craniofac Surg 25(2):614-6 (deep medial fibres of the depressor anguli oris)", "10.1097/SCS.0000000000000452", "24448530"),
+ "hur2010": J9("Hur MS et al. 2010, Surg Radiol Anat 32(8):753-6 (levator labii superioris alaeque nasi and nasalis)", "10.1007/s00276-010-0679-4", "20512646"),
+ "hur2011na": J9("Hur MS et al. 2011, Clin Anat 24(2):162-7 (alar part of the nasalis)", "10.1002/ca.21115", "21254248"),
+ "kitamura2026": J9("Kitamura K et al. 2026, Surg Radiol Anat 48(1):39 (parts of the nasalis)", "10.1007/s00276-025-03807-5", "41530581"),
+ "park2003": J9("Park JI et al. 2003, Arch Facial Plast Surg 5(5):412-5 (corrugator supercilii)", "10.1001/archfaci.5.5.412", "12975140"),
+ "janis2007": J9("Janis JE et al. 2007, Plast Reconstr Surg 120(6):1647-1653 (corrugator supercilii)", "10.1097/01.prs.0000282725.61640.e1", "18040200"),
+ "angrigiani2024": J9("Angrigiani C et al. 2024, Aesthet Surg J 44(6):565-571 (frontalis and the galea)", "10.1093/asj/sjad320", "37768166"),
+ "kakizaki2004": J9("Kakizaki H et al. 2004, Ophthalmologica 218(6):419-23 (capsulopalpebral fascia, 12 eyelids)", "10.1159/000080947", "15564762"),
+ "kakizaki2010": J9("Kakizaki H et al. 2010, Am J Ophthalmol 150(5):741-743.e1 (Horner's muscle)", "10.1016/j.ajo.2010.05.038", "20719297"),
+ "choi2014zm": J9("Choi DY et al. 2014, Dermatol Surg 40(8):858-63 (zygomaticus minor)", "10.1111/dsu.0000000000000063", "25006853"),
+ "pessa1998": J9("Pessa JE et al. 1998, Clin Anat 11(5):310-3 (bifid zygomaticus major, 50 half-faces)", "10.1002/(SICI)1098-2353(1998)11:5<310::AID-CA3>3.0.CO;2-T", "9725574"),
+ "sarilita2021": J9("Sarilita E et al. 2021, Morphologie 105(348):24-28 (origin of the zygomaticus major)", "10.1016/j.morpho.2020.06.009", "32807628"),
+ "kishibe2026": J9("Kishibe M et al. 2026, Anat Sci Int (modiolus, 9 half-faces)", "10.1007/s12565-026-00930-0", "41945314"),
+ "iwanaga2024": J9("Iwanaga J et al. 2024, Ann Anat 255:152297 (buccinator, 15 heads)", "10.1016/j.aanat.2024.152297", "38936747"),
+ "shimada1989": J9("Shimada K, Gasser RF 1989, Anat Rec 224(1):117-22 (pterygomandibular raphe)", "10.1002/ar.1092240115", "2729614"),
+ "ferreira1997": J9("Ferreira LM et al. 1997, Rev Assoc Med Bras (1992) 43(3):185-8 (levator labii superioris, 20 cases)", "10.1590/s0104-42301997000300003", "9497543"),
+ "sinno2015": J9("Sinno S et al. 2015, Plast Reconstr Surg 135(5):838e-848e (depressor septi nasi, systematic review)", "10.1097/PRS.0000000000001169", "25919266"),
+ "ebrahimi2012": J9("Ebrahimi A et al. 2012, Arch Facial Plast Surg 14(1):31-3 (depressor septi nasi, 82 muscles)", "10.1001/archfacial.2011.1216", "22250266"),
+ "kikuta2020": J9("Kikuta S et al. 2020, Plast Reconstr Surg 145(3):524e-529e (depressor septi nasi, 20 sides)", "10.1097/PRS.0000000000006558", "32097304"),
+ "barbosa2013": J9("Barbosa MV et al. 2013, J Plast Surg Hand Surg 47(2):102-5 (depressor septi nasi, 20 cadavers)", "10.3109/2000656X.2012.741526", "23402537"),
+ "sakamoto2012": J9("Sakamoto Y 2012, Ann Anat 194(4):381-8 (scalene and prevertebral muscles, 26 cadavers)", "10.1016/j.aanat.2011.11.004", "22209543"),
+ "ma2019": J9("Ma SC et al. 2019, World Neurosurg 128:e859-e864 (rectus capitis lateralis)", "10.1016/j.wneu.2019.05.018", "31082563"),
+ "pontell2013": J9("Pontell ME et al. 2013, Clin Anat 26(4):450-4 (obliquus capitis inferior and the dura, 14 specimens)", "10.1002/ca.22134", "22836789"),
+ "zheng2020": J9("Zheng N et al. 2020, Surg Radiol Anat 42(2):143-153 (myodural bridge)", "10.1007/s00276-019-02340-6", "31563971"),
+ "sillevis2020": J9("Sillevis R, Hogg R 2020, PeerJ 8:e9716 (rectus capitis posterior major and the posterior atlanto-occipital membrane)", "10.7717/peerj.9716", "32864219"),
+ "zhang2002": J9("Zhang M, Lee AS 2002, Otolaryngol Head Neck Surg 127(5):452-4 (investing layer of the cervical fascia, 6 cadavers)", "10.1067/mhn.2002.129823", "12447241"),
+ "rai2008": J9("Rai R et al. 2008, Clinics (Sao Paulo) 63(4):521-4 (omohyoid, 35 cadavers)", "10.1590/s1807-59322008000400018", "18719765"),
+ "sakamoto2017": J9("Sakamoto Y 2017, Surg Radiol Anat 39(5):497-506 (hyoglossus and genioglossus, 42 cadavers)", "10.1007/s00276-016-1777-8", "27830322"),
+ "sakamoto2014": J9("Sakamoto Y 2014, Clin Anat 27(4):603-9 (middle pharyngeal constrictor, 41 cadavers)", "10.1002/ca.22344", "24343865"),
+ "tsumori2007": J9("Tsumori N et al. 2007, Dysphagia 22(2):122-9 (superior pharyngeal constrictor)", "10.1007/s00455-006-9063-2", "17318687"),
+ "fukino2021": J9("Fukino K et al. 2021, Eur Arch Otorhinolaryngol 278(3):749-754 (palatopharyngeus and the cricopharyngeal part)", "10.1007/s00405-020-06437-2", "33083866"),
+ "sakamoto2015pp": J9("Sakamoto Y 2015, Surg Radiol Anat 37(6):649-55 (palatopharyngeus and the longitudinal pharyngeal muscles)", "10.1007/s00276-015-1444-5", "25669143"),
+ "choi2014lp": J9("Choi DY et al. 2014, Dysphagia 29(6):722-30 (longitudinal pharyngeal muscles)", "10.1007/s00455-014-9568-z", "25142243"),
+ "sumida2012": J9("Sumida K et al. 2012, Clin Anat 25(3):314-23 (palatopharyngeus, 50 cadavers)", "10.1002/ca.21233", "21800375"),
+ "bryant1996": J9("Bryant NJ et al. 1996, Arch Otolaryngol Head Neck Surg 122(12):1331-6 (posterior cricoarytenoid)", "10.1001/archotol.1996.01890240039009", "8956745"),
+ "mossallam1987": J9("Mossallam I et al. 1987, Acta Otolaryngol 103(5-6):649-56 (muscles on the base of the arytenoid)", None, "3618196"),
+ "reidenbach1998": J9("Reidenbach MM 1998, Clin Anat 11(4):223-35 (aryepiglottic folds)", "10.1002/(SICI)1098-2353(1998)11:4<223::AID-CA1>3.0.CO;2-S", "9652536"),
+ "reidenbach1996": J9("Reidenbach MM 1996, Clin Anat 9(6):363-70 (conus elasticus)", "10.1002/(SICI)1098-2353(1996)9:6<363::AID-CA1>3.0.CO;2-C", "8915614"),
+ "kanehira2022": J9("Kanehira C et al. 2022, Anat Sci Int 97(4):369-379 (tendinous annulus, 30 cadavers)", "10.1007/s12565-022-00649-8", "35157253"),
+ "naito2019": J9("Naito T et al. 2019, Invest Ophthalmol Vis Sci 60(14):4564-4573 (origin of the superior rectus)", "10.1167/iovs.19-28094", "31675425"),
+ "sevel1986": J9("Sevel D 1986, Trans Am Ophthalmol Soc 84:488-526 (origins and insertions of the eye muscles)", None, "3590478"),
+ "kim2024": J9("Kim EJ et al. 2024, Strabismus 32(2):85-90 (scleral insertions of the recti)", "10.1080/09273972.2024.2346548", "38708857"),
+ "marcet2013": J9("Marcet MM et al. 2013, Ophthalmology 120(9):1924-9 (levator aponeurosis)", "10.1016/j.ophtha.2013.02.012", "23601804"),
+ "wojciechowski2020": J9("Wojciechowski T et al. 2020, Anat Sci Int 95(1):31-37 (stapedius)", "10.1007/s12565-019-00490-6", "31111392"),
+ "shiozaki2007": J9("Shiozaki H et al. 2007, Cranio 25(3):160-5 (sphenomandibular ligament, 40 sides)", "10.1179/crn.2007.025", "17696031"),
+ "garg2001": J9("Garg A, Townsend G 2001, Aust Endod J 27(1):22-4 (sphenomandibular ligament)", "10.1111/j.1747-4477.2001.tb00446.x", "11481875"),
+ "shimada1988": J9("Shimada K, Gasser RF 1988, Anat Rec 222(2):207-10 (mandibulo-stylohyoid ligament, 99 cases)", "10.1002/ar.1092220214", "3213970"),
+ "hwang1999": J9("Hwang K, Kim DJ 1999, J Craniofac Surg 10(4):342-5 (deep temporal fascia at the zygomatic arch)", "10.1097/00001665-199907000-00012", "10686884"),
+ "kartum2026": J9("Kartum TA et al. 2026, Acta Neurochir (Wien) 168(1) (laminae of the temporal fascia)", "10.1007/s00701-026-06947-8", "42268422"),
+ "yi2026": J9("Yi KH et al. 2026, Plast Reconstr Surg Glob Open 14(6):e7887 (temporoparietalis, 60 sides)", "10.1097/GOX.0000000000007887", "42325484"),
+ "davidovic2021": J9("Davidovic K et al. 2021, Plast Reconstr Surg 148(5):979-988 (platysma)", "10.1097/PRS.0000000000008414", "34529598"),
+ "minelli2023": J9("Minelli L et al. 2023, Aesthet Surg J 43(10):1091-1105 (platysma and the mandibular ligament)", "10.1093/asj/sjad148", "37186556"),
+ "punjabi2024": J9("Punjabi N et al. 2024, Otolaryngol Head Neck Surg 171(5):1572-1579 (genial tubercles)", "10.1002/ohn.870", "39031714"),
+ "fischer1991": J9("Fischer M, Tillmann B 1991, Anat Embryol (Berl) 183(3):251-7 (muscles on the thyroid cartilage)", "10.1007/BF00192213", "2042750"),
+ "bhojwani2017": J9("Bhojwani V et al. 2017, Clin Anat 30(8):1064-1071 (medial pterygoid, 39 half-heads)", "10.1002/ca.22947", "28639342"),
+ "keidan2021": J9("Keidan L et al. 2021, J Anat 239(3):589-601 (splenius)", "10.1111/joa.13448", "33876427"),
+ "iwanaga2026pl": J9("Iwanaga J et al. 2026, Int J Oral Maxillofac Surg (muscles between nose and upper lip, 38 sides)", "10.1016/j.ijom.2026.08.023", "42648972"),
+ "sp_prevert": SPL("McDavid LJ, Khan YS, Anatomy, Head and Neck, Prevertebral Muscles. StatPearls, NBK560569 (revised 2023)", "32809404"),
+ "sp_suboccip": SPL("George T, Tadi P, Anatomy, Head and Neck, Suboccipital Muscles. StatPearls, NBK567762 (revised 2023)", "33620839"),
+ "sp_scalene": SPL("Bordoni B et al., Anatomy, Head and Neck, Scalenus Muscle. StatPearls, NBK519058 (revised 2025)", "30085600"),
+ "sp_sternohyoid": SPL("Nguyen JD, Duong H, Anatomy, Head and Neck, Sternohyoid Muscle. StatPearls, NBK547693 (revised 2023)", "31613473"),
+ "sp_masseter": SPL("Corcoran NM, Goldman EM, Anatomy, Head and Neck, Masseter Muscle. StatPearls, NBK539869 (revised 2023)", "30969691"),
+ "sp_latpter": SPL("Rathee M, Jain P, Anatomy, Head and Neck, Lateral Pterygoid Muscle. StatPearls, NBK549799 (revised 2024)", "31747206"),
+ "sp_medpter": SPL("Jain P, Rathee M, Anatomy, Head and Neck, Medial Pterygoid Muscle. StatPearls, NBK546588 (revised 2023)", "31536196"),
+ "sp_buccinator": SPL("Rathee M, Jain P, Anatomy, Head and Neck: Buccinator Muscle. StatPearls, NBK546678 (revised 2024)", "31536284"),
+ "sp_risorius": SPL("Germann AM, Al Khalili Y, Anatomy, Head and Neck, Risorius Muscle. StatPearls, NBK540999 (revised 2023)", "31082043"),
+ "sp_procerus": SPL("Brown TM et al., Anatomy, Head and Neck, Procerus Muscle. StatPearls, NBK534763 (revised 2023)", "30521184"),
+ "sp_corrugator": SPL("Yu M, Wang SM, Anatomy, Head and Neck, Eye Corrugator Muscle. StatPearls, NBK542280 (revised 2023)", "31194420"),
+ "sp_oris": SPL("Jain P, Rathee M, Anatomy, Head and Neck, Orbicularis Oris Muscle. StatPearls, NBK545169 (revised 2023)", "31424753"),
+ "sp_oculi": SPL("Tong J et al., Anatomy, Head and Neck: Orbicularis Oculi Muscle. StatPearls, NBK441907 (revised 2024)", "28722936"),
+ "sp_lao": SPL("Dao DPD et al., Anatomy, Head and Neck: Levator Anguli Oris Muscle. StatPearls, NBK547688 (revised 2024)", "31613468"),
+ "sp_lls": SPL("Bloom J et al., Anatomy, Head and Neck: Levator Labii Superioris Muscle. StatPearls, NBK541031 (revised 2024)", "31082075"),
+ "sp_frontalis": SPL("Pessino K et al., Anatomy, Head and Neck; Frontalis Muscle. StatPearls, NBK557752 (revised 2023)", "32491684"),
+ "sp_lps": SPL("Knight B et al., Anatomy, Head and Neck: Levator Palpebrae Superioris Muscle. StatPearls, NBK536921 (revised 2024)", "30725606"),
+ "sp_ir": SPL("Shumway CL et al., Anatomy, Head and Neck: Eye Inferior Rectus Muscle. StatPearls, NBK518978 (revised 2023)", "30085520"),
+ "sp_lr": SPL("Fernández Cabrera A, Suárez-Quintanilla J, Anatomy, Head and Neck: Eye Lateral Rectus Muscle. StatPearls, NBK539721 (revised 2023)", "30969543"),
+ "sp_mr": SPL("Shumway CL et al., Anatomy, Head and Neck: Eye Medial Rectus Muscles. StatPearls, NBK519026 (revised 2023)", "30085568"),
+ "sp_so": SPL("Abdelhady A et al., Anatomy, Head and Neck: Eye Superior Oblique Muscle. StatPearls, NBK537152 (revised 2023)", "30725837"),
+ "sp_sr": SPL("Shumway CL et al., Anatomy, Head and Neck: Eye Superior Rectus Muscle. StatPearls, NBK526067 (revised 2023)", "30252323"),
+ "sp_io": SPL("Gupta N et al., Anatomy, Head and Neck: Inferior Oblique Muscle. StatPearls, NBK545253 (revised 2024)", "31424837"),
+ "sp_larynxmus": SPL("Hoerter JE et al., Anatomy, Head and Neck: Laryngeal Muscles. StatPearls, NBK545265 (revised 2024)", "31424849"),
+ "sp_arytenoid": SPL("Andaloro C et al., Anatomy, Head and Neck: Larynx Arytenoid Cartilage. StatPearls, NBK513252 (revised 2023)", "30020624"),
+ "sp_cricoid": SPL("Mathews S, Jain S, Anatomy, Head and Neck, Cricoid Cartilage. StatPearls, NBK539821 (revised 2023)", "30969643"),
+ "sp_larynx": SPL("Suárez-Quintanilla J et al., Anatomy, Head and Neck: Larynx. StatPearls, NBK538202 (revised 2023)", "30855790"),
+ "sp_cricoaryt": SPL("Benner A et al., Anatomy, Head and Neck: Cervical, Respiratory, Larynx, and Cricoarytenoid. StatPearls, NBK538307 (revised 2023)", "30855891"),
+ "sp_thyrohyoidmem": SPL("Jacobsen B et al., Anatomy, Head and Neck, Thyrohyoid Membrane. StatPearls, NBK532995 (revised 2023)", "30422588"),
+ "sp_genioglossus": SPL("McCausland T, Bordoni B, Anatomy, Head and Neck: Genioglossus Muscle. StatPearls, NBK545141 (revised 2023)", "31424725"),
+ "sp_hyoglossus": SPL("El Omda S, Winters R, Anatomy, Head and Neck: Hyoglossus Muscle. StatPearls, NBK574565 (revised 2026)", "34662079"),
+ "sp_stylophar": SPL("Jain P, Rathee M, Anatomy, Head and Neck, Stylopharyngeus Muscles. StatPearls, NBK547719 (revised 2023)", "31613499"),
+ "sp_pharynx": SPL("Albahout KS, Lopez RA, Anatomy, Head and Neck, Pharynx. StatPearls, NBK544271 (revised 2023)", "31334991"),
+ "sp_mylohyoid": SPL("Toth J, Lappin SL, Anatomy, Head and Neck, Mylohyoid Muscle. StatPearls, NBK545293 (revised 2023)", "31424877"),
+ "sp_digastric": SPL("Tranchito EN, Bordoni B, Anatomy, Head and Neck, Digastric Muscle. StatPearls, NBK544352 (revised 2024)", "31335072"),
+ "sp_stylohyoid": SPL("Rathee M, Jain P, Anatomy, Head and Neck, Stylohyoid Muscle. StatPearls, NBK547653 (revised 2023)", "31613433"),
+ "sp_suprahyoid": SPL("Khan YS et al., Anatomy, Head and Neck: Suprahyoid Muscle. StatPearls, NBK546710 (revised 2025)", "31536316"),
+ "sp_platysma": SPL("Hoerter JE, Patel BC, Anatomy, Head and Neck, Platysma. StatPearls, NBK545294 (revised 2023)", "31424878"),
+ "sp_tmj": SPL("Bordoni B, Brizuela M, Anatomy, Head and Neck, Temporomandibular Joint. StatPearls, NBK538486 (revised 2025)", "30860721"),
+ "sp_scm": SPL("Bordoni B et al., Anatomy, Head and Neck: Sternocleidomastoid Muscle. StatPearls, NBK532881 (revised 2026)", "30422476"),
+})
+def LX(n): return BG(n + "_cartilage", "hyoid", n.capitalize() + " cartilage")       # the parts data files the larynx under the hyoid
+def SK(*r): return MS("skin", *["skin_" + x for x in r])
+def MU(*n): return MS("tendon", *n)                                                    # another muscle
+def OQ(k): return f"{k}.origin_q323"
+def IQ(k): return f"{k}.insertion_q323"
+def NO(r, lab, kind, src, note, st="verified", **k): return R(r, lab, {"k": kind}, {"rule": "none"}, src, st=st, note=note + ND, **k)
+TMP, MAND, MAX, ZYG, SPH, FRO, OCC, HYO = (B(x) for x in ("temporal", "mandible", "maxilla", "zygomatic", "sphenoid", "frontal", "occipital", "hyoid"))
+ICF = MS("fascia", "superficial_investing_cervical_fascia"); GAL = MS("aponeurosis", "epicranial_aponeurosis"); TF = MS("fascia", "superficial_layer_of_temporal_fascia")
+MASF = MS("fascia", "masseteric_fascia"); RING = MS("ligament", "common_tendinous_ring"); SCL = MS("sclera", "sclera"); OOR = MU("orbicularis_oris")
+TMC = MS("capsule", "articular_capsule_of_temporomandibular_joint"); TMD = MS("meniscus", "articular_disc_of_temporomandibular_joint"); TMLN = "lateral_temporomandibular_ligament"
+DURA = MS("membrane", "spinal_dura")
+NMODI = "the modiolus has no mesh: the point is where the muscle meets orbicularis oris"
+NRAPH = "the pharyngeal raphe has no mesh on this page"
+NDUR = "myodural bridge, through the membranes between the arches"
+def ATP(r, v, src, st="verified", lab=None, **k): return VR(r, lab or f"Anterior tubercle of the transverse process of {v.upper()}", v, {"x": [0.5, 1], "z": [0.5, 1]}, src, st, **k)
+def PTP(r, v, src, st="verified", lab=None, **k): return VR(r, lab or f"Posterior tubercle of the transverse process of {v.upper()}", v, TPB, src, st, **k)
+def BODY(r, v, src, st="verified", lab=None, **k): return VR(r, lab or f"Front of the body of {v.upper()}", v, BDB, src, st, **k)
+def MOD(src, **k): return R("i", "Modiolus at the angle of the mouth, with orbicularis oris", OOR, k.pop("pl", M5()), src, note=NMODI, **k)
+# ---------------- neck
+k = "sternocleidomastoid"
+S[k] = {"note": "Mannan pp. 46, 76-77. Zhang 2002 (6 cadavers) found no investing layer between this muscle and trapezius, against the usual description.",
+ "rows": [
+  R("o", "Sternal head: upper lateral part of the front of the manubrium", B("sternum"), B4(), m(76) + ["sp_scm"], part=OQ(k)),
+  R("o", "Clavicular head: upper surface of the medial third of the clavicle", B("clavicle"), B4("distal"), m(77) + ["sp_scm"]),
+  R("i", "Mastoid process, lateral surface", TMP, B4("proximal"), m(77) + ["sp_scm"], part=IQ(k)),
+  R("i", "Lateral half of the superior nuchal line", OCC, B4("proximal"), m(77) + ["sp_scm"]),
+  R("i", "Investing layer of the cervical fascia, which splits around it", ICF, M5(), m(46) + ["zhang2002"], note="that the layer encloses the muscle is not disputed; its stretch to trapezius is"),
+ ]}
+k = "scalenus_anterior"
+S[k] = {"note": "Mannan p. 86. Sakamoto 2012 (26 cadavers): this muscle and the middle scalene arise from both the anterior and the posterior tubercles.",
+ "rows": [
+  *[ATP("o", v, m(86) + ["sp_scalene", "sakamoto2012"], **({"part": OQ(k), "pl": B4()} if v == "c4" else {})) for v in ("c3", "c4", "c5", "c6")],
+  R("i", "Scalene tubercle and upper surface of rib 1", RB(1), B4("distal"), m(86) + ["sp_scalene"], part=IQ(k)),
+  R("o", "Scalenus minimus: anterior tubercle of C7", VB("c7"), None, ["sp_scalene"], var=True, note="a variant muscle without a mesh" + ND),
+  NO("i", "Scalenus minimus: suprapleural membrane (Sibson's fascia) and rib 1", "fascia", ["sp_scalene"], "a variant muscle; neither it nor the membrane has a mesh", var=True),
+ ]}
+k = "scalenus_medius"
+S[k] = {"note": "Mannan p. 87: posterior tubercles of all cervical vertebrae; StatPearls: of the lower six. Sakamoto 2012: of both tubercles.",
+ "rows": [
+  *[PTP("o", v, m(87) + ["sp_scalene", "sakamoto2012"], **({"part": OQ(k), "pl": B4()} if v == "c4" else {})) for v in ("c2", "c3", "c4", "c5", "c6", "c7")],
+  R("o", "Transverse process of C1", VB("c1"), opt(B4(), tb=TPB), m(87) + ["sp_scalene"], st="contested", note="in Mannan, not in StatPearls"),
+  R("i", "Rib 1, between the scalene tubercle and the groove for the subclavian artery, and behind it", RB(1), B4("distal"), m(87) + ["sp_scalene"], part=IQ(k)),
+  R("i", "Rib 2 (extension)", RB(2), B4("distal"), ["sp_scalene"], var=True),
+ ]}
+k = "scalenus_posterior"
+S[k] = {"note": "Mannan p. 87: C4 to C6; StatPearls: the last three or four cervical vertebrae.",
+ "rows": [
+  PTP("o", "c4", m(87) + ["sp_scalene"]), PTP("o", "c5", m(87) + ["sp_scalene"], part=OQ(k), pl=B4()), PTP("o", "c6", m(87) + ["sp_scalene"]),
+  PTP("o", "c7", m(87) + ["sp_scalene"], "contested", note="in StatPearls (last three or four vertebrae), not in Mannan"),
+  R("i", "Rib 2, upper lateral surface", RB(2), B4("distal"), m(87) + ["sp_scalene"], part=IQ(k)),
+  R("i", "Rib 3 (extension)", RB(3), B4("distal"), ["sp_scalene"], var=True),
+ ]}
+k = "longus_colli"
+S[k] = {"note": "Upper oblique, lower oblique and vertical parts. The oblique parts are read in StatPearls; the vertical part is recalled.",
+ "rows": [
+  *[ATP("o", v, ["sp_prevert"], lab=f"Upper oblique part: anterior tubercle and transverse process of {v.upper()}") for v in ("c3", "c4", "c5")],
+  *[BODY("o", v, ["sp_prevert"], lab=f"Lower oblique part: front of the body of {v.upper()}", **({"part": OQ(k)} if v == "t2" else {})) for v in ("t1", "t2", "t3")],
+  *[BODY("o", v, G4, REC, lab=f"Vertical part: front of the body of {v.upper()}") for v in ("c5", "c6", "c7")],
+  R("i", "Upper oblique part: anterior tubercle of the atlas", VB("c1"), opt(B4("proximal"), tb={"x": [0, 0.4], "z": [0.6, 1]}), ["sp_prevert"], part=IQ(k)),
+  *[ATP("i", v, ["sp_prevert"], lab=f"Lower oblique part: anterior tubercle and transverse process of {v.upper()}") for v in ("c5", "c6")],
+  *[BODY("i", v, G4, REC, lab=f"Vertical part: front of the body of {v.upper()}") for v in ("c2", "c3", "c4")],
+ ]}
+k = "longus_capitis"
+S[k] = {"rows": [
+  *[ATP("o", v, ["sp_prevert"], **({"part": OQ(k), "pl": B4()} if v == "c4" else {})) for v in ("c3", "c4", "c5", "c6")],
+  R("i", "Basilar part of the occipital bone", OCC, B4("proximal"), ["sp_prevert"], part=IQ(k)),
+ ]}
+k = "rectus_capitis_anterior"
+S[k] = {"note": "Recalled: Mannan does not describe it, the StatPearls chapter read names it without its ends, and no abstract found gives them.",
+ "rows": [
+  R("o", "Atlas: lateral mass and root of the transverse process", VB("c1"), B4(), G4, st=REC, part=OQ(k)),
+  R("i", "Basilar part of the occipital bone, in front of the condyle", OCC, B4(), G4, st=REC, part=IQ(k)),
+ ]}
+k = "rectus_capitis_lateralis"
+S[k] = {"rows": [
+  R("o", "Transverse process of the atlas", VB("c1"), opt(B4(), tb=TPB), ["sp_prevert", "ma2019"], part=OQ(k)),
+  R("i", "Jugular process of the occipital bone", OCC, B4("proximal"), ["sp_prevert", "ma2019"], part=IQ(k)),
+ ]}
+k = "rectus_capitis_posterior_major"
+S[k] = {"rows": [
+  R("o", "Spinous process of the axis", VB("c2"), opt(B4(), tb=SPB), m(93) + ["sp_suboccip"], part=OQ(k)),
+  R("i", "Lateral part of the inferior nuchal line and the bone below it", OCC, B4("proximal"), m(93) + ["sp_suboccip"], part=IQ(k)),
+  R("i", "Spinal dura", DURA, M5(), ["zheng2020", "sp_suboccip"], note=NDUR),
+  NO("i", "Posterior atlanto-occipital membrane", "membrane", ["sillevis2020"], "the membrane has no mesh on this page"),
+ ]}
+k = "rectus_capitis_posterior_minor"
+S[k] = {"rows": [
+  R("o", "Posterior tubercle of the atlas", VB("c1"), opt(B4(), tb=SPB), m(93) + ["sp_suboccip"], part=OQ(k)),
+  R("i", "Medial part of the inferior nuchal line and the bone below it", OCC, B4("proximal"), m(93) + ["sp_suboccip"], part=IQ(k)),
+  R("i", "Spinal dura", DURA, M5(), ["zheng2020", "sp_suboccip"], note=NDUR),
+ ]}
+k = "obliquus_capitis_inferior"
+S[k] = {"rows": [
+  R("o", "Spinous process and lamina of the axis", VB("c2"), opt(B4("distal"), tb={"x": [0, 0.6], "z": [0, 0.5]}), m(94) + ["sp_suboccip"], part=OQ(k)),
+  R("i", "Transverse process of the atlas, back and below", VB("c1"), opt(B4("proximal"), tb=TPB), m(94) + ["sp_suboccip"], part=IQ(k)),
+  R("i", "Spinal dura", DURA, M5(), ["pontell2013", "zheng2020"], note=NDUR + "; in all 14 specimens of Pontell 2013"),
+ ]}
+k = "obliquus_capitis_superior"
+S[k] = {"rows": [
+  R("o", "Upper surface of the transverse process of the atlas", VB("c1"), opt(B4("distal"), tb=TPB), m(94) + ["sp_suboccip"], part=OQ(k)),
+  R("i", "Occipital bone between the superior and inferior nuchal lines, lateral to semispinalis capitis", OCC, B4("proximal"), m(94) + ["sp_suboccip"], part=IQ(k)),
+ ]}
+k = "splenius_capitis"
+S[k] = {"note": "Mannan p. 86.",
+ "rows": [
+  R("o", "Lower half of the nuchal ligament", NUC, M5(), m(86), part=OQ(k)),
+  *[SP("o", v, m(86)) for v in ("c7", "t1", "t2", "t3", "t4")],
+  R("i", "Mastoid process", TMP, B4("proximal"), m(86) + ["keidan2021"], part=IQ(k)),
+  R("i", "Occipital bone below the lateral third of the superior nuchal line", OCC, B4("proximal"), m(86) + ["keidan2021"]),
+ ]}
+k = "digastric"
+S[k] = {"note": "Two bellies joined by the intermediate tendon; Mannan p. 74.",
+ "rows": [
+  R("o", "Posterior belly: mastoid notch of the temporal bone", TMP, B4("proximal"), m(74) + ["sp_digastric"], part=OQ(k)),
+  R("i", "Anterior belly: digastric fossa of the mandible", MAND, B4(), m(74) + ["sp_digastric"], part=IQ(k)),
+  R("i", "Intermediate tendon", MU("digastric_intermediate_tendon"), M5(), m(74) + ["sp_digastric"]),
+  R("i", "Hyoid: body and greater horn, through the fibrous loop around the tendon", HYO, B4(), m(74) + ["sp_digastric"], note="the loop has no mesh: the point is where the muscle passes closest to the hyoid"),
+ ]}
+k = "digastric_intermediate_tendon"
+S[k] = {"note": "Mannan pp. 74-75.",
+ "rows": [
+  R("o", "Posterior belly of digastric", MU("digastric"), opt(M5(), tb={"z": [0, 0.62]}), m(74) + ["sp_digastric"]),
+  R("i", "Anterior belly of digastric", MU("digastric"), opt(M5(), tb={"z": [0.62, 1]}), m(74) + ["sp_digastric"]),
+  R("i", "Hyoid: body and greater horn, through a fibrous loop", HYO, B4(), m(74) + ["sp_digastric"], note="the loop has no mesh: the point is where the tendon passes closest to the hyoid"),
+  R("i", "Stylohyoid, which the tendon perforates near its insertion", MU("stylohyoid"), M5(), m(75) + ["sp_stylohyoid"]),
+ ]}
+k = "stylohyoid"
+S[k] = {"drop_mesh": ["stylohyoid_ligament"],       # the ligament has its own record (below): a click on it opens that one
+ "rows": [
+  R("o", "Back of the styloid process, near its base", TMP, B4("proximal"), m(75) + ["sp_stylohyoid"], part=OQ(k)),
+  R("i", "Hyoid: junction of the body and the greater horn", HYO, B4("distal"), m(75) + ["sp_stylohyoid"], part=IQ(k)),
+  R("i", "Intermediate tendon of digastric, which perforates it", MU("digastric_intermediate_tendon"), X(M5(), "stylohyoid"), m(75) + ["sp_stylohyoid"]),
+ ]}
+S["stylohyoid_ligament"] = {"item": {"g": "lig", "n": "Stylohyoid ligament", "rg": "neck", "mesh": ["stylohyoid_ligament"]},
+ "note": "Shimada 1988 (99 cases): a band runs from the angle of the mandible to this ligament. The two ends are recalled.",
+ "rows": [
+  R("o", "Tip of the styloid process", TMP, B4("proximal"), G4, st=REC),
+  R("i", "Lesser horn of the hyoid", HYO, B4("distal"), G4, st=REC),
+  R("i", "Middle pharyngeal constrictor, which arises from its lower part", MU("middle_pharyngeal_constrictor"), M5(), m(79) + ["sakamoto2014", "sp_pharynx"]),
+  R("i", "Stylomandibular ligament (mandibulo-stylohyoid band)", MS("ligament", "stylomandibular_ligament"), M5(), ["shimada1988"]),
+ ]}
+k = "mylohyoid"
+S[k] = {"rows": [
+  R("o", "Whole length of the mylohyoid line of the mandible", MAND, B4(), m(75) + ["sp_mylohyoid"], part=OQ(k)),
+  R("i", "Front of the body of the hyoid (posterior fibres)", HYO, B4("distal"), m(75) + ["sp_mylohyoid"], part=IQ(k)),
+  NO("i", "Median raphe from the chin to the hyoid (middle and anterior fibres)", "aponeurosis", m(75) + ["sp_mylohyoid"], "the raphe has no mesh on this page"),
+ ]}
+k = "geniohyoid"
+S[k] = {"rows": [
+  R("o", "Inferior genial tubercle (mental spine) of the mandible", MAND, B4(), m(75) + ["punjabi2024"], part=OQ(k)),
+  R("i", "Front of the body of the hyoid", HYO, B4(), m(75) + ["sp_suprahyoid"], part=IQ(k)),
+ ]}
+NOMS = "the fascial sling has no mesh: the point is where the muscle passes closest to the bone"
+k = "omohyoid"
+S[k] = {"note": "Mannan pp. 75-76. Rai 2008 (35 cadavers): an origin from the clavicle in 3; the tendon adheres to the internal jugular vein through the pretracheal layer.",
+ "rows": [
+  R("o", "Lower belly: upper border of the scapula near the suprascapular notch", B("scapula"), B4("distal"), m(75), part=OQ(k)),
+  NO("o", "Lower belly: superior transverse scapular ligament", "ligament", m(75), "the ligament has no mesh on this page"),
+  R("o", "Clavicle", B("clavicle"), None, ["rai2008"], var=True, note="a variant origin (3 of 35 cadavers)" + ND),
+  R("i", "Upper belly: lower border of the body of the hyoid, lateral to sternohyoid", HYO, B4("proximal"), m(75), part=IQ(k)),
+  R("i", "Intermediate tendon: clavicle, through a sling of deep cervical fascia", B("clavicle"), B4(), m(76), note=NOMS),
+  R("i", "Intermediate tendon: rib 1, through the same sling", RB(1), B4(), m(76), note=NOMS),
+ ]}
+k = "omohyoid_intermediate_tendon"
+S[k] = {"note": "Mannan p. 76. The tendon has no mesh of its own: the points are measured from the omohyoid mesh.",
+ "rows": [
+  R("i", "Clavicle, through a sling of deep cervical fascia", B("clavicle"), SM(B4(), "omohyoid"), m(76), note=NOMS),
+  R("i", "Rib 1, through the same sling", RB(1), SM(B4(), "omohyoid"), m(76), note=NOMS),
+ ]}
+k = "sternohyoid"
+S[k] = {"rows": [
+  R("o", "Back of the manubrium", B("sternum"), B4("distal"), m(50) + ["sp_sternohyoid"], part=OQ(k)),
+  R("o", "Back of the medial end of the clavicle", B("clavicle"), B4("distal"), m(50) + ["sp_sternohyoid"]),
+  R("o", "Posterior sternoclavicular ligament", MS("ligament", "sternoclavicular_ligament"), M5("distal"), m(50) + ["sp_sternohyoid"]),
+  R("i", "Lower border of the body of the hyoid", HYO, B4("proximal"), m(50) + ["sp_sternohyoid"], part=IQ(k)),
+ ]}
+k = "sternothyroid"
+S[k] = {"note": "Mannan p. 50: oblique line of the thyroid cartilage. Fischer 1991: the two tubercles and a tendinous arch between them, not the oblique line.",
+ "rows": [
+  R("o", "Back of the manubrium, below sternohyoid", B("sternum"), B4("distal"), m(50), part=OQ(k)),
+  CC("o", "Cartilage of rib 1", 1, m(50)),
+  R("i", "Thyroid cartilage: oblique line, or the two tubercles and the arch between them", LX("thyroid"), B4("proximal"), m(50) + ["fischer1991"], st="contested", part=IQ(k)),
+ ]}
+k = "thyrohyoid"
+S[k] = {"rows": [
+  R("o", "Oblique line of the thyroid cartilage", LX("thyroid"), B4("distal"), m(76) + ["fischer1991"], part=OQ(k)),
+  R("i", "Hyoid: lower border of the greater horn and the body", HYO, B4("proximal"), m(76), part=IQ(k)),
+ ]}
+k = "platysma"
+S[k] = {"note": "Mannan p. 44; StatPearls. Davidovic 2021: fused with its fellow above the hyoid in 64 %, attached to the mandible without fusion in 16 %.",
+ "rows": [
+  R("o", "Fascia over the upper part of pectoralis major", MS("fascia", "pectoral_fascia"), M5("distal"), m(44) + ["sp_platysma"], part=OQ(k)),
+  R("o", "Fascia over deltoid", MS("fascia", "deltoid_fascia"), M5("distal"), m(44) + ["sp_platysma"]),
+  R("o", "Skin below the clavicle", SK("infraclavicular_fossa"), M5("distal"), m(44)),
+  R("o", "Clavicle", B("clavicle"), B4("distal"), ["sp_platysma"]),
+  R("i", "Lower border of the mandible", MAND, B4("proximal"), m(44) + ["sp_platysma", "minelli2023"], part=IQ(k)),
+  R("i", "Skin of the cheek and the angle of the mouth", SK("buccal_region"), M5("proximal"), m(44) + ["sp_platysma"]),
+  R("i", "Depressor anguli oris", MU("depressor_anguli_oris"), M5("proximal"), ["sp_platysma"]),
+  R("i", "Risorius, which the posterior fibres join", MU("risorius"), M5("proximal"), m(44)),
+  R("i", "Orbicularis oris", OOR, M5("proximal"), ["sp_platysma"]),
+  NO("i", "Platysma of the other side, below the chin", "tendon", m(44) + ["davidovic2021", "sp_platysma"], "the fibres cross in the midline"),
+ ]}
+S["superficial_investing_cervical_fascia"] = {"item": {"g": "fas", "n": "Investing layer of the cervical fascia", "rg": "neck", "mesh": ["superficial_investing_cervical_fascia"]},
+ "note": "Mannan pp. 46-47. Zhang 2002 (6 cadavers): no fascial layer between sternocleidomastoid and trapezius.",
+ "rows": [
+  R("o", "Nuchal ligament", NUC, M5(), m(47)), SP("o", "c7", m(47)),
+  R("i", "External occipital protuberance and superior nuchal line", OCC, B4(), m(46)), R("i", "Mastoid process", TMP, B4(), m(46)),
+  R("i", "Base of the mandible", MAND, B4(), m(46)),
+  R("i", "Body of the hyoid", HYO, B4(), m(47)),
+  R("i", "Masseteric and parotid fascia, and so the zygomatic arch", MASF, M5(), m(47), note="the parotid fascia has no mesh of its own"),
+  R("i", "Stylomandibular ligament, its thickened deep part", MS("ligament", "stylomandibular_ligament"), M5(), m(47)),
+  R("i", "Manubrium", B("sternum"), B4(), m(46)), R("i", "Clavicle", B("clavicle"), B4(), m(46)),
+  R("i", "Acromion and spine of the scapula", B("scapula"), B4(), m(46)),
+  R("i", "Trapezius, which it encloses", MU("trapezius"), M5(), m(46) + ["zhang2002"]),
+  R("i", "Sternocleidomastoid, which it encloses", MU("sternocleidomastoid"), M5(), m(46) + ["zhang2002"]),
+ ]}
+# ---------------- pharynx, palate, tongue
+k = "superior_pharyngeal_constrictor"
+S[k] = {"note": "Mannan pp. 78-79. The pterygomandibular raphe is contested: absent in 36 % (Shimada 1989), in none of 15 heads (Iwanaga 2024), where the fibres continue into buccinator.",
+ "rows": [
+  R("o", "Pterygoid hamulus and the lower back edge of the medial pterygoid plate", SPH, B4("proximal"), m(78) + ["sp_pharynx"], part=OQ(k)),
+  NO("o", "Pterygomandibular raphe", "ligament", m(78) + ["shimada1989", "iwanaga2024"], "the raphe has no mesh on this page", st="contested"),
+  R("o", "Buccinator: continuous fibres", MU("bucinator"), M5(), ["iwanaga2024", "tsumori2007"]),
+  R("o", "Back end of the mylohyoid line of the mandible", MAND, B4(), m(78) + ["tsumori2007"]),
+  R("o", "Side of the root of the tongue", MS("viscera", "tongue"), M5(), m(78) + ["tsumori2007"]),
+  R("i", "Pharyngeal tubercle of the occipital bone", OCC, B4("proximal"), m(79) + ["sp_pharynx"], part=IQ(k)),
+  NO("i", "Pharyngeal raphe", "ligament", m(79) + ["sp_pharynx"], NRAPH),
+ ]}
+k = "middle_pharyngeal_constrictor"
+S[k] = {"note": "Mannan p. 79; Sakamoto 2014 (41 cadavers).",
+ "rows": [
+  R("o", "Upper border of the greater horn and the lesser horn of the hyoid", HYO, B4("distal"), m(79) + ["sakamoto2014", "sp_pharynx"], part=OQ(k)),
+  R("o", "Lower part of the stylohyoid ligament", MS("ligament", "stylohyoid_ligament"), M5(), m(79) + ["sakamoto2014", "sp_pharynx"]),
+  NO("i", "Pharyngeal raphe", "ligament", m(79) + ["sakamoto2014", "sp_pharynx"], NRAPH, part=IQ(k)),
+  R("i", "Hyoglossus (some fibres)", MU("hyoglossus"), M5(), ["sakamoto2014"], var=True),
+ ]}
+k = "inferior_pharyngeal_constrictor"
+S[k] = {"note": "Mannan p. 79; the book prints 'carotid' for the cricoid cartilage.",
+ "rows": [
+  R("o", "Oblique line of the thyroid cartilage", LX("thyroid"), opt(B4(), tb={"y": [0.1, 0.75], "z": [0.15, 0.7]}), m(79) + ["fischer1991"], part=OQ(k)),
+  R("o", "Inferior horn of the thyroid cartilage", LX("thyroid"), opt(B4(), tb={"y": [0, 0.25], "z": [0, 0.35]}), m(79)),
+  R("o", "Side of the cricoid cartilage (cricopharyngeal part)", LX("cricoid"), B4("distal"), m(79) + ["sp_pharynx"]),
+  NO("i", "Pharyngeal raphe", "ligament", m(79) + ["sp_pharynx"], NRAPH, part=IQ(k)),
+ ]}
+k = "stylopharyngeus"
+S[k] = {"rows": [
+  R("o", "Medial side of the base of the styloid process", TMP, B4("proximal"), ["sp_stylophar"], part=OQ(k)),
+  R("i", "Back edge of the lamina of the thyroid cartilage", LX("thyroid"), B4("distal"), ["sp_stylophar", "choi2014lp"], part=IQ(k)),
+  R("i", "Palatopharyngeus, with which it blends", MU("palatopharyngeus"), M5("distal"), ["sp_stylophar"]),
+  R("i", "Pharyngeal wall", MS("viscera", "laryngopharynx"), M5("distal"), ["choi2014lp"]),
+  R("i", "Epiglottis, through the lateral glosso-epiglottic fold", MS("viscera", "epiglottis"), M5("distal"), ["sp_stylophar", "choi2014lp"]),
+ ]}
+k = "palatopharyngeus"
+S[k] = {"rows": [
+  R("o", "Soft palate and the palatine aponeurosis", MS("viscera", "soft_palate"), M5("proximal"), ["sakamoto2015pp", "sp_pharynx"], note="the aponeurosis has no mesh: the point is on the soft palate"),
+  R("o", "Back edge of the hard palate (palatine bone)", B("palatine"), B4("proximal"), ["sp_pharynx"], part=OQ(k)),
+  R("i", "Back edge of the thyroid cartilage", LX("thyroid"), B4("distal"), ["sumida2012", "sp_pharynx"], part=IQ(k)),
+  R("i", "Wall of the lower pharynx", MS("viscera", "laryngopharynx"), M5("distal"), ["sumida2012", "choi2014lp"]),
+  R("i", "Cricopharyngeal part of the inferior constrictor", MU("inferior_pharyngeal_constrictor"), M5("distal"), ["fukino2021"]),
+ ]}
+k = "genioglossus"
+S[k] = {"rows": [
+  R("o", "Superior genial tubercle (mental spine) of the mandible", MAND, B4(), ["punjabi2024", "sakamoto2017", "sp_genioglossus"], part=OQ(k)),
+  R("i", "Tongue, from tip to root", MS("viscera", "tongue"), M5(), ["sakamoto2017", "sp_genioglossus"]),
+  R("i", "Body of the hyoid (lowest fibres)", HYO, B4("distal"), ["sakamoto2017", "sp_genioglossus"], part=IQ(k)),
+  R("i", "Epiglottis (lowest fibres)", MS("viscera", "epiglottis"), M5(), ["sakamoto2017"]),
+ ]}
+k = "hyoglossus"
+S[k] = {"rows": [
+  R("o", "Whole greater horn of the hyoid", HYO, opt(B4("distal"), tb={"z": [0, 0.6]}), m(76) + ["sakamoto2017"], part=OQ(k)),
+  R("o", "Lateral part of the body of the hyoid", HYO, opt(B4("distal"), tb={"z": [0.6, 1]}), m(76) + ["sakamoto2017"]),
+  R("i", "Side of the back of the tongue", MS("viscera", "tongue"), M5("proximal"), m(76) + ["sp_hyoglossus"], part=IQ(k)),
+ ]}
+# ---------------- larynx
+k = "cricothyroid"
+S[k] = {"note": "Mannan p. 50; StatPearls: two heads.",
+ "rows": [
+  R("o", "Front and side of the arch of the cricoid cartilage", LX("cricoid"), opt(B4(), tb={"z": [0.35, 1]}), m(50) + ["sp_arytenoid"], part=OQ(k)),
+  R("i", "Straight part: lower rim of the lamina of the thyroid cartilage", LX("thyroid"), opt(B4(), tb={"y": [0, 0.5], "z": [0.4, 1]}), m(50) + ["sp_arytenoid"], part=IQ(k)),
+  R("i", "Oblique part: inferior horn of the thyroid cartilage", LX("thyroid"), opt(B4(), tb={"y": [0, 0.3], "z": [0, 0.35]}), ["sp_arytenoid"]),
+ ]}
+k = "transverse_arytenoid"
+S[k] = {"note": "One muscle across the midline: origin and insertion are the same place on the two sides.",
+ "rows": [
+  R("o", "Back of the right arytenoid cartilage and its muscular process", BG("arytenoid_cartilage_r", "hyoid", "Arytenoid cartilage"), B4(), ["sp_larynxmus", "mossallam1987"], part=OQ(k)),
+  R("i", "Back of the left arytenoid cartilage and its muscular process", BG("arytenoid_cartilage_l", "hyoid", "Arytenoid cartilage"), B4(), ["sp_larynxmus", "mossallam1987"], part=IQ(k)),
+ ]}
+def LM(key, name, mesh, note, rows): S[key] = {"item": {"g": "mus", "n": name, "rg": "head", "mesh": [mesh]}, **({"note": note} if note else {}), "rows": rows}
+LM("posterior_cricoarytenoid", "Posterior cricoarytenoid", "posterior_crico_arytenoid_muscle", "On this page the mesh lies about 5 mm behind the cricoid lamina: no point is drawn across that gap.", [
+  R("o", "Back of the lamina of the cricoid cartilage", LX("cricoid"), B4(), ["sp_larynxmus", "sp_cricoid"]),
+  R("i", "Muscular process of the arytenoid cartilage (two bellies)", LX("arytenoid"), B4(), ["sp_larynxmus", "bryant1996"])])
+LM("lateral_cricoarytenoid", "Lateral cricoarytenoid", "lateral_crico_arytenoid_muscle", None, [
+  R("o", "Upper border of the side of the cricoid arch", LX("cricoid"), B4("distal"), ["sp_larynxmus", "sp_cricoid"]),
+  R("i", "Muscular process of the arytenoid cartilage, in front", LX("arytenoid"), B4(), ["sp_larynxmus", "mossallam1987"])])
+LM("thyroarytenoid", "Thyroarytenoid, external part", "external_part_of_thyro_arytenoid_muscle", "The vocal part (vocalis) and the vocal ligament have no mesh.", [
+  R("o", "Inner surface of the thyroid cartilage at its angle", LX("thyroid"), opt(B4(), tb={"z": [0.55, 1]}), ["sp_larynxmus", "sp_larynx"]),
+  R("o", "Median cricothyroid ligament", MS("ligament", "median_cricothyroid_ligament"), M5(), ["sp_larynx"]),
+  R("i", "Front and side of the arytenoid cartilage", LX("arytenoid"), B4(), ["sp_larynxmus", "mossallam1987"])])
+LM("thyroepiglotticus", "Thyroepiglottic part of thyroarytenoid", "thyro_epiglottic_part_of_thyro_arytenoid_muscle", "Reidenbach 1998: no muscle fibre inserts on the epiglottis itself.", [
+  R("o", "Inner surface of the thyroid cartilage", LX("thyroid"), B4(), ["sp_larynxmus"]),
+  R("i", "Edge of the epiglottis", MS("viscera", "epiglottis"), M5(), ["sp_larynxmus", "reidenbach1998"], st="contested")])
+LM("aryepiglotticus", "Aryepiglottic part of oblique arytenoid", "ary_epiglottic_part_of_oblique_arytenoid_muscle", "Reidenbach 1998: the aryepiglottic fold reaches the epiglottis, its muscle fibres do not.", [
+  R("o", "Apex of the arytenoid cartilage", LX("arytenoid"), B4(), ["sp_larynxmus"]),
+  R("i", "Side of the epiglottis, in the aryepiglottic fold", MS("viscera", "epiglottis"), M5(), ["sp_larynxmus", "reidenbach1998"], st="contested")])
+def LL(key, name, mesh, note, rows, g="lig", rg="neck"): S[key] = {"item": {"g": g, "n": name, "rg": rg, "mesh": [mesh]}, **({"note": note} if note else {}), "rows": rows}
+LL("median_cricothyroid_ligament", "Median cricothyroid ligament", "median_cricothyroid_ligament", None, [
+  R("o", "Upper border of the cricoid arch, front", LX("cricoid"), B4(), ["sp_larynx", "sp_cricoaryt"]),
+  R("i", "Middle of the lower part of the thyroid cartilage", LX("thyroid"), B4(), ["sp_larynx", "sp_cricoaryt"])])
+LL("median_thyrohyoid_ligament", "Median thyrohyoid ligament", "median_thyrohyoid_ligament", None, [
+  R("o", "Upper border of the thyroid cartilage, in the midline", LX("thyroid"), opt(B4(), tb={"y": [0.4, 1], "z": [0.5, 1]}), ["sp_thyrohyoidmem", "sp_larynx"]),
+  R("i", "Back of the body of the hyoid", HYO, B4(), ["sp_thyrohyoidmem", "sp_larynx"])])
+LL("lateral_thyrohyoid_ligament", "Lateral thyrohyoid ligament", "lateral_thyrohyoid_ligament", "On this page the mesh lies above the greater horn, 5 mm or more from both of its ends: no point is drawn.", [
+  R("o", "Superior horn of the thyroid cartilage", LX("thyroid"), B4(), G4, st=REC),
+  R("i", "Tip of the greater horn of the hyoid", HYO, B4(), G4, st=REC)])
+LL("thyrohyoid_membrane", "Thyrohyoid membrane (mesh named quadrangular membrane)", "quadrangular_membrane", "The source atlas names this mesh 'Quadrangular membrane', but it spans from the thyroid cartilage to the hyoid and lies 4 mm or more from the epiglottis and away from the arytenoid: it has the place of the thyrohyoid membrane. This is our reading of its position, not a published label.", [
+  R("o", "Upper border of the thyroid cartilage", LX("thyroid"), B4("distal"), ["sp_thyrohyoidmem"]),
+  R("i", "Hyoid: body and greater horn", HYO, B4("proximal"), ["sp_thyrohyoidmem"]),
+  R("i", "Median thyrohyoid ligament, its thickened middle", MS("ligament", "median_thyrohyoid_ligament"), M5(), ["sp_thyrohyoidmem"])])
+LL("conus_elasticus", "Conus elasticus (mesh named cricopharyngeal ligament)", "cricopharyngeal_ligament", "The source atlas names this mesh 'Cricopharyngeal ligament', but it runs from the cricoid arch to the thyroid angle and the vocal process of the arytenoid: it has the place of the conus elasticus. This is our reading of its position, not a published label. Attachments after Reidenbach 1996.", [
+  R("o", "Upper rim of the cricoid arch", LX("cricoid"), B4("distal"), ["reidenbach1996", "sp_cricoaryt"]),
+  R("i", "Vocal process of the arytenoid cartilage", LX("arytenoid"), B4("proximal"), ["reidenbach1996"]),
+  R("i", "Inner surface of the thyroid cartilage at its angle", LX("thyroid"), B4("proximal"), G4, st=REC),
+  R("i", "Median cricothyroid ligament, its thickened front", MS("ligament", "median_cricothyroid_ligament"), M5(), ["sp_cricoaryt"])])
+# ---------------- jaw
+k = "temporalis"
+S[k] = {"note": "Mannan p. 12: the temporal fossa except its zygomatic part.",
+ "rows": [
+  R("o", "Temporal fossa: parietal bone below the inferior temporal line", B("parietal"), B4(), m(12), part=OQ(k)),
+  R("o", "Temporal fossa: frontal bone", FRO, B4(), m(12)),
+  R("o", "Temporal fossa: squamous part of the temporal bone", TMP, opt(B4(), tb={"y": [0.5, 1]}), m(12)),
+  R("o", "Temporal fossa: greater wing of the sphenoid", SPH, B4(), m(12)),
+  R("o", "Deep surface of the temporal fascia", TF, M5("proximal"), m(12), note="the page has only the superficial layer of the fascia"),
+  R("i", "Coronoid process: tip, borders and medial surface", MAND, B4("distal"), m(12), part=IQ(k)),
+  R("i", "Front border of the ramus down to the retromolar triangle", MAND, opt(B4("distal"), tb={"y": [0.35, 0.65]}), m(12) + ["benninger2012"]),
+ ]}
+k = "temporalis_tendon"
+S[k] = {"note": "No mesh of its own: the points are measured from the lower part of the temporalis mesh.",
+ "rows": [
+  R("i", "Coronoid process: tip, borders and medial surface", MAND, SM(B4("distal"), "temporalis_muscle"), m(12), part="temporalis.insertion_q323"),
+  R("i", "Front border of the ramus down to the retromolar triangle", MAND, opt(SM(B4("distal"), "temporalis_muscle"), tb={"y": [0.35, 0.65]}), m(12) + ["benninger2012"]),
+ ]}
+k = "masseter"
+S[k] = {"note": "Mannan p. 36: three layers. Mezey 2022 and Hur 2026 describe a further deep part to the coronoid process.",
+ "rows": [
+  R("o", "Superficial layer: lower border of the front two thirds of the zygomatic arch", ZYG, B4("proximal"), m(36) + ["sp_masseter"], part=OQ(k)),
+  R("o", "Superficial layer: zygomatic process of the maxilla", MAX, B4(), m(36) + ["sp_masseter"]),
+  R("o", "Middle and deep layers: deep surface and back third of the arch (temporal bone)", TMP, B4("proximal"), m(36) + ["mezey2022", "sp_masseter"]),
+  R("i", "Superficial layer: angle and lower lateral surface of the ramus", MAND, opt(B4("distal"), tb={"y": [0, 0.35], "x": [0.5, 1], "z": [0, 0.4]}), m(36) + ["sp_masseter"], part=IQ(k)),
+  R("i", "Middle layer: middle of the lateral surface of the ramus", MAND, opt(B4(), tb={"y": [0.35, 0.65], "x": [0.6, 1], "z": [0, 0.4]}), m(36)),
+  R("i", "Deep layer: upper ramus and coronoid process", MAND, opt(B4(), tb={"y": [0.65, 1]}), m(36) + ["mezey2022", "hur2026"]),
+ ]}
+k = "lateral_pterygoid"
+S[k] = {"note": "Mannan p. 37. The share that reaches the disc is contested: condyle with disc and capsule in 55.5 %, condyle only 27.8 %, disc and capsule only 16.7 % (Antonopoulou 2013, 36 joints); a small part (Schmolke 1994); none directly (Heylings 1995, Christo 2005).",
+ "rows": [
+  R("o", "Upper head: infratemporal surface and crest of the greater wing", SPH, opt(B4(), sb={"y": [0.75, 1], "z": [0.35, 1]}), m(37) + ["sp_latpter"]),
+  R("o", "Lower head: lateral surface of the lateral pterygoid plate", SPH, opt(B4(), sb={"y": [0, 0.6]}), m(37) + ["sp_latpter"], part=OQ(k)),
+  R("o", "Lower head: pyramidal process of the palatine bone", B("palatine"), B4(), ["sp_latpter"]),
+  R("o", "Lower head: tuberosity of the maxilla", MAX, B4(), ["sp_latpter"]),
+  R("i", "Pterygoid fovea on the neck of the mandible", MAND, B4(), m(37) + ["sp_latpter", "antonopoulou2013"], part=IQ(k)),
+  R("i", "Front of the disc of the jaw joint", TMD, M5(), m(37) + ["antonopoulou2013", "schmolke1994", "heylings1995", "christo2005", "carpentier1988"], st="contested"),
+  R("i", "Front of the capsule of the jaw joint", TMC, M5(), m(37) + ["antonopoulou2013", "heylings1995", "sp_tmj"]),
+ ]}
+k = "medial_pterygoid"
+S[k] = {"note": "Mannan p. 37. Bhojwani 2017 (39 half-heads): the deep head also from the lateral surface of the medial plate in 28.",
+ "rows": [
+  R("o", "Deep head: medial surface of the lateral pterygoid plate and the pterygoid fossa", SPH, B4("proximal"), m(37) + ["bhojwani2017", "sp_medpter"], part=OQ(k)),
+  R("o", "Deep head: pyramidal process of the palatine bone", B("palatine"), B4(), m(37) + ["sp_medpter"]),
+  R("o", "Superficial head: tuberosity of the maxilla", MAX, B4(), m(37) + ["sp_medpter"]),
+  R("i", "Medial surface of the angle and ramus of the mandible", MAND, B4("distal"), m(37) + ["sp_medpter"], part=IQ(k)),
+ ]}
+LL("temporomandibular_joint_capsule", "Articular capsule of the temporomandibular joint", "articular_capsule_of_temporomandibular_joint", "Schmolke 1994: fibres straight from the temporal bone to the mandible only on the lateral side; elsewhere the two layers of the disc go to one bone each.", [
+  R("o", "Temporal bone around the mandibular fossa and articular tubercle", TMP, B4(), ["schmolke1994"]),
+  R("i", "Neck of the mandible", MAND, B4("distal"), ["schmolke1994"]),
+  R("i", "Edge of the articular disc", TMD, M5(), ["schmolke1994", "sp_tmj"]),
+  R("i", "Lateral pterygoid, front", MU("lateral_pterygoid"), M5(), m(37) + ["antonopoulou2013", "sp_tmj"])], rg="head")
+LL("temporomandibular_joint_disc", "Articular disc of the temporomandibular joint", "articular_disc_of_temporomandibular_joint", None, [
+  R("o", "Temporal bone (upper layer)", TMP, B4(), ["schmolke1994"]),
+  R("i", "Condyle of the mandible, medial and lateral poles (lower layer)", MAND, B4(), ["schmolke1994", "sp_tmj"]),
+  R("i", "Capsule of the joint", TMC, M5(), ["schmolke1994", "sp_tmj"]),
+  R("i", "Masseter and its fascia, lateral side", MU("masseter"), M5(), ["schmolke1994"]),
+  R("i", "Upper head of lateral pterygoid", MU("lateral_pterygoid"), M5(), ["antonopoulou2013", "schmolke1994", "heylings1995", "christo2005"], st="contested")], rg="head")
+LL("lateral_temporomandibular_ligament", "Lateral temporomandibular ligament", TMLN, "Contested as a separate ligament: none in 9 joints, where the masseteric fascia ran into the lateral capsule (Fukino 2025); part of it goes to the temporalis fascia (Schmolke 1994).", [
+  R("o", "Zygomatic process of the temporal bone and the articular tubercle", TMP, B4("proximal"), G4 + ["fukino2025"], st="contested"),
+  R("i", "Side and back of the neck of the mandible", MAND, B4("distal"), G4 + ["fukino2025"], st="contested"),
+  R("i", "Lateral side of the joint capsule", TMC, M5(), ["fukino2025"]),
+  R("i", "Masseteric fascia", MASF, M5(), ["fukino2025"]),
+  R("i", "Temporal fascia (part of the ligament)", TF, M5("proximal"), ["schmolke1994"])], rg="head")
+LL("sphenomandibular_ligament", "Sphenomandibular ligament", "sphenomandibular_ligament", "Shiozaki 2007 (40 sides): lingula; also the rear of the ramus in 12 and the posterior border in 23. The link to the medial capsule is contested (Loughner 1997: separate; StatPearls: inserts into it on the way).", [
+  R("o", "Spine of the sphenoid", SPH, B4("proximal"), ["garg2001", "sp_tmj"]),
+  R("i", "Lingula of the mandible", MAND, B4("distal"), ["shiozaki2007", "sp_tmj"]),
+  R("i", "Medial side of the joint capsule", TMC, M5(), ["sp_tmj", "loughner1997"], st="contested")], rg="head")
+LL("stylomandibular_ligament", "Stylomandibular ligament", "stylomandibular_ligament", "Mannan p. 47: a thickened part of the investing cervical fascia. Shimada 1988 (99 cases): the band from the angle runs to the stylohyoid ligament.", [
+  R("o", "Styloid process", TMP, B4("proximal"), m(47) + ["sp_tmj"]),
+  R("o", "Stylohyoid ligament", MS("ligament", "stylohyoid_ligament"), M5(), ["shimada1988"]),
+  R("i", "Angle and back edge of the mandible", MAND, B4(), m(47) + ["sp_tmj"])], rg="head")
+LL("masseteric_fascia", "Masseteric fascia", "masseteric_fascia", "Its continuity with the joint capsule is read (Fukino 2025); the bony borders are recalled.", [
+  R("o", "Zygomatic arch (zygomatic bone)", ZYG, B4("proximal"), G4, st=REC), R("o", "Zygomatic arch (temporal bone)", TMP, B4("proximal"), G4, st=REC),
+  R("i", "Lower border and angle of the mandible", MAND, B4("distal"), G4, st=REC),
+  R("i", "Lateral side of the jaw joint capsule", TMC, M5(), ["fukino2025"]),
+  R("i", "Investing layer of the cervical fascia", ICF, M5(), m(47)),
+  R("i", "Risorius arises from it", MU("risorius"), M5(), ["sp_risorius", "bae2014"])], g="fas", rg="head")
+LL("temporal_fascia", "Temporal fascia, superficial layer", "superficial_layer_of_temporal_fascia", "Mannan p. 12. At the arch: upper margin in 56 %, upper lateral surface in 44 % (Hwang 1999); layers to both surfaces (Kartum 2026). The deep layer has no mesh.", [
+  R("o", "Superior temporal line: parietal bone", B("parietal"), B4("proximal"), m(12)), R("o", "Superior temporal line: frontal bone", FRO, B4(), m(12)),
+  R("i", "Upper border of the zygomatic arch: zygomatic bone", ZYG, B4("distal"), m(12) + ["hwang1999", "kartum2026"]),
+  R("i", "Upper border of the zygomatic arch: temporal bone", TMP, B4("distal"), m(12) + ["hwang1999", "kartum2026"]),
+  R("i", "Temporalis, which arises from its deep surface", MU("temporalis_muscle"), M5("proximal"), m(12))], g="fas", rg="head")
+LL("epicranial_aponeurosis", "Epicranial aponeurosis (galea)", "epicranial_aponeurosis", "Mannan pp. 9-11.", [
+  R("o", "External occipital protuberance and superior nuchal line", OCC, opt(B4("distal"), tb={"x": [0, 0.45], "y": [0.38, 0.6]}), m(9)),
+  R("o", "Occipitalis", MU("occipitalis_muscle"), M5(), m(11)), R("i", "Frontalis", MU("frontalis"), M5(), m(11) + ["angrigiani2024"]),
+  R("i", "Zygomatic arch, over the temporal fascia", ZYG, B4(), m(9, 10)),
+  R("i", "Temporoparietalis", MU("temporoparietalis_muscle"), M5(), ["yi2026"])], g="fas", rg="head")
+# ---------------- face
+k = "frontalis"
+S[k] = {"note": "No attachment to bone (Mannan p. 11).",
+ "rows": [
+  R("o", "Front of the epicranial aponeurosis", GAL, M5(), m(11) + ["angrigiani2024", "sp_frontalis"], part=OQ(k)),
+  R("i", "Skin of the eyebrow", SK("eyebrow"), M5("distal"), m(11) + ["sp_frontalis"], part=IQ(k)),
+  R("i", "Skin of the root of the nose", SK("nasal_region"), M5("distal"), m(11)),
+  R("i", "Orbicularis oculi", MU("orbicularis_oculi"), M5("distal"), m(11) + ["angrigiani2024"]),
+  R("i", "Corrugator supercilii", MU("corrugator_supercilii"), M5("distal"), m(11)), R("i", "Procerus", MU("procerus"), M5("distal"), m(11)),
+ ]}
+LM("occipitalis", "Occipitalis", "occipitalis_muscle", "Mannan p. 11.", [
+  R("o", "Lateral two thirds of the superior nuchal line", OCC, B4("distal"), m(11)), R("o", "Mastoid part of the temporal bone", TMP, B4("distal"), m(11)),
+  R("i", "Back of the epicranial aponeurosis", GAL, M5(), m(11))])
+LM("temporoparietalis", "Temporoparietalis", "temporoparietalis_muscle", "Not constant: in 61.7 % of 60 sides (Yi 2026); rarely developed (Mannan p. 11).", [
+  R("o", "Temporal fascia above the ear", TF, M5("distal"), G4, st=REC),
+  R("i", "Epicranial aponeurosis", GAL, M5("proximal"), ["yi2026"]),
+  NO("i", "Superficial musculo-aponeurotic layer of the face (SMAS)", "aponeurosis", ["yi2026"], "the SMAS has no mesh on this page")])
+k = "procerus"
+S[k] = {"rows": [
+  R("o", "Fascia over the lower part of the nasal bones", BG("nasal_r", "nasal", "Nasal bone"), B4("distal"), ["sp_procerus"], part=OQ(k), note="one mesh for both sides: the point is on the right bone"),
+  R("o", "Upper lateral cartilage of the nose", BG("lateral_process_of_nasal_septal_cartilage_r", "nasal", "Upper lateral cartilage"), B4("distal"), ["sp_procerus"]),
+  R("i", "Skin between the eyebrows", MS("skin", "skin_frontal_region_r", "skin_nasal_region_r"), M5("proximal"), ["sp_procerus"], part=IQ(k)),
+  R("i", "Frontalis", MU("frontalis_r", "frontalis_l"), M5("proximal"), m(11)),
+ ]}
+LM("corrugator_supercilii", "Corrugator supercilii", "corrugator_supercilii", None, [
+  R("o", "Medial end of the supra-orbital ridge of the frontal bone", FRO, B4("distal"), ["sp_corrugator", "park2003", "janis2007"]),
+  R("i", "Skin of the eyebrow", SK("eyebrow", "orbital_region"), M5(), ["sp_corrugator"]),
+  R("i", "Frontalis", MU("frontalis"), M5(), m(11)), R("i", "Orbicularis oculi", MU("orbicularis_oculi"), M5(), m(33))])
+k = "orbicularis_oculi"
+S[k] = {"note": "Mannan p. 33: orbital, palpebral and lacrimal parts.",
+ "rows": [
+  NO("o", "Medial palpebral ligament (orbital and palpebral parts)", "ligament", m(33) + ["sp_oculi"], "the ligament has no mesh on this page"),
+  R("o", "Orbital part: nasal part of the frontal bone", FRO, opt(B4(), tb={"x": [0, 0.3]}), m(33), part=OQ(k)),
+  R("o", "Orbital part: frontal process of the maxilla", MAX, opt(B4(), tb={"y": [0.6, 1]}), m(33)),
+  R("o", "Lacrimal part: crest of the lacrimal bone", B("lacrimal"), B4(), m(33) + ["kakizaki2010"]),
+  R("o", "Lacrimal part: fascia of the lacrimal sac", MS("fascia", "lacrimal_sac"), M5(), m(33), note="no mesh for the fascia: the point is on the sac"),
+  R("i", "Skin of the eyebrow", SK("eyebrow"), M5("proximal"), m(33) + ["sp_oculi"], part=IQ(k)),
+  R("i", "Frontalis", MU("frontalis"), M5("proximal"), m(33)), R("i", "Corrugator supercilii", MU("corrugator_supercilii"), M5("proximal"), m(33)),
+  R("i", "Upper tarsus", MS("ligament", "superior_tarsus"), M5(), m(33) + ["sp_oculi"]), R("i", "Lower tarsus", MS("ligament", "inferior_tarsus"), M5(), m(33) + ["sp_oculi"]),
+  NO("i", "Lateral palpebral raphe", "ligament", ["sp_oculi"], "the raphe has no mesh on this page"),
+ ]}
+k = "nasalis"
+S[k] = {"note": "Transverse and alar parts (Hur 2010, 2011); Kitamura 2026 adds a third part from the greater alar cartilage.",
+ "rows": [
+  R("o", "Maxilla, above the canine and incisor teeth", MAX, B4("distal"), ["hur2010", "hur2011na"], part=OQ(k)),
+  R("o", "Major alar cartilage (third part)", BG("major_alar_cartilage", "nasal", "Major alar cartilage"), B4(), ["kitamura2026"]),
+  R("i", "Transverse part: aponeurosis over the bridge, on the upper lateral cartilage", BG("lateral_process_of_nasal_septal_cartilage", "nasal", "Upper lateral cartilage"), B4(), G4, st=REC, part=IQ(k), note="the aponeurosis has no mesh: the point is on the cartilage under it"),
+  R("i", "Alar part: skin at the alar crease", SK("nasal_region"), M5("distal"), ["hur2011na"]),
+ ]}
+k = "depressor_septi_nasi"
+S[k] = {"note": "The lower end is contested: maxilla in 44 %, orbicularis oris in 39 %, floating in 17 % (Ebrahimi 2012, 82 muscles); never directly the maxilla (Kikuta 2020, 20 sides); part of one layer with its neighbours (Iwanaga 2026).",
+ "rows": [
+  R("o", "Maxilla above the incisors", MAX, B4("distal"), ["ebrahimi2012", "kikuta2020", "sinno2015"], st="contested", part=OQ(k)),
+  R("o", "Orbicularis oris", OOR, M5(), ["ebrahimi2012", "kikuta2020", "barbosa2013", "sinno2015"], st="contested"),
+  R("i", "Nasal septum", BG("nasal_septal_cartilage", "nasal", "Nasal septal cartilage"), B4(), ["kikuta2020", "ebrahimi2012", "iwanaga2026pl"], st="contested", part=IQ(k), note="Iwanaga 2026 saw no direct insertion into the septal cartilage for orbicularis oris, which is continuous with it"),
+  R("i", "Medial crus of the major alar cartilage", BG("major_alar_cartilage", "nasal", "Major alar cartilage"), B4(), ["kikuta2020", "ebrahimi2012", "sinno2015"]),
+ ]}
+LM("levator_labii_superioris_alaeque_nasi", "Levator labii superioris alaeque nasi", "levator_nasolabialis", None, [
+  R("o", "Frontal process of the maxilla", MAX, B4("proximal"), ["hur2010"]),
+  R("i", "Ala of the nose: major alar cartilage", BG("major_alar_cartilage", "nasal", "Major alar cartilage"), B4("distal"), G4, st=REC),
+  R("i", "Skin of the nasolabial fold and upper lip", SK("nasolabial_sulcus", "oral_region"), M5("distal"), G4, st=REC),
+  R("i", "Levator labii superioris, with which it blends", MU("levator_labii_superioris"), M5("distal"), G4, st=REC)])
+k = "levator_labii_superioris"
+S[k] = {"rows": [
+  R("o", "Lower margin of the orbit: maxilla", MAX, B4("proximal"), ["ferreira1997", "sp_lls"], part=OQ(k)),
+  R("o", "Lower margin of the orbit: zygomatic bone", ZYG, B4("proximal"), ["sp_lls"], note="StatPearls: the origin reaches towards the zygomatic bone"),
+  R("i", "Muscle of the upper lip (orbicularis oris)", OOR, M5("distal"), ["sp_lls"]),
+  R("i", "Skin of the upper lip", SK("oral_region"), M5("distal"), G4, st=REC, part=IQ(k)),
+  R("i", "Alar part of nasalis at the alar crease", MU("nasalis"), M5("distal"), ["sp_lls"]),
+ ]}
+k = "levator_anguli_oris"
+S[k] = {"rows": [
+  R("o", "Canine fossa of the maxilla, below the infra-orbital foramen", MAX, B4("proximal"), ["sp_lao"], part=OQ(k)),
+  MOD(["sp_lao", "kishibe2026"], part=IQ(k), pl=M5("distal")),
+ ]}
+k = "zygomaticus_major"
+S[k] = {"note": "Two bundles in 34 % of 50 half-faces, one above and one below the corner of the mouth (Pessa 1998).",
+ "rows": [
+  R("o", "Zygomatic bone, lateral surface at the temporal process", ZYG, B4("proximal"), ["sarilita2021", "pessa1998"], part=OQ(k)),
+  MOD(["pessa1998", "kishibe2026", "sp_lao"], part=IQ(k), pl=M5("distal")),
+ ]}
+k = "zygomaticus_minor"
+S[k] = {"note": "Choi 2014: to the upper lip only in 63 %, lip and ala of the nose in 27.8 %, absent in 9.2 %.",
+ "rows": [
+  R("o", "Zygomatic bone, in front of zygomaticus major", ZYG, B4("proximal"), G4, st=REC, part=OQ(k)),
+  R("i", "Upper lip: orbicularis oris", OOR, M5("distal"), ["sp_lao", "choi2014zm"], part=IQ(k)),
+  R("i", "Upper lip: skin", SK("oral_region"), M5("distal"), G4, st=REC),
+  R("i", "Ala of the nose", BG("major_alar_cartilage", "nasal", "Major alar cartilage"), B4("distal"), ["choi2014zm"], var=True, note="27.8 %; the source names the ala, the point is on its cartilage"),
+ ]}
+k = "risorius"
+S[k] = {"note": "Mannan p. 34. Bae 2014: from the fascia over the SMAS in 58.7 %, the masseter tendon in 6.5 %, both in 34.8 %.",
+ "rows": [
+  R("o", "Parotid fascia", MS("fascia", "parotid_gland"), M5(), m(34) + ["sp_risorius"], note="the fascia has no mesh: measured to the gland it covers"),
+  R("o", "Fascia over masseter", MASF, M5(), ["sp_risorius", "bae2014"], part=OQ(k)),
+  R("o", "Masseter (its tendon)", MU("masseter"), M5(), ["bae2014"]),
+  R("o", "Platysma", MU("platysma"), M5(), ["sp_risorius"] + m(44)),
+  MOD(["sp_lao"], part=IQ(k)),
+  R("i", "Skin at the angle of the mouth", SK("angle_of_mouth", "buccal_region"), M5(), m(34) + ["sp_risorius"]),
+ ]}
+k = "buccinator"
+S[k] = {"note": "Mannan p. 34. Iwanaga 2024 (15 heads): from the retromolar area, the tuberosity of the maxilla and the pterygoid hamulus, continuous with the superior constrictor, no raphe between them.",
+ "rows": [
+  R("o", "Mandible, outer surface opposite the three molars", MAND, B4(), m(34) + ["iwanaga2024", "sp_buccinator"], part=OQ(k)),
+  R("o", "Maxilla, outer surface opposite the three molars", MAX, B4(), m(34) + ["iwanaga2024", "sp_buccinator"]),
+  R("o", "Pterygoid hamulus", SPH, B4(), ["iwanaga2024"]),
+  NO("o", "Pterygomandibular raphe", "ligament", m(34) + ["sp_buccinator", "iwanaga2024", "shimada1989"], "the raphe has no mesh on this page", st="contested"),
+  R("o", "Superior pharyngeal constrictor: continuous fibres", MU("superior_pharyngeal_constrictor"), M5(), ["iwanaga2024", "tsumori2007"]),
+  MOD(m(34) + ["sp_buccinator", "kishibe2026"], part=IQ(k)),
+ ]}
+k = "orbicularis_oris"
+S[k] = {"note": "Mannan pp. 33-34: a superficial layer from the muscles that reach the lips, a middle one from buccinator, a deep one from bone.",
+ "rows": [
+  R("o", "Deep layer: incisive fossa of the maxilla", MAX, opt(B4("proximal"), tb={"x": [0.05, 0.5]}), m(34), part=OQ(k)),
+  R("o", "Anterior nasal spine", MAX, opt(B4("proximal"), tb={"x": [0, 0.08], "z": [0.6, 1]}), m(34) + ["sp_oris"]),
+  R("o", "Deep layer: incisive fossa of the mandible", MAND, B4("distal"), m(34)),
+  R("o", "Middle layer: buccinator", MU("bucinator"), M5(), m(34) + ["sp_buccinator"]),
+  R("o", "Superficial layer: levator anguli oris", MU("levator_anguli_oris"), M5(), m(33) + ["kishibe2026"]),
+  R("o", "Superficial layer: depressor anguli oris", MU("depressor_anguli_oris"), M5(), m(33) + ["kishibe2026"]),
+  NO("o", "Modiolus", "tendon", ["sp_oris", "kishibe2026"], "the modiolus has no mesh on this page"),
+  R("i", "Skin of the lips", SK("oral_region"), M5(), m(34) + ["sp_oris"], part=IQ(k)),
+  R("i", "Skin of the philtrum", SK("philtrum"), M5("proximal"), m(34) + ["iwanaga2026pl"]),
+ ]}
+k = "depressor_anguli_oris"
+S[k] = {"note": "Krag 2021: an origin 39 mm wide. Hur 2014: deep medial fibres in 45 %.",
+ "rows": [
+  R("o", "Oblique line of the mandible", MAND, B4("distal"), ["krag2021", "hur2014"], part=OQ(k)),
+  R("o", "Platysma: continuous fibres", MU("platysma"), M5("distal"), ["sp_platysma"]),
+  MOD(["krag2021", "kishibe2026", "sp_lao"], part=IQ(k), pl=M5("proximal")),
+ ]}
+k = "depressor_labii_inferioris"
+S[k] = {"note": "Recalled: neither Mannan nor an abstract found gives its ends.",
+ "rows": [
+  R("o", "Oblique line of the mandible, between the symphysis and the mental foramen", MAND, B4("distal"), G4, st=REC, part=OQ(k)),
+  R("i", "Skin of the lower lip", SK("oral_region"), M5("proximal"), G4, st=REC, part=IQ(k)),
+  R("i", "Orbicularis oris", OOR, M5("proximal"), G4, st=REC),
+ ]}
+k = "mentalis"
+S[k] = {"note": "Recalled: neither Mannan nor an abstract found gives its ends.",
+ "rows": [
+  R("o", "Incisive fossa of the mandible", MAND, B4("proximal"), G4, st=REC, part=OQ(k)),
+  R("i", "Skin of the chin", SK("mental_region"), M5(), G4, st=REC, part=IQ(k)),
+ ]}
+# ---------------- orbit, ear
+FRONT = {"z": [0.8, 1]}; BACK = {"z": [0, 0.2]}
+def RING_(k, src, st="verified", note=None): return R("o", "Common tendinous ring", RING, opt(M5(), sb=BACK), src, st=st, part=OQ(k), note=note)
+def SCLR(k, lab, src, sb=FRONT): return R("i", lab, SCL, opt(M5(), sb=sb), src, part=IQ(k))
+k = "superior_rectus"
+S[k] = {"note": "Naito 2019: its origin is independent of the other three recti; Kanehira 2022 (30 cadavers): the ring holds all four.",
+ "rows": [
+  RING_(k, m(19) + ["sp_sr", "kanehira2022", "naito2019"], "contested"),
+  R("o", "Dural sheath of the optic nerve", MS("membrane", "optic_n"), opt(M5(), sb=BACK), ["sevel1986"], note="the sheath has no mesh: the point is on the nerve"),
+  SCLR(k, "Sclera, 7.7 mm behind the limbus (6.8 mm in Kim 2024)", m(19) + ["kim2024"])]}
+k = "medial_rectus"
+S[k] = {"rows": [
+  RING_(k, m(19) + ["sp_mr", "kanehira2022"]),
+  R("o", "Dural sheath of the optic nerve", MS("membrane", "optic_n"), opt(M5(), sb=BACK), ["sevel1986"], note="the sheath has no mesh: the point is on the nerve"),
+  SCLR(k, "Sclera, 6.9 mm behind the limbus (5.3 mm in Kim 2024)", m(19) + ["kim2024"])]}
+k = "lateral_rectus"
+S[k] = {"rows": [RING_(k, m(19) + ["sp_lr", "kanehira2022"]), SCLR(k, "Sclera, 6.9 mm behind the limbus (6.4 mm in Kim 2024)", m(19) + ["kim2024", "sp_lr"])]}
+k = "inferior_rectus"
+S[k] = {"rows": [
+  RING_(k, m(19) + ["sp_ir", "kanehira2022"]),
+  SCLR(k, "Sclera, 6 mm behind the limbus (5.7 mm in Kim 2024)", m(19) + ["kim2024", "sp_ir"]),
+  R("i", "Lower tarsus, through the capsulopalpebral fascia", MS("ligament", "inferior_tarsus"), opt(M5(), sb=FRONT), G4 + ["kakizaki2004"], st=REC, note="read: the fascia ends on the tarsus (Kakizaki 2004); recalled: it comes from this muscle"),
+ ]}
+k = "superior_oblique"
+S[k] = {"rows": [
+  R("o", "Body of the sphenoid, above and medial to the optic canal", SPH, opt(B4(), sb=BACK), m(19) + ["sp_so"], part=OQ(k)),
+  R("i", "Trochlea: the tendon turns in this pulley", MS("ligament", "trochlea_of_superior_oblique_muscle"), M5(), m(19) + ["sp_so"], note="a pulley, not an insertion"),
+  SCLR(k, "Sclera behind the equator, upper lateral quadrant", m(19) + ["sp_so"], {"x": [0.6, 1]}),
+ ]}
+k = "inferior_oblique"
+S[k] = {"rows": [
+  R("o", "Floor of the orbit in front, lateral to the nasolacrimal groove", MAX, opt(B4(), sb={"x": [0, 0.35]}), m(19) + ["sp_io"], part=OQ(k)),
+  SCLR(k, "Sclera behind the equator, lower lateral quadrant", m(19) + ["sp_io"], {"x": [0.65, 1], "z": [0, 0.5]}),
+ ]}
+k = "levator_palpebrae_superioris"
+S[k] = {"rows": [
+  R("o", "Lesser wing of the sphenoid, above the optic canal", SPH, opt(B4(), sb=BACK), m(19) + ["sp_lps", "kanehira2022"], part=OQ(k)),
+  R("i", "Front and upper border of the upper tarsus", MS("ligament", "superior_tarsus"), opt(M5(), sb=FRONT), m(19) + ["marcet2013", "sp_lps"], part=IQ(k)),
+  R("i", "Skin of the upper eyelid", SK("orbital_region"), opt(M5(), sb=FRONT), ["sp_lps"]),
+  NO("i", "Medial and lateral canthal (palpebral) ligaments", "ligament", ["sp_lps"], "the ligaments have no mesh on this page"),
+ ]}
+k = "stapedius"
+S[k] = {"rows": [
+  R("o", "Pyramidal eminence of the temporal bone", TMP, B4(), ["wojciechowski2020"], part=OQ(k)),
+  R("i", "Neck of the stapes", B("stapes"), B4(), ["wojciechowski2020"], part=IQ(k)),
+ ]}
+BROAD = {("epicranial_aponeurosis", "Temporoparie"), ("masseteric_fascia", "Investing la"), ("platysma", "Clavicle"), ("platysma", "Fascia over "), ("sternocleidomastoid", "Investing la"), ("superficial_investing_cervical_fascia", "Base of the "), ("superficial_investing_cervical_fascia", "Clavicle"), ("superficial_investing_cervical_fascia", "External occ"), ("superficial_investing_cervical_fascia", "Masseteric a"), ("superficial_investing_cervical_fascia", "Nuchal ligam"), ("superficial_investing_cervical_fascia", "Sternocleido"), ("superficial_investing_cervical_fascia", "Trapezius, w"), ("temporal_fascia", "Temporalis, "), ("temporal_fascia", "Upper border"), ("temporalis", "Deep surface"), ("temporalis", "Temporal fos"), ("temporoparietalis", "Epicranial a")}
+for _k in list(S)[N571:]:       # broad contacts say so
+    for _r in S[_k]["rows"]:
+        if (_k, _r["lab"][:12]) in BROAD and not _r.get("note"): _r["note"] = NWEB
+Q577_KEYS = list(S)[N571:]
+json.dump({"schema": "nmsk.attachments_multi.v1", "round": "Q535 + Q540 + Q558 + Q566 + Q571 + Q577",
            "doc": "Owner 2026-12-31: every origin and insertion separately, fascial attachments included. Curated rows per structure: label, target (bone or a soft-tissue mesh), placement rule, sources, status. Read by scripts/anatomy/q535/multi_q535.py from scripts/anatomy/q451/build_sidecar_q451.py.",
            "status": {"verified": "checked against the cited source in this project (book page read, or abstract read)", "recalled-unverified": "textbook statement not checked against a page here", "contested": "sources disagree; both sides cited in the row / note"},
            "rules": {"part": "the existing parts-data placement (end_snap_bone etc.)",

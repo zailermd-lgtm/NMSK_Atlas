@@ -1,6 +1,6 @@
 {
  "schema": "nmsk.attachments_multi.v1",
- "round": "Q535 + Q540 + Q558 + Q566 + Q571",
+ "round": "Q535 + Q540 + Q558 + Q566 + Q571 + Q577",
  "doc": "Owner 2026-12-31: every origin and insertion separately, fascial attachments included. Curated rows per structure: label, target (bone or a soft-tissue mesh), placement rule, sources, status. Read by scripts/anatomy/q535/multi_q535.py from scripts/anatomy/q451/build_sidecar_q451.py.",
  "status": {
   "verified": "checked against the cited source in this project (book page read, or abstract read)",
@@ -1486,6 +1486,769 @@
    "pmid": "20852859",
    "k": "journal",
    "v": "abstract only, opened on PubMed in Q571"
+  },
+  "antonopoulou2013": {
+   "t": "Antonopoulou M et al. 2013, J Craniomaxillofac Surg 41(6):e91-7 (superior head of the lateral pterygoid, 36 joints)",
+   "doi": "10.1016/j.jcms.2012.11.021",
+   "pmid": "23265808",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "heylings1995": {
+   "t": "Heylings DJ et al. 1995, J Orofac Pain 9(1):9-16 (temporomandibular disc and the lateral pterygoid)",
+   "doi": null,
+   "pmid": "7581210",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "carpentier1988": {
+   "t": "Carpentier P et al. 1988, J Oral Maxillofac Surg 46(6):477-82 (insertions of the lateral pterygoid)",
+   "doi": "10.1016/0278-2391(88)90417-x",
+   "pmid": "3164053",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "christo2005": {
+   "t": "Christo JE et al. 2005, Aust Dent J 50(3):152-60 (lateral pterygoid and the disc)",
+   "doi": "10.1111/j.1834-7819.2005.tb00354.x",
+   "pmid": "16238212",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "schmolke1994": {
+   "t": "Schmolke C 1994, J Anat 184 ( Pt 2)(Pt 2):335-45 (capsule, disc and jaw muscles)",
+   "doi": null,
+   "pmid": "8014124",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "fukino2025": {
+   "t": "Fukino K et al. 2025, Int J Oral Maxillofac Surg 54(10):970-974 (joint capsule and lateral ligament, 9 joints)",
+   "doi": "10.1016/j.ijom.2025.04.1142",
+   "pmid": "40382260",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "loughner1997": {
+   "t": "Loughner BA et al. 1997, J Oral Maxillofac Surg 55(4):363-9; discussion 369-70 (medial capsule and sphenomandibular ligament)",
+   "doi": "10.1016/s0278-2391(97)90126-9",
+   "pmid": "9120699",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "mezey2022": {
+   "t": "Mezey SE et al. 2022, Ann Anat 240:151879 (coronoid part of the masseter)",
+   "doi": "10.1016/j.aanat.2021.151879",
+   "pmid": "34863910",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "hur2026": {
+   "t": "Hur S et al. 2026, Folia Morphol (Warsz) 85:e01726004 (innermost layer of the masseter)",
+   "doi": "10.5603/fm.109820",
+   "pmid": "41685828",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "benninger2012": {
+   "t": "Benninger B, Lee BI 2012, J Oral Maxillofac Surg 70(3):557-61 (temporalis tendon and the retromolar triangle, 30 cadavers)",
+   "doi": "10.1016/j.joms.2011.02.047",
+   "pmid": "21549487",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "bae2014": {
+   "t": "Bae JH et al. 2014, Dermatol Surg 40(12):1334-9 (origin of the risorius)",
+   "doi": "10.1097/DSS.0000000000000223",
+   "pmid": "25393348",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "krag2021": {
+   "t": "Krag AE et al. 2021, Plast Reconstr Surg 147(2):268e-278e (depressor anguli oris)",
+   "doi": "10.1097/PRS.0000000000007593",
+   "pmid": "33565832",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "hur2014": {
+   "t": "Hur MS et al. 2014, J Craniofac Surg 25(2):614-6 (deep medial fibres of the depressor anguli oris)",
+   "doi": "10.1097/SCS.0000000000000452",
+   "pmid": "24448530",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "hur2010": {
+   "t": "Hur MS et al. 2010, Surg Radiol Anat 32(8):753-6 (levator labii superioris alaeque nasi and nasalis)",
+   "doi": "10.1007/s00276-010-0679-4",
+   "pmid": "20512646",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "hur2011na": {
+   "t": "Hur MS et al. 2011, Clin Anat 24(2):162-7 (alar part of the nasalis)",
+   "doi": "10.1002/ca.21115",
+   "pmid": "21254248",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "kitamura2026": {
+   "t": "Kitamura K et al. 2026, Surg Radiol Anat 48(1):39 (parts of the nasalis)",
+   "doi": "10.1007/s00276-025-03807-5",
+   "pmid": "41530581",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "park2003": {
+   "t": "Park JI et al. 2003, Arch Facial Plast Surg 5(5):412-5 (corrugator supercilii)",
+   "doi": "10.1001/archfaci.5.5.412",
+   "pmid": "12975140",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "janis2007": {
+   "t": "Janis JE et al. 2007, Plast Reconstr Surg 120(6):1647-1653 (corrugator supercilii)",
+   "doi": "10.1097/01.prs.0000282725.61640.e1",
+   "pmid": "18040200",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "angrigiani2024": {
+   "t": "Angrigiani C et al. 2024, Aesthet Surg J 44(6):565-571 (frontalis and the galea)",
+   "doi": "10.1093/asj/sjad320",
+   "pmid": "37768166",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "kakizaki2004": {
+   "t": "Kakizaki H et al. 2004, Ophthalmologica 218(6):419-23 (capsulopalpebral fascia, 12 eyelids)",
+   "doi": "10.1159/000080947",
+   "pmid": "15564762",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "kakizaki2010": {
+   "t": "Kakizaki H et al. 2010, Am J Ophthalmol 150(5):741-743.e1 (Horner's muscle)",
+   "doi": "10.1016/j.ajo.2010.05.038",
+   "pmid": "20719297",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "choi2014zm": {
+   "t": "Choi DY et al. 2014, Dermatol Surg 40(8):858-63 (zygomaticus minor)",
+   "doi": "10.1111/dsu.0000000000000063",
+   "pmid": "25006853",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "pessa1998": {
+   "t": "Pessa JE et al. 1998, Clin Anat 11(5):310-3 (bifid zygomaticus major, 50 half-faces)",
+   "doi": "10.1002/(SICI)1098-2353(1998)11:5<310::AID-CA3>3.0.CO;2-T",
+   "pmid": "9725574",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "sarilita2021": {
+   "t": "Sarilita E et al. 2021, Morphologie 105(348):24-28 (origin of the zygomaticus major)",
+   "doi": "10.1016/j.morpho.2020.06.009",
+   "pmid": "32807628",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "kishibe2026": {
+   "t": "Kishibe M et al. 2026, Anat Sci Int (modiolus, 9 half-faces)",
+   "doi": "10.1007/s12565-026-00930-0",
+   "pmid": "41945314",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "iwanaga2024": {
+   "t": "Iwanaga J et al. 2024, Ann Anat 255:152297 (buccinator, 15 heads)",
+   "doi": "10.1016/j.aanat.2024.152297",
+   "pmid": "38936747",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "shimada1989": {
+   "t": "Shimada K, Gasser RF 1989, Anat Rec 224(1):117-22 (pterygomandibular raphe)",
+   "doi": "10.1002/ar.1092240115",
+   "pmid": "2729614",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "ferreira1997": {
+   "t": "Ferreira LM et al. 1997, Rev Assoc Med Bras (1992) 43(3):185-8 (levator labii superioris, 20 cases)",
+   "doi": "10.1590/s0104-42301997000300003",
+   "pmid": "9497543",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "sinno2015": {
+   "t": "Sinno S et al. 2015, Plast Reconstr Surg 135(5):838e-848e (depressor septi nasi, systematic review)",
+   "doi": "10.1097/PRS.0000000000001169",
+   "pmid": "25919266",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "ebrahimi2012": {
+   "t": "Ebrahimi A et al. 2012, Arch Facial Plast Surg 14(1):31-3 (depressor septi nasi, 82 muscles)",
+   "doi": "10.1001/archfacial.2011.1216",
+   "pmid": "22250266",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "kikuta2020": {
+   "t": "Kikuta S et al. 2020, Plast Reconstr Surg 145(3):524e-529e (depressor septi nasi, 20 sides)",
+   "doi": "10.1097/PRS.0000000000006558",
+   "pmid": "32097304",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "barbosa2013": {
+   "t": "Barbosa MV et al. 2013, J Plast Surg Hand Surg 47(2):102-5 (depressor septi nasi, 20 cadavers)",
+   "doi": "10.3109/2000656X.2012.741526",
+   "pmid": "23402537",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "sakamoto2012": {
+   "t": "Sakamoto Y 2012, Ann Anat 194(4):381-8 (scalene and prevertebral muscles, 26 cadavers)",
+   "doi": "10.1016/j.aanat.2011.11.004",
+   "pmid": "22209543",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "ma2019": {
+   "t": "Ma SC et al. 2019, World Neurosurg 128:e859-e864 (rectus capitis lateralis)",
+   "doi": "10.1016/j.wneu.2019.05.018",
+   "pmid": "31082563",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "pontell2013": {
+   "t": "Pontell ME et al. 2013, Clin Anat 26(4):450-4 (obliquus capitis inferior and the dura, 14 specimens)",
+   "doi": "10.1002/ca.22134",
+   "pmid": "22836789",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "zheng2020": {
+   "t": "Zheng N et al. 2020, Surg Radiol Anat 42(2):143-153 (myodural bridge)",
+   "doi": "10.1007/s00276-019-02340-6",
+   "pmid": "31563971",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "sillevis2020": {
+   "t": "Sillevis R, Hogg R 2020, PeerJ 8:e9716 (rectus capitis posterior major and the posterior atlanto-occipital membrane)",
+   "doi": "10.7717/peerj.9716",
+   "pmid": "32864219",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "zhang2002": {
+   "t": "Zhang M, Lee AS 2002, Otolaryngol Head Neck Surg 127(5):452-4 (investing layer of the cervical fascia, 6 cadavers)",
+   "doi": "10.1067/mhn.2002.129823",
+   "pmid": "12447241",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "rai2008": {
+   "t": "Rai R et al. 2008, Clinics (Sao Paulo) 63(4):521-4 (omohyoid, 35 cadavers)",
+   "doi": "10.1590/s1807-59322008000400018",
+   "pmid": "18719765",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "sakamoto2017": {
+   "t": "Sakamoto Y 2017, Surg Radiol Anat 39(5):497-506 (hyoglossus and genioglossus, 42 cadavers)",
+   "doi": "10.1007/s00276-016-1777-8",
+   "pmid": "27830322",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "sakamoto2014": {
+   "t": "Sakamoto Y 2014, Clin Anat 27(4):603-9 (middle pharyngeal constrictor, 41 cadavers)",
+   "doi": "10.1002/ca.22344",
+   "pmid": "24343865",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "tsumori2007": {
+   "t": "Tsumori N et al. 2007, Dysphagia 22(2):122-9 (superior pharyngeal constrictor)",
+   "doi": "10.1007/s00455-006-9063-2",
+   "pmid": "17318687",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "fukino2021": {
+   "t": "Fukino K et al. 2021, Eur Arch Otorhinolaryngol 278(3):749-754 (palatopharyngeus and the cricopharyngeal part)",
+   "doi": "10.1007/s00405-020-06437-2",
+   "pmid": "33083866",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "sakamoto2015pp": {
+   "t": "Sakamoto Y 2015, Surg Radiol Anat 37(6):649-55 (palatopharyngeus and the longitudinal pharyngeal muscles)",
+   "doi": "10.1007/s00276-015-1444-5",
+   "pmid": "25669143",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "choi2014lp": {
+   "t": "Choi DY et al. 2014, Dysphagia 29(6):722-30 (longitudinal pharyngeal muscles)",
+   "doi": "10.1007/s00455-014-9568-z",
+   "pmid": "25142243",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "sumida2012": {
+   "t": "Sumida K et al. 2012, Clin Anat 25(3):314-23 (palatopharyngeus, 50 cadavers)",
+   "doi": "10.1002/ca.21233",
+   "pmid": "21800375",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "bryant1996": {
+   "t": "Bryant NJ et al. 1996, Arch Otolaryngol Head Neck Surg 122(12):1331-6 (posterior cricoarytenoid)",
+   "doi": "10.1001/archotol.1996.01890240039009",
+   "pmid": "8956745",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "mossallam1987": {
+   "t": "Mossallam I et al. 1987, Acta Otolaryngol 103(5-6):649-56 (muscles on the base of the arytenoid)",
+   "doi": null,
+   "pmid": "3618196",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "reidenbach1998": {
+   "t": "Reidenbach MM 1998, Clin Anat 11(4):223-35 (aryepiglottic folds)",
+   "doi": "10.1002/(SICI)1098-2353(1998)11:4<223::AID-CA1>3.0.CO;2-S",
+   "pmid": "9652536",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "reidenbach1996": {
+   "t": "Reidenbach MM 1996, Clin Anat 9(6):363-70 (conus elasticus)",
+   "doi": "10.1002/(SICI)1098-2353(1996)9:6<363::AID-CA1>3.0.CO;2-C",
+   "pmid": "8915614",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "kanehira2022": {
+   "t": "Kanehira C et al. 2022, Anat Sci Int 97(4):369-379 (tendinous annulus, 30 cadavers)",
+   "doi": "10.1007/s12565-022-00649-8",
+   "pmid": "35157253",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "naito2019": {
+   "t": "Naito T et al. 2019, Invest Ophthalmol Vis Sci 60(14):4564-4573 (origin of the superior rectus)",
+   "doi": "10.1167/iovs.19-28094",
+   "pmid": "31675425",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "sevel1986": {
+   "t": "Sevel D 1986, Trans Am Ophthalmol Soc 84:488-526 (origins and insertions of the eye muscles)",
+   "doi": null,
+   "pmid": "3590478",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "kim2024": {
+   "t": "Kim EJ et al. 2024, Strabismus 32(2):85-90 (scleral insertions of the recti)",
+   "doi": "10.1080/09273972.2024.2346548",
+   "pmid": "38708857",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "marcet2013": {
+   "t": "Marcet MM et al. 2013, Ophthalmology 120(9):1924-9 (levator aponeurosis)",
+   "doi": "10.1016/j.ophtha.2013.02.012",
+   "pmid": "23601804",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "wojciechowski2020": {
+   "t": "Wojciechowski T et al. 2020, Anat Sci Int 95(1):31-37 (stapedius)",
+   "doi": "10.1007/s12565-019-00490-6",
+   "pmid": "31111392",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "shiozaki2007": {
+   "t": "Shiozaki H et al. 2007, Cranio 25(3):160-5 (sphenomandibular ligament, 40 sides)",
+   "doi": "10.1179/crn.2007.025",
+   "pmid": "17696031",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "garg2001": {
+   "t": "Garg A, Townsend G 2001, Aust Endod J 27(1):22-4 (sphenomandibular ligament)",
+   "doi": "10.1111/j.1747-4477.2001.tb00446.x",
+   "pmid": "11481875",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "shimada1988": {
+   "t": "Shimada K, Gasser RF 1988, Anat Rec 222(2):207-10 (mandibulo-stylohyoid ligament, 99 cases)",
+   "doi": "10.1002/ar.1092220214",
+   "pmid": "3213970",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "hwang1999": {
+   "t": "Hwang K, Kim DJ 1999, J Craniofac Surg 10(4):342-5 (deep temporal fascia at the zygomatic arch)",
+   "doi": "10.1097/00001665-199907000-00012",
+   "pmid": "10686884",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "kartum2026": {
+   "t": "Kartum TA et al. 2026, Acta Neurochir (Wien) 168(1) (laminae of the temporal fascia)",
+   "doi": "10.1007/s00701-026-06947-8",
+   "pmid": "42268422",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "yi2026": {
+   "t": "Yi KH et al. 2026, Plast Reconstr Surg Glob Open 14(6):e7887 (temporoparietalis, 60 sides)",
+   "doi": "10.1097/GOX.0000000000007887",
+   "pmid": "42325484",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "davidovic2021": {
+   "t": "Davidovic K et al. 2021, Plast Reconstr Surg 148(5):979-988 (platysma)",
+   "doi": "10.1097/PRS.0000000000008414",
+   "pmid": "34529598",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "minelli2023": {
+   "t": "Minelli L et al. 2023, Aesthet Surg J 43(10):1091-1105 (platysma and the mandibular ligament)",
+   "doi": "10.1093/asj/sjad148",
+   "pmid": "37186556",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "punjabi2024": {
+   "t": "Punjabi N et al. 2024, Otolaryngol Head Neck Surg 171(5):1572-1579 (genial tubercles)",
+   "doi": "10.1002/ohn.870",
+   "pmid": "39031714",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "fischer1991": {
+   "t": "Fischer M, Tillmann B 1991, Anat Embryol (Berl) 183(3):251-7 (muscles on the thyroid cartilage)",
+   "doi": "10.1007/BF00192213",
+   "pmid": "2042750",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "bhojwani2017": {
+   "t": "Bhojwani V et al. 2017, Clin Anat 30(8):1064-1071 (medial pterygoid, 39 half-heads)",
+   "doi": "10.1002/ca.22947",
+   "pmid": "28639342",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "keidan2021": {
+   "t": "Keidan L et al. 2021, J Anat 239(3):589-601 (splenius)",
+   "doi": "10.1111/joa.13448",
+   "pmid": "33876427",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "iwanaga2026pl": {
+   "t": "Iwanaga J et al. 2026, Int J Oral Maxillofac Surg (muscles between nose and upper lip, 38 sides)",
+   "doi": "10.1016/j.ijom.2026.08.023",
+   "pmid": "42648972",
+   "k": "journal",
+   "v": "abstract only, opened on PubMed in Q577"
+  },
+  "sp_prevert": {
+   "t": "McDavid LJ, Khan YS, Anatomy, Head and Neck, Prevertebral Muscles. StatPearls, NBK560569 (revised 2023)",
+   "doi": null,
+   "pmid": "32809404",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_suboccip": {
+   "t": "George T, Tadi P, Anatomy, Head and Neck, Suboccipital Muscles. StatPearls, NBK567762 (revised 2023)",
+   "doi": null,
+   "pmid": "33620839",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_scalene": {
+   "t": "Bordoni B et al., Anatomy, Head and Neck, Scalenus Muscle. StatPearls, NBK519058 (revised 2025)",
+   "doi": null,
+   "pmid": "30085600",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_sternohyoid": {
+   "t": "Nguyen JD, Duong H, Anatomy, Head and Neck, Sternohyoid Muscle. StatPearls, NBK547693 (revised 2023)",
+   "doi": null,
+   "pmid": "31613473",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_masseter": {
+   "t": "Corcoran NM, Goldman EM, Anatomy, Head and Neck, Masseter Muscle. StatPearls, NBK539869 (revised 2023)",
+   "doi": null,
+   "pmid": "30969691",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_latpter": {
+   "t": "Rathee M, Jain P, Anatomy, Head and Neck, Lateral Pterygoid Muscle. StatPearls, NBK549799 (revised 2024)",
+   "doi": null,
+   "pmid": "31747206",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_medpter": {
+   "t": "Jain P, Rathee M, Anatomy, Head and Neck, Medial Pterygoid Muscle. StatPearls, NBK546588 (revised 2023)",
+   "doi": null,
+   "pmid": "31536196",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_buccinator": {
+   "t": "Rathee M, Jain P, Anatomy, Head and Neck: Buccinator Muscle. StatPearls, NBK546678 (revised 2024)",
+   "doi": null,
+   "pmid": "31536284",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_risorius": {
+   "t": "Germann AM, Al Khalili Y, Anatomy, Head and Neck, Risorius Muscle. StatPearls, NBK540999 (revised 2023)",
+   "doi": null,
+   "pmid": "31082043",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_procerus": {
+   "t": "Brown TM et al., Anatomy, Head and Neck, Procerus Muscle. StatPearls, NBK534763 (revised 2023)",
+   "doi": null,
+   "pmid": "30521184",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_corrugator": {
+   "t": "Yu M, Wang SM, Anatomy, Head and Neck, Eye Corrugator Muscle. StatPearls, NBK542280 (revised 2023)",
+   "doi": null,
+   "pmid": "31194420",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_oris": {
+   "t": "Jain P, Rathee M, Anatomy, Head and Neck, Orbicularis Oris Muscle. StatPearls, NBK545169 (revised 2023)",
+   "doi": null,
+   "pmid": "31424753",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_oculi": {
+   "t": "Tong J et al., Anatomy, Head and Neck: Orbicularis Oculi Muscle. StatPearls, NBK441907 (revised 2024)",
+   "doi": null,
+   "pmid": "28722936",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_lao": {
+   "t": "Dao DPD et al., Anatomy, Head and Neck: Levator Anguli Oris Muscle. StatPearls, NBK547688 (revised 2024)",
+   "doi": null,
+   "pmid": "31613468",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_lls": {
+   "t": "Bloom J et al., Anatomy, Head and Neck: Levator Labii Superioris Muscle. StatPearls, NBK541031 (revised 2024)",
+   "doi": null,
+   "pmid": "31082075",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_frontalis": {
+   "t": "Pessino K et al., Anatomy, Head and Neck; Frontalis Muscle. StatPearls, NBK557752 (revised 2023)",
+   "doi": null,
+   "pmid": "32491684",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_lps": {
+   "t": "Knight B et al., Anatomy, Head and Neck: Levator Palpebrae Superioris Muscle. StatPearls, NBK536921 (revised 2024)",
+   "doi": null,
+   "pmid": "30725606",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_ir": {
+   "t": "Shumway CL et al., Anatomy, Head and Neck: Eye Inferior Rectus Muscle. StatPearls, NBK518978 (revised 2023)",
+   "doi": null,
+   "pmid": "30085520",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_lr": {
+   "t": "Fernández Cabrera A, Suárez-Quintanilla J, Anatomy, Head and Neck: Eye Lateral Rectus Muscle. StatPearls, NBK539721 (revised 2023)",
+   "doi": null,
+   "pmid": "30969543",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_mr": {
+   "t": "Shumway CL et al., Anatomy, Head and Neck: Eye Medial Rectus Muscles. StatPearls, NBK519026 (revised 2023)",
+   "doi": null,
+   "pmid": "30085568",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_so": {
+   "t": "Abdelhady A et al., Anatomy, Head and Neck: Eye Superior Oblique Muscle. StatPearls, NBK537152 (revised 2023)",
+   "doi": null,
+   "pmid": "30725837",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_sr": {
+   "t": "Shumway CL et al., Anatomy, Head and Neck: Eye Superior Rectus Muscle. StatPearls, NBK526067 (revised 2023)",
+   "doi": null,
+   "pmid": "30252323",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_io": {
+   "t": "Gupta N et al., Anatomy, Head and Neck: Inferior Oblique Muscle. StatPearls, NBK545253 (revised 2024)",
+   "doi": null,
+   "pmid": "31424837",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_larynxmus": {
+   "t": "Hoerter JE et al., Anatomy, Head and Neck: Laryngeal Muscles. StatPearls, NBK545265 (revised 2024)",
+   "doi": null,
+   "pmid": "31424849",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_arytenoid": {
+   "t": "Andaloro C et al., Anatomy, Head and Neck: Larynx Arytenoid Cartilage. StatPearls, NBK513252 (revised 2023)",
+   "doi": null,
+   "pmid": "30020624",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_cricoid": {
+   "t": "Mathews S, Jain S, Anatomy, Head and Neck, Cricoid Cartilage. StatPearls, NBK539821 (revised 2023)",
+   "doi": null,
+   "pmid": "30969643",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_larynx": {
+   "t": "Suárez-Quintanilla J et al., Anatomy, Head and Neck: Larynx. StatPearls, NBK538202 (revised 2023)",
+   "doi": null,
+   "pmid": "30855790",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_cricoaryt": {
+   "t": "Benner A et al., Anatomy, Head and Neck: Cervical, Respiratory, Larynx, and Cricoarytenoid. StatPearls, NBK538307 (revised 2023)",
+   "doi": null,
+   "pmid": "30855891",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_thyrohyoidmem": {
+   "t": "Jacobsen B et al., Anatomy, Head and Neck, Thyrohyoid Membrane. StatPearls, NBK532995 (revised 2023)",
+   "doi": null,
+   "pmid": "30422588",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_genioglossus": {
+   "t": "McCausland T, Bordoni B, Anatomy, Head and Neck: Genioglossus Muscle. StatPearls, NBK545141 (revised 2023)",
+   "doi": null,
+   "pmid": "31424725",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_hyoglossus": {
+   "t": "El Omda S, Winters R, Anatomy, Head and Neck: Hyoglossus Muscle. StatPearls, NBK574565 (revised 2026)",
+   "doi": null,
+   "pmid": "34662079",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_stylophar": {
+   "t": "Jain P, Rathee M, Anatomy, Head and Neck, Stylopharyngeus Muscles. StatPearls, NBK547719 (revised 2023)",
+   "doi": null,
+   "pmid": "31613499",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_pharynx": {
+   "t": "Albahout KS, Lopez RA, Anatomy, Head and Neck, Pharynx. StatPearls, NBK544271 (revised 2023)",
+   "doi": null,
+   "pmid": "31334991",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_mylohyoid": {
+   "t": "Toth J, Lappin SL, Anatomy, Head and Neck, Mylohyoid Muscle. StatPearls, NBK545293 (revised 2023)",
+   "doi": null,
+   "pmid": "31424877",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_digastric": {
+   "t": "Tranchito EN, Bordoni B, Anatomy, Head and Neck, Digastric Muscle. StatPearls, NBK544352 (revised 2024)",
+   "doi": null,
+   "pmid": "31335072",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_stylohyoid": {
+   "t": "Rathee M, Jain P, Anatomy, Head and Neck, Stylohyoid Muscle. StatPearls, NBK547653 (revised 2023)",
+   "doi": null,
+   "pmid": "31613433",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_suprahyoid": {
+   "t": "Khan YS et al., Anatomy, Head and Neck: Suprahyoid Muscle. StatPearls, NBK546710 (revised 2025)",
+   "doi": null,
+   "pmid": "31536316",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_platysma": {
+   "t": "Hoerter JE, Patel BC, Anatomy, Head and Neck, Platysma. StatPearls, NBK545294 (revised 2023)",
+   "doi": null,
+   "pmid": "31424878",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_tmj": {
+   "t": "Bordoni B, Brizuela M, Anatomy, Head and Neck, Temporomandibular Joint. StatPearls, NBK538486 (revised 2025)",
+   "doi": null,
+   "pmid": "30860721",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
+  },
+  "sp_scm": {
+   "t": "Bordoni B et al., Anatomy, Head and Neck: Sternocleidomastoid Muscle. StatPearls, NBK532881 (revised 2026)",
+   "doi": null,
+   "pmid": "30422476",
+   "k": "textbook",
+   "v": "full text read in Q577 (NCBI literature archive)"
   }
  },
  "structures": {
@@ -35023,6 +35786,8526 @@
       "iwanaga2026"
      ],
      "st": "verified"
+    }
+   ]
+  },
+  "sternocleidomastoid": {
+   "note": "Mannan pp. 46, 76-77. Zhang 2002 (6 cadavers) found no investing layer between this muscle and trapezius, against the usual description.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Sternal head: upper lateral part of the front of the manubrium",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sternum"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:76",
+      "sp_scm"
+     ],
+     "st": "verified",
+     "part": "sternocleidomastoid.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Clavicular head: upper surface of the medial third of the clavicle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "clavicle"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:77",
+      "sp_scm"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Mastoid process, lateral surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:77",
+      "sp_scm"
+     ],
+     "st": "verified",
+     "part": "sternocleidomastoid.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral half of the superior nuchal line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:77",
+      "sp_scm"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Investing layer of the cervical fascia, which splits around it",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "superficial_investing_cervical_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:46",
+      "zhang2002"
+     ],
+     "st": "verified",
+     "note": "that the layer encloses the muscle is not disputed; its stretch to trapezius is"
+    }
+   ]
+  },
+  "scalenus_anterior": {
+   "note": "Mannan p. 86. Sakamoto 2012 (26 cadavers): this muscle and the middle scalene arise from both the anterior and the posterior tubercles.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Anterior tubercle of the transverse process of C3",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c3"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C3"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:86",
+      "sp_scalene",
+      "sakamoto2012"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior tubercle of the transverse process of C4",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c4"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C4"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:86",
+      "sp_scalene",
+      "sakamoto2012"
+     ],
+     "st": "verified",
+     "part": "scalenus_anterior.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior tubercle of the transverse process of C5",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c5"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C5"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:86",
+      "sp_scalene",
+      "sakamoto2012"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior tubercle of the transverse process of C6",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c6"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C6"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:86",
+      "sp_scalene",
+      "sakamoto2012"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Scalene tubercle and upper surface of rib 1",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_rib"
+      ],
+      "grp": "ribs",
+      "tn": "Rib 1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:86",
+      "sp_scalene"
+     ],
+     "st": "verified",
+     "part": "scalenus_anterior.insertion_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Scalenus minimus: anterior tubercle of C7",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c7"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C7"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "sp_scalene"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "a variant muscle without a mesh: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Scalenus minimus: suprapleural membrane (Sibson's fascia) and rib 1",
+     "tg": {
+      "k": "fascia"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "sp_scalene"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "a variant muscle; neither it nor the membrane has a mesh: listed, not drawn"
+    }
+   ]
+  },
+  "scalenus_medius": {
+   "note": "Mannan p. 87: posterior tubercles of all cervical vertebrae; StatPearls: of the lower six. Sakamoto 2012: of both tubercles.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Posterior tubercle of the transverse process of C2",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "axis_c2"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C2"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene",
+      "sakamoto2012"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior tubercle of the transverse process of C3",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c3"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C3"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene",
+      "sakamoto2012"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior tubercle of the transverse process of C4",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c4"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C4"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene",
+      "sakamoto2012"
+     ],
+     "st": "verified",
+     "part": "scalenus_medius.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior tubercle of the transverse process of C5",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c5"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C5"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene",
+      "sakamoto2012"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior tubercle of the transverse process of C6",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c6"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C6"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene",
+      "sakamoto2012"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior tubercle of the transverse process of C7",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c7"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C7"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene",
+      "sakamoto2012"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Transverse process of C1",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "atlas_c1"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene"
+     ],
+     "st": "contested",
+     "note": "in Mannan, not in StatPearls"
+    },
+    {
+     "r": "i",
+     "lab": "Rib 1, between the scalene tubercle and the groove for the subclavian artery, and behind it",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_rib"
+      ],
+      "grp": "ribs",
+      "tn": "Rib 1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene"
+     ],
+     "st": "verified",
+     "part": "scalenus_medius.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Rib 2 (extension)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_rib"
+      ],
+      "grp": "ribs",
+      "tn": "Rib 2"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_scalene"
+     ],
+     "st": "verified",
+     "var": 1
+    }
+   ]
+  },
+  "scalenus_posterior": {
+   "note": "Mannan p. 87: C4 to C6; StatPearls: the last three or four cervical vertebrae.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Posterior tubercle of the transverse process of C4",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c4"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C4"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior tubercle of the transverse process of C5",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c5"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C5"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene"
+     ],
+     "st": "verified",
+     "part": "scalenus_posterior.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior tubercle of the transverse process of C6",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c6"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C6"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior tubercle of the transverse process of C7",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c7"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C7"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene"
+     ],
+     "st": "contested",
+     "note": "in StatPearls (last three or four vertebrae), not in Mannan"
+    },
+    {
+     "r": "i",
+     "lab": "Rib 2, upper lateral surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "second_rib"
+      ],
+      "grp": "ribs",
+      "tn": "Rib 2"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:87",
+      "sp_scalene"
+     ],
+     "st": "verified",
+     "part": "scalenus_posterior.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Rib 3 (extension)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "third_rib"
+      ],
+      "grp": "ribs",
+      "tn": "Rib 3"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_scalene"
+     ],
+     "st": "verified",
+     "var": 1
+    }
+   ]
+  },
+  "longus_colli": {
+   "note": "Upper oblique, lower oblique and vertical parts. The oblique parts are read in StatPearls; the vertical part is recalled.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper oblique part: anterior tubercle and transverse process of C3",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c3"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C3"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Upper oblique part: anterior tubercle and transverse process of C4",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c4"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C4"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Upper oblique part: anterior tubercle and transverse process of C5",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c5"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C5"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lower oblique part: front of the body of T1",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_t1"
+      ],
+      "grp": "thoracic_vertebrae",
+      "tn": "T1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.75
+       ],
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lower oblique part: front of the body of T2",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_t2"
+      ],
+      "grp": "thoracic_vertebrae",
+      "tn": "T2"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.75
+       ],
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified",
+     "part": "longus_colli.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Lower oblique part: front of the body of T3",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_t3"
+      ],
+      "grp": "thoracic_vertebrae",
+      "tn": "T3"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.75
+       ],
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Vertical part: front of the body of C5",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c5"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C5"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.75
+       ],
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "o",
+     "lab": "Vertical part: front of the body of C6",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c6"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C6"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.75
+       ],
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "o",
+     "lab": "Vertical part: front of the body of C7",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c7"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C7"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.75
+       ],
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Upper oblique part: anterior tubercle of the atlas",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "atlas_c1"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal",
+      "tb": {
+       "x": [
+        0,
+        0.4
+       ],
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified",
+     "part": "longus_colli.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Lower oblique part: anterior tubercle and transverse process of C5",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c5"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C5"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lower oblique part: anterior tubercle and transverse process of C6",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c6"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C6"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Vertical part: front of the body of C2",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "axis_c2"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C2"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.75
+       ],
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Vertical part: front of the body of C3",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c3"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C3"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.75
+       ],
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Vertical part: front of the body of C4",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c4"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C4"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.75
+       ],
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    }
+   ]
+  },
+  "longus_capitis": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Anterior tubercle of the transverse process of C3",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c3"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C3"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior tubercle of the transverse process of C4",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c4"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C4"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified",
+     "part": "longus_capitis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior tubercle of the transverse process of C5",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c5"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C5"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior tubercle of the transverse process of C6",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c6"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C6"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Basilar part of the occipital bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "sp_prevert"
+     ],
+     "st": "verified",
+     "part": "longus_capitis.insertion_q323"
+    }
+   ]
+  },
+  "rectus_capitis_anterior": {
+   "note": "Recalled: Mannan does not describe it, the StatPearls chapter read names it without its ends, and no abstract found gives them.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Atlas: lateral mass and root of the transverse process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "atlas_c1"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "rectus_capitis_anterior.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Basilar part of the occipital bone, in front of the condyle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "rectus_capitis_anterior.insertion_q323"
+    }
+   ]
+  },
+  "rectus_capitis_lateralis": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Transverse process of the atlas",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "atlas_c1"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_prevert",
+      "ma2019"
+     ],
+     "st": "verified",
+     "part": "rectus_capitis_lateralis.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Jugular process of the occipital bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "sp_prevert",
+      "ma2019"
+     ],
+     "st": "verified",
+     "part": "rectus_capitis_lateralis.insertion_q323"
+    }
+   ]
+  },
+  "rectus_capitis_posterior_major": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Spinous process of the axis",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "axis_c2"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C2"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.3
+       ],
+       "z": [
+        0,
+        0.4
+       ]
+      }
+     },
+     "src": [
+      "mannan14:93",
+      "sp_suboccip"
+     ],
+     "st": "verified",
+     "part": "rectus_capitis_posterior_major.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral part of the inferior nuchal line and the bone below it",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:93",
+      "sp_suboccip"
+     ],
+     "st": "verified",
+     "part": "rectus_capitis_posterior_major.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Spinal dura",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "spinal_dura"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "zheng2020",
+      "sp_suboccip"
+     ],
+     "st": "verified",
+     "note": "myodural bridge, through the membranes between the arches"
+    },
+    {
+     "r": "i",
+     "lab": "Posterior atlanto-occipital membrane",
+     "tg": {
+      "k": "membrane"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "sillevis2020"
+     ],
+     "st": "verified",
+     "note": "the membrane has no mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "rectus_capitis_posterior_minor": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Posterior tubercle of the atlas",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "atlas_c1"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.3
+       ],
+       "z": [
+        0,
+        0.4
+       ]
+      }
+     },
+     "src": [
+      "mannan14:93",
+      "sp_suboccip"
+     ],
+     "st": "verified",
+     "part": "rectus_capitis_posterior_minor.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Medial part of the inferior nuchal line and the bone below it",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:93",
+      "sp_suboccip"
+     ],
+     "st": "verified",
+     "part": "rectus_capitis_posterior_minor.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Spinal dura",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "spinal_dura"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "zheng2020",
+      "sp_suboccip"
+     ],
+     "st": "verified",
+     "note": "myodural bridge, through the membranes between the arches"
+    }
+   ]
+  },
+  "obliquus_capitis_inferior": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Spinous process and lamina of the axis",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "axis_c2"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C2"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal",
+      "tb": {
+       "x": [
+        0,
+        0.6
+       ],
+       "z": [
+        0,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:94",
+      "sp_suboccip"
+     ],
+     "st": "verified",
+     "part": "obliquus_capitis_inferior.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Transverse process of the atlas, back and below",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "atlas_c1"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal",
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:94",
+      "sp_suboccip"
+     ],
+     "st": "verified",
+     "part": "obliquus_capitis_inferior.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Spinal dura",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "spinal_dura"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "pontell2013",
+      "zheng2020"
+     ],
+     "st": "verified",
+     "note": "myodural bridge, through the membranes between the arches; in all 14 specimens of Pontell 2013"
+    }
+   ]
+  },
+  "obliquus_capitis_superior": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper surface of the transverse process of the atlas",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "atlas_c1"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal",
+      "tb": {
+       "x": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:94",
+      "sp_suboccip"
+     ],
+     "st": "verified",
+     "part": "obliquus_capitis_superior.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Occipital bone between the superior and inferior nuchal lines, lateral to semispinalis capitis",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:94",
+      "sp_suboccip"
+     ],
+     "st": "verified",
+     "part": "obliquus_capitis_superior.insertion_q323"
+    }
+   ]
+  },
+  "splenius_capitis": {
+   "note": "Mannan p. 86.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lower half of the nuchal ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "nuchal_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:86"
+     ],
+     "st": "verified",
+     "part": "splenius_capitis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Spinous process of C7",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c7"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C7"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.3
+       ],
+       "z": [
+        0,
+        0.4
+       ]
+      }
+     },
+     "src": [
+      "mannan14:86"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Spinous process of T1",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_t1"
+      ],
+      "grp": "thoracic_vertebrae",
+      "tn": "T1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.3
+       ],
+       "z": [
+        0,
+        0.4
+       ]
+      }
+     },
+     "src": [
+      "mannan14:86"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Spinous process of T2",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_t2"
+      ],
+      "grp": "thoracic_vertebrae",
+      "tn": "T2"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.3
+       ],
+       "z": [
+        0,
+        0.4
+       ]
+      }
+     },
+     "src": [
+      "mannan14:86"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Spinous process of T3",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_t3"
+      ],
+      "grp": "thoracic_vertebrae",
+      "tn": "T3"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.3
+       ],
+       "z": [
+        0,
+        0.4
+       ]
+      }
+     },
+     "src": [
+      "mannan14:86"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Spinous process of T4",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_t4"
+      ],
+      "grp": "thoracic_vertebrae",
+      "tn": "T4"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.3
+       ],
+       "z": [
+        0,
+        0.4
+       ]
+      }
+     },
+     "src": [
+      "mannan14:86"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Mastoid process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:86",
+      "keidan2021"
+     ],
+     "st": "verified",
+     "part": "splenius_capitis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Occipital bone below the lateral third of the superior nuchal line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:86",
+      "keidan2021"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "digastric": {
+   "note": "Two bellies joined by the intermediate tendon; Mannan p. 74.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Posterior belly: mastoid notch of the temporal bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:74",
+      "sp_digastric"
+     ],
+     "st": "verified",
+     "part": "digastric.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Anterior belly: digastric fossa of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:74",
+      "sp_digastric"
+     ],
+     "st": "verified",
+     "part": "digastric.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Intermediate tendon",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "digastric_intermediate_tendon"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:74",
+      "sp_digastric"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Hyoid: body and greater horn, through the fibrous loop around the tendon",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:74",
+      "sp_digastric"
+     ],
+     "st": "verified",
+     "note": "the loop has no mesh: the point is where the muscle passes closest to the hyoid"
+    }
+   ]
+  },
+  "digastric_intermediate_tendon": {
+   "note": "Mannan pp. 74-75.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Posterior belly of digastric",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "digastric"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "tb": {
+       "z": [
+        0,
+        0.62
+       ]
+      }
+     },
+     "src": [
+      "mannan14:74",
+      "sp_digastric"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Anterior belly of digastric",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "digastric"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "tb": {
+       "z": [
+        0.62,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:74",
+      "sp_digastric"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Hyoid: body and greater horn, through a fibrous loop",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:74",
+      "sp_digastric"
+     ],
+     "st": "verified",
+     "note": "the loop has no mesh: the point is where the tendon passes closest to the hyoid"
+    },
+    {
+     "r": "i",
+     "lab": "Stylohyoid, which the tendon perforates near its insertion",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "stylohyoid"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:75",
+      "sp_stylohyoid"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "stylohyoid": {
+   "drop_mesh": [
+    "stylohyoid_ligament"
+   ],
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Back of the styloid process, near its base",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:75",
+      "sp_stylohyoid"
+     ],
+     "st": "verified",
+     "part": "stylohyoid.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Hyoid: junction of the body and the greater horn",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:75",
+      "sp_stylohyoid"
+     ],
+     "st": "verified",
+     "part": "stylohyoid.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Intermediate tendon of digastric, which perforates it",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "digastric_intermediate_tendon"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "from": [
+       "=stylohyoid"
+      ]
+     },
+     "src": [
+      "mannan14:75",
+      "sp_stylohyoid"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "stylohyoid_ligament": {
+   "item": {
+    "g": "lig",
+    "n": "Stylohyoid ligament",
+    "rg": "neck",
+    "mesh": [
+     "stylohyoid_ligament"
+    ]
+   },
+   "note": "Shimada 1988 (99 cases): a band runs from the angle of the mandible to this ligament. The two ends are recalled.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Tip of the styloid process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Lesser horn of the hyoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Middle pharyngeal constrictor, which arises from its lower part",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "middle_pharyngeal_constrictor"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:79",
+      "sakamoto2014",
+      "sp_pharynx"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Stylomandibular ligament (mandibulo-stylohyoid band)",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "stylomandibular_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "shimada1988"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "mylohyoid": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Whole length of the mylohyoid line of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:75",
+      "sp_mylohyoid"
+     ],
+     "st": "verified",
+     "part": "mylohyoid.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Front of the body of the hyoid (posterior fibres)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:75",
+      "sp_mylohyoid"
+     ],
+     "st": "verified",
+     "part": "mylohyoid.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Median raphe from the chin to the hyoid (middle and anterior fibres)",
+     "tg": {
+      "k": "aponeurosis"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:75",
+      "sp_mylohyoid"
+     ],
+     "st": "verified",
+     "note": "the raphe has no mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "geniohyoid": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Inferior genial tubercle (mental spine) of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:75",
+      "punjabi2024"
+     ],
+     "st": "verified",
+     "part": "geniohyoid.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Front of the body of the hyoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:75",
+      "sp_suprahyoid"
+     ],
+     "st": "verified",
+     "part": "geniohyoid.insertion_q323"
+    }
+   ]
+  },
+  "omohyoid": {
+   "note": "Mannan pp. 75-76. Rai 2008 (35 cadavers): an origin from the clavicle in 3; the tendon adheres to the internal jugular vein through the pretracheal layer.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lower belly: upper border of the scapula near the suprascapular notch",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scapula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:75"
+     ],
+     "st": "verified",
+     "part": "omohyoid.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Lower belly: superior transverse scapular ligament",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:75"
+     ],
+     "st": "verified",
+     "note": "the ligament has no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Clavicle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "clavicle"
+      ]
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "rai2008"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "a variant origin (3 of 35 cadavers): listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Upper belly: lower border of the body of the hyoid, lateral to sternohyoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:75"
+     ],
+     "st": "verified",
+     "part": "omohyoid.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Intermediate tendon: clavicle, through a sling of deep cervical fascia",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "clavicle"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:76"
+     ],
+     "st": "verified",
+     "note": "the fascial sling has no mesh: the point is where the muscle passes closest to the bone"
+    },
+    {
+     "r": "i",
+     "lab": "Intermediate tendon: rib 1, through the same sling",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_rib"
+      ],
+      "grp": "ribs",
+      "tn": "Rib 1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:76"
+     ],
+     "st": "verified",
+     "note": "the fascial sling has no mesh: the point is where the muscle passes closest to the bone"
+    }
+   ]
+  },
+  "omohyoid_intermediate_tendon": {
+   "note": "Mannan p. 76. The tendon has no mesh of its own: the points are measured from the omohyoid mesh.",
+   "rows": [
+    {
+     "r": "i",
+     "lab": "Clavicle, through a sling of deep cervical fascia",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "clavicle"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "omohyoid"
+      ]
+     },
+     "src": [
+      "mannan14:76"
+     ],
+     "st": "verified",
+     "note": "the fascial sling has no mesh: the point is where the muscle passes closest to the bone"
+    },
+    {
+     "r": "i",
+     "lab": "Rib 1, through the same sling",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "first_rib"
+      ],
+      "grp": "ribs",
+      "tn": "Rib 1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sm": [
+       "omohyoid"
+      ]
+     },
+     "src": [
+      "mannan14:76"
+     ],
+     "st": "verified",
+     "note": "the fascial sling has no mesh: the point is where the muscle passes closest to the bone"
+    }
+   ]
+  },
+  "sternohyoid": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Back of the manubrium",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sternum"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:50",
+      "sp_sternohyoid"
+     ],
+     "st": "verified",
+     "part": "sternohyoid.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Back of the medial end of the clavicle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "clavicle"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:50",
+      "sp_sternohyoid"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Posterior sternoclavicular ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "sternoclavicular_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:50",
+      "sp_sternohyoid"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lower border of the body of the hyoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:50",
+      "sp_sternohyoid"
+     ],
+     "st": "verified",
+     "part": "sternohyoid.insertion_q323"
+    }
+   ]
+  },
+  "sternothyroid": {
+   "note": "Mannan p. 50: oblique line of the thyroid cartilage. Fischer 1991: the two tubercles and a tendinous arch between them, not the oblique line.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Back of the manubrium, below sternohyoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sternum"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:50"
+     ],
+     "st": "verified",
+     "part": "sternothyroid.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Cartilage of rib 1",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "costal_cartilage_of_first_rib"
+      ],
+      "grp": "ribs",
+      "tn": "Costal cartilage 1"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:50"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Thyroid cartilage: oblique line, or the two tubercles and the arch between them",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:50",
+      "fischer1991"
+     ],
+     "st": "contested",
+     "part": "sternothyroid.insertion_q323"
+    }
+   ]
+  },
+  "thyrohyoid": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Oblique line of the thyroid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:76",
+      "fischer1991"
+     ],
+     "st": "verified",
+     "part": "thyrohyoid.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Hyoid: lower border of the greater horn and the body",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:76"
+     ],
+     "st": "verified",
+     "part": "thyrohyoid.insertion_q323"
+    }
+   ]
+  },
+  "platysma": {
+   "note": "Mannan p. 44; StatPearls. Davidovic 2021: fused with its fellow above the hyoid in 64 %, attached to the mandible without fusion in 16 %.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Fascia over the upper part of pectoralis major",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "pectoral_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:44",
+      "sp_platysma"
+     ],
+     "st": "verified",
+     "part": "platysma.origin_q323",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "o",
+     "lab": "Fascia over deltoid",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "deltoid_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:44",
+      "sp_platysma"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "o",
+     "lab": "Skin below the clavicle",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_infraclavicular_fossa"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:44"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Clavicle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "clavicle"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_platysma"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Lower border of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:44",
+      "sp_platysma",
+      "minelli2023"
+     ],
+     "st": "verified",
+     "part": "platysma.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Skin of the cheek and the angle of the mouth",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_buccal_region"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:44",
+      "sp_platysma"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Depressor anguli oris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "depressor_anguli_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "sp_platysma"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Risorius, which the posterior fibres join",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "risorius"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:44"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Orbicularis oris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "orbicularis_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "sp_platysma"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Platysma of the other side, below the chin",
+     "tg": {
+      "k": "tendon"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:44",
+      "davidovic2021",
+      "sp_platysma"
+     ],
+     "st": "verified",
+     "note": "the fibres cross in the midline: listed, not drawn"
+    }
+   ]
+  },
+  "superficial_investing_cervical_fascia": {
+   "item": {
+    "g": "fas",
+    "n": "Investing layer of the cervical fascia",
+    "rg": "neck",
+    "mesh": [
+     "superficial_investing_cervical_fascia"
+    ]
+   },
+   "note": "Mannan pp. 46-47. Zhang 2002 (6 cadavers): no fascial layer between sternocleidomastoid and trapezius.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Nuchal ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "nuchal_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:47"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "o",
+     "lab": "Spinous process of C7",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "vertebra_c7"
+      ],
+      "grp": "cervical_vertebrae",
+      "tn": "C7"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.3
+       ],
+       "z": [
+        0,
+        0.4
+       ]
+      }
+     },
+     "src": [
+      "mannan14:47"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "External occipital protuberance and superior nuchal line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:46"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Mastoid process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:46"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Base of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:46"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Body of the hyoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:47"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Masseteric and parotid fascia, and so the zygomatic arch",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "masseteric_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:47"
+     ],
+     "st": "verified",
+     "note": "the parotid fascia has no mesh of its own"
+    },
+    {
+     "r": "i",
+     "lab": "Stylomandibular ligament, its thickened deep part",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "stylomandibular_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:47"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Manubrium",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sternum"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:46"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Clavicle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "clavicle"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:46"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Acromion and spine of the scapula",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "scapula"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:46"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Trapezius, which it encloses",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "trapezius"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:46",
+      "zhang2002"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Sternocleidomastoid, which it encloses",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "sternocleidomastoid"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:46",
+      "zhang2002"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    }
+   ]
+  },
+  "superior_pharyngeal_constrictor": {
+   "note": "Mannan pp. 78-79. The pterygomandibular raphe is contested: absent in 36 % (Shimada 1989), in none of 15 heads (Iwanaga 2024), where the fibres continue into buccinator.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Pterygoid hamulus and the lower back edge of the medial pterygoid plate",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sphenoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:78",
+      "sp_pharynx"
+     ],
+     "st": "verified",
+     "part": "superior_pharyngeal_constrictor.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Pterygomandibular raphe",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:78",
+      "shimada1989",
+      "iwanaga2024"
+     ],
+     "st": "contested",
+     "note": "the raphe has no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Buccinator: continuous fibres",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "bucinator"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "iwanaga2024",
+      "tsumori2007"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Back end of the mylohyoid line of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:78",
+      "tsumori2007"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Side of the root of the tongue",
+     "tg": {
+      "k": "viscera",
+      "mesh": [
+       "tongue"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:78",
+      "tsumori2007"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Pharyngeal tubercle of the occipital bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:79",
+      "sp_pharynx"
+     ],
+     "st": "verified",
+     "part": "superior_pharyngeal_constrictor.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Pharyngeal raphe",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:79",
+      "sp_pharynx"
+     ],
+     "st": "verified",
+     "note": "the pharyngeal raphe has no mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "middle_pharyngeal_constrictor": {
+   "note": "Mannan p. 79; Sakamoto 2014 (41 cadavers).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper border of the greater horn and the lesser horn of the hyoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:79",
+      "sakamoto2014",
+      "sp_pharynx"
+     ],
+     "st": "verified",
+     "part": "middle_pharyngeal_constrictor.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Lower part of the stylohyoid ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "stylohyoid_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:79",
+      "sakamoto2014",
+      "sp_pharynx"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Pharyngeal raphe",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:79",
+      "sakamoto2014",
+      "sp_pharynx"
+     ],
+     "st": "verified",
+     "part": "middle_pharyngeal_constrictor.insertion_q323",
+     "note": "the pharyngeal raphe has no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Hyoglossus (some fibres)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "hyoglossus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sakamoto2014"
+     ],
+     "st": "verified",
+     "var": 1
+    }
+   ]
+  },
+  "inferior_pharyngeal_constrictor": {
+   "note": "Mannan p. 79; the book prints 'carotid' for the cricoid cartilage.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Oblique line of the thyroid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "y": [
+        0.1,
+        0.75
+       ],
+       "z": [
+        0.15,
+        0.7
+       ]
+      }
+     },
+     "src": [
+      "mannan14:79",
+      "fischer1991"
+     ],
+     "st": "verified",
+     "part": "inferior_pharyngeal_constrictor.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Inferior horn of the thyroid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "y": [
+        0,
+        0.25
+       ],
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:79"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Side of the cricoid cartilage (cricopharyngeal part)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cricoid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Cricoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:79",
+      "sp_pharynx"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Pharyngeal raphe",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:79",
+      "sp_pharynx"
+     ],
+     "st": "verified",
+     "part": "inferior_pharyngeal_constrictor.insertion_q323",
+     "note": "the pharyngeal raphe has no mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "stylopharyngeus": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Medial side of the base of the styloid process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "sp_stylophar"
+     ],
+     "st": "verified",
+     "part": "stylopharyngeus.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Back edge of the lamina of the thyroid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_stylophar",
+      "choi2014lp"
+     ],
+     "st": "verified",
+     "part": "stylopharyngeus.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Palatopharyngeus, with which it blends",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "palatopharyngeus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_stylophar"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Pharyngeal wall",
+     "tg": {
+      "k": "viscera",
+      "mesh": [
+       "laryngopharynx"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "choi2014lp"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Epiglottis, through the lateral glosso-epiglottic fold",
+     "tg": {
+      "k": "viscera",
+      "mesh": [
+       "epiglottis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_stylophar",
+      "choi2014lp"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "palatopharyngeus": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Soft palate and the palatine aponeurosis",
+     "tg": {
+      "k": "viscera",
+      "mesh": [
+       "soft_palate"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "sakamoto2015pp",
+      "sp_pharynx"
+     ],
+     "st": "verified",
+     "note": "the aponeurosis has no mesh: the point is on the soft palate"
+    },
+    {
+     "r": "o",
+     "lab": "Back edge of the hard palate (palatine bone)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "palatine"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "sp_pharynx"
+     ],
+     "st": "verified",
+     "part": "palatopharyngeus.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Back edge of the thyroid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "sumida2012",
+      "sp_pharynx"
+     ],
+     "st": "verified",
+     "part": "palatopharyngeus.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Wall of the lower pharynx",
+     "tg": {
+      "k": "viscera",
+      "mesh": [
+       "laryngopharynx"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "sumida2012",
+      "choi2014lp"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Cricopharyngeal part of the inferior constrictor",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "inferior_pharyngeal_constrictor"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "fukino2021"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "genioglossus": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Superior genial tubercle (mental spine) of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "punjabi2024",
+      "sakamoto2017",
+      "sp_genioglossus"
+     ],
+     "st": "verified",
+     "part": "genioglossus.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Tongue, from tip to root",
+     "tg": {
+      "k": "viscera",
+      "mesh": [
+       "tongue"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sakamoto2017",
+      "sp_genioglossus"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Body of the hyoid (lowest fibres)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "sakamoto2017",
+      "sp_genioglossus"
+     ],
+     "st": "verified",
+     "part": "genioglossus.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Epiglottis (lowest fibres)",
+     "tg": {
+      "k": "viscera",
+      "mesh": [
+       "epiglottis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sakamoto2017"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "hyoglossus": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Whole greater horn of the hyoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal",
+      "tb": {
+       "z": [
+        0,
+        0.6
+       ]
+      }
+     },
+     "src": [
+      "mannan14:76",
+      "sakamoto2017"
+     ],
+     "st": "verified",
+     "part": "hyoglossus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Lateral part of the body of the hyoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal",
+      "tb": {
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:76",
+      "sakamoto2017"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Side of the back of the tongue",
+     "tg": {
+      "k": "viscera",
+      "mesh": [
+       "tongue"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:76",
+      "sp_hyoglossus"
+     ],
+     "st": "verified",
+     "part": "hyoglossus.insertion_q323"
+    }
+   ]
+  },
+  "cricothyroid": {
+   "note": "Mannan p. 50; StatPearls: two heads.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Front and side of the arch of the cricoid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cricoid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Cricoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0.35,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:50",
+      "sp_arytenoid"
+     ],
+     "st": "verified",
+     "part": "cricothyroid.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Straight part: lower rim of the lamina of the thyroid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "y": [
+        0,
+        0.5
+       ],
+       "z": [
+        0.4,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:50",
+      "sp_arytenoid"
+     ],
+     "st": "verified",
+     "part": "cricothyroid.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Oblique part: inferior horn of the thyroid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "y": [
+        0,
+        0.3
+       ],
+       "z": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "sp_arytenoid"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "transverse_arytenoid": {
+   "note": "One muscle across the midline: origin and insertion are the same place on the two sides.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Back of the right arytenoid cartilage and its muscular process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "arytenoid_cartilage_r"
+      ],
+      "grp": "hyoid",
+      "tn": "Arytenoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_larynxmus",
+      "mossallam1987"
+     ],
+     "st": "verified",
+     "part": "transverse_arytenoid.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Back of the left arytenoid cartilage and its muscular process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "arytenoid_cartilage_l"
+      ],
+      "grp": "hyoid",
+      "tn": "Arytenoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_larynxmus",
+      "mossallam1987"
+     ],
+     "st": "verified",
+     "part": "transverse_arytenoid.insertion_q323"
+    }
+   ]
+  },
+  "posterior_cricoarytenoid": {
+   "item": {
+    "g": "mus",
+    "n": "Posterior cricoarytenoid",
+    "rg": "head",
+    "mesh": [
+     "posterior_crico_arytenoid_muscle"
+    ]
+   },
+   "note": "On this page the mesh lies about 5 mm behind the cricoid lamina: no point is drawn across that gap.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Back of the lamina of the cricoid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cricoid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Cricoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_larynxmus",
+      "sp_cricoid"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Muscular process of the arytenoid cartilage (two bellies)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "arytenoid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Arytenoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_larynxmus",
+      "bryant1996"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "lateral_cricoarytenoid": {
+   "item": {
+    "g": "mus",
+    "n": "Lateral cricoarytenoid",
+    "rg": "head",
+    "mesh": [
+     "lateral_crico_arytenoid_muscle"
+    ]
+   },
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper border of the side of the cricoid arch",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cricoid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Cricoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_larynxmus",
+      "sp_cricoid"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Muscular process of the arytenoid cartilage, in front",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "arytenoid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Arytenoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_larynxmus",
+      "mossallam1987"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "thyroarytenoid": {
+   "item": {
+    "g": "mus",
+    "n": "Thyroarytenoid, external part",
+    "rg": "head",
+    "mesh": [
+     "external_part_of_thyro_arytenoid_muscle"
+    ]
+   },
+   "note": "The vocal part (vocalis) and the vocal ligament have no mesh.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Inner surface of the thyroid cartilage at its angle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "z": [
+        0.55,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_larynxmus",
+      "sp_larynx"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Median cricothyroid ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "median_cricothyroid_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sp_larynx"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Front and side of the arytenoid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "arytenoid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Arytenoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_larynxmus",
+      "mossallam1987"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "thyroepiglotticus": {
+   "item": {
+    "g": "mus",
+    "n": "Thyroepiglottic part of thyroarytenoid",
+    "rg": "head",
+    "mesh": [
+     "thyro_epiglottic_part_of_thyro_arytenoid_muscle"
+    ]
+   },
+   "note": "Reidenbach 1998: no muscle fibre inserts on the epiglottis itself.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Inner surface of the thyroid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_larynxmus"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Edge of the epiglottis",
+     "tg": {
+      "k": "viscera",
+      "mesh": [
+       "epiglottis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sp_larynxmus",
+      "reidenbach1998"
+     ],
+     "st": "contested"
+    }
+   ]
+  },
+  "aryepiglotticus": {
+   "item": {
+    "g": "mus",
+    "n": "Aryepiglottic part of oblique arytenoid",
+    "rg": "head",
+    "mesh": [
+     "ary_epiglottic_part_of_oblique_arytenoid_muscle"
+    ]
+   },
+   "note": "Reidenbach 1998: the aryepiglottic fold reaches the epiglottis, its muscle fibres do not.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Apex of the arytenoid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "arytenoid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Arytenoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_larynxmus"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Side of the epiglottis, in the aryepiglottic fold",
+     "tg": {
+      "k": "viscera",
+      "mesh": [
+       "epiglottis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sp_larynxmus",
+      "reidenbach1998"
+     ],
+     "st": "contested"
+    }
+   ]
+  },
+  "median_cricothyroid_ligament": {
+   "item": {
+    "g": "lig",
+    "n": "Median cricothyroid ligament",
+    "rg": "neck",
+    "mesh": [
+     "median_cricothyroid_ligament"
+    ]
+   },
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper border of the cricoid arch, front",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cricoid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Cricoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_larynx",
+      "sp_cricoaryt"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Middle of the lower part of the thyroid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_larynx",
+      "sp_cricoaryt"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "median_thyrohyoid_ligament": {
+   "item": {
+    "g": "lig",
+    "n": "Median thyrohyoid ligament",
+    "rg": "neck",
+    "mesh": [
+     "median_thyrohyoid_ligament"
+    ]
+   },
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper border of the thyroid cartilage, in the midline",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "y": [
+        0.4,
+        1
+       ],
+       "z": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_thyrohyoidmem",
+      "sp_larynx"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Back of the body of the hyoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_thyrohyoidmem",
+      "sp_larynx"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "lateral_thyrohyoid_ligament": {
+   "item": {
+    "g": "lig",
+    "n": "Lateral thyrohyoid ligament",
+    "rg": "neck",
+    "mesh": [
+     "lateral_thyrohyoid_ligament"
+    ]
+   },
+   "note": "On this page the mesh lies above the greater horn, 5 mm or more from both of its ends: no point is drawn.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Superior horn of the thyroid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Tip of the greater horn of the hyoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    }
+   ]
+  },
+  "thyrohyoid_membrane": {
+   "item": {
+    "g": "lig",
+    "n": "Thyrohyoid membrane (mesh named quadrangular membrane)",
+    "rg": "neck",
+    "mesh": [
+     "quadrangular_membrane"
+    ]
+   },
+   "note": "The source atlas names this mesh 'Quadrangular membrane', but it spans from the thyroid cartilage to the hyoid and lies 4 mm or more from the epiglottis and away from the arytenoid: it has the place of the thyrohyoid membrane. This is our reading of its position, not a published label.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper border of the thyroid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_thyrohyoidmem"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Hyoid: body and greater horn",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "hyoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "sp_thyrohyoidmem"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Median thyrohyoid ligament, its thickened middle",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "median_thyrohyoid_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sp_thyrohyoidmem"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "conus_elasticus": {
+   "item": {
+    "g": "lig",
+    "n": "Conus elasticus (mesh named cricopharyngeal ligament)",
+    "rg": "neck",
+    "mesh": [
+     "cricopharyngeal_ligament"
+    ]
+   },
+   "note": "The source atlas names this mesh 'Cricopharyngeal ligament', but it runs from the cricoid arch to the thyroid angle and the vocal process of the arytenoid: it has the place of the conus elasticus. This is our reading of its position, not a published label. Attachments after Reidenbach 1996.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper rim of the cricoid arch",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "cricoid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Cricoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "reidenbach1996",
+      "sp_cricoaryt"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Vocal process of the arytenoid cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "arytenoid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Arytenoid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "reidenbach1996"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Inner surface of the thyroid cartilage at its angle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "thyroid_cartilage"
+      ],
+      "grp": "hyoid",
+      "tn": "Thyroid cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Median cricothyroid ligament, its thickened front",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "median_cricothyroid_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sp_cricoaryt"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "temporalis": {
+   "note": "Mannan p. 12: the temporal fossa except its zygomatic part.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Temporal fossa: parietal bone below the inferior temporal line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "parietal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:12"
+     ],
+     "st": "verified",
+     "part": "temporalis.origin_q323",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "o",
+     "lab": "Temporal fossa: frontal bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "frontal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:12"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "o",
+     "lab": "Temporal fossa: squamous part of the temporal bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "y": [
+        0.5,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:12"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "o",
+     "lab": "Temporal fossa: greater wing of the sphenoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sphenoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:12"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "o",
+     "lab": "Deep surface of the temporal fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "superficial_layer_of_temporal_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:12"
+     ],
+     "st": "verified",
+     "note": "the page has only the superficial layer of the fascia"
+    },
+    {
+     "r": "i",
+     "lab": "Coronoid process: tip, borders and medial surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:12"
+     ],
+     "st": "verified",
+     "part": "temporalis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Front border of the ramus down to the retromolar triangle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal",
+      "tb": {
+       "y": [
+        0.35,
+        0.65
+       ]
+      }
+     },
+     "src": [
+      "mannan14:12",
+      "benninger2012"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "temporalis_tendon": {
+   "note": "No mesh of its own: the points are measured from the lower part of the temporalis mesh.",
+   "rows": [
+    {
+     "r": "i",
+     "lab": "Coronoid process: tip, borders and medial surface",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal",
+      "sm": [
+       "temporalis_muscle"
+      ]
+     },
+     "src": [
+      "mannan14:12"
+     ],
+     "st": "verified",
+     "part": "temporalis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Front border of the ramus down to the retromolar triangle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal",
+      "sm": [
+       "temporalis_muscle"
+      ],
+      "tb": {
+       "y": [
+        0.35,
+        0.65
+       ]
+      }
+     },
+     "src": [
+      "mannan14:12",
+      "benninger2012"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "masseter": {
+   "note": "Mannan p. 36: three layers. Mezey 2022 and Hur 2026 describe a further deep part to the coronoid process.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Superficial layer: lower border of the front two thirds of the zygomatic arch",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "zygomatic"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:36",
+      "sp_masseter"
+     ],
+     "st": "verified",
+     "part": "masseter.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Superficial layer: zygomatic process of the maxilla",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:36",
+      "sp_masseter"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Middle and deep layers: deep surface and back third of the arch (temporal bone)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:36",
+      "mezey2022",
+      "sp_masseter"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Superficial layer: angle and lower lateral surface of the ramus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal",
+      "tb": {
+       "y": [
+        0,
+        0.35
+       ],
+       "x": [
+        0.5,
+        1
+       ],
+       "z": [
+        0,
+        0.4
+       ]
+      }
+     },
+     "src": [
+      "mannan14:36",
+      "sp_masseter"
+     ],
+     "st": "verified",
+     "part": "masseter.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Middle layer: middle of the lateral surface of the ramus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "y": [
+        0.35,
+        0.65
+       ],
+       "x": [
+        0.6,
+        1
+       ],
+       "z": [
+        0,
+        0.4
+       ]
+      }
+     },
+     "src": [
+      "mannan14:36"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Deep layer: upper ramus and coronoid process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "y": [
+        0.65,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:36",
+      "mezey2022",
+      "hur2026"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "lateral_pterygoid": {
+   "note": "Mannan p. 37. The share that reaches the disc is contested: condyle with disc and capsule in 55.5 %, condyle only 27.8 %, disc and capsule only 16.7 % (Antonopoulou 2013, 36 joints); a small part (Schmolke 1994); none directly (Heylings 1995, Christo 2005).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Upper head: infratemporal surface and crest of the greater wing",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sphenoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0.75,
+        1
+       ],
+       "z": [
+        0.35,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:37",
+      "sp_latpter"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lower head: lateral surface of the lateral pterygoid plate",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sphenoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "y": [
+        0,
+        0.6
+       ]
+      }
+     },
+     "src": [
+      "mannan14:37",
+      "sp_latpter"
+     ],
+     "st": "verified",
+     "part": "lateral_pterygoid.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Lower head: pyramidal process of the palatine bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "palatine"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_latpter"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lower head: tuberosity of the maxilla",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "sp_latpter"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Pterygoid fovea on the neck of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:37",
+      "sp_latpter",
+      "antonopoulou2013"
+     ],
+     "st": "verified",
+     "part": "lateral_pterygoid.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Front of the disc of the jaw joint",
+     "tg": {
+      "k": "meniscus",
+      "mesh": [
+       "articular_disc_of_temporomandibular_joint"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:37",
+      "antonopoulou2013",
+      "schmolke1994",
+      "heylings1995",
+      "christo2005",
+      "carpentier1988"
+     ],
+     "st": "contested"
+    },
+    {
+     "r": "i",
+     "lab": "Front of the capsule of the jaw joint",
+     "tg": {
+      "k": "capsule",
+      "mesh": [
+       "articular_capsule_of_temporomandibular_joint"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:37",
+      "antonopoulou2013",
+      "heylings1995",
+      "sp_tmj"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "medial_pterygoid": {
+   "note": "Mannan p. 37. Bhojwani 2017 (39 half-heads): the deep head also from the lateral surface of the medial plate in 28.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Deep head: medial surface of the lateral pterygoid plate and the pterygoid fossa",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sphenoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:37",
+      "bhojwani2017",
+      "sp_medpter"
+     ],
+     "st": "verified",
+     "part": "medial_pterygoid.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Deep head: pyramidal process of the palatine bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "palatine"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:37",
+      "sp_medpter"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Superficial head: tuberosity of the maxilla",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:37",
+      "sp_medpter"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Medial surface of the angle and ramus of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:37",
+      "sp_medpter"
+     ],
+     "st": "verified",
+     "part": "medial_pterygoid.insertion_q323"
+    }
+   ]
+  },
+  "temporomandibular_joint_capsule": {
+   "item": {
+    "g": "lig",
+    "n": "Articular capsule of the temporomandibular joint",
+    "rg": "head",
+    "mesh": [
+     "articular_capsule_of_temporomandibular_joint"
+    ]
+   },
+   "note": "Schmolke 1994: fibres straight from the temporal bone to the mandible only on the lateral side; elsewhere the two layers of the disc go to one bone each.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Temporal bone around the mandibular fossa and articular tubercle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "schmolke1994"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Neck of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "schmolke1994"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Edge of the articular disc",
+     "tg": {
+      "k": "meniscus",
+      "mesh": [
+       "articular_disc_of_temporomandibular_joint"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "schmolke1994",
+      "sp_tmj"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral pterygoid, front",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "lateral_pterygoid"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:37",
+      "antonopoulou2013",
+      "sp_tmj"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "temporomandibular_joint_disc": {
+   "item": {
+    "g": "lig",
+    "n": "Articular disc of the temporomandibular joint",
+    "rg": "head",
+    "mesh": [
+     "articular_disc_of_temporomandibular_joint"
+    ]
+   },
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Temporal bone (upper layer)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "schmolke1994"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Condyle of the mandible, medial and lateral poles (lower layer)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "schmolke1994",
+      "sp_tmj"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Capsule of the joint",
+     "tg": {
+      "k": "capsule",
+      "mesh": [
+       "articular_capsule_of_temporomandibular_joint"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "schmolke1994",
+      "sp_tmj"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Masseter and its fascia, lateral side",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "masseter"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "schmolke1994"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Upper head of lateral pterygoid",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "lateral_pterygoid"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "antonopoulou2013",
+      "schmolke1994",
+      "heylings1995",
+      "christo2005"
+     ],
+     "st": "contested"
+    }
+   ]
+  },
+  "lateral_temporomandibular_ligament": {
+   "item": {
+    "g": "lig",
+    "n": "Lateral temporomandibular ligament",
+    "rg": "head",
+    "mesh": [
+     "lateral_temporomandibular_ligament"
+    ]
+   },
+   "note": "Contested as a separate ligament: none in 9 joints, where the masseteric fascia ran into the lateral capsule (Fukino 2025); part of it goes to the temporalis fascia (Schmolke 1994).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Zygomatic process of the temporal bone and the articular tubercle",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "gray_students4",
+      "fukino2025"
+     ],
+     "st": "contested"
+    },
+    {
+     "r": "i",
+     "lab": "Side and back of the neck of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "gray_students4",
+      "fukino2025"
+     ],
+     "st": "contested"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral side of the joint capsule",
+     "tg": {
+      "k": "capsule",
+      "mesh": [
+       "articular_capsule_of_temporomandibular_joint"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "fukino2025"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Masseteric fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "masseteric_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "fukino2025"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Temporal fascia (part of the ligament)",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "superficial_layer_of_temporal_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "schmolke1994"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "sphenomandibular_ligament": {
+   "item": {
+    "g": "lig",
+    "n": "Sphenomandibular ligament",
+    "rg": "head",
+    "mesh": [
+     "sphenomandibular_ligament"
+    ]
+   },
+   "note": "Shiozaki 2007 (40 sides): lingula; also the rear of the ramus in 12 and the posterior border in 23. The link to the medial capsule is contested (Loughner 1997: separate; StatPearls: inserts into it on the way).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Spine of the sphenoid",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sphenoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "garg2001",
+      "sp_tmj"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lingula of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "shiozaki2007",
+      "sp_tmj"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Medial side of the joint capsule",
+     "tg": {
+      "k": "capsule",
+      "mesh": [
+       "articular_capsule_of_temporomandibular_joint"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sp_tmj",
+      "loughner1997"
+     ],
+     "st": "contested"
+    }
+   ]
+  },
+  "stylomandibular_ligament": {
+   "item": {
+    "g": "lig",
+    "n": "Stylomandibular ligament",
+    "rg": "head",
+    "mesh": [
+     "stylomandibular_ligament"
+    ]
+   },
+   "note": "Mannan p. 47: a thickened part of the investing cervical fascia. Shimada 1988 (99 cases): the band from the angle runs to the stylohyoid ligament.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Styloid process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:47",
+      "sp_tmj"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Stylohyoid ligament",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "stylohyoid_ligament"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "shimada1988"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Angle and back edge of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:47",
+      "sp_tmj"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "masseteric_fascia": {
+   "item": {
+    "g": "fas",
+    "n": "Masseteric fascia",
+    "rg": "head",
+    "mesh": [
+     "masseteric_fascia"
+    ]
+   },
+   "note": "Its continuity with the joint capsule is read (Fukino 2025); the bony borders are recalled.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Zygomatic arch (zygomatic bone)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "zygomatic"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "o",
+     "lab": "Zygomatic arch (temporal bone)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Lower border and angle of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral side of the jaw joint capsule",
+     "tg": {
+      "k": "capsule",
+      "mesh": [
+       "articular_capsule_of_temporomandibular_joint"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "fukino2025"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Investing layer of the cervical fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "superficial_investing_cervical_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:47"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Risorius arises from it",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "risorius"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sp_risorius",
+      "bae2014"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "temporal_fascia": {
+   "item": {
+    "g": "fas",
+    "n": "Temporal fascia, superficial layer",
+    "rg": "head",
+    "mesh": [
+     "superficial_layer_of_temporal_fascia"
+    ]
+   },
+   "note": "Mannan p. 12. At the arch: upper margin in 56 %, upper lateral surface in 44 % (Hwang 1999); layers to both surfaces (Kartum 2026). The deep layer has no mesh.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Superior temporal line: parietal bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "parietal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:12"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Superior temporal line: frontal bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "frontal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:12"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Upper border of the zygomatic arch: zygomatic bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "zygomatic"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:12",
+      "hwang1999",
+      "kartum2026"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Upper border of the zygomatic arch: temporal bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:12",
+      "hwang1999",
+      "kartum2026"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Temporalis, which arises from its deep surface",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "temporalis_muscle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:12"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    }
+   ]
+  },
+  "epicranial_aponeurosis": {
+   "item": {
+    "g": "fas",
+    "n": "Epicranial aponeurosis (galea)",
+    "rg": "head",
+    "mesh": [
+     "epicranial_aponeurosis"
+    ]
+   },
+   "note": "Mannan pp. 9-11.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "External occipital protuberance and superior nuchal line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal",
+      "tb": {
+       "x": [
+        0,
+        0.45
+       ],
+       "y": [
+        0.38,
+        0.6
+       ]
+      }
+     },
+     "src": [
+      "mannan14:9"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Occipitalis",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "occipitalis_muscle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:11"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Frontalis",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "frontalis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:11",
+      "angrigiani2024"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Zygomatic arch, over the temporal fascia",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "zygomatic"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:9",
+      "mannan14:10"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Temporoparietalis",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "temporoparietalis_muscle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "yi2026"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    }
+   ]
+  },
+  "frontalis": {
+   "note": "No attachment to bone (Mannan p. 11).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Front of the epicranial aponeurosis",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "epicranial_aponeurosis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:11",
+      "angrigiani2024",
+      "sp_frontalis"
+     ],
+     "st": "verified",
+     "part": "frontalis.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Skin of the eyebrow",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_eyebrow"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:11",
+      "sp_frontalis"
+     ],
+     "st": "verified",
+     "part": "frontalis.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Skin of the root of the nose",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_nasal_region"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:11"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Orbicularis oculi",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "orbicularis_oculi"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:11",
+      "angrigiani2024"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Corrugator supercilii",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "corrugator_supercilii"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:11"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Procerus",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "procerus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:11"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "occipitalis": {
+   "item": {
+    "g": "mus",
+    "n": "Occipitalis",
+    "rg": "head",
+    "mesh": [
+     "occipitalis_muscle"
+    ]
+   },
+   "note": "Mannan p. 11.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lateral two thirds of the superior nuchal line",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "occipital"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:11"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Mastoid part of the temporal bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:11"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Back of the epicranial aponeurosis",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "epicranial_aponeurosis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:11"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "temporoparietalis": {
+   "item": {
+    "g": "mus",
+    "n": "Temporoparietalis",
+    "rg": "head",
+    "mesh": [
+     "temporoparietalis_muscle"
+    ]
+   },
+   "note": "Not constant: in 61.7 % of 60 sides (Yi 2026); rarely developed (Mannan p. 11).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Temporal fascia above the ear",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "superficial_layer_of_temporal_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Epicranial aponeurosis",
+     "tg": {
+      "k": "aponeurosis",
+      "mesh": [
+       "epicranial_aponeurosis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "yi2026"
+     ],
+     "st": "verified",
+     "note": "muscle and target touch over a broad strip: the point marks the middle of it"
+    },
+    {
+     "r": "i",
+     "lab": "Superficial musculo-aponeurotic layer of the face (SMAS)",
+     "tg": {
+      "k": "aponeurosis"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "yi2026"
+     ],
+     "st": "verified",
+     "note": "the SMAS has no mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "procerus": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Fascia over the lower part of the nasal bones",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "nasal_r"
+      ],
+      "grp": "nasal",
+      "tn": "Nasal bone"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_procerus"
+     ],
+     "st": "verified",
+     "part": "procerus.origin_q323",
+     "note": "one mesh for both sides: the point is on the right bone"
+    },
+    {
+     "r": "o",
+     "lab": "Upper lateral cartilage of the nose",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "lateral_process_of_nasal_septal_cartilage_r"
+      ],
+      "grp": "nasal",
+      "tn": "Upper lateral cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_procerus"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Skin between the eyebrows",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_frontal_region_r",
+       "skin_nasal_region_r"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "sp_procerus"
+     ],
+     "st": "verified",
+     "part": "procerus.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Frontalis",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "frontalis_r",
+       "frontalis_l"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:11"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "corrugator_supercilii": {
+   "item": {
+    "g": "mus",
+    "n": "Corrugator supercilii",
+    "rg": "head",
+    "mesh": [
+     "corrugator_supercilii"
+    ]
+   },
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Medial end of the supra-orbital ridge of the frontal bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "frontal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_corrugator",
+      "park2003",
+      "janis2007"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Skin of the eyebrow",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_eyebrow",
+       "skin_orbital_region"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sp_corrugator"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Frontalis",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "frontalis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:11"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Orbicularis oculi",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "orbicularis_oculi"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:33"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "orbicularis_oculi": {
+   "note": "Mannan p. 33: orbital, palpebral and lacrimal parts.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Medial palpebral ligament (orbital and palpebral parts)",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:33",
+      "sp_oculi"
+     ],
+     "st": "verified",
+     "note": "the ligament has no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Orbital part: nasal part of the frontal bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "frontal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "x": [
+        0,
+        0.3
+       ]
+      }
+     },
+     "src": [
+      "mannan14:33"
+     ],
+     "st": "verified",
+     "part": "orbicularis_oculi.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Orbital part: frontal process of the maxilla",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "tb": {
+       "y": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:33"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lacrimal part: crest of the lacrimal bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "lacrimal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:33",
+      "kakizaki2010"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Lacrimal part: fascia of the lacrimal sac",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "lacrimal_sac"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:33"
+     ],
+     "st": "verified",
+     "note": "no mesh for the fascia: the point is on the sac"
+    },
+    {
+     "r": "i",
+     "lab": "Skin of the eyebrow",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_eyebrow"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:33",
+      "sp_oculi"
+     ],
+     "st": "verified",
+     "part": "orbicularis_oculi.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Frontalis",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "frontalis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:33"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Corrugator supercilii",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "corrugator_supercilii"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:33"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Upper tarsus",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "superior_tarsus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:33",
+      "sp_oculi"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lower tarsus",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "inferior_tarsus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:33",
+      "sp_oculi"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Lateral palpebral raphe",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "sp_oculi"
+     ],
+     "st": "verified",
+     "note": "the raphe has no mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "nasalis": {
+   "note": "Transverse and alar parts (Hur 2010, 2011); Kitamura 2026 adds a third part from the greater alar cartilage.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Maxilla, above the canine and incisor teeth",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "hur2010",
+      "hur2011na"
+     ],
+     "st": "verified",
+     "part": "nasalis.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Major alar cartilage (third part)",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "major_alar_cartilage"
+      ],
+      "grp": "nasal",
+      "tn": "Major alar cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "kitamura2026"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Transverse part: aponeurosis over the bridge, on the upper lateral cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "lateral_process_of_nasal_septal_cartilage"
+      ],
+      "grp": "nasal",
+      "tn": "Upper lateral cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "nasalis.insertion_q323",
+     "note": "the aponeurosis has no mesh: the point is on the cartilage under it"
+    },
+    {
+     "r": "i",
+     "lab": "Alar part: skin at the alar crease",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_nasal_region"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "hur2011na"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "depressor_septi_nasi": {
+   "note": "The lower end is contested: maxilla in 44 %, orbicularis oris in 39 %, floating in 17 % (Ebrahimi 2012, 82 muscles); never directly the maxilla (Kikuta 2020, 20 sides); part of one layer with its neighbours (Iwanaga 2026).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Maxilla above the incisors",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "ebrahimi2012",
+      "kikuta2020",
+      "sinno2015"
+     ],
+     "st": "contested",
+     "part": "depressor_septi_nasi.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Orbicularis oris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "orbicularis_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "ebrahimi2012",
+      "kikuta2020",
+      "barbosa2013",
+      "sinno2015"
+     ],
+     "st": "contested"
+    },
+    {
+     "r": "i",
+     "lab": "Nasal septum",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "nasal_septal_cartilage"
+      ],
+      "grp": "nasal",
+      "tn": "Nasal septal cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "kikuta2020",
+      "ebrahimi2012",
+      "iwanaga2026pl"
+     ],
+     "st": "contested",
+     "part": "depressor_septi_nasi.insertion_q323",
+     "note": "Iwanaga 2026 saw no direct insertion into the septal cartilage for orbicularis oris, which is continuous with it"
+    },
+    {
+     "r": "i",
+     "lab": "Medial crus of the major alar cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "major_alar_cartilage"
+      ],
+      "grp": "nasal",
+      "tn": "Major alar cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "kikuta2020",
+      "ebrahimi2012",
+      "sinno2015"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "levator_labii_superioris_alaeque_nasi": {
+   "item": {
+    "g": "mus",
+    "n": "Levator labii superioris alaeque nasi",
+    "rg": "head",
+    "mesh": [
+     "levator_nasolabialis"
+    ]
+   },
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Frontal process of the maxilla",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "hur2010"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Ala of the nose: major alar cartilage",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "major_alar_cartilage"
+      ],
+      "grp": "nasal",
+      "tn": "Major alar cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Skin of the nasolabial fold and upper lip",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_nasolabial_sulcus",
+       "skin_oral_region"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Levator labii superioris, with which it blends",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "levator_labii_superioris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    }
+   ]
+  },
+  "levator_labii_superioris": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lower margin of the orbit: maxilla",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "ferreira1997",
+      "sp_lls"
+     ],
+     "st": "verified",
+     "part": "levator_labii_superioris.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Lower margin of the orbit: zygomatic bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "zygomatic"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "sp_lls"
+     ],
+     "st": "verified",
+     "note": "StatPearls: the origin reaches towards the zygomatic bone"
+    },
+    {
+     "r": "i",
+     "lab": "Muscle of the upper lip (orbicularis oris)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "orbicularis_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_lls"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Skin of the upper lip",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_oral_region"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "levator_labii_superioris.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Alar part of nasalis at the alar crease",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "nasalis"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_lls"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "levator_anguli_oris": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Canine fossa of the maxilla, below the infra-orbital foramen",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "sp_lao"
+     ],
+     "st": "verified",
+     "part": "levator_anguli_oris.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Modiolus at the angle of the mouth, with orbicularis oris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "orbicularis_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_lao",
+      "kishibe2026"
+     ],
+     "st": "verified",
+     "part": "levator_anguli_oris.insertion_q323",
+     "note": "the modiolus has no mesh: the point is where the muscle meets orbicularis oris"
+    }
+   ]
+  },
+  "zygomaticus_major": {
+   "note": "Two bundles in 34 % of 50 half-faces, one above and one below the corner of the mouth (Pessa 1998).",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Zygomatic bone, lateral surface at the temporal process",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "zygomatic"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "sarilita2021",
+      "pessa1998"
+     ],
+     "st": "verified",
+     "part": "zygomaticus_major.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Modiolus at the angle of the mouth, with orbicularis oris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "orbicularis_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "pessa1998",
+      "kishibe2026",
+      "sp_lao"
+     ],
+     "st": "verified",
+     "part": "zygomaticus_major.insertion_q323",
+     "note": "the modiolus has no mesh: the point is where the muscle meets orbicularis oris"
+    }
+   ]
+  },
+  "zygomaticus_minor": {
+   "note": "Choi 2014: to the upper lip only in 63 %, lip and ala of the nose in 27.8 %, absent in 9.2 %.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Zygomatic bone, in front of zygomaticus major",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "zygomatic"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "zygomaticus_minor.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Upper lip: orbicularis oris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "orbicularis_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_lao",
+      "choi2014zm"
+     ],
+     "st": "verified",
+     "part": "zygomaticus_minor.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Upper lip: skin",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_oral_region"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    },
+    {
+     "r": "i",
+     "lab": "Ala of the nose",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "major_alar_cartilage"
+      ],
+      "grp": "nasal",
+      "tn": "Major alar cartilage"
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "choi2014zm"
+     ],
+     "st": "verified",
+     "var": 1,
+     "note": "27.8 %; the source names the ala, the point is on its cartilage"
+    }
+   ]
+  },
+  "risorius": {
+   "note": "Mannan p. 34. Bae 2014: from the fascia over the SMAS in 58.7 %, the masseter tendon in 6.5 %, both in 34.8 %.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Parotid fascia",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "parotid_gland"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:34",
+      "sp_risorius"
+     ],
+     "st": "verified",
+     "note": "the fascia has no mesh: measured to the gland it covers"
+    },
+    {
+     "r": "o",
+     "lab": "Fascia over masseter",
+     "tg": {
+      "k": "fascia",
+      "mesh": [
+       "masseteric_fascia"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sp_risorius",
+      "bae2014"
+     ],
+     "st": "verified",
+     "part": "risorius.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Masseter (its tendon)",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "masseter"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "bae2014"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Platysma",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "platysma"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sp_risorius",
+      "mannan14:44"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Modiolus at the angle of the mouth, with orbicularis oris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "orbicularis_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "sp_lao"
+     ],
+     "st": "verified",
+     "part": "risorius.insertion_q323",
+     "note": "the modiolus has no mesh: the point is where the muscle meets orbicularis oris"
+    },
+    {
+     "r": "i",
+     "lab": "Skin at the angle of the mouth",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_angle_of_mouth",
+       "skin_buccal_region"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:34",
+      "sp_risorius"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "buccinator": {
+   "note": "Mannan p. 34. Iwanaga 2024 (15 heads): from the retromolar area, the tuberosity of the maxilla and the pterygoid hamulus, continuous with the superior constrictor, no raphe between them.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Mandible, outer surface opposite the three molars",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:34",
+      "iwanaga2024",
+      "sp_buccinator"
+     ],
+     "st": "verified",
+     "part": "buccinator.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Maxilla, outer surface opposite the three molars",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "mannan14:34",
+      "iwanaga2024",
+      "sp_buccinator"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Pterygoid hamulus",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sphenoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "iwanaga2024"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Pterygomandibular raphe",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "mannan14:34",
+      "sp_buccinator",
+      "iwanaga2024",
+      "shimada1989"
+     ],
+     "st": "contested",
+     "note": "the raphe has no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "o",
+     "lab": "Superior pharyngeal constrictor: continuous fibres",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "superior_pharyngeal_constrictor"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "iwanaga2024",
+      "tsumori2007"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Modiolus at the angle of the mouth, with orbicularis oris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "orbicularis_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:34",
+      "sp_buccinator",
+      "kishibe2026"
+     ],
+     "st": "verified",
+     "part": "buccinator.insertion_q323",
+     "note": "the modiolus has no mesh: the point is where the muscle meets orbicularis oris"
+    }
+   ]
+  },
+  "orbicularis_oris": {
+   "note": "Mannan pp. 33-34: a superficial layer from the muscles that reach the lips, a middle one from buccinator, a deep one from bone.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Deep layer: incisive fossa of the maxilla",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal",
+      "tb": {
+       "x": [
+        0.05,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:34"
+     ],
+     "st": "verified",
+     "part": "orbicularis_oris.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Anterior nasal spine",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal",
+      "tb": {
+       "x": [
+        0,
+        0.08
+       ],
+       "z": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:34",
+      "sp_oris"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Deep layer: incisive fossa of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "mannan14:34"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Middle layer: buccinator",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "bucinator"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:34",
+      "sp_buccinator"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Superficial layer: levator anguli oris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "levator_anguli_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:33",
+      "kishibe2026"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Superficial layer: depressor anguli oris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "depressor_anguli_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:33",
+      "kishibe2026"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "o",
+     "lab": "Modiolus",
+     "tg": {
+      "k": "tendon"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "sp_oris",
+      "kishibe2026"
+     ],
+     "st": "verified",
+     "note": "the modiolus has no mesh on this page: listed, not drawn"
+    },
+    {
+     "r": "i",
+     "lab": "Skin of the lips",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_oral_region"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:34",
+      "sp_oris"
+     ],
+     "st": "verified",
+     "part": "orbicularis_oris.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Skin of the philtrum",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_philtrum"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "mannan14:34",
+      "iwanaga2026pl"
+     ],
+     "st": "verified"
+    }
+   ]
+  },
+  "depressor_anguli_oris": {
+   "note": "Krag 2021: an origin 39 mm wide. Hur 2014: deep medial fibres in 45 %.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Oblique line of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "krag2021",
+      "hur2014"
+     ],
+     "st": "verified",
+     "part": "depressor_anguli_oris.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Platysma: continuous fibres",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "platysma"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "distal"
+     },
+     "src": [
+      "sp_platysma"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Modiolus at the angle of the mouth, with orbicularis oris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "orbicularis_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "krag2021",
+      "kishibe2026",
+      "sp_lao"
+     ],
+     "st": "verified",
+     "part": "depressor_anguli_oris.insertion_q323",
+     "note": "the modiolus has no mesh: the point is where the muscle meets orbicularis oris"
+    }
+   ]
+  },
+  "depressor_labii_inferioris": {
+   "note": "Recalled: neither Mannan nor an abstract found gives its ends.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Oblique line of the mandible, between the symphysis and the mental foramen",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "distal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "depressor_labii_inferioris.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Skin of the lower lip",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_oral_region"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "depressor_labii_inferioris.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Orbicularis oris",
+     "tg": {
+      "k": "tendon",
+      "mesh": [
+       "orbicularis_oris"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "zone": "proximal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified"
+    }
+   ]
+  },
+  "mentalis": {
+   "note": "Recalled: neither Mannan nor an abstract found gives its ends.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Incisive fossa of the mandible",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "mandible"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "zone": "proximal"
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "mentalis.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Skin of the chin",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_mental_region"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "gray_students4"
+     ],
+     "st": "recalled-unverified",
+     "part": "mentalis.insertion_q323"
+    }
+   ]
+  },
+  "superior_rectus": {
+   "note": "Naito 2019: its origin is independent of the other three recti; Kanehira 2022 (30 cadavers): the ring holds all four.",
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Common tendinous ring",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "common_tendinous_ring"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.2
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "sp_sr",
+      "kanehira2022",
+      "naito2019"
+     ],
+     "st": "contested",
+     "part": "superior_rectus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Dural sheath of the optic nerve",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "optic_n"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.2
+       ]
+      }
+     },
+     "src": [
+      "sevel1986"
+     ],
+     "st": "verified",
+     "note": "the sheath has no mesh: the point is on the nerve"
+    },
+    {
+     "r": "i",
+     "lab": "Sclera, 7.7 mm behind the limbus (6.8 mm in Kim 2024)",
+     "tg": {
+      "k": "sclera",
+      "mesh": [
+       "sclera"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0.8,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "kim2024"
+     ],
+     "st": "verified",
+     "part": "superior_rectus.insertion_q323"
+    }
+   ]
+  },
+  "medial_rectus": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Common tendinous ring",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "common_tendinous_ring"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.2
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "sp_mr",
+      "kanehira2022"
+     ],
+     "st": "verified",
+     "part": "medial_rectus.origin_q323"
+    },
+    {
+     "r": "o",
+     "lab": "Dural sheath of the optic nerve",
+     "tg": {
+      "k": "membrane",
+      "mesh": [
+       "optic_n"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.2
+       ]
+      }
+     },
+     "src": [
+      "sevel1986"
+     ],
+     "st": "verified",
+     "note": "the sheath has no mesh: the point is on the nerve"
+    },
+    {
+     "r": "i",
+     "lab": "Sclera, 6.9 mm behind the limbus (5.3 mm in Kim 2024)",
+     "tg": {
+      "k": "sclera",
+      "mesh": [
+       "sclera"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0.8,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "kim2024"
+     ],
+     "st": "verified",
+     "part": "medial_rectus.insertion_q323"
+    }
+   ]
+  },
+  "lateral_rectus": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Common tendinous ring",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "common_tendinous_ring"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.2
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "sp_lr",
+      "kanehira2022"
+     ],
+     "st": "verified",
+     "part": "lateral_rectus.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Sclera, 6.9 mm behind the limbus (6.4 mm in Kim 2024)",
+     "tg": {
+      "k": "sclera",
+      "mesh": [
+       "sclera"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0.8,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "kim2024",
+      "sp_lr"
+     ],
+     "st": "verified",
+     "part": "lateral_rectus.insertion_q323"
+    }
+   ]
+  },
+  "inferior_rectus": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Common tendinous ring",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "common_tendinous_ring"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0,
+        0.2
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "sp_ir",
+      "kanehira2022"
+     ],
+     "st": "verified",
+     "part": "inferior_rectus.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Sclera, 6 mm behind the limbus (5.7 mm in Kim 2024)",
+     "tg": {
+      "k": "sclera",
+      "mesh": [
+       "sclera"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0.8,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "kim2024",
+      "sp_ir"
+     ],
+     "st": "verified",
+     "part": "inferior_rectus.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Lower tarsus, through the capsulopalpebral fascia",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "inferior_tarsus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0.8,
+        1
+       ]
+      }
+     },
+     "src": [
+      "gray_students4",
+      "kakizaki2004"
+     ],
+     "st": "recalled-unverified",
+     "note": "read: the fascia ends on the tarsus (Kakizaki 2004); recalled: it comes from this muscle"
+    }
+   ]
+  },
+  "superior_oblique": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Body of the sphenoid, above and medial to the optic canal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sphenoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0,
+        0.2
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "sp_so"
+     ],
+     "st": "verified",
+     "part": "superior_oblique.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Trochlea: the tendon turns in this pulley",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "trochlea_of_superior_oblique_muscle"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5
+     },
+     "src": [
+      "mannan14:19",
+      "sp_so"
+     ],
+     "st": "verified",
+     "note": "a pulley, not an insertion"
+    },
+    {
+     "r": "i",
+     "lab": "Sclera behind the equator, upper lateral quadrant",
+     "tg": {
+      "k": "sclera",
+      "mesh": [
+       "sclera"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "x": [
+        0.6,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "sp_so"
+     ],
+     "st": "verified",
+     "part": "superior_oblique.insertion_q323"
+    }
+   ]
+  },
+  "inferior_oblique": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Floor of the orbit in front, lateral to the nasolacrimal groove",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "maxilla"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "x": [
+        0,
+        0.35
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "sp_io"
+     ],
+     "st": "verified",
+     "part": "inferior_oblique.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Sclera behind the equator, lower lateral quadrant",
+     "tg": {
+      "k": "sclera",
+      "mesh": [
+       "sclera"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "x": [
+        0.65,
+        1
+       ],
+       "z": [
+        0,
+        0.5
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "sp_io"
+     ],
+     "st": "verified",
+     "part": "inferior_oblique.insertion_q323"
+    }
+   ]
+  },
+  "levator_palpebrae_superioris": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Lesser wing of the sphenoid, above the optic canal",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "sphenoid"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4,
+      "sb": {
+       "z": [
+        0,
+        0.2
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "sp_lps",
+      "kanehira2022"
+     ],
+     "st": "verified",
+     "part": "levator_palpebrae_superioris.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Front and upper border of the upper tarsus",
+     "tg": {
+      "k": "ligament",
+      "mesh": [
+       "superior_tarsus"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0.8,
+        1
+       ]
+      }
+     },
+     "src": [
+      "mannan14:19",
+      "marcet2013",
+      "sp_lps"
+     ],
+     "st": "verified",
+     "part": "levator_palpebrae_superioris.insertion_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Skin of the upper eyelid",
+     "tg": {
+      "k": "skin",
+      "mesh": [
+       "skin_orbital_region"
+      ]
+     },
+     "pl": {
+      "rule": "mesh_contact",
+      "gap": 5,
+      "sb": {
+       "z": [
+        0.8,
+        1
+       ]
+      }
+     },
+     "src": [
+      "sp_lps"
+     ],
+     "st": "verified"
+    },
+    {
+     "r": "i",
+     "lab": "Medial and lateral canthal (palpebral) ligaments",
+     "tg": {
+      "k": "ligament"
+     },
+     "pl": {
+      "rule": "none"
+     },
+     "src": [
+      "sp_lps"
+     ],
+     "st": "verified",
+     "note": "the ligaments have no mesh on this page: listed, not drawn"
+    }
+   ]
+  },
+  "stapedius": {
+   "rows": [
+    {
+     "r": "o",
+     "lab": "Pyramidal eminence of the temporal bone",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "temporal"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "wojciechowski2020"
+     ],
+     "st": "verified",
+     "part": "stapedius.origin_q323"
+    },
+    {
+     "r": "i",
+     "lab": "Neck of the stapes",
+     "tg": {
+      "k": "bone",
+      "bone": [
+       "stapes"
+      ]
+     },
+     "pl": {
+      "rule": "bone_contact",
+      "gap": 4
+     },
+     "src": [
+      "wojciechowski2020"
+     ],
+     "st": "verified",
+     "part": "stapedius.insertion_q323"
     }
    ]
   }

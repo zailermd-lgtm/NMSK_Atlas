@@ -35,8 +35,10 @@ Q571 option (trunk):
                 for both sides (the crura of the diaphragm on the vertebral bodies, the intertransverse ligaments)
   also (row)    further parts-data rows that say the same as this row: not repeated as detail
 A structure with a mesh but no item in the page's data is added (`item`: group, name, region, meshes; Q540 lumbricals), and a mesh of
-the other side that the item lacks is attached to it (`add_mesh`).
+the other side that the item lacks is attached to it (`add_mesh`); a mesh that belongs to another structure is taken out (`drop_mesh`, Q577:
+the stylohyoid ligament in the record of the muscle, so that a click on it opens the ligament).
 A point on a soft-tissue target carries `tm` (that side's target mesh ids): the viewer projects it onto those meshes, not onto bone.
+So does a point on a jaw bone (JAWS), which shares its surface with the tooth roots.
 
     python3 scripts/anatomy/q535/multi_q535.py --audit <base_m dir> <base_f dir>     per-structure table (markdown) on stdout
 Deterministic: same inputs, same bytes.
@@ -56,6 +58,7 @@ from scipy.spatial import cKDTree
 
 REPO = Path(__file__).resolve().parents[3]
 DATA = REPO / "data" / "anatomy" / "attachments_q535.json"
+JAWS = ("mandible", "maxilla_l", "maxilla_r")
 BIN_RE = re.compile(r"^window\.__ANATOMY_BIN_FILES__=(.*);$", re.M)
 ZONE_FRAC = 0.35
 BAND_MM = 4.0
@@ -189,6 +192,8 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
         for s, names in ((spec.get("add_mesh") or {}).items() if it else ()):
             if not it["m"].get(s):
                 it["m"][s] = [m for m in pg.resolve(names, s) if m.endswith("_" + s)]
+        for s in (it["m"] if it and spec.get("drop_mesh") else ()):
+            it["m"][s] = [m for m in it["m"][s] if re.sub(r"^zan_|_[lr]$", "", m) not in spec["drop_mesh"]]
         if not it:
             summ["failed"].append(f"{k}: no such item on this page")
             continue
@@ -282,8 +287,9 @@ def apply(doc: dict, d: Path, html: str, man: dict, refs_all: dict) -> dict:
                     p, err, g, n = res
                     pt = {"xyz": [round(float(v), 2) for v in p], "e": round(err, 1), "c": "rule_based", "rule": rule, "gap": round(g, 1), "np": n,
                           "eb": f"Q535 {rule}: {n} target vertices in the contact patch, closest gap {g:.1f} mm"}
-                    if tg["k"] in SOFT or rule == "mesh_contact" or all(pg.by[t].get("sys") == "cartilage" for t in tids):
-                        pt["tm"] = tids   # Q571: also a costal cartilage, which the viewer does not count among the bones (the marker would jump to the nearest rib)
+                    if tg["k"] in SOFT or rule == "mesh_contact" or all(pg.by[t].get("sys") == "cartilage" or t in JAWS for t in tids):
+                        pt["tm"] = tids   # Q571: also a costal cartilage, which the viewer does not count among the bones (the marker would jump to the nearest rib);
+                        # Q577: also a jaw bone: a tooth root shares its surface (0.01 mm), and the marker would land on the tooth
                     e["pts"][s] = pt
                 if not e["pts"]:
                     ws = e.get("why_s") or {}
