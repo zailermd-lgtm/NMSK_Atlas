@@ -69,6 +69,16 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 ## 3. Daily log (newest first)
 
+## 2027-01-02
+
+- **Live: Base · Male v166, Base · Female v168.**
+- **Arm raised (Q562).** Latissimus dorsi, teres major, the pectoral muscles and the fasciae at the armpit no longer stretch into flat sheets.
+  Torn area of the left latissimus at 150 degrees: F 4481 to 33 cm2, M 3922 to 100 cm2. This is a display rule of ours, marked so in the help text.
+  Rectus abdominis no longer shows through the layer over it in a side bend. Skin and fat at the armpit still stretch.
+- **Attachments of shoulder, arm, elbow and trunk (Q571).** 80 structures, 647 rows, about 570 drawn per page (was about 125), a third of them
+  on soft tissue. 528 rows verified (101 of them from an abstract only), 111 recalled and marked so, 8 where the sources disagree.
+- **Open:** neck and head attachments, rough muscles on F, calf muscles through the skin in deep knee flexion, hip muscles in deep flexion, nerve roots.
+
 ## 2027-01-01
 
 - **Live: Base · Male v159, Base · Female v157** (third update of the day).
