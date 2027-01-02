@@ -44,3 +44,6 @@ echo "CHAIN_Q510_OK $KEY $OUT"
 # AFTER the chain, and after the nerve / septum bindings made on its result (Q527, Q529, Q539): the Q543 late pass
 #   python3 scripts/anatomy/q543/knee_late_q543.py base_m|base_f --page-dir PAGE --rig IN --out OUT
 # only appends knee correctives for semimembranosus, sartorius, popliteus and vastus lateralis; weights and earlier correctives stay.
+# AFTER Q543, and last of the knee (after any pass that moves the skin or a muscle at the knee, e.g. Q562): the Q569 late pass
+#   python3 scripts/anatomy/q569/knee_under_skin_q569.py base_m|base_f --page-dir PAGE --rig IN --out OUT
+# only appends knee correctives: the skin of the fold back over the calf and the distal thigh, the tissue under it pressed in where they touch.

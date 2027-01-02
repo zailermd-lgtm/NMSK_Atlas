@@ -71,7 +71,7 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 ## 2027-01-02
 
-- **Live: Base · Male v167, Base · Female v169** (second update of the day).
+- **Live: Base · Male v168, Base · Female v169** (third update of the day for the male page).
 - **Arm raised (Q562).** Latissimus dorsi, teres major, the pectoral muscles and the fasciae at the armpit no longer stretch into flat sheets.
   Torn area of the left latissimus at 150 degrees: F 4481 to 33 cm2, M 3922 to 100 cm2. This is a display rule of ours, marked so in the help text.
   Rectus abdominis no longer shows through the layer over it in a side bend. Skin and fat at the armpit still stretch.
@@ -82,6 +82,11 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 - **Hip, belly and forearm in deep flexion (Q578).** Torn area of the left gluteus maximus at hip flexion 132: F 1107 to 0 cm2, M 1276 to 10 cm2;
   fascia lata F 1420 to about 73, M 749 to about 91 cm2; the abdominal wall at lumbar flexion 60 no longer tears. A display rule of ours, marked so in the help text. Cost: the buttock tendons are drawn 14-43 %
   longer than at rest, adductors enter the bone slightly in some poses, and adductor magnus still tears (F about 237 cm2, before almost 0; M about 232, before 737).
+- **Brachial plexus between the scalenes (Q544; male live, female waits).** The roots no longer run inside scalenus anterior / medius (male 45-116 and 39-52 vertices before, 0 now);
+  the male right L3 root reaches from its foramen to the femoral nerve; the L1 join lies inside the psoas. The course is our fit, marked on every moved nerve. On the left the two
+  scalenes nearly touch, so C5-C7 are thin and stepped there.
+- **Knee in deep flexion (Q569; male live, female waits).** Tissue outside the skin over 24 poses: M 4541 to 144, F 3529 to 147 vertices. The skin of the fold had sunk into the
+  calf; it is raised again. A thin strip of gastrocnemius still shows at about 120 degrees, and from about 130 degrees the skins of thigh and calf overlap.
 - **Open:** rough muscles on F, calf muscles through the skin in deep knee flexion, hamstrings and gracilis in full hip flexion, skin and fat in extreme poses, nerve roots.
 
 ## 2027-01-01
