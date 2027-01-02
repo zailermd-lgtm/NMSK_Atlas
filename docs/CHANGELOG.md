@@ -71,13 +71,18 @@ Related files: `PROJECT_STATE.md` (now) · `docs/PROJECT_HISTORY.md` (closed rou
 
 ## 2027-01-02
 
-- **Live: Base · Male v166, Base · Female v168.**
+- **Live: Base · Male v167, Base · Female v169** (second update of the day).
 - **Arm raised (Q562).** Latissimus dorsi, teres major, the pectoral muscles and the fasciae at the armpit no longer stretch into flat sheets.
   Torn area of the left latissimus at 150 degrees: F 4481 to 33 cm2, M 3922 to 100 cm2. This is a display rule of ours, marked so in the help text.
   Rectus abdominis no longer shows through the layer over it in a side bend. Skin and fat at the armpit still stretch.
 - **Attachments of shoulder, arm, elbow and trunk (Q571).** 80 structures, 647 rows, about 570 drawn per page (was about 125), a third of them
   on soft tissue. 528 rows verified (101 of them from an abstract only), 111 recalled and marked so, 8 where the sources disagree.
-- **Open:** neck and head attachments, rough muscles on F, calf muscles through the skin in deep knee flexion, hip muscles in deep flexion, nerve roots.
+- **Attachments of neck and head (Q577).** 85 structures, 361 rows, about 310 drawn per page; 315 verified, 30 recalled and marked so, 16 where the
+  sources disagree. Not drawn: lateral thyrohyoid ligament (both pages), posterior cricoarytenoid (M). Two larynx meshes carry a name that is our reading of their position.
+- **Hip, belly and forearm in deep flexion (Q578).** Torn area of the left gluteus maximus at hip flexion 132: F 1107 to 0 cm2, M 1276 to 10 cm2;
+  fascia lata F 1420 to about 73, M 749 to about 91 cm2; the abdominal wall at lumbar flexion 60 no longer tears. A display rule of ours, marked so in the help text. Cost: the buttock tendons are drawn 14-43 %
+  longer than at rest, adductors enter the bone slightly in some poses, and adductor magnus still tears (F about 237 cm2, before almost 0; M about 232, before 737).
+- **Open:** rough muscles on F, calf muscles through the skin in deep knee flexion, hamstrings and gracilis in full hip flexion, skin and fat in extreme poses, nerve roots.
 
 ## 2027-01-01
 
